@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Home Page</title>
+
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+</head>
+<body>
+
+	<!-- Header -->
+	<div th:replace="~{fragments/header :: header}"></div>
+
+	<div class="container">
+		<div>
+			<h2>WelCome</h2>
+
+			<ul class="nav flex-column ms-3">
+
+				<li class="nav-item"><a class="nav-link child-menu"
+					href="/user/login">Login Form </a></li>
+
+				<li class="nav-item"><a class="nav-link child-menu"
+					href="/employees/employee-form">Employee Registration Form </a></li>
+
+				<li class="nav-item"><a class="nav-link child-menu"
+					href="/employees/all">Employee List Form </a></li>
+
+			</ul>
+		</div>
+	</div>
+	<!-- JS Fragment -->
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+</body>
+</html>

@@ -1,0 +1,96 @@
+package com.pms.system.pms.entity;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import com.pms.system.enums.CycleStatus;
+import com.pms.system.enums.PerformanceCycleStatus;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
+@Table(name = "tbl_performance_cycle")
+public class PerformanceCycle {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@Column(name = "cycle_code", nullable = false, unique = true, length = 30)
+	private String cycleCode;
+
+	@Column(name = "cycle_name", nullable = false, length = 150)
+	private String cycleName;
+
+	@Column(name = "performance_year", nullable = false)
+	private Integer performanceYear;
+
+	@Column(name = "start_date", nullable = false)
+	private LocalDate startDate;
+
+	@Column(name = "end_date", nullable = false)
+	private LocalDate endDate;
+
+	@Column(name = "planning_start_date")
+	private LocalDate planningStartDate;
+
+	@Column(name = "planning_end_date")
+	private LocalDate planningEndDate;
+
+	@Column(name = "mid_year_start_date")
+	private LocalDate midYearStartDate;
+
+	@Column(name = "mid_year_end_date")
+	private LocalDate midYearEndDate;
+
+	@Column(name = "appraisal_start_date")
+	private LocalDate appraisalStartDate;
+
+	@Column(name = "appraisal_end_date")
+	private LocalDate appraisalEndDate;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "status", nullable = false, length = 30)
+	private PerformanceCycleStatus status;
+
+	@Column(name = "active", nullable = false)
+	private Boolean active = true;
+
+	@Column(name = "created_at", updatable = false)
+	private LocalDateTime createdAt;
+
+	@Column(name = "created_by", updatable = false, length = 100)
+	private String createdBy;
+
+	@Column(name = "updated_at")
+	private LocalDateTime updatedAt;
+
+	@Column(name = "updated_by", length = 100)
+	private String updatedBy;
+
+	@PrePersist
+	protected void onCreate() {
+		createdAt = LocalDateTime.now();
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+		updatedAt = LocalDateTime.now();
+	}
+
+}

@@ -1,0 +1,36 @@
+2026-09-28T10:19:09.982+05:30  INFO 32992 --- [PMS] [main] com.pms.PmsApplicationTests              : Starting PmsApplicationTests using Java 17 with PID 32992 (started by eCMS in D:\RCSC_SPRMS\SPRMS MAIN\PMS)
+2026-09-28T10:19:09.989+05:30  INFO 32992 --- [PMS] [main] com.pms.PmsApplicationTests              : The following 1 profile is active: "dev"
+2026-09-28T10:19:15.545+05:30  WARN 32992 --- [PMS] [main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-09-28T10:19:16.585+05:30  INFO 32992 --- [PMS] [main] com.pms.PmsApplicationTests              : Started PmsApplicationTests in 7.024 seconds (process running for 8.283)
+2026-09-28T10:19:32.546+05:30  INFO 33420 --- [PMS] [restartedMain] com.pms.PmsApplication                   : Starting PmsApplication using Java 17.0.3 with PID 33420 (D:\RCSC_SPRMS\SPRMS MAIN\PMS\target\classes started by eCMS in D:\RCSC_SPRMS\SPRMS MAIN\PMS)
+2026-09-28T10:19:32.549+05:30  INFO 33420 --- [PMS] [restartedMain] com.pms.PmsApplication                   : The following 1 profile is active: "dev"
+2026-09-28T10:19:37.293+05:30  WARN 33420 --- [PMS] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-09-28T10:19:37.684+05:30  INFO 33420 --- [PMS] [restartedMain] com.pms.PmsApplication                   : Started PmsApplication in 5.476 seconds (process running for 6.133)
+2026-09-28T10:19:51.107+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-3] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:19:51.456+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-6] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:19:53.551+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-4] c.p.s.controller.HomePageController      : Calling the Hope Page
+2026-09-28T10:19:54.701+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-5] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:19:56.411+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-8] c.p.s.e.controller.EmployeeController    : Show all the employee
+2026-09-28T10:19:57.034+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-10] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:19:57.940+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-1] c.p.s.controller.HomePageController      : Calling the Hope Page
+2026-09-28T10:19:57.993+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-2] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:19:59.360+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-6] c.p.s.e.controller.EmployeeController    : Show all the employee
+2026-09-28T10:19:59.486+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-7] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:20:01.307+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-5] c.p.s.controller.HomePageController      : Calling the Hope Page
+2026-09-28T10:20:01.348+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-9] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:20:12.624+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-10] c.p.s.e.controller.EmployeeController    : Displaying employee form
+2026-09-28T10:20:12.635+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-10] c.p.s.d.s.impl.DesignationServiceImpl    : Get all the designation
+2026-09-28T10:20:12.649+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-10] c.p.s.m.s.impl.EmployeeGroupServiceImpl  : Get all employee Group
+2026-09-28T10:20:12.876+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-3] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:20:14.529+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-2] c.p.s.controller.HomePageController      : Calling the Hope Page
+2026-09-28T10:20:14.569+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-4] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:20:15.332+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-7] c.p.s.e.controller.EmployeeController    : Show all the employee
+2026-09-28T10:20:15.443+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-8] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:20:17.204+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-9] c.p.s.e.controller.EmployeeController    : Get employee by employee ID: 10
+2026-09-28T10:20:17.242+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-9] c.p.s.d.s.impl.DesignationServiceImpl    : Get all the designation
+2026-09-28T10:20:17.253+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-9] c.p.s.m.s.impl.EmployeeGroupServiceImpl  : Get all employee Group
+2026-09-28T10:20:17.370+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-1] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:20:19.052+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-3] c.p.s.e.controller.EmployeeController    : Show all the employee
+2026-09-28T10:20:19.159+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-6] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-09-28T10:21:13.956+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-7] c.p.s.controller.HomePageController      : Calling the Hope Page
+2026-09-28T10:21:13.997+05:30  INFO 33420 --- [PMS] [http-nio-8080-exec-8] c.p.s.u.controller.UserLoginController   : Show user login form

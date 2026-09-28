@@ -1,0 +1,82 @@
+
+
+<nav th:fragment="sidebar" class="sidebar">
+	<!-- sidebar.html -->
+
+	<div class="tree-actions">
+		<a href="javascript:void(0)" onclick="expandAll()">Expand All</a> <span>|</span>
+
+		<a href="javascript:void(0)" onclick="collapseAll()">Collapse All</a>
+	</div>
+	<!-- ........TODAY MENU.......... -->
+
+	<ul class="tree-menu" id="menus">
+
+		<li th:each="menu : ${menus}" class="tree-item">
+			<!-- PARENT MENU -->
+			<div th:if="${!#lists.isEmpty(menu.children)}" class="tree-parent"
+				onclick="toggleTree(this)">
+
+				<span class="plus-icon">+</span> <span th:text="${menu.menuName}"></span>
+
+				<span th:if="${menu.count != null}" class="badge-count"
+					th:text="${menu.count}"> </span>
+
+			</div> <!-- SINGLE MENU --> <a th:if="${#lists.isEmpty(menu.children)}"
+			th:href="${menu.menuUrl}" target="contentFrame" class="tree-link">
+
+				<span class="plus-icon empty"></span> <span
+				th:text="${menu.menuName}"></span> <span
+				th:if="${menu.count != null}" class="badge-count"
+				th:text="${menu.count}"> </span>
+
+		</a> <!-- CHILD MENUS -->
+			<ul class="submenu" th:if="${!#lists.isEmpty(menu.children)}">
+
+				<li th:each="child : ${menu.children}"><a
+					th:href="${child.menuUrl}" target="contentFrame"
+					class="submenu-link"> <span class="child-line"></span> <span
+						th:text="${child.menuName}"></span> <span
+						th:if="${child.count != null}" class="badge-count"
+						th:id="${
+                                child.menuName == 'SRA-Verification-Pending' ? 'verificationCountMenu' :
+                                child.menuName == 'SRA-Approval-Pending' ? 'approvalCountMenu' :
+                                child.menuName == 'SRA-Approval-Completed' ? 'approvedCountMenu' :
+                                null
+                          }"
+						th:text="'(' + ${child.count} + ')'"> </span>
+
+				</a></li>
+
+			</ul>
+
+		</li>
+
+	</ul>
+
+	<!-- TESTING MENU -->
+
+<!-- 	<ul class="nav flex-column ms-3">
+
+
+
+					<li class="nav-item"><a class="nav-link child-menu"
+			href="/moderator/loa/dashboard">LOA </a></li>
+
+		<li class="nav-item"><a class="nav-link child-menu"
+			href="/master/stream-subject-master-frm">Stream Subject Master </a></li>
+			
+					<li class="nav-item"><a class="nav-link child-menu"
+			href="/master/streamsubjectmaster/list">Stream Subject Master List </a></li>
+			
+			
+								<li class="nav-item"><a class="nav-link child-menu"
+			href="/master/major-group/sub/list">Scholarship Program Category List </a></li>
+			
+			
+			
+
+	</ul>
+ -->
+
+</nav>

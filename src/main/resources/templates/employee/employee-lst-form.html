@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Employee List</title>
+
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+
+</head>
+<body>
+
+
+	<div
+		class="container p-2 rounded
+            bg-primary text-white shadow-sm">
+
+		<h5 class="mb-0">
+			<i class="bi bi-file-earmark-text"></i> Employee List Page
+		</h5>
+
+	</div>
+
+	<div class="container mt-3">
+
+		<!-- html content here  -->
+
+		<table id="employeeTable" class="table table-bordered table-hover">
+
+			<thead>
+				<tr>
+					<th>#</th>
+					<th>Employee Code</th>
+					<th>Employee Name</th>
+					<th>Department</th>
+					<th>Designation</th>
+					<th>Employee Group</th>
+					<th>Reporting Manager</th>
+					<th>Status</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+
+			<tbody>
+
+				<tr th:each="emp, stat : ${employees}">
+
+					<td th:text="${stat.count}"></td>
+
+					<td th:text="${emp.employeeCode}"></td>
+
+					<td th:text="${emp.employeeName}"></td>
+
+					<td th:text="${emp.departmentName}"></td>
+
+					<td th:text="${emp.designationName}"></td>
+
+					<td th:text="${emp.employeeGroupName}"></td>
+
+					<td
+						th:text="${emp.managerName != null 
+                    ? emp.managerName 
+                    : '-'}">
+					</td>
+
+					<td th:text="${emp.employmentStatus}"></td>
+					<td class="text-center"><a
+						th:href="@{/employees/edit/{id}(id=${emp.id})}"
+						class="btn btn-sm btn-primary"> <i class="bi bi-pencil-square"></i>
+							Edit
+
+					</a></td>
+
+				</tr>
+
+			</tbody>
+
+		</table>
+
+	</div>
+
+	<!-- JS Fragment -->
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+
+	<script>
+		$(document).ready(function() {
+
+			$('#employeeTable').DataTable({
+				searching : true,
+				paging : true,
+				ordering : true,
+				info : true,
+
+				pageLength : 10,
+
+				lengthMenu : [ 5, 10, 25, 50, 100 ],
+
+				columnDefs : [ {
+					targets : [ 0 ],
+					orderable : false
+				} ]
+			});
+
+		});
+	</script>
+</body>
+</html>

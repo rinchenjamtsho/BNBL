@@ -1,0 +1,6 @@
+package com.pms.system.enums;
+
+public enum AuditEntityType {
+
+	PERFORMANCE_PLAN, EMPLOYEE_KPI, KPI_PROGRESS, PERFORMANCE_REVIEW, RATING, CALIBRATION, DEVELOPMENT_PLAN
+}

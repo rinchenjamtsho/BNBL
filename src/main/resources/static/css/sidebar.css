@@ -1,0 +1,320 @@
+/* EXPANF COLLAPES CSS*/
+
+/* =========================================
+   TREE ACTION BAR
+========================================= */
+.tree-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	background: #f4f7fb; /* recommended soft professional background */
+	border-bottom: 1px solid #dbe3ef;
+	font-family: Arial, sans-serif;
+	font-size: 15px; /* recommended size */
+}
+
+/* ACTION LINKS */
+.tree-actions a {
+	color: #2563eb;
+	text-decoration: none;
+	font-weight: 600;
+	transition: .2s;
+}
+
+/* HOVER */
+.tree-actions a:hover {
+	color: #1d4ed8;
+	text-decoration: underline;
+}
+
+/* DIVIDER */
+.tree-actions span {
+	color: #9aa4b2;
+}
+
+/* =========================================
+   SPRMS PROFESSIONAL TREE MENU UI
+========================================= */
+:root { -
+	-sidebar-bg: #ffffff; -
+	-menu-hover: #eef5ff; -
+	-menu-active: #dbeafe; -
+	-primary: #2563eb; -
+	-primary-dark: #1d4ed8; -
+	-text: #1f2937; -
+	-text-light: #4b5563; -
+	-line: #dbe3ef; -
+	-submenu-bg: #ffffff;
+}
+
+/* =========================================
+   SIDEBAR
+========================================= */
+.tree-menu {
+	width: 270px;
+	min-height: 30vh;
+	height: auto;
+	overflow-y: auto;
+	overflow-x: hidden;
+	background: var(- -sidebar-bg);
+	border-right: 1px solid #dfe6ee;
+	padding: 5px 0;
+	margin: 0;
+	list-style: none;
+	font-family: Arial, sans-serif;
+	position: relative;
+	position: relative;
+	overflow-y: auto;
+}
+
+/* =========================================
+   SCROLLBAR
+========================================= */
+.tree-menu::-webkit-scrollbar {
+	width: 6px;
+}
+
+.tree-menu::-webkit-scrollbar-thumb {
+	background: #c7d2e2;
+	border-radius: 10px;
+}
+
+.tree-menu::-webkit-scrollbar-track {
+	background: #f5f7fb;
+}
+
+/* =========================================
+   MAIN TREE LINE
+========================================= */
+.tree-menu::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 22px;
+	width: 1px;
+	height: 100%;
+	background: var(- -line);
+}
+
+/* =========================================
+   TREE ITEM
+========================================= */
+.tree-item {
+	position: relative;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* HORIZONTAL CONNECTOR */
+.tree-item::before {
+	content: "";
+	position: absolute;
+	top: 18px;
+	left: 22px;
+	width: 14px;
+	height: 1px;
+	background: var(- -line);
+	z-index: 0;
+}
+
+/* REMOVE LAST EXTRA LINE */
+.tree-item:last-child::after {
+	content: "";
+	position: absolute;
+	top: 19px;
+	left: 22px;
+	width: 2px;
+	height: 100%;
+	background: #fff;
+	z-index: 1;
+}
+
+/* =========================================
+   MAIN MENU
+========================================= */
+.tree-parent, .tree-link {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 7px 10px 7px 25px; /* Parent menu move left right and top bottom */
+	color: var(- -text);
+	text-decoration: none;
+	cursor: pointer;
+	font-size: 15px; /* parent font size increase/decrease */
+	font-weight: normal;
+	transition: all .2s ease;
+	user-select: none;
+	z-index: 2;
+	background: #fff;
+}
+
+/* HOVER */
+.tree-parent:hover, .tree-link:hover {
+	background: var(- -menu-hover);
+	color: var(- -primary-dark);
+}
+
+/* ACTIVE */
+.tree-parent.active {
+	background: var(- -menu-active);
+	color: var(- -primary-dark);
+}
+
+/* =========================================
+   ICON
+========================================= */
+.plus-icon {
+	width: 15px;
+	height: 15px;
+	min-width: 15px;
+	border-radius: 3px;
+	background: #2563eb;
+	color: #fff;
+	font-size: 11px;
+	font-weight: bold;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+/* ACTIVE ICON */
+.tree-parent.active .plus-icon {
+	background: var(- -primary-dark);
+}
+
+/* EMPTY ICON */
+.plus-icon.empty {
+	background: transparent;
+	box-shadow: none;
+}
+
+/* =========================================
+   MENU TEXT
+========================================= */
+.menu-text {
+	flex: 1;
+	font-weight: normal;
+	letter-spacing: 0;
+}
+
+/* =========================================
+   SUBMENU
+========================================= */
+.submenu {
+	display: none;
+	list-style: none;
+	margin: 0 0 0 25px; /* move the submenu left and right */
+	padding: 0 0 0 12px; /* Maintain the padding between the each */
+	position: relative;
+	background: var(- -submenu-bg);
+}
+
+/* SUBMENU VERTICAL LINE */
+.submenu::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 7px;
+	width: 1px;
+	height: 100%;
+	/* background: var(- -line); */
+	 background:#b5c2d1; 
+}
+
+/* SUBMENU ITEM */
+.submenu li {
+	position: relative;
+	list-style: none;
+}
+
+/* SUBMENU CONNECTOR */
+.submenu li::before {
+	content: "";
+	position: absolute;
+	top: 16px;
+	left: -7px;
+	width: 15px;
+	height: 1px;
+	/* background: var(- -line); */
+	background:#b5c2d1; 
+}
+
+/* REMOVE EXTRA LAST LINE */
+.submenu li:last-child::after {
+	content: "";
+	position: absolute;
+	left: -10px;
+	top: 17px;
+	width: 1px;
+	height: 100%;
+	background: var(- -submenu-bg);
+}
+
+/* =========================================
+   SUBMENU LINK
+========================================= */
+.submenu-link {
+	display: flex;
+	align-items: center;
+	padding:5px 10px 5px 0;
+	/* color: var(- -text-light); */
+	color: #333;
+	text-decoration: none;
+	font-size: 14px;
+	font-weight: normal;
+	transition: .2s;
+	position: relative;
+}
+
+/* SUBMENU BULLET */
+.submenu-link::before {
+	content: "";
+	width: 5px;
+	height: 5px;
+	min-width: 5px;
+	border-radius: 50%;
+	background: var(- -primary);
+	margin-right: 8px;
+}
+
+/* SUBMENU HOVER */
+.submenu-link:hover {
+	background: #edf4ff;
+	color: var(- -primary-dark);
+}
+
+/* ACTIVE SUBMENU */
+.submenu-link.active {
+	background: #dbeafe;
+	color: var(- -primary-dark);
+	border-left: 2px solid var(- -primary);
+}
+
+/* =========================================
+   ANIMATION
+========================================= */
+.submenu {
+	animation: fadeIn .2s ease;
+}
+
+@
+keyframes fadeIn {from { opacity:0;
+	transform: translateY(-2px);
+}
+
+to {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+}
+
+/* ACTIVE CHILD MENU */
+.submenu-link.active {
+	background: #dbeafe;
+	color: #1d4ed8;
+	font-weight: 600;
+	border-left: 3px solid #2563eb;
+}

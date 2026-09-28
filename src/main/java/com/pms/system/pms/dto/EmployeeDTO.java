@@ -1,0 +1,61 @@
+package com.pms.system.pms.dto;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
+import com.pms.system.enums.EmploymentStatus;
+
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class EmployeeDTO {
+
+    private Long id;
+
+    private String employeeCode;
+
+    private String employeeName;
+
+    private String email;
+
+    private String mobileNumber;
+
+    private Long designationId;
+    
+    private String designationName;
+   
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate dateOfJoining;
+    
+    private Long employeeGroupId;
+    
+    private String employeeGroupName;
+    
+    private Long managerId;
+    
+    private String managerName;
+
+    private EmploymentStatus employmentStatus;
+
+    // Department
+    private Long departmentId;
+
+    private String departmentName;
+
+    // Audit information
+    private LocalDateTime createdAt;
+
+    private String createdBy;
+
+    private LocalDateTime updatedAt;
+
+    private String updatedBy;
+
+}

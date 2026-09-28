@@ -1,0 +1,100 @@
+package com.pms.system.pms.entity;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import com.pms.system.enums.ReviewStatus;
+import com.pms.system.enums.ReviewType;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
+@Table(name = "tbl_performance_review", uniqueConstraints = {
+		@UniqueConstraint(name = "uk_plan_review_type", columnNames = { "performance_plan_id", "review_type" }) })
+public class PerformanceReview {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	// Performance plan being reviewed
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "performance_plan_id", nullable = false)
+	private PerformancePlan performancePlan;
+
+	// MID_YEAR or YEAR_END
+	@Enumerated(EnumType.STRING)
+	@Column(name = "review_type", nullable = false, length = 30)
+	private ReviewType reviewType;
+
+	@Column(name = "review_date")
+	private LocalDate reviewDate;
+
+	// Overall employee self rating
+	@Column(name = "self_rating", precision = 5, scale = 2)
+	private BigDecimal selfRating;
+
+	// Overall manager rating
+	@Column(name = "manager_rating", precision = 5, scale = 2)
+	private BigDecimal managerRating;
+
+	// Calculated/final review score
+	@Column(name = "final_score", precision = 5, scale = 2)
+	private BigDecimal finalScore;
+
+	@Column(name = "employee_comments", length = 1000)
+	private String employeeComments;
+
+	@Column(name = "manager_comments", length = 1000)
+	private String managerComments;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "status", nullable = false, length = 30)
+	private ReviewStatus status = ReviewStatus.DRAFT;
+
+	@Column(name = "submitted_at")
+	private LocalDateTime submittedAt;
+
+	@Column(name = "reviewed_at")
+	private LocalDateTime reviewedAt;
+
+	@Column(name = "reviewed_by", length = 100)
+	private String reviewedBy;
+
+	@Column(name = "created_at", nullable = false)
+	private LocalDateTime createdAt;
+
+	@Column(name = "updated_at")
+	private LocalDateTime updatedAt;
+
+	@PrePersist
+	protected void onCreate() {
+		createdAt = LocalDateTime.now();
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+		updatedAt = LocalDateTime.now();
+	}
+
+}

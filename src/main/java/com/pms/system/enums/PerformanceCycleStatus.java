@@ -1,0 +1,7 @@
+package com.pms.system.enums;
+
+public enum PerformanceCycleStatus {
+
+	DRAFT, PLANNING_OPEN, PLANNING_CLOSED, IN_PROGRESS, MID_YEAR_REVIEW, APPRAISAL_OPEN, APPRAISAL_CLOSED, COMPLETED
+
+}
