@@ -95,7 +95,7 @@ public class EmployeeController {
 			redirectAttributes.addFlashAttribute("successMessage", "Employee updated successfully.");
 		}
 
-		return "redirect:/employees";
+		return "redirect:/employees/employee-form";
 	}
 
 	// =====================================================

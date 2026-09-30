@@ -7,6 +7,10 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import com.pms.system.enums.EmploymentStatus;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -22,8 +26,15 @@ public class EmployeeDTO {
 
     private String employeeName;
 
+    @NotBlank(message = "Email address is required")
+    @Email(message = "Please enter a valid email address")
+    @Size(max = 150, message = "Email address cannot exceed 150 characters")
     private String email;
 
+    @Pattern(
+    	    regexp = "^[0-9]{8}$",
+    	    message = "Mobile number must contain exactly 8 digits"
+    	)
     private String mobileNumber;
 
     private Long designationId;

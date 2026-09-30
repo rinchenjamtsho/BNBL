@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+
+</head>
+<body>
+	<div
+		class="container-fluid p-2 rounded
+            bg-primary text-white shadow-sm">
+
+		<h5 class="mb-0">
+			<i class="bi bi-journals"></i> User Role Management Page
+		</h5>
+
+	</div>
+
+	<div class="container-fluid mt-3">
+		<div class="border rounded p-4 bg-white shadow-sm">
+			<!-- Success message -->
+
+			<div th:if="${message}" class="alert alert-success"
+				th:text="${message}"></div>
+
+			<!-- Registration Form -->
+			<form th:action="@{/user/userrolemap}" th:object="${userrolemap}"
+				method="post" autocomplete="off" id="userRolemap">
+				<div class="row mb-3">
+					<label for="id" class="col-sm-2 col-form-label text-end">
+						ID:</label>
+					<div class="col-sm-4">
+						<input type="text" th:field="*{id}" id="id" class="form-control"
+							placeholder="Auto Update" disabled="disabled">
+					</div>
+				</div>
+				<div class="row mb-3">
+					<label for="users" class="col-sm-2 col-form-label text-end">User
+						Name/ID: </label>
+					<div class="col-sm-4">
+						<select id="userSelect" name="id" class="form-select">
+							<option value="" selected>Select User</option>
+							<option th:each="user : ${users}" th:value="${user.id}"
+								th:text="${user.username}"></option>
+						</select>
+					</div>
+				</div>
+				<div class="row mb-3">
+					<label for="role" class="col-sm-2 col-form-label text-end">Assign
+						Role: </label>
+					<div class="col-sm-4" id="rolesContainer">
+						<fieldset class="border p-2">
+							<legend class="w-auto fs-5">Asign Roles </legend>
+							<div th:each="role : ${roles}">
+								<input type="checkbox" class="role-checkbox"
+									th:id="'role-' + ${role.roleId}" th:name="roleIds"
+									th:value="${role.roleId}" />
+								<!-- value submitted -->
+								<label th:for="'role-' + ${role.roleId}"
+									th:text="${role.roleName}"></label>
+							</div>
+						</fieldset>
+					</div>
+				</div>
+
+				<hr>
+				<input type="hidden" th:name="${_csrf.parameterName}"
+					th:value="${_csrf.token}" />
+				<div class="row mb-3">
+					<div class="col-sm-4 mx-auto">
+						<button type="submit" class="btn btn-primary">Update User
+							Roles</button>
+					</div>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- JS Fragment -->
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+
+	<script type="text/javascript">
+		/**
+		 * User Role Mapping Form
+		 * Created on: 11/04/2026
+		 */
+
+		document.addEventListener("DOMContentLoaded", function () {
+
+		    const userSelect = document.getElementById("userSelect");
+
+		    // Exit if dropdown is not available on this page
+		    if (!userSelect) {
+		        console.warn("userSelect element not found.");
+		        return;
+		    }
+
+		    userSelect.addEventListener("change", function () {
+
+		        const userId = this.value;
+
+		        // Uncheck all role checkboxes
+		        document.querySelectorAll("input[name='roleIds']")
+		            .forEach(checkbox => {
+		                checkbox.checked = false;
+		            });
+
+		        // No user selected
+		        if (!userId) {
+		            return;
+		        }
+
+		        console.log("Selected User ID:", userId);
+
+		        fetch(`/api/user/${userId}/roles`)
+		            .then(response => {
+
+		                if (!response.ok) {
+		                    throw new Error(
+		                        `HTTP Error: ${response.status}`
+		                    );
+		                }
+
+		                return response.json();
+		            })
+		            .then(roleIds => {
+
+		                console.log("Assigned Roles:", roleIds);
+
+		                roleIds.forEach(roleId => {
+
+		                    const checkbox =
+		                        document.getElementById(`role-${roleId}`);
+
+		                    if (checkbox) {
+		                        checkbox.checked = true;
+		                    }
+		                });
+
+		            })
+		            .catch(error => {
+		                console.error(
+		                    "Failed to load user roles:",
+		                    error
+		                );
+		            });
+
+		    });
+
+		});
+		</script>
+</body>
+</html>

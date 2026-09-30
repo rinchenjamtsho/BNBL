@@ -22,10 +22,18 @@
 	</div>
 
 	<div class="container mt-3">
-	
-	<!-- html content here  -->	
-	
-	
+
+		<!-- this is for the message purpose -->
+		<div th:if="${successMessage}" class="alert alert-success">
+			<span th:text="${successMessage}"></span>
+		</div>
+
+		<div th:if="${error}" class="alert alert-danger">
+			<span th:text="${error}"></span>
+		</div>
+		<!-- html content here  -->
+
+
 	</div>
 
 	<!-- JS Fragment -->

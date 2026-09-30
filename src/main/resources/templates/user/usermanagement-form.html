@@ -1,0 +1,117 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>User Management</title>
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+
+</head>
+<body>
+	<section layout:fragment="content">
+
+		<div
+			class="container-fluid p-2 rounded
+            bg-primary text-white shadow-sm">
+
+			<h5 class="mb-0">
+				<i class="bi bi-journals"></i> User Management Page
+			</h5>
+
+		</div>
+
+		<div class="border rounded p-4 bg-white shadow-sm">
+			<div class="mt-3 px-3">
+				<div th:if="${message}" class="alert alert-success">
+					<span th:text="${message}"></span>
+				</div>
+
+				<div th:if="${error}" class="alert alert-danger">
+					<span th:text="${error}"></span>
+				</div>
+
+				<form th:action="@{/user/status-update}"
+					th:object="${adminActionDto}" method="post" class="row g-3">
+
+					<!-- Hidden ID -->
+					<input type="hidden" name="applicationId" th:value="${user.id}" />
+
+					<!-- First Name -->
+					<div class="col-md-4">
+						<label class="form-label">First Name</label> <input type="text"
+							th:value="${user.firstname}" class="form-control" readonly />
+					</div>
+
+					<!-- Last Name -->
+					<div class="col-md-4">
+						<label class="form-label">Last Name</label> <input type="text"
+							th:value="${user.lastname}" class="form-control" required
+							readonly />
+					</div>
+
+					<!-- CID -->
+					<div class="col-md-4">
+						<label class="form-label">CID Number</label> <input type="text"
+							th:value="${user.cidno}" class="form-control" required readonly />
+					</div>
+
+					<!-- Contact -->
+					<div class="col-md-4">
+						<label class="form-label">Contact No</label> <input type="text"
+							th:value="${user.contactno}" class="form-control" readonly />
+					</div>
+
+					<!-- Username -->
+					<div class="col-md-4">
+						<label class="form-label">Username</label> <input type="text"
+							th:value="${user.username}" class="form-control" required
+							readonly />
+					</div>
+
+					<!-- Email -->
+					<div class="col-md-4">
+						<label class="form-label">Email Address</label> <input
+							type="email" th:value="${user.emailAddress}" class="form-control"
+							required readonly />
+					</div>
+
+					<div class="hr-with-text my-3">
+						<span><i>Action Section</i></span>
+					</div>
+					<div class="row mb-1">
+						<label for="status" class="col-sm-2 col-form-label">
+							Action Taken:</label>
+						<div class="col-sm-4">
+							<select th:field="*{adminActionStatus}" class="form-select">
+								<option value="">-- Select Action --</option>
+								<option th:each="st : ${statuses}" th:value="${st}"
+									th:text="${st}"></option>
+							</select>
+						</div>
+					</div>
+					<div class="row mb-1">
+						<label for="adminRemarks" class="col-sm-2 col-form-label">
+							Remaks:</label>
+						<div class="col-sm-4">
+							<textarea th:field="*{adminRemarks}" class="form-control"
+								rows="4" placeholder="Enter remarks"></textarea>
+						</div>
+					</div>
+					<!-- Buttons -->
+					<div class="row mb-1 text-end">
+						<div class="col-6 mt-3">
+							<button type="submit" class="btn btn-primary">Update</button>
+							<a href="/user/userlists" class="btn btn-secondary">Cancel</a>
+						</div>
+					</div>
+
+				</form>
+			</div>
+		</div>
+	</section>
+	<!-- JS Fragment -->
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+</body>
+</html>

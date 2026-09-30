@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+
+</head>
+<body>
+	<!-- Header -->
+<!-- 	<div th:replace="~{fragments/HeaderOtherUse :: header}"></div> -->
+
+	<section layout:fragment="content">
+		<div
+			class="container-fluid p-2 rounded
+            bg-primary text-white shadow-sm">
+
+			<h5 class="mb-0">
+				<i class="bi bi-people-fill"></i> Add User Page
+			</h5>
+
+		</div>
+
+		<div class="container-fluid mt-3 px-3">
+			<div class="border rounded p-4 bg-white shadow-sm">
+				<!-- Success message -->
+
+				<div th:if="${message}" class="alert alert-success"
+					th:text="${message}"></div>
+
+				<!-- Registration Form -->
+				<form th:action="@{/user/save}" th:object="${user}" method="post"
+					autocomplete="off" id="registrationForm">
+					<div class="row mb-3">
+						<label for="firstname" class="col-sm-2 col-form-label">First
+							Name:</label>
+						<div class="col-sm-4">
+							<input type="text" th:field="*{firstname}" id="firstname"
+								class="form-control" placeholder="Enter First Name" required>
+						</div>
+
+						<label for="secondname" class="col-sm-2 col-form-label">Second
+							Name:</label>
+						<div class="col-sm-4">
+							<input type="text" th:field="*{lastname}" id="lastname"
+								class="form-control" placeholder="Enter last Name" required>
+						</div>
+					</div>
+					<div class="row mb-3">
+						<label for="user_cid_no" class="col-sm-2 col-form-label">Citizen
+							No:</label>
+						<div class="col-sm-4">
+							<input type="text" th:field="*{cidno}" id="user_cid_no"
+								class="form-control" placeholder="Enter CID" maxlength="11"
+								pattern="\d{11}" inputmode="numeric"
+								oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)"
+								required>
+						</div>
+
+						<label for="user_contact_no" class="col-sm-2 col-form-label">Contact
+							No.:</label>
+						<div class="col-sm-4">
+							<input type="text" th:field="*{contactno}" id="user_contact_no"
+								class="form-control" placeholder="Enter Contact No"
+								maxlength="8" pattern="\d{8}" inputmode="numeric"
+								oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)"
+								required>
+						</div>
+					</div>
+					<div class="row mb-3">
+						<label for="emailAddress" class="col-sm-2 col-form-label">Email
+							address :</label>
+						<div class="col-sm-4">
+							<input type="email" th:field="*{emailAddress}" id="emailAddress"
+								class="form-control" placeholder="Enter Valid email Address"
+								required>
+						</div>
+					</div>
+					<div class="row mb-3">
+						<label for="username" class="col-sm-2 col-form-label">User
+							Name:</label>
+						<div class="col-sm-4">
+							<input type="text" th:field="*{username}" id="username"
+								class="form-control" placeholder="Enter User Name" required>
+						</div>
+					</div>
+					<div class="row mb-3">
+						<label for="password" class="col-sm-2 col-form-label">Password:</label>
+						<div class="col-sm-4">
+							<input type="password" th:field="*{password}" id="password"
+								autocomplete="new-password" class="form-control"
+								placeholder="Enter Password" required>
+						</div>
+					</div>
+					<div class="row mb-3">
+						<label for="confirmPassword" class="col-sm-2 col-form-label">Confirm
+							Password:</label>
+						<div class="col-sm-4">
+							<input type="password" th:field="*{confirmpwd}"
+								id="confirmPassword" class="form-control"
+								placeholder="Re-enter password" required>
+							<div id="passwordFeedback" class="invalid-feedback">Passwords
+								do not match.</div>
+						</div>
+					</div>
+
+					<!-- CSRF Token -->
+					<input type="hidden" th:name="${_csrf.parameterName}"
+						th:value="${_csrf.token}" />
+					<hr>
+					<div class="row mb-3">
+						<div class="col-sm-4 mx-auto">
+							<button type="submit" class="btn btn-primary">Register</button>
+							<button type="reset" class="btn btn-secondary">Reset</button>
+						</div>
+					</div>
+				</form>
+
+				<p class="text-center mt-3">
+					Already have an account? <a th:href="@{/login}"
+						class="text-decoration-none">Login here</a>
+				</p>
+			</div>
+		</div>
+	</section>
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+		
+	<script type="text/javascript">
+		const form = document.getElementById('registrationForm');
+		const password = document.getElementById('password');
+		const confirmPassword = document.getElementById('confirmPassword');
+		const feedback = document.getElementById('passwordFeedback');
+
+		function validatePassword() {
+
+			if (confirmPassword.value === '') {
+				feedback.textContent = '';
+				return false;
+			}
+
+			if (password.value !== confirmPassword.value) {
+
+				feedback.textContent = 'Passwords do not match.';
+				feedback.style.color = 'red';
+
+				confirmPassword.classList.add('is-invalid');
+				confirmPassword.classList.remove('is-valid');
+
+				return false;
+			}
+
+			feedback.textContent = 'Passwords match.';
+			feedback.style.color = 'green';
+
+			confirmPassword.classList.remove('is-invalid');
+			confirmPassword.classList.add('is-valid');
+
+			return true;
+		}
+
+		// Lost focus
+		confirmPassword.addEventListener('blur', validatePassword);
+
+		// Final check before submit
+		form.addEventListener('submit', function(e) {
+
+			if (!validatePassword()) {
+				e.preventDefault();
+				confirmPassword.focus();
+			}
+
+		});
+	</script>
+
+</body>
+</html>

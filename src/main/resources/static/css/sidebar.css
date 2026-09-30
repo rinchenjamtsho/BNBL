@@ -36,16 +36,16 @@
 /* =========================================
    SPRMS PROFESSIONAL TREE MENU UI
 ========================================= */
-:root { -
-	-sidebar-bg: #ffffff; -
-	-menu-hover: #eef5ff; -
-	-menu-active: #dbeafe; -
-	-primary: #2563eb; -
-	-primary-dark: #1d4ed8; -
-	-text: #1f2937; -
-	-text-light: #4b5563; -
-	-line: #dbe3ef; -
-	-submenu-bg: #ffffff;
+:root { 
+	--sidebar-bg: #ffffff; 
+	--menu-hover: #eef5ff; 
+	--menu-active: #dbeafe; 
+	--primary: #2563eb; 
+	--primary-dark: #1d4ed8; 
+	--text: #1f2937; 
+	--text-light: #4b5563; 
+	--line: #dbe3ef; 
+	--submenu-bg: #ffffff;
 }
 
 /* =========================================
@@ -57,7 +57,7 @@
 	height: auto;
 	overflow-y: auto;
 	overflow-x: hidden;
-	background: var(- -sidebar-bg);
+	background: var(--sidebar-bg);
 	border-right: 1px solid #dfe6ee;
 	padding: 5px 0;
 	margin: 0;
@@ -94,7 +94,7 @@
 	left: 22px;
 	width: 1px;
 	height: 100%;
-	background: var(- -line);
+	background: var(--line);
 }
 
 /* =========================================
@@ -115,7 +115,7 @@
 	left: 22px;
 	width: 14px;
 	height: 1px;
-	background: var(- -line);
+	background: var(--line);
 	z-index: 0;
 }
 
@@ -140,7 +140,7 @@
 	align-items: center;
 	gap: 6px;
 	padding: 7px 10px 7px 25px; /* Parent menu move left right and top bottom */
-	color: var(- -text);
+	color: var(--text);
 	text-decoration: none;
 	cursor: pointer;
 	font-size: 15px; /* parent font size increase/decrease */
@@ -153,13 +153,13 @@
 
 /* HOVER */
 .tree-parent:hover, .tree-link:hover {
-	background: var(- -menu-hover);
-	color: var(- -primary-dark);
+	background: var(--menu-hover);
+	color: var(--primary-dark);
 }
 
 /* ACTIVE */
 .tree-parent.active {
-	background: var(- -menu-active);
+	background: var(--menu-active);
 	color: var(- -primary-dark);
 }
 
@@ -181,7 +181,7 @@
 }
 /* ACTIVE ICON */
 .tree-parent.active .plus-icon {
-	background: var(- -primary-dark);
+	background: var(--primary-dark);
 }
 
 /* EMPTY ICON */
@@ -208,7 +208,7 @@
 	margin: 0 0 0 25px; /* move the submenu left and right */
 	padding: 0 0 0 12px; /* Maintain the padding between the each */
 	position: relative;
-	background: var(- -submenu-bg);
+	background: var(--submenu-bg);
 }
 
 /* SUBMENU VERTICAL LINE */
@@ -249,7 +249,7 @@
 	top: 17px;
 	width: 1px;
 	height: 100%;
-	background: var(- -submenu-bg);
+	background: var(--submenu-bg);
 }
 
 /* =========================================
@@ -275,21 +275,21 @@
 	height: 5px;
 	min-width: 5px;
 	border-radius: 50%;
-	background: var(- -primary);
+	background: var(--primary);
 	margin-right: 8px;
 }
 
 /* SUBMENU HOVER */
 .submenu-link:hover {
 	background: #edf4ff;
-	color: var(- -primary-dark);
+	color: var(--primary-dark);
 }
 
 /* ACTIVE SUBMENU */
 .submenu-link.active {
 	background: #dbeafe;
-	color: var(- -primary-dark);
-	border-left: 2px solid var(- -primary);
+	color: var(--primary-dark);
+	border-left: 2px solid var(--primary);
 }
 
 /* =========================================

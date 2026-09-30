@@ -4,7 +4,11 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,43 +16,85 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.pms.system.department.service.DepartmentService;
 import com.pms.system.pms.dto.DepartmentDTO;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@RestController
+@Controller
 @RequiredArgsConstructor
-@RequestMapping("/api/departments")
+@RequestMapping("/departments")
 public class DepartmentController {
 
+	// call the repo and service
 	private final DepartmentService departmentService;
+
+	// set the form to variable
+	private static String DISPLAY_DEPARTMENT_ENTIRY_FROM = "department/department-form";
+	private static String DISPLAY_DEPARTMENT_LISTS_FROM = "department/department-lst-form";
+
+	// show department form
+	@GetMapping("/department-form")
+	public String showDepartmentForm(Model model) {
+
+		log.info("Get the department form");
+
+		DepartmentDTO department = new DepartmentDTO();
+		model.addAttribute("department", department);
+
+		return DISPLAY_DEPARTMENT_ENTIRY_FROM;
+	}
 
 	// =====================================================
 	// CREATE DEPARTMENT
 	// =====================================================
 
-	@PostMapping
-	public ResponseEntity<DepartmentDTO> createDepartment(@RequestBody DepartmentDTO dto) {
+	@PostMapping("/save")
+	public String saveDepartment(@Valid @ModelAttribute("department") DepartmentDTO departmentDTO, BindingResult result,
+			RedirectAttributes redirectAttributes) {
 
-		log.info("Request to create department: {}", dto.getDepartmentCode());
+		if (result.hasErrors()) {
 
-		DepartmentDTO saved = departmentService.createDepartment(dto);
+			log.info("error happened");
+			redirectAttributes.addFlashAttribute("error", "There was some errot encountered, try again!.");
+			return DISPLAY_DEPARTMENT_ENTIRY_FROM;
+		}
 
-		return ResponseEntity.status(HttpStatus.CREATED).body(saved);
+		if (departmentDTO.getId() == null) {
+
+			departmentService.createDepartment(departmentDTO);
+
+			redirectAttributes.addFlashAttribute("successMessage", "Department created successfully.");
+
+		} else {
+
+			departmentService.updateDepartment(departmentDTO.getId(), departmentDTO);
+
+			redirectAttributes.addFlashAttribute("successMessage", "Department updated successfully.");
+		}
+
+		return "redirect:/departments/department-form";
 	}
 
 	// =====================================================
 	// GET ALL DEPARTMENTS
 	// =====================================================
 
-	@GetMapping
-	public ResponseEntity<List<DepartmentDTO>> getAllDepartments() {
+	@GetMapping("/all")
+	public String showAllDepartments(Model model) {
 
-		return ResponseEntity.ok(departmentService.getAllDepartments());
+		log.info("Show all the department");
+
+		// list all the department
+		List<DepartmentDTO> departments = departmentService.getAllDepartments();
+		model.addAttribute("departments", departments);
+
+		return DISPLAY_DEPARTMENT_LISTS_FROM;
 	}
 
 	// =====================================================
@@ -64,11 +110,14 @@ public class DepartmentController {
 	// =====================================================
 	// GET DEPARTMENT BY ID
 	// =====================================================
+	@GetMapping("/edit/{id}")
+	public String editDepartment(@PathVariable Long id, Model model) {
 
-	@GetMapping("/{id}")
-	public ResponseEntity<DepartmentDTO> getDepartmentById(@PathVariable Long id) {
+		DepartmentDTO department = departmentService.getDepartmentById(id);
 
-		return ResponseEntity.ok(departmentService.getDepartmentById(id));
+		model.addAttribute("department", department);
+
+		return DISPLAY_DEPARTMENT_ENTIRY_FROM;
 	}
 
 	// =====================================================

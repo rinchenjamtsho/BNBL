@@ -15,7 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.session.SessionInformationExpiredStrategy;
 
 import com.pms.system.component.CustomAuthenticationFailureHandler;
-import com.pms.system.user.service.UserLoginService;
+import com.pms.system.user.service.UserService;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -24,6 +24,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityConfig {
 
 	// constructor to init
+
 	@Bean
 	public PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
@@ -48,14 +49,16 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/", "/user/login", "/validateUser", "/css/**", "/images/**", "/js/**",
 								"/webfonts/**", "/user/openregistrationfrm", "/user/saveuser", "/api/activate",
-								"/request-password-reset", "/reset-password", "/forgot-password", "/error-page",
-								"/employees/employee-form","/employees/save","/employees/**")
+								"/request-password-reset", "/reset-password", "/forgot-password", "/error-page")
+								
 						.permitAll().anyRequest().authenticated())
 
 				.formLogin(form -> form.loginPage("/user/login").loginProcessingUrl("/validateUser")
-						.failureHandler(failureHandler).defaultSuccessUrl("/dashboard", true).permitAll())
+						// VERY IMPORTANT
+						.usernameParameter("username").passwordParameter("password").failureHandler(failureHandler)
+						.defaultSuccessUrl("/user/dashboard", true).permitAll())
 
-				.logout(logout -> logout.logoutUrl("/user/logout").logoutSuccessUrl("/user/login?logout")
+				.logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/user/login?logout")
 						.invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID"))
 
 				.sessionManagement(session -> session.invalidSessionUrl("/user/login?expired=true").maximumSessions(1)
@@ -67,8 +70,7 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public DaoAuthenticationProvider authenticationProvider(UserLoginService userService,
-			PasswordEncoder passwordEncoder) {
+	public DaoAuthenticationProvider authenticationProvider(UserService userService, PasswordEncoder passwordEncoder) {
 
 		DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userService); // ✅ constructor injection
 

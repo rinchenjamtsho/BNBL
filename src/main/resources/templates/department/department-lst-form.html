@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Departments</title>
+
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+
+</head>
+<body>
+
+
+	<div
+		class="container-fluid p-2 rounded
+            bg-primary text-white shadow-sm">
+
+		<h5 class="mb-0">
+			<i class="bi bi-file-earmark-text"></i> Department Lists
+		</h5>
+
+	</div>
+
+	<div class="container-fluid mt-3">
+
+		<!-- this is for the message purpose -->
+		<div th:if="${successMessage}" class="alert alert-success">
+			<span th:text="${successMessage}"></span>
+		</div>
+
+		<div th:if="${error}" class="alert alert-danger">
+			<span th:text="${error}"></span>
+		</div>
+		<!-- html content here  -->
+		<div class="card shadow-sm">
+
+			<!-- Header -->
+			<div
+				class="card-header d-flex justify-content-between align-items-center bg-success text-white">
+
+				<h5 class="mb-0">Department List</h5>
+
+				<a th:href="@{/departments/department-form}"
+					class="btn btn-primary btn-sm"> <i class="bi bi-plus-circle"></i>
+					Add Department
+
+				</a>
+
+			</div>
+
+
+			<div class="card-body">
+
+				<!-- Success Message -->
+				<div th:if="${successMessage}"
+					class="alert alert-success alert-dismissible fade show">
+
+					<span th:text="${successMessage}"></span>
+
+					<button type="button" class="btn-close" data-bs-dismiss="alert">
+					</button>
+
+				</div>
+
+
+				<!-- Department Table -->
+				<div class="table-responsive">
+
+					<table id="departmentTable"
+						class="table table-bordered table-hover align-middle">
+
+						<thead class="table-light">
+
+							<tr>
+
+								<th style="width: 60px;">#</th>
+
+								<th style="width: 160px;">Department Code</th>
+
+								<th>Department Name</th>
+
+								<th>Description</th>
+
+								<th style="width: 100px;">Status</th>
+
+								<th style="width: 100px;" class="text-center">Action</th>
+
+							</tr>
+
+						</thead>
+
+
+						<tbody>
+
+							<tr th:each="department, stat : ${departments}">
+
+								<!-- Serial Number -->
+								<td th:text="${stat.count}"></td>
+
+
+								<!-- Department Code -->
+								<td th:text="${department.departmentCode}"></td>
+
+
+								<!-- Department Name -->
+								<td th:text="${department.departmentName}"></td>
+
+
+								<!-- Description -->
+								<td
+									th:text="${department.description != null
+                                      ? department.description
+                                      : '-'}">
+								</td>
+
+
+								<!-- Status -->
+								<td><span th:if="${department.active}"
+									class="badge bg-success"> Active </span> <span
+									th:unless="${department.active}" class="badge bg-secondary">
+										Inactive </span></td>
+
+
+								<!-- Action -->
+								<td class="text-center"><a
+									th:href="@{/departments/edit/{id}(id=${department.id})}"
+									class="btn btn-primary btn-sm" title="Edit Department"> <i
+										class="bi bi-pencil-square"></i>
+
+								</a></td>
+
+							</tr>
+
+						</tbody>
+
+					</table>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+	<!-- JS Fragment -->
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+
+	<!-- DataTable -->
+	<script>
+		$(document).ready(function() {
+
+			$('#departmentTable').DataTable({
+
+				searching : true,
+				paging : true,
+				ordering : true,
+				info : true,
+
+				pageLength : 10,
+
+				lengthMenu : [ 5, 10, 25, 50, 100 ],
+
+				columnDefs : [ {
+					targets : [ 0, 5 ],
+					orderable : false
+				} ]
+
+			});
+
+		});
+	</script>
+</body>
+</html>

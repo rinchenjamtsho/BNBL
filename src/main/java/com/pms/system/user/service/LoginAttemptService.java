@@ -3,27 +3,30 @@ package com.pms.system.user.service;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Transactional
-@RequiredArgsConstructor
-@Slf4j
 public class LoginAttemptService {
+
+	// this is used for the logging the error
+	private static final Logger logger = LoggerFactory.getLogger(LoginAttemptService.class);
 
 	private static final int MAX_FAILED_ATTEMPTS = 5;
 	private static final long LOCK_MINUTES = 15;
 
-	//call the repo and services
 	private final UserRepository userRepository;
 
+	public LoginAttemptService(UserRepository userRepository) {
+		this.userRepository = userRepository;
+	}
 
 	@Transactional
 	public boolean loginFailed(String username) {
@@ -51,7 +54,7 @@ public class LoginAttemptService {
 
 			locked = true;
 
-			log.warn("User {} temporarily blocked after {} failed attempts", username, attempts);
+			logger.warn("User {} temporarily blocked after {} failed attempts", username, attempts);
 		}
 
 		userRepository.save(user);

@@ -12,7 +12,7 @@
 
 
 	<div
-		class="container p-2 rounded
+		class="container-fluid p-2 rounded
             bg-primary text-white shadow-sm">
 
 		<h5 class="mb-0">
@@ -21,7 +21,7 @@
 
 	</div>
 
-	<div class="container mt-3">
+	<div class="container-fluid mt-3">
 
 		<!-- html content here  -->
 
@@ -63,7 +63,15 @@
                     : '-'}">
 					</td>
 
-					<td th:text="${emp.employmentStatus}"></td>
+					<td><span th:if="${emp.employmentStatus.name() == 'ACTIVE'}"
+						class="badge bg-success"> Active </span> <span
+						th:if="${emp.employmentStatus.name() == 'INACTIVE'}"
+						class="badge bg-secondary"> Inactive </span> <span
+						th:if="${emp.employmentStatus.name() == 'RESIGNED'}"
+						class="badge bg-warning text-dark"> Resigned </span> <span
+						th:if="${emp.employmentStatus.name() == 'TERMINATED'}"
+						class="badge bg-danger"> Terminated </span></td>
+
 					<td class="text-center"><a
 						th:href="@{/employees/edit/{id}(id=${emp.id})}"
 						class="btn btn-sm btn-primary"> <i class="bi bi-pencil-square"></i>

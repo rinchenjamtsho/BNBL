@@ -2,52 +2,69 @@ package com.pms.system.user.service;
 
 import java.util.Collection;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import lombok.Data;
-
-@Data
 public class CustomUserDetails implements UserDetails {
 
-	/**
-	 * 
-	 */
 	private static final long serialVersionUID = 1L;
-	
-	private Long userId;
-	private String username;
-	private String password;
-	private Collection<? extends GrantedAuthority> authorities;
+
+	private final Long userId;
+
+	private final String username;
+
+	/*
+	 * This must contain the BCrypt hash from tbl_user.password
+	 */
+	private final String password;
+
+	private final Collection<? extends GrantedAuthority> authorities;
 
 	public CustomUserDetails(Long userId, String username, String password,
 			Collection<? extends GrantedAuthority> authorities) {
+
 		this.userId = userId;
 		this.username = username;
 		this.password = password;
 		this.authorities = authorities;
 	}
-	
 
-	@Override
-	public Collection<? extends GrantedAuthority> getAuthorities() {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public @Nullable String getPassword() {
-		// TODO Auto-generated method stub
-		return null;
+	public Long getUserId() {
+		return userId;
 	}
 
 	@Override
 	public String getUsername() {
-		// TODO Auto-generated method stub
-		return null;
+		return username;
 	}
 
-	
-	
+	@Override
+	public String getPassword() {
+		return password;
+	}
+
+	@Override
+	public Collection<? extends GrantedAuthority> getAuthorities() {
+		return authorities;
+	}
+
+	@Override
+	public boolean isAccountNonExpired() {
+		return true;
+	}
+
+	@Override
+	public boolean isAccountNonLocked() {
+		return true;
+	}
+
+	@Override
+	public boolean isCredentialsNonExpired() {
+		return true;
+	}
+
+	@Override
+	public boolean isEnabled() {
+		return true;
+	}
 }

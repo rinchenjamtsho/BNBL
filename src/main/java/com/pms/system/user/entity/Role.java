@@ -5,7 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.pms.system.menu.Menu;
+import com.pms.system.menu.entity.Menu;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -18,10 +18,13 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import jakarta.persistence.JoinColumn;
 
 
-@Data
+@Getter
+@Setter
 @Entity
 @Table(name = "tbl_role")
 public class Role implements Serializable {

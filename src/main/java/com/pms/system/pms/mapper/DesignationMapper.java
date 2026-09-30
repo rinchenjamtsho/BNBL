@@ -1,6 +1,7 @@
 package com.pms.system.pms.mapper;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
 import com.pms.system.pms.dto.DesignationDTO;
@@ -9,12 +10,17 @@ import com.pms.system.pms.entity.Designation;
 @Mapper(componentModel = "spring")
 public interface DesignationMapper {
 
-	// Entity -> DTO
 	DesignationDTO toDto(Designation designation);
 
-	// DTO -> Entity
-	Designation toEntity(DesignationDTO designationDTO);
+	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "createdAt", ignore = true)
+	@Mapping(target = "updatedAt", ignore = true)
+	Designation toEntity(DesignationDTO dto);
 
-	// Update existing Entity from DTO
-	void updateEntityFromDto(DesignationDTO designationDTO, @MappingTarget Designation designation);
+	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "createdAt", ignore = true)
+	@Mapping(target = "createdBy", ignore = true)
+	@Mapping(target = "updatedAt", ignore = true)
+	@Mapping(target = "updatedBy", ignore = true)
+	void updateEntityFromDto(DesignationDTO dto, @MappingTarget Designation designation);
 }

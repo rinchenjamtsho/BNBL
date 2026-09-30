@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Department</title>
+
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}">
+</th:block>
+</head>
+
+<body>
+
+	<div class="container-fluid mt-3">
+
+		<div th:if="${successMessage}" class="alert alert-success">
+			<span th:text="${successMessage}"></span>
+		</div>
+
+		<div th:if="${error}" class="alert alert-danger">
+			<span th:text="${error}"></span>
+		</div>
+
+		<div class="card shadow-sm">
+
+			<!-- Header -->
+			<div class="card-header bg-success text-white">
+				<h5 class="mb-0"
+					th:text="${department.id == null ? 'Add Department' : 'Edit Department'}">
+					Add Department</h5>
+			</div>
+
+			<div class="card-body">
+
+				<form th:action="@{/departments/save}" th:object="${department}"
+					method="post">
+
+					<!-- Required for Update -->
+					<input type="hidden" th:field="*{id}">
+
+					<div class="row">
+
+						<!-- Department Code -->
+						<div class="col-md-4 mb-3">
+
+							<label class="form-label"> Department Code <span
+								class="text-danger">*</span>
+							</label> <input type="text" class="form-control"
+								th:field="*{departmentCode}" maxlength="20"
+								placeholder="e.g. HR" required>
+
+							<div class="text-danger"
+								th:if="${#fields.hasErrors('departmentCode')}"
+								th:errors="*{departmentCode}"></div>
+
+						</div>
+
+
+						<!-- Department Name -->
+						<div class="col-md-8 mb-3">
+
+							<label class="form-label"> Department Name <span
+								class="text-danger">*</span>
+							</label> <input type="text" class="form-control"
+								th:field="*{departmentName}" maxlength="100"
+								placeholder="Enter department name" required>
+
+							<div class="text-danger"
+								th:if="${#fields.hasErrors('departmentName')}"
+								th:errors="*{departmentName}"></div>
+
+						</div>
+
+					</div>
+
+
+					<!-- Description -->
+					<div class="row">
+
+						<div class="col-md-12 mb-3">
+
+							<label class="form-label"> Description </label>
+
+							<textarea class="form-control" th:field="*{description}" rows="3"
+								maxlength="255" placeholder="Enter department description">
+                            </textarea>
+
+							<div class="text-danger"
+								th:if="${#fields.hasErrors('description')}"
+								th:errors="*{description}"></div>
+
+						</div>
+
+					</div>
+
+
+					<!-- Active -->
+					<div class="row">
+
+						<div class="col-md-4 mb-3">
+
+							<div class="form-check form-switch">
+
+								<input class="form-check-input" type="checkbox" role="switch"
+									th:field="*{active}"> <label class="form-check-label">
+									Active </label>
+
+							</div>
+
+						</div>
+
+					</div>
+
+
+					<hr>
+
+					<!-- Buttons -->
+					<div class="mt-4 text-end">
+
+						<a th:href="@{/department}" class="btn btn-secondary"> <i
+							class="bi bi-arrow-left"></i> Cancel
+						</a>
+
+						<button type="reset" class="btn btn-outline-secondary">
+							Reset</button>
+
+						<button type="submit" class="btn btn-success">Save
+							Department</button>
+
+					</div>
+
+				</form>
+
+			</div>
+
+		</div>
+
+	</div>
+
+
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}">
+	</th:block>
+
+</body>
+</html>

@@ -3,7 +3,7 @@
 	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
 <meta charset="UTF-8">
-<title>|| SPRMS ||</title>
+<title>|| PMS ||</title>
 <link rel="icon" type="image/png" sizes="32x32"
 	th:href="@{/images/RCSC-logo.png}" />
 
@@ -24,9 +24,6 @@
 </style>
 
 </head>
-
-<!-- Set currentPath globally for all fragments -->
-<!-- <body th:with="currentPath=${#httpServletRequest.requestURI}"> -->
 <body>
 
 	<!-- Header -->
@@ -41,33 +38,9 @@
 			<main id="section"
 			style="flex: 1; padding: 0; border-left: 1px solid #ccc; display: flex;">
 
-<!-- 						<iframe id="contentFrame" name="contentFrame"
-				style="flex: 1; border: none; width: 100%; height: 100%; margin: 0;">
-			</iframe> -->
-
 			<iframe id="contentFrame" name="contentFrame" class="content-frame">
 			</iframe>
 
-<!-- 
-			<div class="bg-light border rounded p-4 mb-3">
-
-				<h3 class="fw-bold text-success mb-3">Scholarship Profile and
-					Resource Management System (SPRMS)</h3>
-
-				<div class="row">
-					<div class="col-md-3 fw-semibold">System Name</div>
-					<div class="col-md-9">: Scholarship Profile and Resource
-						Management System (SPRMS)</div>
-
-					<div class="col-md-3 fw-semibold mt-2">Ministry/Agency</div>
-					<div class="col-md-9 mt-2">: Royal Civil Service Commission
-						(RCSC)</div>
-
-					<div class="col-md-3 fw-semibold mt-2">Department</div>
-					<div class="col-md-9 mt-2">: Human Resource Division</div>
-				</div>
-
-			</div> -->
 		</main>
 
 	</div>
@@ -75,61 +48,6 @@
 	<!-- JS Fragment -->
 	<th:block
 		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
-	<script th:inline="javascript">
-/*<![CDATA[*/
-
-	const username = /*[[${#authentication.name}]]*/'';
-	
-	const eventSource = new EventSource('/sse/connect/' + username);
-	
-	eventSource.onopen = () => {
-	    console.log('@@@SSE Connected');
-	};
-	
-	eventSource.onerror = (err) => {
-	    console.error('@@@SSE Error', err);
-	};
-	
-	// ✅ SINGLE EVENT HANDLER
-	
-	eventSource.addEventListener('DASHBOARD_COUNT_UPDATE', function(event) {
-	
-		console.log("@@@EVENT RECEIVED");
-		
-	    const counts = JSON.parse(event.data);
-	
-	
-	    console.log("@@@COUNTS =", counts);
-	    
-	    document.querySelectorAll('.submenu-link').forEach(link => {
-	
-	        const spans = link.querySelectorAll('span');
-	
-	        if (spans.length < 2) return;
-	
-	        const menuName = spans[1].textContent.trim();
-	        const badge = link.querySelector('.badge-count');
-	
-	        if (!badge) return;
-	
-	        console.log("Menu =", menuName);
-	
-	        if (menuName === "SRA-Verification-Pending") {
-	            badge.textContent = counts.verificationPending;
-	        }
-	
-	        if (menuName === "SRA-Approval-Pending") {
-	            badge.textContent = counts.approvalPending;
-	        }
-	
-	        if (menuName === "SRA-Approval-Completed") {
-	            badge.textContent = counts.approvalCompleted;
-	        }
-	    });
-	});
-
-	/*]]>*/
-	</script>
 
 </body>
 </html>
