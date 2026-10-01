@@ -42,7 +42,7 @@ public class MenuController {
 	// this is used for the logging the error
 	private static final Logger logger = LoggerFactory.getLogger(MenuController.class);
 
-// setting the static variable for the form call
+	// setting the static variable for the form call
 	private static String DISPLAY_MENU_ENRTY_FRM = "menu/MenuFrm";
 	private static String DISPLAY_ROLE_MENU_MAPPING_FRM = "menu/RoleMenuMappFrm";
 

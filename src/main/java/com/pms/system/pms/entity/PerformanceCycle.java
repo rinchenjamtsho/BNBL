@@ -3,7 +3,6 @@ package com.pms.system.pms.entity;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-import com.pms.system.enums.CycleStatus;
 import com.pms.system.enums.PerformanceCycleStatus;
 
 import jakarta.persistence.Column;
