@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Performance Review Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.0/font/bootstrap-icons.css">
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="bi bi-clipboard-check"></i> Performance Review</h2>
+            <a href="/performance-reviews/all" class="btn btn-secondary">Back to List</a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0" th:text="${review.id != null ? 'Edit Performance Review' : 'Create Performance Review'}">Create Performance Review</h5>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/performance-reviews/save}" method="post" th:object="${review}">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Performance Plan</label>
+                            <select class="form-select" th:field="*{performancePlanId}" required>
+                                <option value="">Select Plan</option>
+                                <option th:each="plan : ${plans}" 
+                                        th:value="${plan.id}" 
+                                        th:text="${plan.planTitle}">
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Review Type</label>
+                            <select class="form-select" th:field="*{reviewType}">
+                                <option value="">Select Type</option>
+                                <option value="SELF_ASSESSMENT">Self Assessment</option>
+                                <option value="MANAGER_REVIEW">Manager Review</option>
+                                <option value="PEER_REVIEW">Peer Review</option>
+                                <option value="CALIBRATION">Calibration</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Review Date</label>
+                            <input type="date" class="form-control" th:field="*{reviewDate}">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Self Rating (1-5)</label>
+                            <input type="number" step="0.1" min="1" max="5" class="form-control" th:field="*{selfRating}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Manager Rating (1-5)</label>
+                            <input type="number" step="0.1" min="1" max="5" class="form-control" th:field="*{managerRating}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Final Score (1-5)</label>
+                            <input type="number" step="0.1" min="1" max="5" class="form-control" th:field="*{finalScore}">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Employee Comments</label>
+                            <textarea class="form-control" th:field="*{employeeComments}" rows="3"></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Manager Comments</label>
+                            <textarea class="form-control" th:field="*{managerComments}" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="/performance-reviews/all" class="btn btn-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

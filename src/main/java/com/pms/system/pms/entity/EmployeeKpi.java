@@ -49,19 +49,19 @@ public class EmployeeKpi {
     private KpiMaster kpi;
 
     // Target agreed during performance planning
-    @Column(name = "target_value", precision = 15, scale = 2)
+    @Column(name = "target_value")
     private BigDecimal targetValue;
 
     // KPI weight, e.g. 30%
-    @Column(name = "weightage", nullable = false, precision = 5, scale = 2)
+    @Column(name = "weightage", nullable = false)
     private BigDecimal weightage;
 
     // Current employee achievement
-    @Column(name = "actual_value", precision = 15, scale = 2)
+    @Column(name = "actual_value")
     private BigDecimal actualValue;
 
     // Progress percentage
-    @Column(name = "progress_percentage", precision = 5, scale = 2)
+    @Column(name = "progress_percentage")
     private BigDecimal progressPercentage;
 
     @Column(name = "start_date")
@@ -71,15 +71,15 @@ public class EmployeeKpi {
     private LocalDate dueDate;
 
     // Employee rating during self-assessment
-    @Column(name = "self_rating", precision = 5, scale = 2)
+    @Column(name = "self_rating")
     private BigDecimal selfRating;
 
     // Manager's rating
-    @Column(name = "manager_rating", precision = 5, scale = 2)
+    @Column(name = "manager_rating")
     private BigDecimal managerRating;
 
     // Calculated weighted score
-    @Column(name = "final_score", precision = 5, scale = 2)
+    @Column(name = "final_score")
     private BigDecimal finalScore;
 
     @Enumerated(EnumType.STRING)

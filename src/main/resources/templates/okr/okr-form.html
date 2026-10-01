@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKR Form</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #e0e0e0;
+            --primary-btn: #4a5568; /* Slate Gray - Professional & Neutral */
+            --primary-btn-hover: #2d3748;
+            --secondary-btn: #ffffff;
+            --secondary-text: #4a5568;
+            --focus-ring: #cbd5e0;
+            --success-bg: #f0fff4;
+            --success-text: #2f855a;
+            --error-bg: #fff5f5;
+            --error-text: #c53030;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 600px;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+
+        h2 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 16px;
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border-color: #c6f6d5;
+        }
+
+        .alert-danger {
+            background-color: var(--error-bg);
+            color: var(--error-text);
+            border-color: #fed7d7;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="datetime-local"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+            box-sizing: border-box; /* Ensures padding doesn't affect width */
+            transition: border-color 0.2s ease;
+            background-color: #fff;
+            color: var(--text-primary);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-btn);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+        }
+
+        /* Checkbox specific styling */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+        }
+        
+        .checkbox-group label {
+            margin-bottom: 0;
+            margin-left: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Buttons */
+        .button-group {
+            margin-top: 30px;
+            display: flex;
+            gap: 12px;
+        }
+
+        button, .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-btn);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-btn-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-btn);
+            color: var(--secondary-text);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #f7fafc;
+            border-color: #cbd5e0;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2 th:text="${okr.id} ? 'Edit Objectives and Key Results' : 'Add Objectives and Key Results'">Objectives and Key Results Form</h2>
+
+        <div th:if="${successMessage}" class="alert alert-success">
+            <span th:text="${successMessage}"></span>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger">
+            <span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/okrs/save}" th:object="${okr}" method="post">
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="form-group">
+                <label for="okrCode">OKR Code</label>
+                <input type="text" id="okrCode" th:field="*{okrCode}" required placeholder="e.g., OBJ-2026-Q3" />
+            </div>
+
+            <div class="form-group">
+                <label for="objective">Objective</label>
+                <textarea id="objective" th:field="*{objective}" rows="3" required placeholder="Define the main objective..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="keyResult">Key Result</label>
+                <textarea id="keyResult" th:field="*{keyResult}" rows="3" required placeholder="Define measurable results..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="strategicObjectiveId">Strategic Objective</label>
+                <select id="strategicObjectiveId" th:field="*{strategicObjectiveId}">
+                    <option value="" disabled selected>Select a strategic objective</option>
+                    <option th:each="objective : ${strategicObjectives}"
+                            th:value="${objective.id}"
+                            th:text="${objective.objectiveName}"
+                            th:selected="${okr.strategicObjectiveId != null and okr.strategicObjectiveId == objective.id}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="departmentId">Department</label>
+                <select id="departmentId" th:field="*{departmentId}">
+                    <option value="" disabled selected>Select a department</option>
+                    <option th:each="department : ${departments}"
+                            th:value="${department.id}"
+                            th:text="${department.departmentCode + ' - ' + department.departmentName}"
+                            th:selected="${okr.departmentId != null and okr.departmentId == department.id}"></option>
+                </select>
+            </div>
+
+            <!-- Grid layout for dates -->
+            <div style="display: flex; gap: 20px;">
+                <div class="form-group" style="flex: 1;">
+                    <label for="startDate">Start Date</label>
+                    <input type="datetime-local" id="startDate" th:field="*{startDate}" />
+                </div>
+
+                <div class="form-group" style="flex: 1;">
+                    <label for="endDate">End Date</label>
+                    <input type="datetime-local" id="endDate" th:field="*{endDate}" />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="progressPercentage">Progress Percentage (%)</label>
+                <input type="number" step="0.01" id="progressPercentage" th:field="*{progressPercentage}" placeholder="0.00" />
+            </div>
+
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="active" th:field="*{active}" />
+                <label for="active">Active</label>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a th:href="@{/okrs/all}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>

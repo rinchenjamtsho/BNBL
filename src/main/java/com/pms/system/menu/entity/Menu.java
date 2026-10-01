@@ -18,17 +18,23 @@ public class Menu {
 	@Id
 	private Long id;
 
-	@Column(name = "menu_name", nullable = false)
+	@Column(name = "menu_name", nullable = false, unique = true, length = 100)
 	private String menuName;
 
-	@Column(name = "menu_url", nullable = false)
+	@Column(name = "display_name", nullable = false, length = 200)
+	private String displayName;
+
+	@Column(name = "menu_url", length = 500)
 	private String menuUrl;
 
-	@Column(name = "ICON")
+	@Column(name = "ICON", length = 50)
 	private String icon;
 
 	@Column(name = "display_order")
 	private Integer displayOrder;
+
+	@Column(name = "active", nullable = false)
+	private Boolean active = true;
 
 	// Parent Menu
     // Parent
@@ -56,6 +62,14 @@ public class Menu {
 		this.menuName = menuName;
 	}
 
+	public String getDisplayName() {
+		return displayName;
+	}
+
+	public void setDisplayName(String displayName) {
+		this.displayName = displayName;
+	}
+
 	public String getMenuUrl() {
 		return menuUrl;
 	}
@@ -78,6 +92,14 @@ public class Menu {
 
 	public void setDisplayOrder(Integer displayOrder) {
 		this.displayOrder = displayOrder;
+	}
+
+	public Boolean getActive() {
+		return active;
+	}
+
+	public void setActive(Boolean active) {
+		this.active = active;
 	}
 
 	public Menu getParent() {

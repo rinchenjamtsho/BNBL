@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Form</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa; /* Light gray background */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .form-container {
+            max-width: 800px;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+        }
+        .card-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #eee;
+            padding: 20px 25px;
+        }
+        .card-body {
+            padding: 30px;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+        .btn-action {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #adb5bd;
+            margin-bottom: 15px;
+            margin-top: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        /* Custom Checkbox/Switch Style */
+        .form-check-input:checked {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container form-container">
+        <div class="card">
+            <!-- Header -->
+            <div class="card-header">
+                <h4 class="mb-0" th:text="${feedback.id} ? 'Edit Feedback' : 'Add New Feedback'">Feedback Form</h4>
+            </div>
+
+            <div class="card-body">
+                <!-- Alerts -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <!-- Form -->
+                <form th:action="@{/feedback/save}" th:object="${feedback}" method="post">
+                    <input type="hidden" th:field="*{id}" />
+
+                    <!-- Section: Identification -->
+                    <div class="section-title">Identification</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="feedbackCode" class="form-label">Feedback Code</label>
+                            <input type="text" id="feedbackCode" th:field="*{feedbackCode}" class="form-control" placeholder="e.g., FB-2026-001" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="employeeId" class="form-label">Employee ID (Recipient)</label>
+                            <input type="number" id="employeeId" th:field="*{employeeId}" class="form-control" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="reviewerId" class="form-label">Reviewer ID</label>
+                            <input type="number" id="reviewerId" th:field="*{reviewerId}" class="form-control" required />
+                        </div>
+                    </div>
+
+                    <!-- Section: Classification -->
+                    <div class="section-title">Classification</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="feedbackType" class="form-label">Feedback Type</label>
+                            <select id="feedbackType" th:field="*{feedbackType}" class="form-select">
+                                <option value="POSITIVE">Positive</option>
+                                <option value="CONSTRUCTIVE">Constructive</option>
+                                <option value="DEVELOPMENTAL">Developmental</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="feedbackSource" class="form-label">Feedback Source</label>
+                            <select id="feedbackSource" th:field="*{feedbackSource}" class="form-select">
+                                <option value="SUPERVISOR">Supervisor</option>
+                                <option value="PEER">Peer</option>
+                                <option value="SELF">Self</option>
+                                <option value="360">360</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section: Content -->
+                    <div class="section-title">Feedback Content</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label for="feedbackContent" class="form-label">Feedback Content</label>
+                            <textarea id="feedbackContent" th:field="*{feedbackContent}" class="form-control" rows="4" placeholder="Detailed feedback..." required></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="strengths" class="form-label">Strengths</label>
+                            <textarea id="strengths" th:field="*{strengths}" class="form-control" rows="2" placeholder="Key strengths observed..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="areasForImprovement" class="form-label">Areas for Improvement</label>
+                            <textarea id="areasForImprovement" th:field="*{areasForImprovement}" class="form-control" rows="2" placeholder="Areas to focus on..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Section: Metrics & Settings -->
+                    <div class="section-title">Metrics & Settings</div>
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-4">
+                            <label for="rating" class="form-label">Rating</label>
+                            <input type="number" step="0.01" id="rating" th:field="*{rating}" class="form-control" placeholder="0.00" />
+                        </div>
+                        <div class="col-md-8">
+                            <div class="form-check form-switch mt-4">
+                                <input class="form-check-input" type="checkbox" id="isAnonymous" th:field="*{isAnonymous}">
+                                <label class="form-check-label" for="isAnonymous">Submit as Anonymous</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a th:href="@{/feedback/all}" class="btn btn-light border btn-action">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-action">Save Feedback</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS (Optional, used for alert close buttons) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

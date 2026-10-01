@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Competency Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+    <main class="container py-4" style="max-width: 900px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0" th:text="${competency.id != null ? 'Edit Competency' : 'Add Competency'}">Add Competency</h1>
+            <a th:href="@{/competencies/all}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Competencies
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+        <section class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form th:action="@{/competencies/save}" th:object="${competency}" method="post">
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="competencyCode" class="form-label">Competency Code</label>
+                            <input id="competencyCode" type="text" class="form-control" th:field="*{competencyCode}"
+                                   maxlength="30" placeholder="e.g., COMP-01" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="competencyName" class="form-label">Competency Name</label>
+                            <input id="competencyName" type="text" class="form-control" th:field="*{competencyName}"
+                                   maxlength="150" placeholder="e.g., Leadership" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="competencyType" class="form-label">Competency Type</label>
+                            <select id="competencyType" class="form-select" th:field="*{competencyType}">
+                                <option value="">Select Type</option>
+                                <option th:each="type : ${competencyTypes}" th:value="${type}" th:text="${type}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="defaultWeightage" class="form-label">Default Weightage</label>
+                            <input id="defaultWeightage" type="number" class="form-control" th:field="*{defaultWeightage}"
+                                   min="0" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="col-12">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" class="form-control" th:field="*{description}" rows="4"
+                                      maxlength="500" placeholder="Describe this competency"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input id="active" type="checkbox" class="form-check-input" th:field="*{active}">
+                                <label for="active" class="form-check-label">Active</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a th:href="@{/competencies/all}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> Save Competency
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+package com.pms.system.pms.mapper;
+
+import org.mapstruct.BeanMapping;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
+
+import com.pms.system.pms.dto.FeedbackRequestDTO;
+import com.pms.system.pms.entity.FeedbackRequest;
+
+@Mapper(componentModel = "spring")
+public interface FeedbackRequestMapper {
+
+	FeedbackRequestDTO toDTO(FeedbackRequest entity);
+
+	@Mapping(target = "id", ignore = true)
+	FeedbackRequest toEntity(FeedbackRequestDTO dto);
+
+	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+	@Mapping(target = "id", ignore = true)
+	void updateEntity(FeedbackRequestDTO dto, @MappingTarget FeedbackRequest entity);
+}

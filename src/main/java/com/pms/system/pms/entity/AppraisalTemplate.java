@@ -38,9 +38,8 @@ public class AppraisalTemplate {
     @Column(name = "description", length = 500)
     private String description;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "employee_group_id")
-    private EmployeeGroup employeeGroup;
+    @Column(name = "employee_group_id")
+    private Long employeeGroupId;
 
     @Column(name = "self_assessment_required")
     private Boolean selfAssessmentRequired = true;

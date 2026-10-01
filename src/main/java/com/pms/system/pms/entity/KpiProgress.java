@@ -41,11 +41,11 @@ public class KpiProgress {
     private LocalDate progressDate;
 
     // Achievement at this point
-    @Column(name = "actual_value", precision = 15, scale = 2)
+    @Column(name = "actual_value")
     private BigDecimal actualValue;
 
     // Progress percentage: 0 - 100
-    @Column(name = "progress_percentage", precision = 5, scale = 2)
+    @Column(name = "progress_percentage")
     private BigDecimal progressPercentage;
 
     // Employee's progress comments

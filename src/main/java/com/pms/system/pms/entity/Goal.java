@@ -1,0 +1,108 @@
+package com.pms.system.pms.entity;
+
+import java.time.LocalDateTime;
+
+import com.pms.system.enums.KpiStatus;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@Entity
+@Table(name = "tbl_goal")
+public class Goal {
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@Column(name = "goal_code", nullable = false, unique = true, length = 30)
+	private String goalCode;
+
+	@Column(name = "goal_title", nullable = false, length = 200)
+	private String goalTitle;
+
+	@Column(name = "description", length = 1000)
+	private String description;
+
+	// Link to goal sheet
+	@Column(name = "goal_sheet_id", nullable = false)
+	private Long goalSheetId;
+
+	// Link to strategic objective/OKR for alignment
+	@Column(name = "strategic_objective_id")
+	private Long strategicObjectiveId;
+
+	@Column(name = "okr_id")
+	private Long okrId;
+
+	// BSC perspective for categorization
+	@Column(name = "bsc_perspective_id")
+	private Long bscPerspectiveId;
+
+	// Weightage of this goal in the overall goal sheet
+	@Column(name = "weightage")
+	private Double weightage;
+
+	// Target description
+	@Column(name = "target", length = 500)
+	private String target;
+
+	// Deadline for this goal
+	@Column(name = "deadline")
+	private LocalDateTime deadline;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "status", length = 30)
+	private KpiStatus status = KpiStatus.DRAFT;
+
+	@Column(name = "progress_percentage")
+	private Double progressPercentage;
+
+	@Column(name = "employee_comments", length = 500)
+	private String employeeComments;
+
+	@Column(name = "supervisor_comments", length = 500)
+	private String supervisorComments;
+
+	@Column(name = "created_at", updatable = false)
+	private LocalDateTime createdAt;
+
+	@Column(name = "created_by", updatable = false, length = 100)
+	private String createdBy;
+
+	@Column(name = "updated_at")
+	private LocalDateTime updatedAt;
+
+	@Column(name = "updated_by", length = 100)
+	private String updatedBy;
+
+	@Column(name = "active", nullable = false)
+	private Boolean active = true;
+
+	@PrePersist
+	protected void onCreate() {
+		createdAt = LocalDateTime.now();
+	}
+
+	@PreUpdate
+	protected void onUpdate() {
+		updatedAt = LocalDateTime.now();
+	}
+}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Strategic Objectives</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa; /* Light gray background */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .main-card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            margin-top: 2rem;
+        }
+        .table th {
+            background-color: #f8f9fa;
+            color: #495057;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            white-space: nowrap;
+        }
+        .table td {
+            vertical-align: middle;
+        }
+        /* Limit description width to keep table clean */
+        .desc-cell {
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .status-badge {
+            font-size: 0.85em;
+            padding: 0.35em 0.65em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container py-4">
+        
+        <!-- Header Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold text-dark">Strategic Objectives</h2>
+            <a th:href="@{/strategic-objectives/form}" class="btn btn-primary">
+                + Add New Objective
+            </a>
+        </div>
+
+        <!-- Success Message -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Main Content Card -->
+        <div class="card main-card bg-white rounded">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="ps-4">Code</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Description</th>
+                                <th scope="col" class="text-center">BSC Perspective</th>
+                                <th scope="col">Level</th>
+                                <th scope="col" class="text-end">Weightage</th>
+                                <th scope="col" class="text-center">Target Year</th>
+                                <th scope="col" class="text-center">Active</th>
+                                <th scope="col" class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="objective : ${objectives}">
+                                <td class="ps-4 fw-medium text-secondary" th:text="${objective.objectiveCode}"></td>
+                                <td class="fw-bold text-dark" th:text="${objective.objectiveName}"></td>
+                                <td class="text-muted small desc-cell" th:title="${objective.description}" th:text="${objective.description}"></td>
+                                <td class="text-center text-secondary" th:text="${objective.bscPerspectiveName}"></td>
+                                <td>
+                                    <span class="badge bg-light text-dark border" th:text="${objective.objectiveLevel}"></span>
+                                </td>
+                                <td class="text-end font-monospace" th:text="${objective.weightage}"></td>
+                                <td class="text-center" th:text="${objective.targetYear}"></td>
+                                <td class="text-center">
+                                    <span th:if="${objective.active}" class="badge bg-success bg-opacity-10 text-success status-badge">Yes</span>
+                                    <span th:unless="${objective.active}" class="badge bg-secondary bg-opacity-10 text-secondary status-badge">No</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a th:href="@{/strategic-objectives/edit/{id}(id=${objective.id})}" 
+                                       class="btn btn-sm btn-outline-info px-3">
+                                        Edit
+                                    </a>
+                                </td>
+                            </tr>
+                            <!-- Empty State if no objectives exist -->
+                            <tr th:if="${#lists.isEmpty(objectives)}">
+                                <td colspan="9" class="text-center py-5 text-muted">
+                                    No strategic objectives found.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

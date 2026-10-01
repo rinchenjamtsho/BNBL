@@ -34,14 +34,12 @@ public class PerformancePlan {
 	private Long id;
 
 	// Employee whose performance is being evaluated
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "employee_id", nullable = false)
-	private Employee employee;
+	@Column(name = "employee_id", nullable = false)
+	private Long employeeId;
 
 	// Performance cycle, e.g. Annual Performance 2026
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "performance_cycle_id", nullable = false)
-	private PerformanceCycle performanceCycle;
+	@Column(name = "performance_cycle_id", nullable = false)
+	private Long performanceCycleId;
 
 	@Column(name = "plan_title", length = 150)
 	private String planTitle;

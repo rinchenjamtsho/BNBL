@@ -38,9 +38,12 @@ public class PerformanceReview {
 	private Long id;
 
 	// Performance plan being reviewed
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "performance_plan_id", nullable = false)
-	private PerformancePlan performancePlan;
+	@Column(name = "performance_plan_id", nullable = false)
+	private Long performancePlanId;
+
+	// Appraisal template for this review
+	@Column(name = "appraisal_template_id")
+	private Long appraisalTemplateId;
 
 	// MID_YEAR or YEAR_END
 	@Enumerated(EnumType.STRING)
@@ -51,15 +54,15 @@ public class PerformanceReview {
 	private LocalDate reviewDate;
 
 	// Overall employee self rating
-	@Column(name = "self_rating", precision = 5, scale = 2)
+	@Column(name = "self_rating")
 	private BigDecimal selfRating;
 
 	// Overall manager rating
-	@Column(name = "manager_rating", precision = 5, scale = 2)
+	@Column(name = "manager_rating")
 	private BigDecimal managerRating;
 
 	// Calculated/final review score
-	@Column(name = "final_score", precision = 5, scale = 2)
+	@Column(name = "final_score")
 	private BigDecimal finalScore;
 
 	@Column(name = "employee_comments", length = 1000)

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Check-Ins List</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa; /* Light gray background */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #333;
+        }
+        .main-container {
+            max-width: 1200px;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            background-color: #fff;
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .table th {
+            font-weight: 600;
+            color: #555;
+            background-color: #fafafa;
+            border-bottom: 2px solid #eee;
+            white-space: nowrap;
+        }
+        .table td {
+            vertical-align: middle;
+            color: #444;
+            border-bottom: 1px solid #eee;
+        }
+        .table-hover tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        /* Truncate long text in table cells */
+        .text-truncate-custom {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: inline-block;
+        }
+        /* Minimal badges for Check-In Type */
+        .badge-minimal {
+            font-size: 0.85rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background-color: #e9ecef;
+            color: #495057;
+            font-weight: 500;
+        }
+        .btn-action {
+            padding: 4px 12px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container main-container">
+        <div class="card">
+            <!-- Header Section -->
+            <div class="card-header">
+                <h4 class="mb-0">Performance Check-Ins</h4>
+                <a th:href="@{/performance-check-ins/form}" class="btn btn-primary">Add Check-In</a>
+            </div>
+
+            <div class="card-body p-0">
+                <!-- Alerts -->
+                <div class="p-4 pb-0">
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Employee ID</th>
+                                <th>Supervisor ID</th>
+                                <th>Goal Sheet</th>
+                                <th>Type</th>
+                                <th>Overall Progress</th>
+                                <th>Next Check-In</th>
+                                <th>Created At</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="checkIn : ${checkIns}">
+                                <td class="fw-bold" th:text="${checkIn.checkInCode}">CI-001</td>
+                                <td th:text="${checkIn.employeeId}">123</td>
+                                <td th:text="${checkIn.supervisorId}">456</td>
+                                <td th:text="${checkIn.goalSheetTitle != null ? checkIn.goalSheetTitle : checkIn.goalSheetId}">Goal Sheet Title</td>
+                                <td>
+                                    <span class="badge-minimal" th:text="${checkIn.checkInType != null ? checkIn.checkInType.label : '—'}">Type</span>
+                                </td>
+                                <td>
+                                    <span class="text-truncate-custom" th:title="${checkIn.overallProgress}" th:text="${checkIn.overallProgress}">Progress summary...</span>
+                                </td>
+                                <td th:text="${checkIn.nextCheckInDate}">2026-10-15</td>
+                                <td th:text="${checkIn.createdAt}">2026-09-30</td>
+                                <td class="text-end">
+                                    <a th:href="@{/performance-check-ins/edit/{id}(id=${checkIn.id})}" class="btn btn-sm btn-outline-info btn-action">
+                                        Edit
+                                    </a>
+                                </td>
+                            </tr>
+                            <!-- Empty State if no check-ins -->
+                            <tr th:if="${#lists.isEmpty(checkIns)}">
+                                <td colspan="9" class="text-center py-4 text-muted">
+                                    No performance check-ins found. <a th:href="@{/performance-check-ins/form}">Create one?</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

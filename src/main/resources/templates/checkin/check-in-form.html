@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Check-In Form</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa; /* Light gray background */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .form-container {
+            max-width: 800px;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+        }
+        .card-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #eee;
+            padding: 20px 25px;
+        }
+        .card-body {
+            padding: 30px;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+        .btn-action {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #adb5bd;
+            margin-bottom: 15px;
+            margin-top: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container form-container">
+        <div class="card">
+            <!-- Header -->
+            <div class="card-header">
+                <h4 class="mb-0" th:text="${checkIn.id} ? 'Edit Performance Check-In' : 'New Performance Check-In'">Performance Check-In Form</h4>
+            </div>
+
+            <div class="card-body">
+                <!-- Alerts -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <!-- Form -->
+                <form th:action="@{/performance-check-ins/save}" th:object="${checkIn}" method="post">
+                    <input type="hidden" th:field="*{id}" />
+
+                    <!-- Section: Basic Info -->
+                    <div class="section-title">Check-In Details</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="checkInCode" class="form-label">Check-In Code</label>
+                            <input type="text" id="checkInCode" th:field="*{checkInCode}" class="form-control" placeholder="e.g., CI-2026-01" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="checkInType" class="form-label">Check-In Type</label>
+                            <select id="checkInType" th:field="*{checkInType}" th:errorclass="is-invalid" class="form-select" required>
+                                <option value="" disabled>Select check-in type</option>
+                                <option th:each="type : ${checkInTypes}" th:value="${type}" th:text="${type.label}"></option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('checkInType')}" th:errors="*{checkInType}"></div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Participants & Context -->
+                    <div class="section-title">Participants & Context</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label for="employeeId" class="form-label">Employee ID</label>
+                            <input type="number" id="employeeId" th:field="*{employeeId}" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label for="supervisorId" class="form-label">Supervisor ID</label>
+                            <input type="number" id="supervisorId" th:field="*{supervisorId}" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label for="goalSheetId" class="form-label">Goal Sheet</label>
+                            <select id="goalSheetId" th:field="*{goalSheetId}" class="form-select">
+                                <option value="">Select Goal Sheet</option>
+                                <option th:each="goalSheet : ${goalSheets}" 
+                                        th:value="${goalSheet.id}" 
+                                        th:text="${goalSheet.sheetTitle}">
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Section: Discussion Notes -->
+                    <div class="section-title">Discussion Notes</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label for="overallProgress" class="form-label">Overall Progress</label>
+                            <textarea id="overallProgress" th:field="*{overallProgress}" class="form-control" rows="3" placeholder="Summary of progress..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="achievements" class="form-label">Achievements</label>
+                            <textarea id="achievements" th:field="*{achievements}" class="form-control" rows="3" placeholder="Key wins..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="challenges" class="form-label">Challenges</label>
+                            <textarea id="challenges" th:field="*{challenges}" class="form-control" rows="3" placeholder="Roadblocks faced..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="supportNeeded" class="form-label">Support Needed</label>
+                            <textarea id="supportNeeded" th:field="*{supportNeeded}" class="form-control" rows="2" placeholder="Resources or help required..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Section: Next Steps -->
+                    <div class="section-title">Next Steps</div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="nextCheckInDate" class="form-label">Next Check-In Date</label>
+                            <input type="datetime-local" id="nextCheckInDate" th:field="*{nextCheckInDate}" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a th:href="@{/performance-check-ins/all}" class="btn btn-light border btn-action">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-action">Save Check-In</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS (Optional, used for alert close buttons) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKRs Dashboard</title>
+    <style>
+        :root {
+            /* Palette */
+            --bg-body: #f9fafb;
+            --bg-card: #ffffff;
+            --bg-input: #ffffff;
+            
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-light: #e5e7eb;
+            --border-focus: #d1d5db;
+            
+            /* Accents - Minimalist Slate */
+            --primary: #374151; 
+            --primary-hover: #1f2937;
+            --primary-text: #ffffff;
+            
+            --success-bg: #ecfdf5;
+            --success-text: #047857;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* --- Header --- */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+            letter-spacing: -0.025em;
+        }
+
+        /* --- Alerts --- */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        .alert-success {
+            background-color: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid #d1fae5;
+        }
+
+        /* --- Cards --- */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-light);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-light);
+            background-color: #fff;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* --- Form Styling --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            background-color: var(--bg-input);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            box-sizing: border-box; /* Fix padding issues */
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(55, 65, 81, 0.1);
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            line-height: 1.25;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--primary-text);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-action {
+            background-color: white;
+            color: var(--text-muted);
+            border: 1px solid var(--border-light);
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-action:hover {
+            border-color: var(--text-muted);
+            color: var(--text-main);
+            background-color: #f9fafb;
+        }
+
+        /* --- Table Styling --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate; 
+            border-spacing: 0;
+            font-size: 0.9rem;
+        }
+
+        thead th {
+            background-color: #f9fafb;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-light);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #f9fafb;
+        }
+
+        /* --- Specific Column Styles --- */
+        .col-code { 
+            font-family: 'SF Mono', Monaco, Consolas, monospace; 
+            font-weight: 500; 
+            color: var(--text-muted); 
+            font-size: 0.85rem;
+        }
+
+        .text-truncate {
+            max-width: 250px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        .dept-sub {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* --- Badges --- */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.025em;
+        }
+
+        .badge-active {
+            background-color: #eff6ff; /* Very light blue */
+            color: #1d4ed8;
+        }
+
+        .badge-inactive {
+            background-color: #f3f4f6;
+            color: #4b5563;
+        }
+        
+        .progress-val {
+            font-feature-settings: "tnum";
+            font-variant-numeric: tabular-nums;
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <div class="header-section">
+            <h2>Objectives & Key Results</h2>
+            <a th:href="@{/okrs/form}" class="btn btn-primary">Add OKR</a>
+        </div>
+
+        <!-- Alert Message -->
+        <div th:if="${successMessage}" class="alert alert-success">
+            <svg style="width:16px; height:16px; margin-right:8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span th:text="${successMessage}"></span>
+        </div>
+
+        <!-- Data Table Card -->
+        <div class="card">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Objective</th>
+                            <th>Key Result</th>
+                            <th>Strategic Obj.</th>
+                            <th>Department</th>
+                            <th style="text-align: center;">Progress</th>
+                            <th>Status</th>
+                            <th>Active</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="okr : ${okrs}">
+                            <td class="col-code" th:text="${okr.okrCode}"></td>
+                            
+                            <td>
+                                <span class="text-truncate" th:text="${okr.objective}" title="Full Objective"></span>
+                            </td>
+                            
+                            <td>
+                                <span class="text-truncate" th:text="${okr.keyResult}" title="Full Key Result"></span>
+                            </td>
+                            
+                            <td th:text="${okr.strategicObjectiveName != null ? okr.strategicObjectiveName : '—'}" style="color: var(--text-muted);"></td>
+                            
+                            <!-- Department Info -->
+                            <td>
+                                <span style="font-weight: 500;" th:text="${okr.departmentCode != null ? okr.departmentCode : '—'}"></span>
+                                <small class="dept-sub" th:text="${okr.departmentName != null ? okr.departmentName : ''}"></small>
+                            </td>
+                            
+                            <td style="text-align: center;">
+                                <span class="progress-val" th:text="${okr.progressPercentage}"></span><span style="color:var(--text-muted)">%</span>
+                            </td>
+                            
+                            <td>
+                                <!-- Logic preserved: Assuming 'COMPLETED' gets active style based on original code logic -->
+                                <span class="badge badge-active" 
+                                      th:if="${okr.status == 'COMPLETED'}"
+                                      th:text="${okr.status}"></span>
+                                <span class="badge badge-inactive" 
+                                      th:unless="${okr.status == 'COMPLETED'}"
+                                      th:text="${okr.status}"></span>
+                            </td>
+                            
+                            <td>
+                                <span th:if="${okr.active}" class="badge badge-active">Yes</span>
+                                <span th:unless="${okr.active}" class="badge badge-inactive">No</span>
+                            </td>
+                            
+                            <td style="text-align: right;">
+                                <a th:href="@{/okrs/edit/{id}(id=${okr.id})}" class="btn btn-action">Edit</a>
+                            </td>
+                        </tr>
+                        
+                        <!-- Empty State -->
+                        <tr th:if="${#lists.isEmpty(okrs)}">
+                            <td colspan="9" class="empty-state">
+                                <p style="margin:0; font-size: 1rem;">No OKRs found.</p>
+                                <p style="margin:5px 0 0 0; font-size: 0.85rem;">Create your first <a th:href="@{/okrs/form}">objective and key result</a>.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

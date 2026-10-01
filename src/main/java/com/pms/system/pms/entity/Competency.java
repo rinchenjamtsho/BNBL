@@ -42,7 +42,7 @@ public class Competency {
 	@Column(name = "competency_type", length = 30)
 	private CompetencyType competencyType;
 
-	@Column(name = "default_weightage", precision = 5, scale = 2)
+	@Column(name = "default_weightage")
 	private BigDecimal defaultWeightage;
 
 	@Column(name = "active", nullable = false)
