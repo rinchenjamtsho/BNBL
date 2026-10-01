@@ -41,11 +41,11 @@ public class Calibration {
 	private Rating rating;
 
 	// Score before calibration
-	@Column(name = "original_score", nullable = false, precision = 5, scale = 2)
+	@Column(name = "original_score", nullable = false)
 	private BigDecimal originalScore;
 
 	// Score after calibration
-	@Column(name = "calibrated_score", precision = 5, scale = 2)
+	@Column(name = "calibrated_score")
 	private BigDecimal calibratedScore;
 
 	// Rating before calibration

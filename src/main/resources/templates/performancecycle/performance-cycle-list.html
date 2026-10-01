@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Cycles</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa; /* Light gray background */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-radius: 8px;
+        }
+        .table th {
+            font-weight: 600;
+            color: #495057;
+            background-color: #fff;
+            border-bottom: 2px solid #dee2e6;
+        }
+        .btn-action {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container py-5">
+        
+        <!-- Header Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3 mb-0 text-dark">Performance Cycles</h2>
+            <a th:href="@{/performance-cycles/form}" class="btn btn-primary">
+                + Add New Cycle
+            </a>
+        </div>
+
+        <!-- Success Message -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <!-- Main Content Card -->
+        <div class="card bg-white">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Cycle Code</th>
+                                <th>Cycle Name</th>
+                                <th>Year</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                                <th>Active</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="cycle : ${cycles}">
+                                <td class="ps-4 fw-medium text-dark" th:text="${cycle.cycleCode}"></td>
+                                <td th:text="${cycle.cycleName}"></td>
+                                <td th:text="${cycle.performanceYear}"></td>
+                                <td class="text-muted" th:text="${cycle.startDate}"></td>
+                                <td class="text-muted" th:text="${cycle.endDate}"></td>
+                                <td>
+                                    <!-- Simple badge logic based on text, keeping colors neutral/standard -->
+                                    <span class="badge bg-light text-dark border" th:text="${cycle.status}"></span>
+                                </td>
+                                <td>
+                                    <span th:if="${cycle.active}" class="badge bg-success bg-opacity-10 text-success">Yes</span>
+                                    <span th:unless="${cycle.active}" class="badge bg-secondary bg-opacity-10 text-secondary">No</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a th:href="@{/performance-cycles/edit/{id}(id=${cycle.id})}" 
+                                       class="btn btn-outline-primary btn-sm btn-action">
+                                        Edit
+                                    </a>
+                                </td>
+                            </tr>
+                            
+                            <!-- Optional: Empty state if no cycles exist -->
+                            <tr th:if="${#lists.isEmpty(cycles)}">
+                                <td colspan="8" class="text-center py-4 text-muted">
+                                    No performance cycles found.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS (Optional, needed for dismissible alerts) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

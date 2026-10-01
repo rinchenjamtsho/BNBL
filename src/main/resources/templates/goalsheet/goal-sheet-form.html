@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goal Sheet Form</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa; /* Light gray background */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .form-container {
+            max-width: 800px;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+        }
+        .card-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #eee;
+            padding: 20px 25px;
+        }
+        .card-body {
+            padding: 30px;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+        .btn-action {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #adb5bd;
+            margin-bottom: 15px;
+            margin-top: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container form-container">
+        <div class="card">
+            <!-- Header -->
+            <div class="card-header">
+                <h4 class="mb-0" th:text="${goalSheet.id} ? 'Edit Goal Sheet' : 'Create New Goal Sheet'">Goal Sheet Form</h4>
+            </div>
+
+            <div class="card-body">
+                <!-- Alerts -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <!-- Form -->
+                <form th:action="@{/goal-sheets/save}" th:object="${goalSheet}" method="post">
+                    <input type="hidden" th:field="*{id}" />
+
+                    <!-- Section: Basic Info -->
+                    <div class="section-title">Basic Information</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="sheetCode" class="form-label">Sheet Code</label>
+                            <input type="text" id="sheetCode" th:field="*{sheetCode}" class="form-control" placeholder="e.g., GS-2026-01" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="sheetTitle" class="form-label">Sheet Title</label>
+                            <input type="text" id="sheetTitle" th:field="*{sheetTitle}" class="form-control" placeholder="Enter sheet title" required />
+                        </div>
+                    </div>
+
+                    <!-- Section: Associations -->
+                    <div class="section-title">Associations</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label for="employeeId" class="form-label">Employee ID</label>
+                            <input type="number" id="employeeId" th:field="*{employeeId}" class="form-control" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label for="performanceCycleId" class="form-label">Performance Cycle</label>
+                            <select id="performanceCycleId" th:field="*{performanceCycleId}" class="form-select" required>
+                                <option value="" disabled selected>Select a performance cycle</option>
+                                <option th:each="cycle : ${performanceCycles}"
+                                        th:value="${cycle.id}"
+                                        th:text="${cycle.cycleName}"
+                                        th:selected="${goalSheet.performanceCycleId != null and goalSheet.performanceCycleId == cycle.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="supervisorId" class="form-label">Supervisor ID</label>
+                            <input type="number" id="supervisorId" th:field="*{supervisorId}" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Section: Details & Timeline -->
+                    <div class="section-title">Details & Timeline</div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label for="employeeComments" class="form-label">Employee Comments</label>
+                            <textarea id="employeeComments" th:field="*{employeeComments}" class="form-control" rows="3" placeholder="Add any initial comments..."></textarea>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="finalDeadline" class="form-label">Final Deadline</label>
+                            <input type="datetime-local" id="finalDeadline" th:field="*{finalDeadline}" class="form-control" />
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a th:href="@{/goal-sheets/all}" class="btn btn-light border btn-action">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-action">Save Sheet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS (Optional, used for alert close buttons) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

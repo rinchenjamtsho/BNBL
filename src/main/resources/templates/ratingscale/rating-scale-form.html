@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rating Scale Form</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+    <main class="container py-4" style="max-width: 900px;">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0" th:text="${ratingScale.id != null ? 'Edit Rating Scale' : 'Add Rating Scale'}">Add Rating Scale</h1>
+            <a th:href="@{/rating-scales/all}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Back to Rating Scales
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
+        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+
+        <section class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <form th:action="@{/rating-scales/save}" th:object="${ratingScale}" method="post">
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="ratingCode" class="form-label">Rating Code</label>
+                            <input id="ratingCode" type="text" class="form-control" th:field="*{ratingCode}"
+                                   maxlength="30" placeholder="e.g., RS-01" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="ratingName" class="form-label">Rating Name</label>
+                            <input id="ratingName" type="text" class="form-control" th:field="*{ratingName}"
+                                   maxlength="100" placeholder="e.g., Exceeds Expectations" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="ratingValue" class="form-label">Rating Value</label>
+                            <input id="ratingValue" type="number" class="form-control" th:field="*{ratingValue}"
+                                   step="0.1" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="minimumScore" class="form-label">Minimum Score</label>
+                            <input id="minimumScore" type="number" class="form-control" th:field="*{minimumScore}"
+                                   step="0.1">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="maximumScore" class="form-label">Maximum Score</label>
+                            <input id="maximumScore" type="number" class="form-control" th:field="*{maximumScore}"
+                                   step="0.1">
+                        </div>
+                        <div class="col-md-8">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" class="form-control" th:field="*{description}" rows="3"
+                                      maxlength="500" placeholder="Describe this rating"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="displayOrder" class="form-label">Display Order</label>
+                            <input id="displayOrder" type="number" class="form-control" th:field="*{displayOrder}"
+                                   min="0" step="1" placeholder="1">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input id="active" type="checkbox" class="form-check-input" th:field="*{active}">
+                                <label for="active" class="form-check-label">Active</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a th:href="@{/rating-scales/all}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i>
+                            <span th:text="${ratingScale.id != null ? 'Update Rating Scale' : 'Save Rating Scale'}">Save Rating Scale</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

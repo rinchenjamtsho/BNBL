@@ -46,7 +46,7 @@ public class Rating {
 	private PerformanceReview performanceReview;
 
 	// Final calculated score, e.g. 86.50
-	@Column(name = "final_score", nullable = false, precision = 5, scale = 2)
+	@Column(name = "final_score", nullable = false)
 	private BigDecimal finalScore;
 
 	// Final performance rating

@@ -7,9 +7,11 @@ public class MenuDTO {
 
     private Long id;
     private String menuName;
+    private String displayName;
     private String menuUrl;
     private String icon;
     private Integer displayOrder;
+    private Boolean active;
     private Integer count;
     
     private List<MenuDTO> children = new ArrayList<>();
@@ -49,6 +51,14 @@ public class MenuDTO {
 		this.menuName = menuName;
 	}
 
+	public String getDisplayName() {
+		return displayName;
+	}
+
+	public void setDisplayName(String displayName) {
+		this.displayName = displayName;
+	}
+
 	public String getMenuUrl() {
 		return menuUrl;
 	}
@@ -71,6 +81,14 @@ public class MenuDTO {
 
 	public void setDisplayOrder(Integer displayOrder) {
 		this.displayOrder = displayOrder;
+	}
+
+	public Boolean getActive() {
+		return active;
+	}
+
+	public void setActive(Boolean active) {
+		this.active = active;
 	}
 
 	public List<MenuDTO> getChildren() {

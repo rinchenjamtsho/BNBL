@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appraisal Templates</title>
+    <style>
+        :root {
+            --bg-body: #f9fafb;
+            --bg-card: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-color: #e5e7eb;
+            --primary-btn: #374151; /* Dark Grey */
+            --primary-btn-hover: #1f2937;
+            --accent-green-bg: #ecfdf5;
+            --accent-green-text: #047857;
+            --accent-grey-bg: #f3f4f6;
+            --accent-grey-text: #4b5563;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* --- Header & Card --- */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin: 0;
+            letter-spacing: -0.025em;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-btn);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-btn-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-edit {
+            background-color: white;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-edit:hover {
+            border-color: var(--text-main);
+            color: var(--text-main);
+            background-color: #f9fafb;
+        }
+
+        /* --- Alerts --- */
+        .alert-container {
+            padding: 24px 24px 0 24px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .alert-success {
+            background-color: var(--accent-green-bg);
+            color: var(--accent-green-text);
+            border: 1px solid #d1fae5;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0.5;
+            color: inherit;
+        }
+
+        /* --- Table --- */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        thead th {
+            background-color: #f9fafb;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        tbody td {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: #f9fafb;
+        }
+
+        /* --- Specific Column Styles --- */
+        .col-code {
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .text-truncate-custom {
+            display: block;
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-muted);
+        }
+
+        /* --- Badges / Indicators --- */
+        .indicator {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1rem;
+        }
+
+        .indicator-yes {
+            background-color: var(--accent-green-bg);
+            color: var(--accent-green-text);
+        }
+
+        .indicator-no {
+            background-color: var(--accent-grey-bg);
+            color: #9ca3af;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background-color: var(--accent-green-bg);
+            color: var(--accent-green-text);
+        }
+
+        .status-inactive {
+            background-color: var(--accent-grey-bg);
+            color: var(--accent-grey-text);
+        }
+
+        /* Icons using pure CSS shapes or unicode for simplicity if Bootstrap Icons fail, 
+           but keeping classes for compatibility if you add the library back */
+        .bi-check-lg::before { content: "✓"; font-weight: bold; }
+        .bi-dash-lg::before { content: "—"; font-weight: bold; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Header Section -->
+        <div class="header-section">
+            <h2>Appraisal Templates</h2>
+            <a th:href="@{/appraisal-templates/form}" class="btn btn-primary">
+                + Add New Template
+            </a>
+        </div>
+
+        <div class="card">
+            
+            <!-- Alerts -->
+            <div class="alert-container">
+                <div th:if="${successMessage}" class="alert alert-success" role="alert">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" onclick="this.parentElement.style.display='none'" aria-label="Close">&times;</button>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Group ID</th>
+                            <th class="text-center" title="Self Assessment">Self</th>
+                            <th class="text-center" title="Supervisor Assessment">Super.</th>
+                            <th class="text-center" title="360 Feedback">360</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="template : ${templates}">
+                            <td class="col-code" th:text="${template.templateCode}">TPL-001</td>
+                            <td style="font-weight: 500;" th:text="${template.templateName}">Standard Review</td>
+                            <td>
+                                <span class="text-truncate-custom" th:title="${template.description}" th:text="${template.description}">Description...</span>
+                            </td>
+                            <td th:text="${template.employeeGroupId}" style="color: var(--text-muted);">101</td>
+                            
+                            <!-- Visual Indicators for Booleans (Minimalist Circles) -->
+                            <td class="text-center">
+                                <span th:if="${template.selfAssessmentRequired}" class="indicator indicator-yes" title="Required"><i class="bi bi-check-lg"></i></span>
+                                <span th:unless="${template.selfAssessmentRequired}" class="indicator indicator-no" title="Not Required"><i class="bi bi-dash-lg"></i></span>
+                            </td>
+                            <td class="text-center">
+                                <span th:if="${template.supervisorAssessmentRequired}" class="indicator indicator-yes" title="Required"><i class="bi bi-check-lg"></i></span>
+                                <span th:unless="${template.supervisorAssessmentRequired}" class="indicator indicator-no" title="Not Required"><i class="bi bi-dash-lg"></i></span>
+                            </td>
+                            <td class="text-center">
+                                <span th:if="${template.feedback360Required}" class="indicator indicator-yes" title="Required"><i class="bi bi-check-lg"></i></span>
+                                <span th:unless="${template.feedback360Required}" class="indicator indicator-no" title="Not Required"><i class="bi bi-dash-lg"></i></span>
+                            </td>
+                            
+                            <td class="text-center">
+                                <span th:if="${template.active}" class="status-badge status-active">Active</span>
+                                <span th:unless="${template.active}" class="status-badge status-inactive">Inactive</span>
+                            </td>
+                            
+                            <td class="text-end">
+                                <a th:href="@{/appraisal-templates/edit/{id}(id=${template.id})}" class="btn btn-edit">
+                                    Edit
+                                </a>
+                            </td>
+                        </tr>
+                        
+                        <!-- Empty State -->
+                        <tr th:if="${#lists.isEmpty(templates)}">
+                            <td colspan="9" class="empty-state">
+                                <p style="margin: 0; font-size: 1.1rem; font-weight: 500;">No templates found</p>
+                                <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Get started by creating a new appraisal template.</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
