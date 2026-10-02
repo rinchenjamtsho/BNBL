@@ -1,5 +1,26 @@
 @charset "ISO-8859-1";
 
+:root {
+	--bnb-navy: #252d60;
+	--bnb-navy-dark: #1a2045;
+	--bnb-navy-light: #3b4285;
+	--bnb-red: #f40000;
+	--bg: #ffffff;
+	--text: #1b2040;
+	--muted: #5d6385;
+	--line: #c9cde0;
+	--line-soft: #d9dcea;
+	--field: #f6f7fb;
+	--hover: #e9ebf5;
+	--err: #c40000;
+	--error-bg: #fef2f2;
+	--success: #065f46;
+	--success-bg: #ecfdf5;
+	--warning: #92400e;
+	--warning-bg: #fffbeb;
+	--soft-white: #b9bfe6;
+}
+
 html, body {
     height: 100%;
     margin: 0;
@@ -15,6 +36,51 @@ header {
     background-color: #343a40;
     color: white;
     padding: 10px;
+}
+
+header.app-header {
+	height: auto;
+	min-height: 60px;
+	display: flex;
+	align-items: center;
+	padding: 6px 20px;
+	background-color: var(--bnb-navy);
+	border-bottom: 3px solid var(--bnb-red);
+	flex-shrink: 0;
+}
+
+.app-header-inner {
+	width: 100%;
+	padding: 0;
+}
+
+.app-header-logo {
+	height: 38px;
+	margin-right: 14px;
+	padding: 5px 10px;
+	background: var(--bg);
+	border-radius: 4px;
+}
+
+.app-header-title {
+	color: var(--bg);
+	font-size: 20px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.app-header-user {
+	color: var(--soft-white);
+	font-weight: 600;
+}
+
+.app-header-logout {
+	padding: 0;
+	color: var(--bg);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--bnb-red);
+	text-underline-offset: 4px;
 }
 
 footer {
@@ -40,9 +106,106 @@ main {
 /* Sidebar */
 aside {
     width: 200px;
-    background-color: #f8f9fa;
+	background-color: var(--field);
     padding: 5px;
     overflow-y: auto; /* scroll sidebar if too tall */
+}
+
+.sidebar {
+	display: flex;
+	flex: 0 0 260px;
+	flex-direction: column;
+	width: 260px;
+	min-height: calc(100vh - 60px);
+	padding: 0;
+	overflow-y: auto;
+	background: var(--field);
+	border-right: 1px solid var(--line);
+}
+
+#section {
+	border-left: 1px solid var(--line);
+	background: var(--bg);
+}
+
+.content-frame {
+	background: var(--bg);
+}
+
+body:not(.login-page) {
+	color: var(--text);
+	background: var(--bg);
+}
+
+body:not(.login-page) h1,
+body:not(.login-page) h2,
+body:not(.login-page) h3,
+body:not(.login-page) h4,
+body:not(.login-page) h5,
+body:not(.login-page) h6 {
+	color: var(--bnb-navy);
+}
+
+body:not(.login-page) .form-control,
+body:not(.login-page) .form-select {
+	color: var(--text);
+	background-color: var(--field);
+	border-color: var(--line);
+}
+
+body:not(.login-page) .form-control::placeholder {
+	color: var(--muted);
+}
+
+body:not(.login-page) .form-control:focus,
+body:not(.login-page) .form-select:focus {
+	border-color: var(--bnb-red);
+	box-shadow: 0 0 0 0.2rem rgb(244 0 0 / 12%);
+}
+
+body:not(.login-page) input[type="checkbox"] {
+	accent-color: var(--bnb-red);
+}
+
+body:not(.login-page) .btn-primary {
+	color: var(--bg);
+	background-color: var(--bnb-navy);
+	border-color: var(--bnb-navy);
+	border-bottom: 2px solid var(--bnb-red);
+}
+
+body:not(.login-page) .btn-primary:hover,
+body:not(.login-page) .btn-primary:active {
+	color: var(--bg);
+	background-color: var(--bnb-navy-dark);
+	border-color: var(--bnb-navy-dark);
+	border-bottom-color: var(--bnb-red);
+}
+
+body:not(.login-page) .btn-primary:focus-visible {
+	outline: 2px solid var(--bnb-red);
+	outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+	header.app-header {
+		padding: 6px 12px;
+	}
+
+	.app-header-title {
+		font-size: 16px;
+		white-space: normal;
+	}
+
+	.app-header-logo {
+		height: 34px;
+		margin-right: 8px;
+	}
+
+	.sidebar {
+		flex-basis: 220px;
+		width: 220px;
+	}
 }
 
 /* Main content section */

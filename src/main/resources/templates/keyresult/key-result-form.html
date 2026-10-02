@@ -48,18 +48,173 @@
             border-bottom: 1px solid #eee;
             padding-bottom: 5px;
         }
+
+        :root {
+            --kr-navy: #252d60;
+            --kr-navy-dark: #1a2045;
+            --kr-red: #f40000;
+            --kr-page: #f6f7fb;
+            --kr-text: #1b2040;
+            --kr-muted: #5d6385;
+            --kr-line: #d9dcea;
+            --kr-field: #c9cde0;
+        }
+
+        body {
+            background: var(--kr-page);
+            color: var(--kr-text);
+        }
+
+        .form-container {
+            max-width: 1200px;
+            margin-top: 0;
+            margin-bottom: 0;
+            padding-top: 30px;
+            padding-bottom: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--kr-line);
+        }
+
+        .page-title {
+            margin: 0;
+            color: var(--kr-navy);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            margin: 5px 0 0;
+            color: var(--kr-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-card {
+            overflow: hidden;
+            background: #fff;
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+        }
+
+        .form-card-header {
+            padding: 15px 22px;
+            color: #fff;
+            background: var(--kr-navy);
+            border-bottom: 3px solid var(--kr-red);
+        }
+
+        .form-card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-card-body {
+            padding: 30px;
+        }
+
+        .form-card .form-label {
+            color: var(--kr-text);
+            font-weight: 600;
+        }
+
+        .required {
+            color: var(--kr-red);
+        }
+
+        .form-card .form-control,
+        .form-card .form-select {
+            color: var(--kr-text);
+            background-color: #fff;
+            border: 1.5px solid var(--kr-field);
+            border-radius: 6px;
+        }
+
+        .form-card .form-control::placeholder {
+            color: #8a90ae;
+            opacity: 1;
+        }
+
+        .form-card .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        }
+
+        .form-card .form-control:focus,
+        .form-card .form-select:focus {
+            border-color: var(--kr-navy);
+            outline: 3px solid var(--kr-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .section-title {
+            color: var(--kr-muted);
+            border-color: var(--kr-line);
+            letter-spacing: 0;
+        }
+
+        .form-actions {
+            border-color: var(--kr-line) !important;
+        }
+
+        .btn-save {
+            color: #fff;
+            background: var(--kr-navy);
+            border: 0;
+            border-bottom: 4px solid var(--kr-red);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-save:hover,
+        .btn-save:focus-visible {
+            color: #fff;
+            background: var(--kr-navy-dark);
+        }
+
+        .btn-cancel {
+            color: var(--kr-navy);
+            background: #fff;
+            border: 1.5px solid var(--kr-field);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-cancel:hover,
+        .btn-cancel:focus-visible {
+            color: var(--kr-navy);
+            background: #e9ebf5;
+        }
+
+        @media (max-width: 700px) {
+            .form-container {
+                padding: 18px 12px;
+            }
+
+            .form-card-body {
+                padding: 20px;
+            }
+        }
     </style>
 </head>
 <body>
 
     <div class="container form-container">
-        <div class="card">
-            <!-- Header -->
-            <div class="card-header">
-                <h4 class="mb-0" th:text="${keyResult.id} ? 'Edit Key Result' : 'Add New Key Result'">Key Result Form</h4>
+        <div class="page-header">
+            <h2 class="page-title" th:text="${keyResult.id} ? 'Edit Key Result' : 'Add New Key Result'">Key Result Form</h2>
+            <p class="page-subtitle" th:text="${keyResult.id} ? 'Update this key result and its measurement details.' : 'Define a measurable result that supports a goal.'">Define a measurable result that supports a goal.</p>
+        </div>
+
+        <div class="card form-card">
+            <div class="form-card-header">
+                <h3>Key Result Details</h3>
             </div>
 
-            <div class="card-body">
+            <div class="card-body form-card-body">
                 <!-- Alerts -->
                 <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
                     <span th:text="${successMessage}"></span>
@@ -79,11 +234,11 @@
                     <div class="section-title">Basic Information</div>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
-                            <label for="keyResultCode" class="form-label">Key Result Code</label>
+                            <label for="keyResultCode" class="form-label">Key Result Code <span class="required">*</span></label>
                             <input type="text" id="keyResultCode" th:field="*{keyResultCode}" class="form-control" placeholder="e.g., KR-001" required />
                         </div>
                         <div class="col-md-6">
-                            <label for="keyResultTitle" class="form-label">Key Result Title</label>
+                            <label for="keyResultTitle" class="form-label">Key Result Title <span class="required">*</span></label>
                             <input type="text" id="keyResultTitle" th:field="*{keyResultTitle}" class="form-control" placeholder="Enter key result title" required />
                         </div>
                         <div class="col-12">
@@ -96,7 +251,7 @@
                     <div class="section-title">Association</div>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
-                            <label for="goalId" class="form-label">Goal</label>
+                            <label for="goalId" class="form-label">Goal <span class="required">*</span></label>
                             <select id="goalId" th:field="*{goalId}" class="form-select" required>
                                 <option value="" disabled selected>Select a goal</option>
                                 <option th:each="goal : ${goals}"
@@ -134,9 +289,9 @@
                     </div>
 
                     <!-- Actions -->
-                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
-                        <a th:href="@{/key-results/all}" class="btn btn-light border btn-action">Cancel</a>
-                        <button type="submit" class="btn btn-primary btn-action">Save Key Result</button>
+                    <div class="form-actions mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a th:href="@{/key-results/all}" class="btn btn-cancel btn-action">Cancel</a>
+                        <button type="submit" class="btn btn-save btn-action">Save Key Result</button>
                     </div>
                 </form>
             </div>

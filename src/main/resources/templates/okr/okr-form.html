@@ -177,11 +177,233 @@
             border-color: #cbd5e0;
         }
 
+        :root {
+            --bg-color: #f6f7fb;
+            --card-bg: #ffffff;
+            --text-primary: #1b2040;
+            --text-secondary: #5d6385;
+            --border-color: #d9dcea;
+            --field-border: #c9cde0;
+            --primary-btn: #252d60;
+            --primary-btn-hover: #1a2045;
+            --secondary-text: #252d60;
+            --focus-ring: #f40000;
+            --success-bg: #ecfdf5;
+            --success-text: #065f46;
+            --error-bg: #fef2f2;
+            --error-text: #c40000;
+        }
+
+        body {
+            display: block;
+            padding: 0;
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title {
+            margin: 0;
+            padding-bottom: 0;
+            color: var(--primary-btn);
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-bottom: 0;
+        }
+
+        .page-subtitle {
+            margin: 5px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-card {
+            overflow: hidden;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
+        }
+
+        .form-card-header {
+            padding: 15px 22px;
+            color: #fff;
+            background: var(--primary-btn);
+            border-bottom: 3px solid var(--focus-ring);
+        }
+
+        .form-card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-card-body {
+            padding: 30px;
+        }
+
+        .form-card label {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .required {
+            color: var(--focus-ring);
+        }
+
+        .form-card input[type="text"],
+        .form-card input[type="number"],
+        .form-card input[type="datetime-local"],
+        .form-card textarea,
+        .form-card select {
+            border: 1.5px solid var(--field-border);
+            border-radius: 6px;
+            background-color: #fff;
+            color: var(--text-primary);
+        }
+
+        .form-card select {
+            appearance: none;
+            padding-right: 36px;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px 12px;
+        }
+
+        .form-card input::placeholder,
+        .form-card textarea::placeholder {
+            color: #8a90ae;
+            opacity: 1;
+        }
+
+        .form-card input[type="text"]:focus,
+        .form-card input[type="number"]:focus,
+        .form-card input[type="datetime-local"]:focus,
+        .form-card textarea:focus,
+        .form-card select:focus {
+            border-color: var(--primary-btn);
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .form-card input[type="checkbox"] {
+            appearance: none;
+            position: relative;
+            width: 3em;
+            height: 1.5em;
+            margin: 0;
+            border: 1px solid var(--field-border);
+            border-radius: 1em;
+            background: var(--field-border);
+            cursor: pointer;
+        }
+
+        .form-card input[type="checkbox"]::before {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: calc(1.5em - 6px);
+            height: calc(1.5em - 6px);
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.2s ease;
+        }
+
+        .form-card input[type="checkbox"]:checked {
+            background: var(--primary-btn);
+            border-color: var(--primary-btn);
+        }
+
+        .form-card input[type="checkbox"]:checked::before {
+            transform: translateX(1.5em);
+        }
+
+        .form-card input[type="checkbox"]:focus-visible {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+
+        .button-group {
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            justify-content: flex-end;
+        }
+
+        .form-card .btn-primary {
+            color: #fff;
+            background: var(--primary-btn);
+            border: 0;
+            border-bottom: 4px solid var(--focus-ring);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .form-card .btn-primary:hover,
+        .form-card .btn-primary:focus-visible {
+            color: #fff;
+            background: var(--primary-btn-hover);
+        }
+
+        .form-card .btn-secondary {
+            color: var(--secondary-text);
+            background: #fff;
+            border: 1.5px solid var(--field-border);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .form-card .btn-secondary:hover,
+        .form-card .btn-secondary:focus-visible {
+            color: var(--secondary-text);
+            background: #e9ebf5;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 18px 12px;
+            }
+
+            .form-card-body {
+                padding: 20px;
+            }
+
+            .date-range {
+                flex-direction: column;
+                gap: 0 !important;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .button-group .btn {
+                width: 100%;
+            }
+        }
+
     </style>
 </head>
 <body>
     <div class="container">
-        <h2 th:text="${okr.id} ? 'Edit Objectives and Key Results' : 'Add Objectives and Key Results'">Objectives and Key Results Form</h2>
+        <div class="page-header">
+            <h2 class="page-title" th:text="${okr.id} ? 'Edit Objectives and Key Results' : 'Add Objectives and Key Results'">Objectives and Key Results Form</h2>
+            <p class="page-subtitle" th:text="${okr.id} ? 'Update the objective and measurable key results.' : 'Define an objective and the measurable results that support it.'">Define objectives and measurable results.</p>
+        </div>
 
         <div th:if="${successMessage}" class="alert alert-success">
             <span th:text="${successMessage}"></span>
@@ -191,21 +413,26 @@
             <span th:text="${error}"></span>
         </div>
 
+        <div class="form-card">
+            <div class="form-card-header">
+                <h3>Objectives and Key Results Details</h3>
+            </div>
+            <div class="form-card-body">
         <form th:action="@{/okrs/save}" th:object="${okr}" method="post">
             <input type="hidden" th:field="*{id}" />
 
             <div class="form-group">
-                <label for="okrCode">OKR Code</label>
+                <label for="okrCode">OKR Code <span class="required">*</span></label>
                 <input type="text" id="okrCode" th:field="*{okrCode}" required placeholder="e.g., OBJ-2026-Q3" />
             </div>
 
             <div class="form-group">
-                <label for="objective">Objective</label>
+                <label for="objective">Objective <span class="required">*</span></label>
                 <textarea id="objective" th:field="*{objective}" rows="3" required placeholder="Define the main objective..."></textarea>
             </div>
 
             <div class="form-group">
-                <label for="keyResult">Key Result</label>
+                <label for="keyResult">Key Result <span class="required">*</span></label>
                 <textarea id="keyResult" th:field="*{keyResult}" rows="3" required placeholder="Define measurable results..."></textarea>
             </div>
 
@@ -232,7 +459,7 @@
             </div>
 
             <!-- Grid layout for dates -->
-            <div style="display: flex; gap: 20px;">
+            <div class="date-range" style="display: flex; gap: 20px;">
                 <div class="form-group" style="flex: 1;">
                     <label for="startDate">Start Date</label>
                     <input type="datetime-local" id="startDate" th:field="*{startDate}" />
@@ -251,7 +478,7 @@
 
             <div class="form-group checkbox-group">
                 <input type="checkbox" id="active" th:field="*{active}" />
-                <label for="active">Active</label>
+                <label for="active">Active Status</label>
             </div>
 
             <div class="button-group">
@@ -259,6 +486,8 @@
                 <a th:href="@{/okrs/all}" class="btn btn-secondary">Cancel</a>
             </div>
         </form>
+            </div>
+        </div>
     </div>
 </body>
 </html>
