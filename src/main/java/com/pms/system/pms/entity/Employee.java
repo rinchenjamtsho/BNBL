@@ -2,6 +2,8 @@ package com.pms.system.pms.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.pms.system.enums.EmploymentStatus;
 
@@ -15,6 +17,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -66,6 +69,9 @@ public class Employee {
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "manager_id")
 	private Employee manager;
+	
+	@OneToMany(mappedBy = "manager", fetch = FetchType.LAZY)
+	private List<Employee> subordinates = new ArrayList<>();
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "employment_status", length = 20)

@@ -20,71 +20,75 @@
 		</h5>
 
 	</div>
+	<div class="container-fluid mt-4 px-3">
+		<div class="border rounded p-4 bg-white shadow-sm">
+			<!-- Success message -->
+			<div class="container-fluid mt-3">
 
-	<div class="container-fluid mt-3">
+				<!-- html content here  -->
 
-		<!-- html content here  -->
+				<table id="employeeTable" class="table table-bordered table-hover">
 
-		<table id="employeeTable" class="table table-bordered table-hover">
+					<thead>
+						<tr>
+							<th>#</th>
+							<th>Employee Code</th>
+							<th>Employee Name</th>
+							<th>Department</th>
+							<th>Designation</th>
+							<th>Employee Group</th>
+							<th>Reporting Manager</th>
+							<th>Status</th>
+							<th>Action</th>
+						</tr>
+					</thead>
 
-			<thead>
-				<tr>
-					<th>#</th>
-					<th>Employee Code</th>
-					<th>Employee Name</th>
-					<th>Department</th>
-					<th>Designation</th>
-					<th>Employee Group</th>
-					<th>Reporting Manager</th>
-					<th>Status</th>
-					<th>Action</th>
-				</tr>
-			</thead>
+					<tbody>
 
-			<tbody>
+						<tr th:each="emp, stat : ${employees}">
 
-				<tr th:each="emp, stat : ${employees}">
+							<td th:text="${stat.count}"></td>
 
-					<td th:text="${stat.count}"></td>
+							<td th:text="${emp.employeeCode}"></td>
 
-					<td th:text="${emp.employeeCode}"></td>
+							<td th:text="${emp.employeeName}"></td>
 
-					<td th:text="${emp.employeeName}"></td>
+							<td th:text="${emp.departmentName}"></td>
 
-					<td th:text="${emp.departmentName}"></td>
+							<td th:text="${emp.designationName}"></td>
 
-					<td th:text="${emp.designationName}"></td>
+							<td th:text="${emp.employeeGroupName}"></td>
 
-					<td th:text="${emp.employeeGroupName}"></td>
-
-					<td
-						th:text="${emp.managerName != null 
+							<td
+								th:text="${emp.managerName != null 
                     ? emp.managerName 
                     : '-'}">
-					</td>
+							</td>
 
-					<td><span th:if="${emp.employmentStatus.name() == 'ACTIVE'}"
-						class="badge bg-success"> Active </span> <span
-						th:if="${emp.employmentStatus.name() == 'INACTIVE'}"
-						class="badge bg-secondary"> Inactive </span> <span
-						th:if="${emp.employmentStatus.name() == 'RESIGNED'}"
-						class="badge bg-warning text-dark"> Resigned </span> <span
-						th:if="${emp.employmentStatus.name() == 'TERMINATED'}"
-						class="badge bg-danger"> Terminated </span></td>
+							<td><span th:if="${emp.employmentStatus.name() == 'ACTIVE'}"
+								class="badge bg-success"> Active </span> <span
+								th:if="${emp.employmentStatus.name() == 'INACTIVE'}"
+								class="badge bg-secondary"> Inactive </span> <span
+								th:if="${emp.employmentStatus.name() == 'RESIGNED'}"
+								class="badge bg-warning text-dark"> Resigned </span> <span
+								th:if="${emp.employmentStatus.name() == 'TERMINATED'}"
+								class="badge bg-danger"> Terminated </span></td>
 
-					<td class="text-center"><a
-						th:href="@{/employees/edit/{id}(id=${emp.id})}"
-						class="btn btn-sm btn-primary"> <i class="bi bi-pencil-square"></i>
-							Edit
+							<td class="text-center"><a
+								th:href="@{/employees/edit/{id}(id=${emp.id})}"
+								class="btn btn-sm btn-primary"> <i
+									class="bi bi-pencil-square"></i> Edit
 
-					</a></td>
+							</a></td>
 
-				</tr>
+						</tr>
 
-			</tbody>
+					</tbody>
 
-		</table>
+				</table>
 
+			</div>
+		</div>
 	</div>
 
 	<!-- JS Fragment -->

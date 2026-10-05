@@ -1,6 +1,5 @@
 package com.pms.system.pms.dto;
 
-<<<<<<< HEAD
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -9,12 +8,7 @@ import com.pms.system.enums.PerformanceCycleStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-=======
-import com.pms.system.enums.PerformanceCycleStatus;
-
 import lombok.AllArgsConstructor;
-import lombok.Builder;
->>>>>>> 73a3438821bbf49bbbc113b9997ae247a0102f2e
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -22,16 +16,10 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-<<<<<<< HEAD
-=======
 @AllArgsConstructor
-@Builder
->>>>>>> 73a3438821bbf49bbbc113b9997ae247a0102f2e
 public class PerformanceCycleDTO {
 
 	private Long id;
-
-<<<<<<< HEAD
 	@NotBlank(message = "Cycle code is required")
 	@Size(max = 30, message = "Cycle code must not exceed 30 characters")
 	private String cycleCode;
@@ -78,31 +66,3 @@ public class PerformanceCycleDTO {
 	private String updatedBy;
 	
 }
-=======
-	private String cycleCode;
-
-	private String cycleName;
-
-	private Integer performanceYear;
-
-	private String startDate;
-
-	private String endDate;
-
-	private String planningStartDate;
-
-	private String planningEndDate;
-
-	private String midYearStartDate;
-
-	private String midYearEndDate;
-
-	private String appraisalStartDate;
-
-	private String appraisalEndDate;
-
-	private PerformanceCycleStatus status;
-
-	private Boolean active;
-}
->>>>>>> 73a3438821bbf49bbbc113b9997ae247a0102f2e
