@@ -6,13 +6,122 @@
 
 <th:block
 	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+
+<style>
+	body {
+		background: #f6f7fb;
+		color: #1b2040;
+	}
+
+	.page-title-bar {
+		background: #e9ebf5;
+		color: #252d60;
+		font-weight: 700;
+		padding: 14px 26px;
+		border-left: 5px solid #f40000;
+		border-bottom: 1px solid #d9dcea;
+	}
+
+	.form-card {
+		background: #fff;
+		border: 0;
+		border-radius: 8px;
+		box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+		overflow: hidden;
+	}
+
+	.form-card-header {
+		background: #252d60;
+		color: #fff;
+		font-weight: 700;
+		padding: 15px 22px;
+		border: 0;
+		border-bottom: 3px solid #f40000;
+	}
+
+	.form-card label {
+		color: #1b2040;
+		font-weight: 600;
+	}
+
+	.form-card .required {
+		color: #f40000;
+	}
+
+	.form-card .form-control,
+	.form-card .form-select {
+		border: 1.5px solid #c9cde0;
+		border-radius: 6px;
+		background-color: #fff;
+		color: #1b2040;
+	}
+
+	.form-card .form-select {
+		--bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+	}
+
+	.form-card .form-control::placeholder {
+		color: #8a90ae;
+		opacity: 1;
+	}
+
+	.form-card .form-control:focus,
+	.form-card .form-select:focus {
+		border-color: #252d60;
+		outline: 3px solid #f40000;
+		outline-offset: 1px;
+		box-shadow: none;
+	}
+
+	.btn-save {
+		background: #252d60;
+		color: #fff;
+		border: 0;
+		border-bottom: 4px solid #f40000;
+		border-radius: 6px;
+		font-weight: 600;
+	}
+
+	.btn-save:hover,
+	.btn-save:focus-visible {
+		background: #1a2045;
+		color: #fff;
+	}
+
+	.btn-cancel {
+		background: #fff;
+		color: #252d60;
+		border: 1.5px solid #c9cde0;
+		border-radius: 6px;
+		font-weight: 600;
+	}
+
+	.btn-cancel:hover,
+	.btn-cancel:focus-visible {
+		background: #e9ebf5;
+		color: #252d60;
+	}
+
+	.btn-reset {
+		background: #fff;
+		color: #5d6385;
+		border: 1.5px solid #c9cde0;
+		border-radius: 6px;
+		font-weight: 600;
+	}
+
+	.btn-reset:hover,
+	.btn-reset:focus-visible {
+		background: #e9ebf5;
+		color: #5d6385;
+	}
+</style>
 </head>
 
 <body>
 
 	<div
-		class="container-fluid p-2 rounded
-            bg-primary text-white shadow-sm">
+		class="container-fluid page-title-bar">
 
 		<h5 class="mb-0">
 			<i class="bi bi-file-earmark-text"></i> Employee Page
@@ -31,10 +140,10 @@
 			<span th:text="${error}"></span>
 		</div>
 
-		<div class="card shadow-sm">
+		<div class="card form-card">
 
 			<!-- Header -->
-			<div class="card-header bg-success text-white">
+			<div class="card-header form-card-header">
 				<h5 class="mb-0">
 					<span
 						th:text="${employee.id == null ? 'Add Employee' : 'Edit Employee'}">
@@ -56,7 +165,7 @@
 						<div class="col-md-4">
 
 							<label class="form-label"> Employee Code <span
-								class="text-danger">*</span>
+								class="required">*</span>
 							</label> <input type="text" class="form-control"
 								th:field="*{employeeCode}" placeholder="Enter employee code"
 								maxlength="50" required>
@@ -71,7 +180,7 @@
 						<div class="col-md-8">
 
 							<label class="form-label"> Employee Name <span
-								class="text-danger">*</span>
+								class="required">*</span>
 							</label> <input type="text" class="form-control"
 								th:field="*{employeeName}" placeholder="Enter employee name"
 								maxlength="150" required>
@@ -86,7 +195,7 @@
 						<div class="col-md-4">
 
 							<label class="form-label"> Email <span
-								class="text-danger">*</span>
+								class="required">*</span>
 							</label> <input type="email" class="form-control" th:field="*{email}"
 								placeholder="employee@example.com" maxlength="150" required>
 
@@ -121,7 +230,7 @@
 						<div class="col-md-4">
 
 							<label class="form-label"> Department <span
-								class="text-danger">*</span>
+								class="required">*</span>
 							</label> <select class="form-select" th:field="*{departmentId}" required>
 
 								<option value="">-- Select Department --</option>
@@ -206,12 +315,12 @@
 					<!-- Buttons -->
 					<div class="mt-4 text-end">
 
-						<a th:href="@{/employees}" class="btn btn-secondary"> Cancel </a>
+						<a th:href="@{/employees}" class="btn btn-cancel"> Cancel </a>
 
-						<button type="reset" class="btn btn-outline-secondary">
+						<button type="reset" class="btn btn-reset">
 							Reset</button>
 
-						<button type="submit" class="btn btn-success">Save
+						<button type="submit" class="btn btn-save">Save
 							Employee</button>
 
 					</div>

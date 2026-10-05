@@ -7,35 +7,124 @@
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        :root {
+            --bsc-navy: #252d60;
+            --bsc-navy-dark: #1a2045;
+            --bsc-red: #f40000;
+            --bsc-page: #f6f7fb;
+            --bsc-text: #1b2040;
+            --bsc-muted: #5d6385;
+            --bsc-line: #d9dcea;
+            --bsc-table-head: #e9ebf5;
+        }
+
         body {
-            background-color: #f8f9fa; /* Very light gray background */
+            background-color: var(--bsc-page);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
-        .main-card {
+
+        .page-title {
+            color: var(--bsc-navy);
+            font-weight: 700;
+        }
+
+        .content-area {
+            background: var(--bsc-page);
+        }
+
+        .btn-add {
+            background: var(--bsc-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--bsc-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--bsc-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
             border: none;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
+            overflow: hidden;
             margin-top: 2rem;
         }
-        .table th {
-            background-color: #f8f9fa;
-            color: #495057;
-            font-weight: 600;
-            border-bottom: 2px solid #dee2e6;
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
         }
+
+        .table-card th {
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-weight: 700;
+            padding: 14px 20px;
+            border-bottom: 2px solid var(--bsc-navy);
+            text-align: left;
+        }
+
+        .table-card td {
+            padding: 14px 20px;
+            color: var(--bsc-text);
+            border-bottom: 1px solid var(--bsc-line);
+        }
+
+        .table-card tbody tr:hover td {
+            background: var(--bsc-page);
+        }
+
+        .table-card td.description-cell {
+            color: var(--bsc-muted);
+        }
+
         .status-badge {
             font-size: 0.85em;
-            padding: 0.35em 0.65em;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+
+        .badge-yes {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .badge-no {
+            background: #fef2f2;
+            color: #c40000;
+        }
+
+        .btn-edit {
+            background: #fff;
+            color: var(--bsc-navy);
+            border: 1.5px solid var(--bsc-navy);
+            border-radius: 5px;
+            padding: 6px 16px;
+            font-weight: 600;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            background: var(--bsc-navy);
+            color: #fff;
         }
     </style>
 </head>
 <body>
 
-    <div class="container py-4">
+    <div class="container content-area py-4">
         
         <!-- Header Section -->
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold text-dark">BSC Perspectives</h2>
-            <a th:href="@{/bsc-perspectives/form}" class="btn btn-primary">
+            <h2 class="page-title">BSC Perspectives</h2>
+            <a th:href="@{/bsc-perspectives/form}" class="btn btn-add">
                 + Add New Perspective
             </a>
         </div>
@@ -47,7 +136,7 @@
         </div>
 
         <!-- Main Content Card -->
-        <div class="card main-card bg-white rounded">
+        <div class="card table-card bg-white">
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -63,18 +152,18 @@
                         </thead>
                         <tbody>
                             <tr th:each="perspective : ${perspectives}">
-                                <td class="ps-4 fw-medium text-secondary" th:text="${perspective.perspectiveCode}"></td>
-                                <td class="fw-bold text-dark" th:text="${perspective.perspectiveName}"></td>
-                                <td class="text-muted small" th:text="${perspective.description}"></td>
+                                <td class="ps-4 fw-medium" th:text="${perspective.perspectiveCode}"></td>
+                                <td class="fw-bold" th:text="${perspective.perspectiveName}"></td>
+                                <td class="description-cell small" th:text="${perspective.description}"></td>
                                 <td class="text-center" th:text="${perspective.displayOrder}"></td>
                                 <td class="text-center">
                                     <!-- Using a simple badge style for Active status -->
-                                    <span th:if="${perspective.active}" class="badge bg-success bg-opacity-10 text-success status-badge">Yes</span>
-                                    <span th:unless="${perspective.active}" class="badge bg-secondary bg-opacity-10 text-secondary status-badge">No</span>
+                                    <span th:if="${perspective.active}" class="badge status-badge badge-yes">Yes</span>
+                                    <span th:unless="${perspective.active}" class="badge status-badge badge-no">No</span>
                                 </td>
                                 <td class="text-end pe-4">
                                     <a th:href="@{/bsc-perspectives/edit/{id}(id=${perspective.id})}" 
-                                       class="btn btn-sm btn-outline-info px-3">
+                                       class="btn btn-sm btn-edit">
                                         Edit
                                     </a>
                                 </td>

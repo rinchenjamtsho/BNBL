@@ -11,102 +11,89 @@
     
     <style>
         :root {
-            --primary-color: #2c3e50;
-            --primary-hover: #1a252f;
-            --bg-color: #f4f6f9;
-            --text-primary: #333;
-            --text-secondary: #6c757d;
-            --border-color: #e9ecef;
+            --goal-navy: #252d60;
+            --goal-navy-dark: #1a2045;
+            --goal-red: #f40000;
+            --goal-page: #f6f7fb;
+            --goal-text: #1b2040;
+            --goal-muted: #5d6385;
+            --goal-line: #d9dcea;
+            --goal-table-head: #e9ebf5;
         }
 
         body {
-            background-color: var(--bg-color);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: var(--text-primary);
-            line-height: 1.6;
+            background-color: var(--goal-page);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--goal-text);
         }
 
         .main-container {
-            max-width: 1400px; /* Slightly wider to accommodate 13 columns gracefully */
-            margin-top: 40px;
-            margin-bottom: 40px;
+            max-width: 1200px;
+            margin-top: 24px;
+            margin-bottom: 24px;
         }
 
-        .card {
+        .page-title {
+            color: var(--goal-navy);
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: var(--goal-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--goal-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--goal-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
             border: none;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-            border-radius: 12px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
+            border-radius: 8px;
             background-color: #fff;
             overflow: hidden;
         }
 
-        .card-header {
-            background-color: #fff;
-            border-bottom: 1px solid var(--border-color);
-            padding: 24px 30px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .table-card table {
+            width: 100%;
+            min-width: 1100px;
+            border-collapse: collapse;
         }
 
-        .card-header h4 {
-            font-weight: 600;
-            font-size: 1.25rem;
-            color: var(--primary-color);
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* Alerts */
-        .alert {
-            border: none;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-        }
-
-        /* Table Styling */
-        .table {
-            margin-bottom: 0;
-            font-size: 0.875rem;
-        }
-
-        .table thead th {
-            font-weight: 600;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-secondary);
-            background-color: #fcfcfc;
-            border-bottom: 1px solid var(--border-color);
+        .table-card th {
+            font-weight: 700;
+            color: var(--goal-navy);
+            background-color: var(--goal-table-head);
+            border-bottom: 2px solid var(--goal-navy);
             padding: 14px 16px;
+            text-align: left;
             white-space: nowrap;
         }
 
-        .table tbody td {
+        .table-card td {
             vertical-align: middle;
-            color: #495057;
-            border-bottom: 1px solid #f0f0f0;
+            color: var(--goal-text);
+            border-bottom: 1px solid var(--goal-line);
             padding: 14px 16px;
         }
 
-        .table-hover tbody tr:hover {
-            background-color: #fafbfc;
+        .table-card tbody tr:hover td {
+            background-color: var(--goal-page);
         }
 
-        .code-text {
-            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Mono', monospace;
-            font-size: 0.8rem;
-            background-color: #f1f3f5;
-            color: #495057;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-weight: 500;
+        .table-card td.description-cell {
+            color: var(--goal-muted);
         }
 
-        /* Truncate long text */
+        /* Truncate long text in table cells */
         .text-truncate-custom {
             max-width: 140px;
             white-space: nowrap;
@@ -118,153 +105,45 @@
 
         /* Status Badge */
         .status-badge {
-            font-size: 0.75rem;
-            padding: 4px 10px;
-            border-radius: 20px;
-            background-color: #f1f3f5;
-            color: #495057;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            border: 1px solid #e9ecef;
-            display: inline-block;
-        }
-
-        /* Buttons */
-        .btn-primary {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            font-weight: 500;
-            padding: 8px 20px;
-            border-radius: 6px;
-            transition: all 0.2s ease;
-        }
-
-        .btn-primary:hover {
-            background-color: var(--primary-hover);
-            border-color: var(--primary-hover);
-        }
-
-        .btn-action {
-            padding: 4px 12px;
-            font-size: 0.8rem;
-            border-radius: 6px;
-            font-weight: 500;
-        }
-
-        /* Custom Details/Summary Styling for Progress Update */
-        details {
-            position: relative;
-        }
-
-        summary {
-            list-style: none;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 2px 8px;
-            font-size: 0.75rem;
-            font-weight: 500;
-            background-color: transparent;
-            border: 1px solid transparent;
-            border-radius: 4px;
-            color: var(--primary-color);
-            transition: all 0.2s ease;
-        }
-
-        summary:hover {
-            background-color: #f8f9fa;
-            border-color: var(--border-color);
-        }
-
-        summary::-webkit-details-marker {
-            display: none;
-        }
-
-        summary::after {
-            content: '';
-            display: inline-block;
-            width: 0;
-            height: 0;
-            border-left: 3px solid transparent;
-            border-right: 3px solid transparent;
-            border-top: 4px solid var(--text-secondary);
-            transition: transform 0.2s ease;
-            margin-top: 2px;
-        }
-
-        details[open] summary::after {
-            transform: rotate(180deg);
-        }
-
-        details > form {
-            background: #ffffff;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 16px;
-            margin-top: 8px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-            min-width: 240px;
-            position: relative;
-            z-index: 10;
-            animation: fadeIn 0.2s ease-out;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        details > form .form-label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 6px;
-        }
-
-        details > form .form-control {
             font-size: 0.85rem;
+            padding: 4px 10px;
             border-radius: 6px;
-            border: 1px solid var(--border-color);
-        }
-
-        details > form .form-control:focus {
-            border-color: #adb5bd;
-            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
-        }
-
-        /* Empty State */
-        .empty-state {
-            padding: 60px 20px;
-            text-align: center;
-            color: var(--text-secondary);
-        }
-        
-        .empty-state a {
+            background-color: var(--goal-table-head);
+            color: var(--goal-navy);
             font-weight: 600;
-            color: var(--primary-color);
-            text-decoration: none;
         }
-        
-        .empty-state a:hover {
-            text-decoration: underline;
+
+        .btn-edit {
+            background: #fff;
+            color: var(--goal-navy);
+            border: 1.5px solid var(--goal-navy);
+            border-radius: 5px;
+            padding: 6px 16px;
+            font-weight: 600;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            background: var(--goal-navy);
+            color: #fff;
+        }
+
+        .empty-state {
+            color: var(--goal-muted);
         }
     </style>
 </head>
 <body>
 
     <div class="container main-container">
-        <div class="card">
-            <!-- Header Section -->
-            <div class="card-header">
-                <h4 class="mb-0">
-                    <i class="bi bi-bullseye"></i> Goals Management
-                </h4>
-                <a th:href="@{/goals/form}" class="btn btn-primary">
-                    <i class="bi bi-plus-lg me-1"></i> Add New Goal
-                </a>
-            </div>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="page-title mb-0">Goals Management</h2>
+            <a th:href="@{/goals/form}" class="btn btn-add">
+                    + Add New Goal
+            </a>
+        </div>
 
+        <div class="card table-card">
             <div class="card-body p-0">
                 <!-- Alerts -->
                 <div class="p-4 pb-0">
@@ -297,11 +176,9 @@
                         </thead>
                         <tbody>
                             <tr th:each="goal : ${goals}">
-                                <td>
-                                    <span class="code-text" th:text="${goal.goalCode}">CODE</span>
-                                </td>
-                                <td class="fw-medium" th:text="${goal.goalTitle}">Title</td>
-                                <td>
+                                <td class="fw-bold" th:text="${goal.goalCode}">CODE</td>
+                                <td th:text="${goal.goalTitle}">Title</td>
+                                <td class="description-cell">
                                     <span class="text-truncate-custom" th:title="${goal.description}" th:text="${goal.description}">Description</span>
                                 </td>
                                 <td th:text="${goal.goalSheetTitle != null ? goal.goalSheetTitle : '—'}">Sheet Title</td>
@@ -339,20 +216,16 @@
                                     </details>
                                 </td>
                                 <td class="text-end">
-                                    <a th:href="@{/goals/edit/{id}(id=${goal.id})}" class="btn btn-sm btn-outline-secondary btn-action">
-                                        <i class="bi bi-pencil me-1"></i> Edit
+                                    <a th:href="@{/goals/edit/{id}(id=${goal.id})}" class="btn btn-sm btn-edit">
+                                        Edit
                                     </a>
                                 </td>
                             </tr>
                             
                             <!-- Empty State if no goals -->
                             <tr th:if="${#lists.isEmpty(goals)}">
-                                <td colspan="13">
-                                    <div class="empty-state">
-                                        <i class="bi bi-inbox fs-1 text-muted mb-3 d-block"></i>
-                                        <p class="mb-2">No goals found.</p>
-                                        <a th:href="@{/goals/form}">Create your first goal <i class="bi bi-arrow-right"></i></a>
-                                    </div>
+                                <td colspan="13" class="text-center py-4 empty-state">
+                                    No goals found. <a th:href="@{/goals/form}">Create one?</a>
                                 </td>
                             </tr>
                         </tbody>
