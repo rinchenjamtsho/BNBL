@@ -3,12 +3,18 @@ package com.pms.system.goal.service.impl;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.pms.system.audit.service.AuditLogService;
+import com.pms.system.enums.AuditActionType;
+import com.pms.system.enums.AuditEntityType;
+import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.goal.service.GoalService;
 import com.pms.system.pms.dto.GoalDTO;
+import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
 import com.pms.system.pms.entity.StrategicObjective;
@@ -20,6 +26,8 @@ import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.StrategicObjectiveRepository;
 import com.pms.system.pms.repository.OkrRepository;
 import com.pms.system.pms.repository.BscPerspectiveRepository;
+import com.pms.system.user.repository.UserRepository;
+import com.pms.system.util.GetCurrentUserUtil;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,13 +46,24 @@ public class GoalServiceImpl implements GoalService {
 	private final BscPerspectiveRepository bscPerspectiveRepository;
 
 	private final GoalMapper goalMapper;
+	private final AuditLogService auditLogService;
+	private final UserRepository userRepository;
 
-	private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+	private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
 	@Override
 	public GoalDTO createGoal(GoalDTO dto) {
 
 		log.info("Creating goal: {}", dto.getGoalCode());
+		if (dto.getGoalSheetId() == null) {
+			throw new IllegalArgumentException("Select a goal sheet for this goal.");
+		}
+		if (dto.getBscPerspectiveId() == null) {
+			throw new IllegalArgumentException("Every goal must be linked to a BSC perspective.");
+		}
+		if (dto.getStrategicObjectiveId() == null && dto.getOkrId() == null) {
+			throw new IllegalArgumentException("Link the goal to a strategic objective or an OKR.");
+		}
 
 		if (goalRepository.existsByGoalCode(dto.getGoalCode())) {
 			throw new RuntimeException("Goal code already exists: " + dto.getGoalCode());
@@ -52,11 +71,8 @@ public class GoalServiceImpl implements GoalService {
 
 		Goal goal = goalMapper.toEntity(dto);
 
-		if (dto.getGoalSheetId() != null) {
-			GoalSheet goalSheet = goalSheetRepository.findById(dto.getGoalSheetId())
-					.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + dto.getGoalSheetId()));
-			goal.setGoalSheetId(goalSheet.getId());
-		}
+		GoalSheet goalSheet = requireEditableGoalSheet(dto.getGoalSheetId());
+		goal.setGoalSheetId(goalSheet.getId());
 
 		if (dto.getStrategicObjectiveId() != null) {
 			StrategicObjective objective = strategicObjectiveRepository.findById(dto.getStrategicObjectiveId())
@@ -217,6 +233,13 @@ public class GoalServiceImpl implements GoalService {
 		log.info("Updating goal ID: {}", id);
 
 		Goal goal = goalRepository.findById(id).orElseThrow(() -> new RuntimeException("Goal not found with ID: " + id));
+		requireEditableGoalSheet(goal.getGoalSheetId());
+		if (dto.getBscPerspectiveId() == null) {
+			throw new IllegalArgumentException("Every goal must be linked to a BSC perspective.");
+		}
+		if (dto.getStrategicObjectiveId() == null && dto.getOkrId() == null) {
+			throw new IllegalArgumentException("Link the goal to a strategic objective or an OKR.");
+		}
 
 		if (dto.getGoalCode() != null && !dto.getGoalCode().equalsIgnoreCase(goal.getGoalCode())) {
 			if (goalRepository.existsByGoalCode(dto.getGoalCode())) {
@@ -225,8 +248,7 @@ public class GoalServiceImpl implements GoalService {
 		}
 
 		if (dto.getGoalSheetId() != null) {
-			GoalSheet goalSheet = goalSheetRepository.findById(dto.getGoalSheetId())
-					.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + dto.getGoalSheetId()));
+			GoalSheet goalSheet = requireEditableGoalSheet(dto.getGoalSheetId());
 			goal.setGoalSheetId(goalSheet.getId());
 		}
 
@@ -249,7 +271,8 @@ public class GoalServiceImpl implements GoalService {
 		}
 
 		if (dto.getDeadline() != null) {
-			goal.setDeadline(LocalDateTime.parse(dto.getDeadline(), DATE_FORMATTER));
+			goal.setDeadline(dto.getDeadline().isBlank() ? null
+					: LocalDateTime.parse(dto.getDeadline(), DATE_FORMATTER));
 		}
 
 		goalMapper.updateEntity(dto, goal);
@@ -264,8 +287,11 @@ public class GoalServiceImpl implements GoalService {
 	}
 
 	@Override
-	public void updateProgress(Long id, Double progressPercentage) {
+	public void updateProgress(Long id, Double progressPercentage, String progressComment) {
 		log.info("Updating goal progress ID: {} to {}%", id, progressPercentage);
+		if (progressComment == null || progressComment.isBlank()) {
+			throw new IllegalArgumentException("A comment is required when updating goal progress.");
+		}
 
 		Goal goal = goalRepository.findById(id).orElseThrow(() -> new RuntimeException("Goal not found with ID: " + id));
 
@@ -273,8 +299,12 @@ public class GoalServiceImpl implements GoalService {
 			throw new RuntimeException("Progress percentage must be between 0 and 100");
 		}
 
+		Double previousProgress = goal.getProgressPercentage();
+		String previousComment = goal.getEmployeeComments();
 		goal.setProgressPercentage(progressPercentage);
+		goal.setEmployeeComments(progressComment);
 		goalRepository.save(goal);
+		recordProgressChange(goal, previousProgress, previousComment, progressPercentage, progressComment);
 
 		log.info("Goal progress updated successfully. ID: {}", id);
 	}
@@ -293,5 +323,31 @@ public class GoalServiceImpl implements GoalService {
 		goal.setActive(true);
 		goalRepository.save(goal);
 		log.info("Goal activated successfully. ID: {}", id);
+	}
+
+	private GoalSheet requireEditableGoalSheet(Long goalSheetId) {
+		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
+				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + goalSheetId));
+		if (goalSheet.getStatus() != ApplicationStatus.DRAFT
+				&& goalSheet.getStatus() != ApplicationStatus.REVISION_REQUESTED) {
+			throw new IllegalStateException("Goals can only be changed while the goal sheet is a draft or revision is requested.");
+		}
+		return goalSheet;
+	}
+
+	private void recordProgressChange(Goal goal, Double previousProgress, String previousComment,
+			Double progressPercentage, String progressComment) {
+		String username = GetCurrentUserUtil.getCurrentUsername();
+		AuditLogDTO audit = new AuditLogDTO();
+		audit.setLogCode("AUD" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
+		audit.setUserId(userRepository.findByUsername(username).map(user -> user.getId()).orElse(null));
+		audit.setUsername(username);
+		audit.setActionType(AuditActionType.UPDATED);
+		audit.setEntityType(AuditEntityType.KPI_PROGRESS);
+		audit.setEntityId(goal.getId());
+		audit.setOldValue("progress=" + previousProgress + "; comment=" + previousComment);
+		audit.setNewValue("progress=" + progressPercentage + "; comment=" + progressComment);
+		audit.setDetails("Goal progress update with employee justification.");
+		auditLogService.createAuditLog(audit);
 	}
 }

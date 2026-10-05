@@ -3,9 +3,15 @@ package com.pms.system.pms.entity;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+<<<<<<< HEAD
+import com.pms.system.enums.CycleStatus;
+import com.pms.system.enums.AppraisalCycleType;
+=======
+>>>>>>> abfb31fde43c5fc5383b5f36d39d6c83eef7f551
 import com.pms.system.enums.PerformanceCycleStatus;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -35,6 +41,10 @@ public class PerformanceCycle {
 
 	@Column(name = "cycle_name", nullable = false, length = 150)
 	private String cycleName;
+
+	@Convert(converter = com.pms.system.pms.converter.AppraisalCycleTypeConverter.class)
+	@Column(name = "cycle_type", length = 30)
+	private AppraisalCycleType cycleType;
 
 	@Column(name = "performance_year", nullable = false)
 	private Integer performanceYear;

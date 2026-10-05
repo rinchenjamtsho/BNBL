@@ -84,6 +84,24 @@ public class PerformanceReview {
 	@Column(name = "reviewed_by", length = 100)
 	private String reviewedBy;
 
+	@Column(name = "employee_signed_off_at")
+	private LocalDateTime employeeSignedOffAt;
+
+	@Column(name = "employee_signed_off_by", length = 100)
+	private String employeeSignedOffBy;
+
+	@Column(name = "supervisor_signed_off_at")
+	private LocalDateTime supervisorSignedOffAt;
+
+	@Column(name = "supervisor_signed_off_by", length = 100)
+	private String supervisorSignedOffBy;
+
+	@Column(name = "final_rating_released_at")
+	private LocalDateTime finalRatingReleasedAt;
+
+	@Column(name = "final_rating_released_by", length = 100)
+	private String finalRatingReleasedBy;
+
 	@Column(name = "created_at", nullable = false)
 	private LocalDateTime createdAt;
 

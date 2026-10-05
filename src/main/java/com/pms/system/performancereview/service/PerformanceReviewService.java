@@ -18,6 +18,16 @@ public interface PerformanceReviewService {
 
 	List<PerformanceReviewDTO> getByPerformancePlanId(Long performancePlanId);
 
+	void submitSelfAssessment(Long id, Long employeeId, Double rating, String comments, String username);
+
+	void submitSupervisorAssessment(Long id, Long supervisorId, Double rating, String comments, String username);
+
+	void signOffByEmployee(Long id, Long employeeId, String username);
+
+	void signOffBySupervisor(Long id, Long supervisorId, String username);
+
+	void releaseFinalRating(Long id, Long supervisorId, String username);
+
 	void deletePerformanceReview(Long id);
 
 	void deactivatePerformanceReview(Long id);

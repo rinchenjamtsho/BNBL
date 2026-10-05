@@ -240,7 +240,7 @@
         <!-- Header Section -->
         <div class="header-section">
             <h2>Appraisal Templates</h2>
-            <a th:href="@{/appraisal-templates/form}" class="btn btn-primary">
+            <a th:if="${canManageTemplates}" th:href="@{/appraisal-templates/form}" class="btn btn-primary">
                 + Add New Template
             </a>
         </div>
@@ -268,7 +268,7 @@
                             <th class="text-center" title="Supervisor Assessment">Super.</th>
                             <th class="text-center" title="360 Feedback">360</th>
                             <th class="text-center">Status</th>
-                            <th class="text-end">Actions</th>
+                            <th th:if="${canManageTemplates}" class="text-end">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -299,7 +299,7 @@
                                 <span th:unless="${template.active}" class="status-badge status-inactive">Inactive</span>
                             </td>
                             
-                            <td class="text-end">
+                            <td th:if="${canManageTemplates}" class="text-end">
                                 <a th:href="@{/appraisal-templates/edit/{id}(id=${template.id})}" class="btn btn-edit">
                                     Edit
                                 </a>
@@ -308,7 +308,7 @@
                         
                         <!-- Empty State -->
                         <tr th:if="${#lists.isEmpty(templates)}">
-                            <td colspan="9" class="empty-state">
+                            <td th:colspan="${canManageTemplates ? 9 : 8}" class="empty-state">
                                 <p style="margin: 0; font-size: 1.1rem; font-weight: 500;">No templates found</p>
                                 <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Get started by creating a new appraisal template.</p>
                             </td>

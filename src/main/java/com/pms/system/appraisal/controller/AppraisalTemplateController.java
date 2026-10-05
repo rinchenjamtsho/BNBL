@@ -3,6 +3,7 @@ package com.pms.system.appraisal.controller;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -69,10 +70,12 @@ public class AppraisalTemplateController {
 	}
 
 	@GetMapping("/all")
-	public String showAllTemplates(Model model) {
+	public String showAllTemplates(Model model, Authentication authentication) {
 		log.info("Show all appraisal templates");
 		List<AppraisalTemplateDTO> templates = appraisalTemplateService.getAllAppraisalTemplates();
 		model.addAttribute("templates", templates);
+		model.addAttribute("canManageTemplates", authentication.getAuthorities().stream()
+				.anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority())));
 		return DISPLAY_TEMPLATE_LIST;
 	}
 

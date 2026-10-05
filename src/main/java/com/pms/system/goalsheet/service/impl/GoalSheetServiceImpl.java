@@ -1,22 +1,34 @@
 package com.pms.system.goalsheet.service.impl;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.enums.ApplicationStatus;
+import com.pms.system.enums.AuditActionType;
+import com.pms.system.enums.AuditEntityType;
+import com.pms.system.audit.service.AuditLogService;
 import com.pms.system.goalsheet.service.GoalSheetService;
+import com.pms.system.notification.service.NotificationService;
+import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.dto.GoalSheetDTO;
+import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.entity.Employee;
+import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
 import com.pms.system.pms.entity.PerformanceCycle;
 import com.pms.system.pms.mapper.GoalSheetMapper;
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
+import com.pms.system.user.repository.UserRepository;
+import com.pms.system.util.GetCurrentUserUtil;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,6 +40,10 @@ import lombok.extern.slf4j.Slf4j;
 public class GoalSheetServiceImpl implements GoalSheetService {
 
 	private final GoalSheetRepository goalSheetRepository;
+	private final GoalRepository goalRepository;
+	private final NotificationService notificationService;
+	private final AuditLogService auditLogService;
+	private final UserRepository userRepository;
 
 	private final EmployeeRepository employeeRepository;
 
@@ -78,6 +94,11 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 
 		GoalSheet savedGoalSheet = goalSheetRepository.save(goalSheet);
+		recordGoalSheetChange(savedGoalSheet, AuditActionType.CREATED, null, savedGoalSheet.getStatus().name(),
+				"Goal sheet created.");
+		notifyEmployee(savedGoalSheet.getSupervisorId(), "GOAL_APPROVAL", "Goal sheet assigned",
+				"Goal sheet " + savedGoalSheet.getSheetTitle() + " is ready for supervisor review.",
+				"/goal-sheets/all");
 
 		log.info("Goal sheet created successfully. ID: {}", savedGoalSheet.getId());
 
@@ -95,6 +116,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 	public List<GoalSheetDTO> getAllGoalSheets() {
 		return goalSheetRepository.findAll().stream().map(goalSheet -> {
 			GoalSheetDTO dto = goalSheetMapper.toDTO(goalSheet);
+			dto.setTotalWeightage(calculateTotalWeightage(goalSheet.getId()).doubleValue());
 			if (goalSheet.getPerformanceCycleId() != null) {
 				performanceCycleRepository.findById(goalSheet.getPerformanceCycleId()).ifPresent(cycle -> {
 					dto.setPerformanceCycleName(cycle.getCycleName());
@@ -211,6 +233,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 
 		GoalSheet goalSheet = goalSheetRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + id));
+		ensureGoalSheetEditable(goalSheet);
 
 		if (dto.getSheetCode() != null && !dto.getSheetCode().equalsIgnoreCase(goalSheet.getSheetCode())) {
 			if (goalSheetRepository.existsBySheetCode(dto.getSheetCode())) {
@@ -261,13 +284,28 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		GoalSheet goalSheet = goalSheetRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + id));
 
-		if (goalSheet.getStatus() != ApplicationStatus.DRAFT) {
-			throw new RuntimeException("Goal sheet can only be submitted from DRAFT status");
+		if (goalSheet.getStatus() != ApplicationStatus.DRAFT
+				&& goalSheet.getStatus() != ApplicationStatus.REVISION_REQUESTED) {
+			throw new IllegalStateException("Goal sheet can only be submitted from DRAFT or REVISION_REQUESTED status");
+		}
+		List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(id);
+		if (goals.isEmpty()) {
+			throw new IllegalStateException("Add goals totaling 100% weightage before submitting the goal sheet.");
+		}
+		BigDecimal totalWeightage = calculateTotalWeightage(id);
+		if (totalWeightage.compareTo(BigDecimal.valueOf(100)) != 0) {
+			throw new IllegalStateException("Goal weightages must total exactly 100% before submission.");
 		}
 
+		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.SUBMITTED);
+		goalSheet.setTotalWeightage(totalWeightage.doubleValue());
 		goalSheet.setSubmittedAt(LocalDateTime.now());
 		goalSheetRepository.save(goalSheet);
+		recordGoalSheetChange(goalSheet, AuditActionType.SUBMITTED, previousStatus.name(),
+				goalSheet.getStatus().name(), "Goal sheet submitted for supervisor review.");
+		notifyEmployee(goalSheet.getSupervisorId(), "GOAL_APPROVAL", "Goal sheet approval required",
+				"Goal sheet " + goalSheet.getSheetTitle() + " is waiting for your review.", "/goal-sheets/all");
 
 		log.info("Goal sheet submitted successfully. ID: {}", id);
 	}
@@ -283,10 +321,16 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 			throw new RuntimeException("Goal sheet can only be approved from SUBMITTED status");
 		}
 
+		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.APPROVED);
 		goalSheet.setApprovedAt(LocalDateTime.now());
 		goalSheet.setSupervisorComments(comments);
 		goalSheetRepository.save(goalSheet);
+		recordGoalSheetChange(goalSheet, AuditActionType.APPROVED, previousStatus.name(),
+				goalSheet.getStatus().name(), "Supervisor approved the goal sheet.");
+		notifyEmployee(goalSheet.getEmployeeId(), "GOAL_APPROVAL", "Goal sheet approved",
+				"Goal sheet " + goalSheet.getSheetTitle() + " was approved. Please review and accept it.",
+				"/goal-sheets/all");
 
 		log.info("Goal sheet approved successfully. ID: {}", id);
 	}
@@ -297,15 +341,24 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 
 		GoalSheet goalSheet = goalSheetRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + id));
-
-		if (goalSheet.getStatus() != ApplicationStatus.SUBMITTED) {
-			throw new RuntimeException("Goal sheet revision can only be requested from SUBMITTED status");
+		if (comments == null || comments.isBlank()) {
+			throw new IllegalArgumentException("A revision request must include a justification.");
 		}
 
+		if (goalSheet.getStatus() != ApplicationStatus.SUBMITTED
+				&& goalSheet.getStatus() != ApplicationStatus.ACCEPTED) {
+			throw new IllegalStateException("A revision can only be requested for a submitted or accepted goal sheet.");
+		}
+
+		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.REVISION_REQUESTED);
 		goalSheet.setRevisionRequestedAt(LocalDateTime.now());
 		goalSheet.setSupervisorComments(comments);
 		goalSheetRepository.save(goalSheet);
+		recordGoalSheetChange(goalSheet, AuditActionType.RETURNED, previousStatus.name(),
+				goalSheet.getStatus().name(), "Revision requested: " + comments);
+		notifyEmployee(goalSheet.getEmployeeId(), "GOAL_REVISION", "Goal sheet revision requested",
+				"Revision required for " + goalSheet.getSheetTitle() + ": " + comments, "/goal-sheets/all");
 
 		log.info("Goal sheet revision requested successfully. ID: {}", id);
 	}
@@ -321,8 +374,13 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 			throw new RuntimeException("Goal sheet can only be accepted from APPROVED status");
 		}
 
+		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.ACCEPTED);
 		goalSheetRepository.save(goalSheet);
+		recordGoalSheetChange(goalSheet, AuditActionType.COMPLETED, previousStatus.name(),
+				goalSheet.getStatus().name(), "Employee accepted and finalized the goal sheet.");
+		notifyEmployee(goalSheet.getSupervisorId(), "GOAL_APPROVAL", "Goal sheet accepted",
+				"Goal sheet " + goalSheet.getSheetTitle() + " was accepted by the employee.", "/goal-sheets/all");
 
 		log.info("Goal sheet accepted successfully. ID: {}", id);
 	}
@@ -356,5 +414,53 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		goalSheet.setActive(true);
 		goalSheetRepository.save(goalSheet);
 		log.info("Goal sheet activated successfully. ID: {}", id);
+	}
+
+	private void ensureGoalSheetEditable(GoalSheet goalSheet) {
+		if (goalSheet.getStatus() != ApplicationStatus.DRAFT
+				&& goalSheet.getStatus() != ApplicationStatus.REVISION_REQUESTED) {
+			throw new IllegalStateException("Only draft or revision-requested goal sheets can be edited.");
+		}
+	}
+
+	private BigDecimal calculateTotalWeightage(Long goalSheetId) {
+		return goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(goalSheetId).stream()
+				.map(goal -> goal.getWeightage() == null ? BigDecimal.ZERO : BigDecimal.valueOf(goal.getWeightage()))
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+	}
+
+	private void recordGoalSheetChange(GoalSheet goalSheet, AuditActionType action, String oldValue,
+			String newValue, String details) {
+		String username = GetCurrentUserUtil.getCurrentUsername();
+		AuditLogDTO audit = new AuditLogDTO();
+		audit.setLogCode("AUD" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
+		audit.setUsername(username);
+		userRepository.findByUsername(username).ifPresent(user -> audit.setUserId(user.getId()));
+		audit.setActionType(action);
+		audit.setEntityType(AuditEntityType.GOAL_SHEET);
+		audit.setEntityId(goalSheet.getId());
+		audit.setOldValue(oldValue);
+		audit.setNewValue(newValue);
+		audit.setDetails(details);
+		auditLogService.createAuditLog(audit);
+	}
+
+	private void notifyEmployee(Long employeeId, String type, String subject, String message, String link) {
+		if (employeeId == null) {
+			return;
+		}
+		if (employeeRepository.findById(employeeId).isEmpty()) {
+			log.warn("Skipping goal sheet notification because employee {} does not exist", employeeId);
+			return;
+		}
+		NotificationDTO notification = new NotificationDTO();
+		notification.setNotificationCode("NTF" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
+		notification.setEmployeeId(employeeId);
+		notification.setNotificationType(type);
+		notification.setSubject(subject);
+		notification.setMessage(message);
+		notification.setLink(link);
+		notification.setPriority("HIGH");
+		notificationService.createNotification(notification);
 	}
 }

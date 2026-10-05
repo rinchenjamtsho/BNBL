@@ -6,47 +6,129 @@
     <title>Goal Sheet Form</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons (Optional but recommended for the design) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
     <style>
         body {
-            background-color: #f8f9fa; /* Light gray background */
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f6f9; /* Very subtle cool gray */
+            font-family: 'Segoe UI', Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #333;
+            line-height: 1.6;
         }
+
         .form-container {
-            max-width: 800px;
-            margin-top: 40px;
-            margin-bottom: 40px;
+            max-width: 900px; /* Slightly wider for better breathing room */
+            margin-top: 50px;
+            margin-bottom: 50px;
         }
+
         .card {
             border: none;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            border-radius: 8px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03); /* Soft, diffused shadow */
+            background: #ffffff;
+            overflow: hidden;
         }
+
         .card-header {
             background-color: #ffffff;
-            border-bottom: 1px solid #eee;
-            padding: 20px 25px;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 25px 35px;
         }
+
+        .card-header h4 {
+            font-weight: 600;
+            color: #2c3e50;
+            letter-spacing: -0.5px;
+        }
+
         .card-body {
-            padding: 30px;
+            padding: 40px 35px;
         }
+
+        /* Section Styling */
+        .section-group {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #8898aa;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            font-size: 1rem;
+            color: #adb5bd;
+        }
+
+        /* Form Controls */
         .form-label {
             font-weight: 500;
-            color: #495057;
-            font-size: 0.9rem;
-        }
-        .btn-action {
-            padding-left: 20px;
-            padding-right: 20px;
-        }
-        .section-title {
             font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #adb5bd;
-            margin-bottom: 15px;
-            margin-top: 10px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 5px;
+            color: #525f7f;
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 10px 15px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease-in-out;
+            background-color: #fcfcfc;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #cbd3da;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.02);
+            background-color: #fff;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Buttons */
+        .btn-action {
+            padding-left: 24px;
+            padding-right: 24px;
+            font-weight: 500;
+            border-radius: 6px;
+            transition: transform 0.1s;
+        }
+
+        .btn-action:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: #2c3e50; /* Dark Slate Blue instead of bright Bootstrap blue */
+            border-color: #2c3e50;
+        }
+        
+        .btn-primary:hover {
+            background-color: #1a252f;
+            border-color: #1a252f;
+        }
+
+        .btn-light {
+            color: #525f7f;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+        .btn-light:hover {
+            background-color: #e9ecef;
+            color: #2c3e50;
         }
 
         :root {
@@ -216,12 +298,14 @@
 
             <div class="card-body form-card-body">
                 <!-- Alerts -->
-                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
                     <span th:text="${successMessage}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
 
-                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
                     <span th:text="${error}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
@@ -267,16 +351,20 @@
                     </div>
 
                     <!-- Section: Details & Timeline -->
-                    <div class="section-title">Details & Timeline</div>
-                    <div class="row g-3">
-                        <div class="col-12">
-                            <label for="employeeComments" class="form-label">Employee Comments</label>
-                            <textarea id="employeeComments" th:field="*{employeeComments}" class="form-control" rows="3" placeholder="Add any initial comments..."></textarea>
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i class="bi bi-calendar-check"></i> Details & Timeline
                         </div>
-                        
-                        <div class="col-md-6">
-                            <label for="finalDeadline" class="form-label">Final Deadline</label>
-                            <input type="datetime-local" id="finalDeadline" th:field="*{finalDeadline}" class="form-control" />
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="employeeComments" class="form-label">Employee Comments</label>
+                                <textarea id="employeeComments" th:field="*{employeeComments}" class="form-control" rows="3" placeholder="Add any initial comments or notes here..."></textarea>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="finalDeadline" class="form-label">Final Deadline</label>
+                                <input type="datetime-local" id="finalDeadline" th:field="*{finalDeadline}" class="form-control" />
+                            </div>
                         </div>
                     </div>
 
@@ -290,7 +378,7 @@
         </div>
     </div>
 
-    <!-- Bootstrap JS (Optional, used for alert close buttons) -->
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

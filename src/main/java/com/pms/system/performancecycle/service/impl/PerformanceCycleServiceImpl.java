@@ -46,6 +46,9 @@ public class PerformanceCycleServiceImpl implements PerformanceCycleService {
 		if (cycle.getActive() == null) {
 			cycle.setActive(true);
 		}
+		if (cycle.getCycleType() == null) {
+			cycle.setCycleType(com.pms.system.enums.AppraisalCycleType.ANNUAL);
+		}
 
 		if (cycle.getStatus() == null) {
 			cycle.setStatus(PerformanceCycleStatus.DRAFT);

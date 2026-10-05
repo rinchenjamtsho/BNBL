@@ -1,5 +1,7 @@
 package com.pms.system.pms.dto;
 
+import java.util.List;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -28,6 +30,8 @@ public class FeedbackRequestDTO {
 	private String contextTitle;
 
 	private String feedbackType;
+
+	private List<Long> reviewerIds;
 
 	private String deadline;
 
