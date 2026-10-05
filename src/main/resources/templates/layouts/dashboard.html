@@ -31,12 +31,12 @@
 
 	<div style="display: flex; min-height: 80vh;">
 		<!-- Sidebar -->
-		<aside th:replace="~{fragments/sidebar :: sidebar}"
-			style="width: 200px;"></aside>
+		<aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
 
 			<!-- 		Main Content -->
 			<main id="section"
-			style="flex: 1; padding: 0; border-left: 1px solid #ccc; display: flex;">
+			class="app-main"
+			style="flex: 1; padding: 0; display: flex;">
 
 			<iframe id="contentFrame" name="contentFrame" class="content-frame">
 			</iframe>

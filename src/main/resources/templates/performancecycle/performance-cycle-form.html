@@ -179,11 +179,215 @@
         .btn-secondary:hover {
             background-color: #f9fafb;
         }
+
+        :root {
+            --bg-color: #f6f7fb;
+            --text-primary: #1b2040;
+            --text-secondary: #5d6385;
+            --border-color: #d9dcea;
+            --field-border: #c9cde0;
+            --primary-btn: #252d60;
+            --primary-btn-hover: #1a2045;
+            --focus-ring: #f40000;
+        }
+
+        body {
+            padding: 0;
+            background: var(--bg-color);
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px;
+            background: transparent;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title {
+            margin: 0;
+            padding: 0;
+            border: 0;
+            color: var(--primary-btn);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            margin: 5px 0 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-card {
+            overflow: hidden;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
+        }
+
+        .form-card-header {
+            padding: 15px 22px;
+            color: #fff;
+            background: var(--primary-btn);
+            border-bottom: 3px solid var(--focus-ring);
+        }
+
+        .form-card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-card-body {
+            padding: 30px;
+        }
+
+        .section-label {
+            color: var(--text-secondary);
+            border-color: var(--border-color);
+            letter-spacing: 0;
+        }
+
+        .form-group label {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .required {
+            color: var(--focus-ring);
+        }
+
+        .form-card .form-control {
+            border: 1.5px solid var(--field-border);
+            border-radius: 6px;
+            background: #fff;
+            color: var(--text-primary);
+        }
+
+        .form-card .form-control::placeholder {
+            color: #8a90ae;
+            opacity: 1;
+        }
+
+        .form-card .form-control:focus {
+            border-color: var(--primary-btn);
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .form-card select.form-control {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 4 4 4 4-4'/%3e%3c/svg%3e");
+        }
+
+        .form-actions {
+            border-color: var(--border-color);
+        }
+
+        .form-card .btn-primary {
+            color: #fff;
+            background: var(--primary-btn);
+            border: 0;
+            border-bottom: 4px solid var(--focus-ring);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .form-card .btn-primary:hover,
+        .form-card .btn-primary:focus-visible {
+            color: #fff;
+            background: var(--primary-btn-hover);
+        }
+
+        .form-card .btn-secondary {
+            color: var(--primary-btn);
+            background: #fff;
+            border: 1.5px solid var(--field-border);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .form-card .btn-secondary:hover,
+        .form-card .btn-secondary:focus-visible {
+            color: var(--primary-btn);
+            background: #e9ebf5;
+        }
+
+        .form-card input[type="checkbox"] {
+            appearance: none;
+            position: relative;
+            width: 3em;
+            height: 1.5em;
+            border: 1px solid var(--field-border);
+            border-radius: 1em;
+            background: var(--field-border);
+        }
+
+        .form-card input[type="checkbox"]::before {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: calc(1.5em - 6px);
+            height: calc(1.5em - 6px);
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.2s ease;
+        }
+
+        .form-card input[type="checkbox"]:checked {
+            background: var(--primary-btn);
+            border-color: var(--primary-btn);
+        }
+
+        .form-card input[type="checkbox"]:checked::before {
+            transform: translateX(1.5em);
+        }
+
+        .form-card input[type="checkbox"]:focus-visible {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                padding: 18px 12px;
+            }
+
+            .form-card-body {
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h2 th:text="${cycle.id} ? 'Edit Performance Cycle' : 'Add Performance Cycle'">Performance Cycle Form</h2>
+        <div class="page-header">
+            <h2 class="page-title" th:text="${cycle.id} ? 'Edit Performance Cycle' : 'Add Performance Cycle'">Performance Cycle Form</h2>
+            <p class="page-subtitle" th:text="${cycle.id} ? 'Update the dates and configuration for this performance cycle.' : 'Set up the dates and configuration for a performance cycle.'">Set up a performance cycle.</p>
+        </div>
 
         <div th:if="${successMessage}" class="alert alert-success">
             <span th:text="${successMessage}"></span>
@@ -193,6 +397,11 @@
             <span th:text="${error}"></span>
         </div>
 
+        <div class="form-card">
+            <div class="form-card-header">
+                <h3>Performance Cycle Details</h3>
+            </div>
+            <div class="form-card-body">
         <form th:action="@{/performance-cycles/save}" th:object="${cycle}" method="post">
             <input type="hidden" th:field="*{id}" />
 
@@ -200,18 +409,18 @@
 
             <div class="form-row">
                 <div class="form-group">
-                    <label for="cycleCode">Cycle Code</label>
+                    <label for="cycleCode">Cycle Code <span class="required">*</span></label>
                     <input type="text" id="cycleCode" th:field="*{cycleCode}" class="form-control" required />
                 </div>
 
                 <div class="form-group">
-                    <label for="cycleName">Cycle Name</label>
+                    <label for="cycleName">Cycle Name <span class="required">*</span></label>
                     <input type="text" id="cycleName" th:field="*{cycleName}" class="form-control" required />
                 </div>
             </div>
 
             <div class="form-group">
-                <label for="performanceYear">Performance Year</label>
+                <label for="performanceYear">Performance Year <span class="required">*</span></label>
                 <input type="number" id="performanceYear" th:field="*{performanceYear}" class="form-control" required />
             </div>
 
@@ -219,12 +428,12 @@
 
             <div class="form-row">
                 <div class="form-group">
-                    <label for="startDate">Start Date</label>
+                    <label for="startDate">Start Date <span class="required">*</span></label>
                     <input type="date" id="startDate" th:field="*{startDate}" class="form-control" required />
                 </div>
 
                 <div class="form-group">
-                    <label for="endDate">End Date</label>
+                    <label for="endDate">End Date <span class="required">*</span></label>
                     <input type="date" id="endDate" th:field="*{endDate}" class="form-control" required />
                 </div>
             </div>
@@ -281,6 +490,8 @@
                 <a th:href="@{/performance-cycles/all}" class="btn btn-secondary">Cancel</a>
             </div>
         </form>
+            </div>
+        </div>
     </div>
 </body>
 </html>

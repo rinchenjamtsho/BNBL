@@ -1,14 +1,9 @@
 package com.pms.system.pms.dto;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-
 import com.pms.system.enums.PerformanceCycleStatus;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,52 +12,34 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class PerformanceCycleDTO {
 
 	private Long id;
-	@NotBlank(message = "Cycle code is required")
-	@Size(max = 30, message = "Cycle code must not exceed 30 characters")
+
 	private String cycleCode;
 
-	@NotBlank(message = "Cycle name is required")
-	@Size(max = 150, message = "Cycle name must not exceed 150 characters")
 	private String cycleName;
 
-	@NotNull(message = "Performance year is required")
 	private Integer performanceYear;
 
-	@NotNull(message = "Start date is required")
-	private LocalDate startDate;
+	private String startDate;
 
-	@NotNull(message = "End date is required")
-	private LocalDate endDate;
+	private String endDate;
 
-	// Goal Planning Period
-	private LocalDate planningStartDate;
+	private String planningStartDate;
 
-	private LocalDate planningEndDate;
+	private String planningEndDate;
 
-	// Mid-Year Review Period
-	private LocalDate midYearStartDate;
+	private String midYearStartDate;
 
-	private LocalDate midYearEndDate;
+	private String midYearEndDate;
 
-	// Final Appraisal Period
-	private LocalDate appraisalStartDate;
+	private String appraisalStartDate;
 
-	private LocalDate appraisalEndDate;
+	private String appraisalEndDate;
 
-	@NotNull(message = "Performance cycle status is required")
 	private PerformanceCycleStatus status;
 
-	private Boolean active = true;
-
-	private LocalDateTime createdAt;
-
-	private String createdBy;
-
-	private LocalDateTime updatedAt;
-
-	private String updatedBy;
-	
+	private Boolean active;
 }

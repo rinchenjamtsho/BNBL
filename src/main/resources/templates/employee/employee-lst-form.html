@@ -7,13 +7,134 @@
 <th:block
 	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
 
+<style>
+	.page-title-bar {
+		background: #e9ebf5;
+		color: #252d60;
+		font-weight: 700;
+		padding: 14px 26px;
+		border-left: 5px solid #f40000;
+		border-bottom: 1px solid #d9dcea;
+	}
+
+	.dataTables_wrapper .dataTables_length select,
+	.dataTables_wrapper .dataTables_filter input {
+		border: 1.5px solid #c9cde0;
+		border-radius: 6px;
+		background: #fff;
+		color: #1b2040;
+		padding: 6px 12px;
+	}
+
+	.dataTables_wrapper .dataTables_length select:focus,
+	.dataTables_wrapper .dataTables_filter input:focus {
+		border-color: #252d60;
+		outline: 3px solid #f40000;
+		outline-offset: 1px;
+		box-shadow: none;
+	}
+
+	table.dataTable {
+		background: #fff;
+		border-collapse: collapse !important;
+		border-radius: 8px;
+		box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+		overflow: hidden;
+	}
+
+	table.dataTable thead th {
+		background: #e9ebf5;
+		color: #252d60;
+		font-weight: 700;
+		border-top: 0 !important;
+		border-right: 0 !important;
+		border-bottom: 2px solid #252d60 !important;
+	}
+
+	table.dataTable tbody td {
+		color: #1b2040;
+		border-right: 0 !important;
+		border-left: 0 !important;
+		border-top: 1px solid #d9dcea !important;
+	}
+
+	.dataTables_wrapper table.dataTable tbody tr:hover td {
+		background: #f6f7fb;
+	}
+
+	.dataTables_wrapper table.dataTable thead th.sorting::before,
+	.dataTables_wrapper table.dataTable thead th.sorting::after,
+	.dataTables_wrapper table.dataTable thead th.sorting_asc::before,
+	.dataTables_wrapper table.dataTable thead th.sorting_desc::after {
+		color: #9aa0c4;
+	}
+
+	.dataTables_wrapper table.dataTable thead th.sorting_asc::before,
+	.dataTables_wrapper table.dataTable thead th.sorting_desc::after {
+		color: #252d60;
+		opacity: 1;
+	}
+
+	.dataTables_wrapper .dataTables_info {
+		color: #5d6385;
+	}
+
+	.dataTables_wrapper .dataTables_paginate .paginate_button {
+		border: 1.5px solid #c9cde0 !important;
+		border-radius: 5px;
+		background: #fff !important;
+		color: #252d60 !important;
+		font-weight: 600;
+	}
+
+	.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+		background: #252d60 !important;
+		border-color: #252d60 !important;
+		color: #fff !important;
+	}
+
+	.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+		background: #e9ebf5 !important;
+		color: #252d60 !important;
+	}
+
+	.badge-active {
+		background: #ecfdf5;
+		color: #065f46;
+		font-weight: 700;
+		padding: 3px 11px;
+		border-radius: 6px;
+	}
+
+	.badge-inactive {
+		background: #fef2f2;
+		color: #c40000;
+		font-weight: 700;
+		padding: 3px 11px;
+		border-radius: 6px;
+	}
+
+	.btn-edit {
+		background: #252d60;
+		color: #fff;
+		border: 0;
+		border-bottom: 3px solid #f40000;
+		border-radius: 5px;
+		font-weight: 600;
+	}
+
+	.btn-edit:hover,
+	.btn-edit:focus-visible {
+		background: #1a2045;
+		color: #fff;
+	}
+</style>
+
 </head>
 <body>
 
 
-	<div
-		class="container-fluid p-2 rounded
-            bg-primary text-white shadow-sm">
+	<div class="container-fluid page-title-bar">
 
 		<h5 class="mb-0">
 			<i class="bi bi-file-earmark-text"></i> Employee List Page
@@ -65,19 +186,19 @@
                     : '-'}">
 							</td>
 
-							<td><span th:if="${emp.employmentStatus.name() == 'ACTIVE'}"
-								class="badge bg-success"> Active </span> <span
-								th:if="${emp.employmentStatus.name() == 'INACTIVE'}"
-								class="badge bg-secondary"> Inactive </span> <span
-								th:if="${emp.employmentStatus.name() == 'RESIGNED'}"
-								class="badge bg-warning text-dark"> Resigned </span> <span
-								th:if="${emp.employmentStatus.name() == 'TERMINATED'}"
-								class="badge bg-danger"> Terminated </span></td>
+					<td><span th:if="${emp.employmentStatus.name() == 'ACTIVE'}"
+						class="badge badge-active"> Active </span> <span
+						th:if="${emp.employmentStatus.name() == 'INACTIVE'}"
+						class="badge badge-inactive"> Inactive </span> <span
+						th:if="${emp.employmentStatus.name() == 'RESIGNED'}"
+						class="badge bg-warning text-dark"> Resigned </span> <span
+						th:if="${emp.employmentStatus.name() == 'TERMINATED'}"
+						class="badge bg-danger"> Terminated </span></td>
 
-							<td class="text-center"><a
-								th:href="@{/employees/edit/{id}(id=${emp.id})}"
-								class="btn btn-sm btn-primary"> <i
-									class="bi bi-pencil-square"></i> Edit
+					<td class="text-center"><a
+						th:href="@{/employees/edit/{id}(id=${emp.id})}"
+						class="btn btn-sm btn-edit"> <i class="bi bi-pencil-square"></i>
+							Edit
 
 							</a></td>
 

@@ -7,24 +7,88 @@
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
+        :root {
+            --objective-navy: #252d60;
+            --objective-navy-dark: #1a2045;
+            --objective-red: #f40000;
+            --objective-page: #f6f7fb;
+            --objective-text: #1b2040;
+            --objective-muted: #5d6385;
+            --objective-line: #d9dcea;
+            --objective-table-head: #e9ebf5;
+        }
+
         body {
-            background-color: #f8f9fa; /* Light gray background */
+            background-color: var(--objective-page);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
-        .main-card {
+
+        .page-title {
+            color: var(--objective-navy);
+            font-weight: 700;
+        }
+
+        .content-area {
+            background: var(--objective-page);
+        }
+
+        .btn-add {
+            background: var(--objective-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--objective-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--objective-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
             border: none;
-            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
+            overflow: hidden;
             margin-top: 2rem;
         }
-        .table th {
-            background-color: #f8f9fa;
-            color: #495057;
-            font-weight: 600;
-            border-bottom: 2px solid #dee2e6;
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-card th {
+            background: var(--objective-table-head);
+            color: var(--objective-navy);
+            font-weight: 700;
+            padding: 14px 20px;
+            border-bottom: 2px solid var(--objective-navy);
+            text-align: left;
             white-space: nowrap;
         }
-        .table td {
-            vertical-align: middle;
+
+        .table-card td {
+            padding: 14px 20px;
+            color: var(--objective-text);
+            border-bottom: 1px solid var(--objective-line);
+        }
+
+        .table-card tbody tr:hover td {
+            background: var(--objective-page);
+        }
+
+        .table-card td.description-cell {
+            color: var(--objective-muted);
+        }
+
+        .level-badge {
+            background: var(--objective-page);
+            color: var(--objective-navy);
+            border: 1px solid #c9cde0;
         }
         /* Limit description width to keep table clean */
         .desc-cell {
@@ -35,18 +99,45 @@
         }
         .status-badge {
             font-size: 0.85em;
-            padding: 0.35em 0.65em;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 6px;
+        }
+
+        .badge-yes {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .badge-no {
+            background: #fef2f2;
+            color: #c40000;
+        }
+
+        .btn-edit {
+            background: #fff;
+            color: var(--objective-navy);
+            border: 1.5px solid var(--objective-navy);
+            border-radius: 5px;
+            padding: 6px 16px;
+            font-weight: 600;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            background: var(--objective-navy);
+            color: #fff;
         }
     </style>
 </head>
 <body>
 
-    <div class="container py-4">
+    <div class="container content-area py-4">
         
         <!-- Header Section -->
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="fw-bold text-dark">Strategic Objectives</h2>
-            <a th:href="@{/strategic-objectives/form}" class="btn btn-primary">
+            <h2 class="page-title">Strategic Objectives</h2>
+            <a th:href="@{/strategic-objectives/form}" class="btn btn-add">
                 + Add New Objective
             </a>
         </div>
@@ -58,7 +149,7 @@
         </div>
 
         <!-- Main Content Card -->
-        <div class="card main-card bg-white rounded">
+        <div class="card table-card bg-white">
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -77,22 +168,22 @@
                         </thead>
                         <tbody>
                             <tr th:each="objective : ${objectives}">
-                                <td class="ps-4 fw-medium text-secondary" th:text="${objective.objectiveCode}"></td>
-                                <td class="fw-bold text-dark" th:text="${objective.objectiveName}"></td>
-                                <td class="text-muted small desc-cell" th:title="${objective.description}" th:text="${objective.description}"></td>
-                                <td class="text-center text-secondary" th:text="${objective.bscPerspectiveName}"></td>
+                                <td class="ps-4 fw-medium" th:text="${objective.objectiveCode}"></td>
+                                <td class="fw-bold" th:text="${objective.objectiveName}"></td>
+                                <td class="small desc-cell description-cell" th:title="${objective.description}" th:text="${objective.description}"></td>
+                                <td class="text-center" th:text="${objective.bscPerspectiveName}"></td>
                                 <td>
-                                    <span class="badge bg-light text-dark border" th:text="${objective.objectiveLevel}"></span>
+                                    <span class="badge level-badge" th:text="${objective.objectiveLevel}"></span>
                                 </td>
                                 <td class="text-end font-monospace" th:text="${objective.weightage}"></td>
                                 <td class="text-center" th:text="${objective.targetYear}"></td>
                                 <td class="text-center">
-                                    <span th:if="${objective.active}" class="badge bg-success bg-opacity-10 text-success status-badge">Yes</span>
-                                    <span th:unless="${objective.active}" class="badge bg-secondary bg-opacity-10 text-secondary status-badge">No</span>
+                                    <span th:if="${objective.active}" class="badge status-badge badge-yes">Yes</span>
+                                    <span th:unless="${objective.active}" class="badge status-badge badge-no">No</span>
                                 </td>
                                 <td class="text-end pe-4">
                                     <a th:href="@{/strategic-objectives/edit/{id}(id=${objective.id})}" 
-                                       class="btn btn-sm btn-outline-info px-3">
+                                       class="btn btn-sm btn-edit">
                                         Edit
                                     </a>
                                 </td>

@@ -2,91 +2,153 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
-<th:block
-	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
 
-<title>Login</title>
-<link rel="icon" type="image/png" sizes="32x32"
-	th:href="@{/images/RCSC-logo.png}" />
+<title>Sign in | BNB-PMS</title>
+<link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/logo_pry.svg}" />
 
 <script type="text/javascript">
 	function togglePassword() {
-
 		let password = document.getElementById("password");
+		let icon = document.getElementById("toggleIcon");
+		let btn = document.getElementById("toggleBtn");
 
 		if (password.type === "password") {
-
 			password.type = "text";
-
+			icon.classList.remove("bi-eye");
+			icon.classList.add("bi-eye-slash");
+			btn.setAttribute("aria-pressed", "true");
 		} else {
-
 			password.type = "password";
+			icon.classList.remove("bi-eye-slash");
+			icon.classList.add("bi-eye");
+			btn.setAttribute("aria-pressed", "false");
 		}
 	}
 </script>
 
-
 <style type="text/css">
+:root {
+	/* BNB brand colors (from the logo) */
+	--bnb-navy: #252d60;
+	--bnb-navy-dark: #1a2045;
+	--bnb-navy-light: #3b4285;
+	--bnb-red: #f40000; /* accent color from the logo */
+
+	/* Supporting colors */
+	--bg: #ffffff;
+	--text: #1b2040;
+	--muted: #5d6385;
+	--line: #c9cde0;
+	--field: #f6f7fb;
+	--err: #c40000;
+}
+
 body {
 	margin: 0;
 	padding: 0;
-	font-family: 'Segoe UI', Arial, sans-serif;
-	background: #f4f7fb;
+	font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+	background: var(--bg);
+	color: var(--text);
+	min-height: 100vh;
 }
 
 /* =========================================
-   LOGIN CONTAINER
+   SPLIT LAYOUT
 ========================================= */
+.login-page {
+	display: grid;
+	grid-template-columns: 5fr 6fr;
+	min-height: 100vh;
+}
+
+/* ---------- Brand panel (left) ---------- */
+.brand-panel {
+	background: var(--bnb-navy);
+	color: #fff;
+	padding: 48px 56px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	border-right: 6px solid var(--bnb-red);
+}
+
+.brand-panel .brand-logo {
+	width: min(300px, 80%);
+	height: auto;
+	box-sizing: border-box;
+	padding: 18px 26px;
+	background: #fff;
+	border-radius: 8px;
+}
+
+.brand-panel .brand-title {
+	margin: 0;
+	font-size: 28px;
+	line-height: 1.25;
+	font-weight: 600;
+	max-width: 16ch;
+}
+
+.brand-panel .brand-title span {
+	display: block;
+	margin-top: 10px;
+	font-size: 15px;
+	font-weight: 400;
+	color: #b9bfe6;
+	max-width: 32ch;
+}
+
+.brand-panel small {
+	color: #b9bfe6;
+	font-size: 13px;
+}
+
+/* ---------- Form side (right) ---------- */
 .login-container {
 	display: flex;
 	justify-content: center;
 	align-items: center;
-	min-height: 100vh;
-	width: 100%;
-	background: #f4f7fb;
+	padding: 40px 24px;
+	background: var(--bg);
 }
 
-/* =========================================
-   LOGIN CARD
-========================================= */
 .login-card {
 	width: 100%;
 	max-width: 380px;
-	background: #fff;
-	border-radius: 12px;
-	padding: 35px;
-	box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-	border: 1px solid #e5e7eb;
 }
 
 /* =========================================
    HEADER
 ========================================= */
 .login-header {
-	text-align: center;
-	margin-bottom: 25px;
+	margin-bottom: 26px;
 }
 
-.login-logo {
-	width: 70px;
-	margin-bottom: 10px;
+.mobile-logo {
+	display: none;
+	width: 150px;
+	height: auto;
+	margin-bottom: 24px;
 }
 
 .login-header h3 {
-	margin: 0;
-	color: #1f2937;
-	font-size: 24px;
-	font-weight: 600;
+	margin: 0 0 4px;
+	color: var(--bnb-navy);
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.2;
 }
 
 .login-header p {
-	margin-top: 6px;
-	color: #6b7280;
-	font-size: 13px;
+	margin: 0;
+	color: var(--muted);
+	font-size: 15px;
 }
 
 /* =========================================
-   FORM
+   FORM & INPUTS
 ========================================= */
 .form-group {
 	margin-bottom: 18px;
@@ -95,52 +157,132 @@ body {
 .form-group label {
 	display: block;
 	margin-bottom: 6px;
-	font-size: 13px;
+	font-size: 14px;
 	font-weight: 600;
-	color: #374151;
+	color: var(--text);
+}
+
+.input-group {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.input-icon {
+	position: absolute;
+	left: 14px;
+	color: var(--muted);
+	font-size: 16px;
+	pointer-events: none;
+	transition: color 0.2s ease;
 }
 
 .form-control {
 	width: 100%;
-	height: 42px;
-	border: 1px solid #d1d5db;
-	border-radius: 8px;
-	padding: 0 12px;
-	font-size: 14px;
-	transition: .2s;
+	height: 48px;
+	border: 1.5px solid var(--line);
+	border-radius: 6px;
+	padding: 0 44px 0 40px;
+	font-size: 15px;
+	color: var(--text);
+	background-color: var(--field);
 	box-sizing: border-box;
+	transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .form-control:focus {
-	border-color: #2563eb;
-	outline: none;
-	box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+	border-color: var(--bnb-navy);
+	outline: 3px solid var(--bnb-red);
+	outline-offset: 2px;
+	background-color: var(--bg);
+}
+
+.input-group:focus-within .input-icon {
+	color: var(--bnb-navy);
+}
+
+.form-control::placeholder {
+	color: var(--muted);
+	opacity: 0.8;
+}
+
+.form-control[aria-invalid="true"] {
+	border-color: var(--err);
 }
 
 /* =========================================
    PASSWORD TOGGLE
 ========================================= */
-.password-wrapper {
-	position: relative;
-}
-
 .toggle-password {
 	position: absolute;
-	top: 50%;
-	right: 12px;
-	transform: translateY(-50%);
+	right: 6px;
+	width: 36px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: 0;
+	border-radius: 4px;
 	cursor: pointer;
-	color: #6b7280;
-	font-size: 14px;
+	color: var(--muted);
+	font-size: 16px;
+}
+
+.toggle-password:hover {
+	color: var(--bnb-navy);
+}
+
+.toggle-password:focus-visible {
+	outline: 3px solid var(--bnb-red);
+	outline-offset: 1px;
 }
 
 /* =========================================
-   REMEMBER ME
+   REMEMBER ME & FORGOT PASSWORD
 ========================================= */
-.remember-section {
-	margin-bottom: 18px;
-	font-size: 13px;
-	color: #4b5563;
+.form-options {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin: 4px 0 24px;
+	font-size: 14px;
+}
+
+.remember-section label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+	color: var(--text);
+}
+
+.remember-section input[type="checkbox"] {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	cursor: pointer;
+	accent-color: var(--bnb-red);
+}
+
+.forgot-password a {
+	color: var(--text);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--bnb-red);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+}
+
+.forgot-password a:hover {
+	color: var(--bnb-navy);
+}
+
+.forgot-password a:focus-visible,
+.remember-section input:focus-visible,
+.btn-login:focus-visible {
+	outline: 3px solid var(--bnb-red);
+	outline-offset: 2px;
 }
 
 /* =========================================
@@ -148,103 +290,150 @@ body {
 ========================================= */
 .btn-login {
 	width: 100%;
-	height: 44px;
-	border: none;
-	border-radius: 8px;
-	background: #2563eb;
+	height: 50px;
+	border: 0;
+	border-bottom: 4px solid var(--bnb-red);
+	border-radius: 6px;
+	background: var(--bnb-navy);
 	color: #fff;
-	font-size: 15px;
+	font-size: 16px;
 	font-weight: 600;
 	cursor: pointer;
-	transition: .2s;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	transition: background 0.2s ease;
 }
 
 .btn-login:hover {
-	background: #1d4ed8;
+	background: var(--bnb-navy-dark);
+}
+
+.btn-login:active {
+	border-bottom-width: 2px;
 }
 
 /* =========================================
    ALERTS
 ========================================= */
 .alert {
-	padding: 10px 12px;
+	padding: 10px 14px;
 	border-radius: 6px;
-	margin-bottom: 15px;
-	font-size: 13px;
+	margin-bottom: 16px;
+	font-size: 14px;
+	border-left: 4px solid;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.alert i {
+	font-size: 16px;
 }
 
 .alert-danger {
-	background: #fee2e2;
-	color: #991b1b;
+	background: #fef2f2;
+	color: var(--err);
+	border-left-color: var(--err);
 }
 
 .alert-success {
-	background: #dcfce7;
-	color: #166534;
+	background: #ecfdf5;
+	color: #065f46;
+	border-left-color: #10b981;
+}
+
+.alert-warning {
+	background: #fffbeb;
+	color: #92400e;
+	border-left-color: #f59e0b;
 }
 
 /* =========================================
-   FORGOT PASSWORD
+   RESPONSIVE
 ========================================= */
-.forgot-password {
-	text-align: right;
-	margin-bottom: 18px;
+@media (max-width: 760px) {
+	.login-page {
+		grid-template-columns: 1fr;
+		min-height: auto;
+	}
+
+	.brand-panel {
+		display: none;
+	}
+
+	.mobile-logo {
+		display: block;
+	}
+
+	.login-container {
+		align-items: flex-start;
+		padding-top: 48px;
+	}
 }
 
-.forgot-password a {
-	color: #2563eb;
-	text-decoration: none;
-	font-size: 15px;
-	transition: .2s;
-}
-
-.forgot-password a:hover {
-	color: #1d4ed8;
-	text-decoration: underline;
+@media (max-width: 400px) {
+	.form-options {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 10px;
+	}
 }
 </style>
 </head>
-<body>
-	<main>
+<body class="login-page">
 
-		<!-- THIS IS NEW LOGIN FORM WITH BETTER LOGIN LOOK -->
+	<main class="login-page">
 
+		<!-- BRAND PANEL -->
+		<section class="brand-panel">
+			<img th:src="@{/images/logo_pry.svg}" class="brand-logo" alt="BNB">
+			<p class="brand-title">BNB-PMS
+				<span>Performance Management System</span>
+			</p>
+			<small>Keep your password private. Never share it with anyone.</small>
+		</section>
+
+		<!-- FORM -->
 		<div class="login-container">
-
 			<div class="login-card">
 
-				<!-- LOGO / TITLE -->
+				<!-- TITLE -->
 				<div class="login-header">
-
-					<img th:src="@{/images/RCSC-logo.png}" class="login-logo"
-						alt="RCSC Logo">
-
-					<h3>BNB-PMS</h3>
-
-					<p>Performance Management System (PMS)</p>
-
+					<img th:src="@{/images/logo_pry.svg}" class="mobile-logo" alt="BNB">
+					<h3>Sign in</h3>
+					<p>Enter your username and password to continue.</p>
 				</div>
 
 				<!-- ERROR MESSAGE -->
 				<div th:if="${param.error != null}" class="alert alert-danger">
-
-					Invalid username or password.</div>
+					<i class="bi bi-exclamation-circle-fill"></i>
+					<span>Invalid username or password.</span>
+				</div>
 
 				<!-- LOGOUT MESSAGE -->
-				<div th:if="${param.logout}" class="alert alert-success">You
-					have been logged out successfully.</div>
+				<div th:if="${param.logout}" class="alert alert-success">
+					<i class="bi bi-check-circle-fill"></i>
+					<span>You have been logged out successfully.</span>
+				</div>
 
 				<!-- CUSTOM ERROR -->
-				<div th:if="${error}" class="alert alert-danger" th:text="${error}">
+				<div th:if="${error}" class="alert alert-danger">
+					<i class="bi bi-exclamation-circle-fill"></i>
+					<span th:text="${error}"></span>
 				</div>
+
 				<div th:if="${successMessage}" class="alert alert-success">
+					<i class="bi bi-check-circle-fill"></i>
 					<span th:text="${successMessage}"></span>
 				</div>
 
 				<div th:if="${param.locked}" class="alert alert-warning">
-					<strong>Too many failed login attempts.</strong><br> For your
-					security, login has been temporarily restricted. Please try again
-					after 15 minutes.
+					<i class="bi bi-shield-lock-fill"></i>
+					<div>
+						<strong>Too many failed login attempts.</strong><br>
+						<span style="font-weight: 400; font-size: 13px;">For your security, login has been temporarily restricted. Please try again after 15 minutes.</span>
+					</div>
 				</div>
 
 				<!-- LOGIN FORM -->
@@ -252,50 +441,45 @@ body {
 
 					<!-- USERNAME -->
 					<div class="form-group">
-
-						<label for="username"> Username </label> <input type="text"
-							id="username" name="username" class="form-control"
-							placeholder="Enter username" required autofocus>
-
+						<label for="username">Username</label>
+						<div class="input-group">
+							<i class="bi bi-person input-icon"></i>
+							<input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" required autofocus>
+						</div>
 					</div>
 
 					<!-- PASSWORD -->
 					<div class="form-group">
-
-						<label for="password"> Password </label>
-
-						<div class="password-wrapper">
-
-							<input type="password" id="password" name="password"
-								class="form-control" placeholder="Enter password" required>
-
-							<span class="toggle-password" onclick="togglePassword()">
-
-								👁 </span>
-
+						<label for="password">Password</label>
+						<div class="input-group">
+							<i class="bi bi-lock input-icon"></i>
+							<input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
+							<button type="button" class="toggle-password" id="toggleBtn" onclick="togglePassword()" aria-label="Show or hide password" aria-pressed="false">
+								<i class="bi bi-eye" id="toggleIcon"></i>
+							</button>
 						</div>
-
 					</div>
 
-					<!-- REMEMBER ME -->
-					<div class="remember-section">
-
-						<label> <input type="checkbox" name="remember-me">
-
-							Remember Me
-
-						</label>
-
+					<!-- OPTIONS -->
+					<div class="form-options">
+						<div class="remember-section">
+							<label>
+								<input type="checkbox" name="remember-me">
+								Remember this device
+							</label>
+						</div>
+						<div class="forgot-password">
+							<a th:href="@{/request-password-reset}">Forgot password?</a>
+						</div>
 					</div>
 
 					<!-- CSRF -->
-					<input type="hidden" th:name="${_csrf.parameterName}"
-						th:value="${_csrf.token}" />
+					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
 
 					<!-- LOGIN BUTTON -->
-					<button type="submit" class="btn-login">Sign In</button>
-					<!-- FORGOT PASSWORD -->
-					<div class="text-center mt-3 bg-light p-2 rounded">
+					<button type="submit" class="btn-login">
+						<span>Sign in</span>
+					</button>
 
 						<a th:href="@{/user/request-password-reset}"
 							class="small text-primary text-decoration-none fs-6"> <i
@@ -307,16 +491,14 @@ body {
 				</form>
 
 			</div>
-
 		</div>
 	</main>
+
 	<div th:replace="~{fragments/footer :: footer}"></div>
 	<div th:replace="~{fragments/commonresource_js :: common_resource_js}"></div>
 
 	<!-- ======WHOLE PAGE RELOAD WHEN SESSION OUT======== -->
 	<script>
-		// If the login page is loaded inside an iframe,
-		// redirect the entire browser window.
 		if (window.top !== window.self) {
 			window.top.location.href = window.location.href;
 		}

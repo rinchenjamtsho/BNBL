@@ -7,58 +7,46 @@
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	padding: 20px 12px;
-	background: #f4f7fb; /* recommended soft professional background */
-	border-bottom: 1px solid #dbe3ef;
+	padding: 12px 18px;
+	background: var(--field);
+	border-bottom: 1px solid var(--line-soft);
 	font-family: Arial, sans-serif;
 	font-size: 15px; /* recommended size */
 }
 
 /* ACTION LINKS */
 .tree-actions a {
-	color: #2563eb;
-	text-decoration: none;
+	color: var(--bnb-navy);
+	text-decoration: underline;
+	text-decoration-color: var(--bnb-red);
+	text-underline-offset: 3px;
 	font-weight: 600;
 	transition: .2s;
 }
 
 /* HOVER */
 .tree-actions a:hover {
-	color: #1d4ed8;
-	text-decoration: underline;
+	color: var(--bnb-navy-dark);
 }
 
 /* DIVIDER */
 .tree-actions span {
-	color: #9aa4b2;
+	color: var(--muted);
 }
 
 /* =========================================
    SPRMS PROFESSIONAL TREE MENU UI
 ========================================= */
-:root { 
-	--sidebar-bg: #ffffff; 
-	--menu-hover: #eef5ff; 
-	--menu-active: #dbeafe; 
-	--primary: #2563eb; 
-	--primary-dark: #1d4ed8; 
-	--text: #1f2937; 
-	--text-light: #4b5563; 
-	--line: #dbe3ef; 
-	--submenu-bg: #ffffff;
-}
-
 /* =========================================
    SIDEBAR
 ========================================= */
 .tree-menu {
-	width: 270px;
+	width: 100%;
 	min-height: 30vh;
 	height: auto;
 	overflow-y: auto;
 	overflow-x: hidden;
-	background: var(--sidebar-bg);
-	border-right: 1px solid #dfe6ee;
+	background: var(--field);
 	padding: 5px 0;
 	margin: 0;
 	list-style: none;
@@ -76,12 +64,12 @@
 }
 
 .tree-menu::-webkit-scrollbar-thumb {
-	background: #c7d2e2;
+	background: var(--line);
 	border-radius: 10px;
 }
 
 .tree-menu::-webkit-scrollbar-track {
-	background: #f5f7fb;
+	background: var(--field);
 }
 
 /* =========================================
@@ -127,7 +115,7 @@
 	left: 22px;
 	width: 2px;
 	height: 100%;
-	background: #fff;
+	background: var(--field);
 	z-index: 1;
 }
 
@@ -153,14 +141,17 @@
 
 /* HOVER */
 .tree-parent:hover, .tree-link:hover {
-	background: var(--menu-hover);
-	color: var(--primary-dark);
+	background: var(--hover);
+	color: var(--bnb-navy-dark);
 }
 
 /* ACTIVE */
 .tree-parent.active {
-	background: var(--menu-active);
-	color: var(- -primary-dark);
+	background: var(--hover);
+	color: var(--bnb-navy);
+	font-weight: 600;
+	border-left: 3px solid var(--bnb-red);
+	padding-left: 22px;
 }
 
 /* =========================================
@@ -171,7 +162,7 @@
 	height: 15px;
 	min-width: 15px;
 	border-radius: 3px;
-	background: #2563eb;
+	background: var(--bnb-navy);
 	color: #fff;
 	font-size: 11px;
 	font-weight: bold;
@@ -181,7 +172,7 @@
 }
 /* ACTIVE ICON */
 .tree-parent.active .plus-icon {
-	background: var(--primary-dark);
+	background: var(--bnb-navy-dark);
 }
 
 /* EMPTY ICON */
@@ -208,7 +199,7 @@
 	margin: 0 0 0 25px; /* move the submenu left and right */
 	padding: 0 0 0 12px; /* Maintain the padding between the each */
 	position: relative;
-	background: var(--submenu-bg);
+	background: var(--field);
 }
 
 /* SUBMENU VERTICAL LINE */
@@ -219,8 +210,7 @@
 	left: 7px;
 	width: 1px;
 	height: 100%;
-	/* background: var(- -line); */
-	 background:#b5c2d1; 
+	background: var(--line);
 }
 
 /* SUBMENU ITEM */
@@ -237,8 +227,7 @@
 	left: -7px;
 	width: 15px;
 	height: 1px;
-	/* background: var(- -line); */
-	background:#b5c2d1; 
+	background: var(--line);
 }
 
 /* REMOVE EXTRA LAST LINE */
@@ -249,7 +238,7 @@
 	top: 17px;
 	width: 1px;
 	height: 100%;
-	background: var(--submenu-bg);
+	background: var(--field);
 }
 
 /* =========================================
@@ -259,8 +248,7 @@
 	display: flex;
 	align-items: center;
 	padding:5px 10px 5px 0;
-	/* color: var(- -text-light); */
-	color: #333;
+	color: var(--muted);
 	text-decoration: none;
 	font-size: 14px;
 	font-weight: normal;
@@ -275,21 +263,22 @@
 	height: 5px;
 	min-width: 5px;
 	border-radius: 50%;
-	background: var(--primary);
+	background: var(--bnb-navy);
 	margin-right: 8px;
 }
 
 /* SUBMENU HOVER */
 .submenu-link:hover {
-	background: #edf4ff;
-	color: var(--primary-dark);
+	background: var(--hover);
+	color: var(--bnb-navy-dark);
 }
 
 /* ACTIVE SUBMENU */
 .submenu-link.active {
-	background: #dbeafe;
-	color: var(--primary-dark);
-	border-left: 2px solid var(--primary);
+	background: var(--hover);
+	color: var(--bnb-navy);
+	border-left: 3px solid var(--bnb-red);
+	font-weight: 600;
 }
 
 /* =========================================
@@ -313,8 +302,8 @@ to {
 
 /* ACTIVE CHILD MENU */
 .submenu-link.active {
-	background: #dbeafe;
-	color: #1d4ed8;
+	background: var(--hover);
+	color: var(--bnb-navy);
 	font-weight: 600;
-	border-left: 3px solid #2563eb;
+	border-left: 3px solid var(--bnb-red);
 }
