@@ -26,7 +26,7 @@ public interface GoalService {
 
 	GoalDTO updateGoal(Long id, GoalDTO dto);
 
-	void updateProgress(Long id, Double progressPercentage);
+	void updateProgress(Long id, Double progressPercentage, String progressComment);
 
 	void deactivateGoal(Long id);
 

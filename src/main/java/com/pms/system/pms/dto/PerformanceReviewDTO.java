@@ -3,6 +3,9 @@ package com.pms.system.pms.dto;
 import com.pms.system.enums.ReviewStatus;
 import com.pms.system.enums.ReviewType;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -18,7 +21,12 @@ public class PerformanceReviewDTO {
 
 	private Long id;
 
+	@NotNull(message = "Select a performance plan")
 	private Long performancePlanId;
+
+	private Long employeeId;
+
+	private Long supervisorId;
 
 	private String performancePlanTitle;
 
@@ -26,12 +34,17 @@ public class PerformanceReviewDTO {
 
 	private String appraisalTemplateName;
 
+	@NotNull(message = "Select a review type")
 	private ReviewType reviewType;
 
 	private String reviewDate;
 
+	@DecimalMin(value = "1.0", message = "Rating 1 is highest; ratings must be between 1 and 5")
+	@DecimalMax(value = "5.0", message = "Ratings must be between 1 and 5")
 	private Double selfRating;
 
+	@DecimalMin(value = "1.0", message = "Rating 1 is highest; ratings must be between 1 and 5")
+	@DecimalMax(value = "5.0", message = "Ratings must be between 1 and 5")
 	private Double managerRating;
 
 	private Double finalScore;
@@ -47,6 +60,18 @@ public class PerformanceReviewDTO {
 	private String reviewedAt;
 
 	private String reviewedBy;
+
+	private String employeeSignedOffAt;
+
+	private String employeeSignedOffBy;
+
+	private String supervisorSignedOffAt;
+
+	private String supervisorSignedOffBy;
+
+	private String finalRatingReleasedAt;
+
+	private String finalRatingReleasedBy;
 
 	private String createdAt;
 }

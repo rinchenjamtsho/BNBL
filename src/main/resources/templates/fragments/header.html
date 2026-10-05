@@ -23,6 +23,10 @@
 
 				<span style="font-weight: 600;">User :</span> <span
 					sec:authentication="name" style="font-weight: 600;"></span> &nbsp;
+				<a th:href="@{/notifications/my}" class="text-white fw-semibold me-2">
+					Notifications <span th:if="${unreadNotificationCount > 0}" class="badge bg-danger"
+						th:text="${unreadNotificationCount}">0</span>
+				</a>
 				| &nbsp;
 
 				<form th:action="@{/logout}" method="post" class="d-inline">

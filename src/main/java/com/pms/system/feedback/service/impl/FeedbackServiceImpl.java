@@ -2,17 +2,23 @@ package com.pms.system.feedback.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.feedback.service.FeedbackService;
+import com.pms.system.notification.service.NotificationService;
 import com.pms.system.pms.dto.FeedbackDTO;
+import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Feedback;
+import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.mapper.FeedbackMapper;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.pms.repository.FeedbackRepository;
+import com.pms.system.pms.repository.FeedbackRequestRepository;
+import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,6 +30,9 @@ import lombok.extern.slf4j.Slf4j;
 public class FeedbackServiceImpl implements FeedbackService {
 
 	private final FeedbackRepository feedbackRepository;
+	private final FeedbackRequestRepository feedbackRequestRepository;
+	private final FeedbackRequestReviewerRepository feedbackRequestReviewerRepository;
+	private final NotificationService notificationService;
 
 	private final EmployeeRepository employeeRepository;
 
@@ -39,6 +48,25 @@ public class FeedbackServiceImpl implements FeedbackService {
 		}
 
 		Feedback feedback = feedbackMapper.toEntity(dto);
+		FeedbackRequest request = null;
+		if (dto.getFeedbackRequestId() != null) {
+			request = feedbackRequestRepository.findById(dto.getFeedbackRequestId())
+					.orElseThrow(() -> new IllegalArgumentException("Feedback request not found."));
+			if (!"PENDING".equalsIgnoreCase(request.getStatus())) {
+				throw new IllegalStateException("This feedback request is no longer accepting responses.");
+			}
+			if (request.getDeadline() != null && request.getDeadline().isBefore(LocalDateTime.now())) {
+				throw new IllegalStateException("The deadline for this feedback request has passed.");
+			}
+			if (dto.getReviewerId() == null || !feedbackRequestReviewerRepository
+					.existsByFeedbackRequestIdAndReviewerId(request.getId(), dto.getReviewerId())) {
+				throw new IllegalStateException("Only an assigned reviewer can respond to this request.");
+			}
+			if (feedbackRepository.existsByFeedbackRequestIdAndReviewerId(request.getId(), dto.getReviewerId())) {
+				throw new IllegalStateException("You have already submitted feedback for this request.");
+			}
+			feedback.setFeedbackRequestId(request.getId());
+		}
 
 		if (dto.getEmployeeId() != null) {
 			Employee employee = employeeRepository.findById(dto.getEmployeeId())
@@ -61,16 +89,26 @@ public class FeedbackServiceImpl implements FeedbackService {
 		}
 
 		Feedback savedFeedback = feedbackRepository.save(feedback);
+		notifyFeedbackRecipient(savedFeedback);
+		if (request != null) {
+			long assignedReviewerCount = feedbackRequestReviewerRepository.findByFeedbackRequestId(request.getId()).size();
+			long submittedReviewerCount = feedbackRepository.findByFeedbackRequestId(request.getId()).stream()
+					.map(Feedback::getReviewerId).filter(java.util.Objects::nonNull).distinct().count();
+			if (assignedReviewerCount > 0 && submittedReviewerCount >= assignedReviewerCount) {
+				request.setStatus("COMPLETED");
+				feedbackRequestRepository.save(request);
+			}
+		}
 
 		log.info("Feedback created successfully. ID: {}", savedFeedback.getId());
 
-		return feedbackMapper.toDTO(savedFeedback);
+		return toDTORespectingAnonymity(savedFeedback);
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public List<FeedbackDTO> getAllFeedback() {
-		return feedbackRepository.findAll().stream().map(feedbackMapper::toDTO).toList();
+		return feedbackRepository.findAll().stream().map(this::toDTORespectingAnonymity).toList();
 	}
 
 	@Override
@@ -78,7 +116,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 	public FeedbackDTO getFeedbackById(Long id) {
 		Feedback feedback = feedbackRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Feedback not found with ID: " + id));
-		return feedbackMapper.toDTO(feedback);
+		return toDTORespectingAnonymity(feedback);
 	}
 
 	@Override
@@ -86,34 +124,34 @@ public class FeedbackServiceImpl implements FeedbackService {
 	public FeedbackDTO getFeedbackByCode(String feedbackCode) {
 		Feedback feedback = feedbackRepository.findByFeedbackCode(feedbackCode)
 				.orElseThrow(() -> new RuntimeException("Feedback not found with code: " + feedbackCode));
-		return feedbackMapper.toDTO(feedback);
+		return toDTORespectingAnonymity(feedback);
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public List<FeedbackDTO> getByEmployeeId(Long employeeId) {
 		return feedbackRepository.findByEmployeeIdOrderByCreatedAtDesc(employeeId).stream()
-				.map(feedbackMapper::toDTO).toList();
+				.map(this::toDTORespectingAnonymity).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public List<FeedbackDTO> getByReviewerId(Long reviewerId) {
 		return feedbackRepository.findByReviewerIdOrderByCreatedAtDesc(reviewerId).stream()
-				.map(feedbackMapper::toDTO).toList();
+				.map(this::toDTORespectingAnonymity).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public List<FeedbackDTO> getByGoalSheetId(Long goalSheetId) {
 		return feedbackRepository.findByGoalSheetIdOrderByCreatedAtDesc(goalSheetId).stream()
-				.map(feedbackMapper::toDTO).toList();
+				.map(this::toDTORespectingAnonymity).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public List<FeedbackDTO> getByGoalId(Long goalId) {
-		return feedbackRepository.findByGoalIdOrderByCreatedAtDesc(goalId).stream().map(feedbackMapper::toDTO)
+		return feedbackRepository.findByGoalIdOrderByCreatedAtDesc(goalId).stream().map(this::toDTORespectingAnonymity)
 				.toList();
 	}
 
@@ -121,21 +159,21 @@ public class FeedbackServiceImpl implements FeedbackService {
 	@Transactional(readOnly = true)
 	public List<FeedbackDTO> getByFeedbackType(String feedbackType) {
 		return feedbackRepository.findByFeedbackTypeOrderByCreatedAtDesc(feedbackType).stream()
-				.map(feedbackMapper::toDTO).toList();
+				.map(this::toDTORespectingAnonymity).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public List<FeedbackDTO> getByFeedbackSource(String feedbackSource) {
 		return feedbackRepository.findByFeedbackSourceOrderByCreatedAtDesc(feedbackSource).stream()
-				.map(feedbackMapper::toDTO).toList();
+				.map(this::toDTORespectingAnonymity).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public List<FeedbackDTO> getUnacknowledgedFeedback(Long employeeId) {
 		return feedbackRepository.findByEmployeeIdAndAcknowledgedFalseOrderByCreatedAtAsc(employeeId).stream()
-				.map(feedbackMapper::toDTO).toList();
+				.map(this::toDTORespectingAnonymity).toList();
 	}
 
 	@Override
@@ -169,7 +207,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 
 		log.info("Feedback updated successfully. ID: {}", updatedFeedback.getId());
 
-		return feedbackMapper.toDTO(updatedFeedback);
+		return toDTORespectingAnonymity(updatedFeedback);
 	}
 
 	@Override
@@ -188,13 +226,30 @@ public class FeedbackServiceImpl implements FeedbackService {
 
 	@Override
 	public void deleteFeedback(Long id) {
-		log.info("Deleting feedback ID: {}", id);
+		if (!feedbackRepository.existsById(id)) {
+			throw new RuntimeException("Feedback not found with ID: " + id);
+		}
+		throw new IllegalStateException("Feedback records are retained for secure history and cannot be deleted.");
+	}
 
-		Feedback feedback = feedbackRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Feedback not found with ID: " + id));
+	private FeedbackDTO toDTORespectingAnonymity(Feedback feedback) {
+		FeedbackDTO dto = feedbackMapper.toDTO(feedback);
+		if (Boolean.TRUE.equals(feedback.getIsAnonymous())) {
+			dto.setReviewerId(null);
+			dto.setReviewerName(null);
+		}
+		return dto;
+	}
 
-		feedbackRepository.delete(feedback);
-
-		log.info("Feedback deleted successfully. ID: {}", id);
+	private void notifyFeedbackRecipient(Feedback feedback) {
+		NotificationDTO notification = new NotificationDTO();
+		notification.setNotificationCode("NTF" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
+		notification.setEmployeeId(feedback.getEmployeeId());
+		notification.setNotificationType("FEEDBACK_RECEIVED");
+		notification.setSubject("New performance feedback received");
+		notification.setMessage("New " + feedback.getFeedbackType() + " feedback is available for you.");
+		notification.setLink("/feedback/my");
+		notification.setPriority("MEDIUM");
+		notificationService.createNotification(notification);
 	}
 }

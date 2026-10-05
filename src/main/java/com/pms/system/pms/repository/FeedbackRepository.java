@@ -19,6 +19,12 @@ public interface FeedbackRepository extends JpaRepository<Feedback, Long> {
 
 	List<Feedback> findByReviewerIdOrderByCreatedAtDesc(Long reviewerId);
 
+	List<Feedback> findByFeedbackRequestId(Long feedbackRequestId);
+
+	boolean existsByFeedbackRequestId(Long feedbackRequestId);
+
+	boolean existsByFeedbackRequestIdAndReviewerId(Long feedbackRequestId, Long reviewerId);
+
 	List<Feedback> findByGoalSheetIdOrderByCreatedAtDesc(Long goalSheetId);
 
 	List<Feedback> findByGoalIdOrderByCreatedAtDesc(Long goalId);

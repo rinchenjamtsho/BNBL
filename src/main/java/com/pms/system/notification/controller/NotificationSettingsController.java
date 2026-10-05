@@ -31,7 +31,7 @@ public class NotificationSettingsController {
 		// Load notification settings from system config
 		Map<String, String> settings = new HashMap<>();
 		
-		settings.put("email_enabled", getConfigValue("notification.email.enabled", "true"));
+		settings.put("email_enabled", getConfigValue("notification.email.enabled", "false"));
 		settings.put("in_app_enabled", getConfigValue("notification.in_app.enabled", "true"));
 		settings.put("goal_approval", getConfigValue("notification.goal_approval.enabled", "true"));
 		settings.put("feedback_request", getConfigValue("notification.feedback_request.enabled", "true"));

@@ -2,6 +2,7 @@ package com.pms.system.pms.dto;
 
 import com.pms.system.enums.KpiStatus;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -35,6 +36,7 @@ public class GoalDTO {
 
 	private String okrName;
 
+	@NotNull(message = "Select a BSC perspective")
 	private Long bscPerspectiveId;
 
 	private String bscPerspectiveName;

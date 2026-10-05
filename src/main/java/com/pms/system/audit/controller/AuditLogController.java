@@ -2,6 +2,7 @@ package com.pms.system.audit.controller;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -74,8 +75,7 @@ public class AuditLogController {
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteAuditLog(@PathVariable Long id) {
-		log.info("Request to delete audit log ID: {}", id);
-		auditLogService.deleteAuditLog(id);
-		return ResponseEntity.noContent().build();
+		log.warn("Rejected attempt to delete immutable audit log ID: {}", id);
+		return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).build();
 	}
 }

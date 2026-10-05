@@ -55,6 +55,7 @@
                             <tr>
                                 <th class="ps-4">Cycle Code</th>
                                 <th>Cycle Name</th>
+                                <th>Cycle Type</th>
                                 <th>Year</th>
                                 <th>Start Date</th>
                                 <th>End Date</th>
@@ -67,6 +68,7 @@
                             <tr th:each="cycle : ${cycles}">
                                 <td class="ps-4 fw-medium text-dark" th:text="${cycle.cycleCode}"></td>
                                 <td th:text="${cycle.cycleName}"></td>
+                                <td th:text="${cycle.cycleType}"></td>
                                 <td th:text="${cycle.performanceYear}"></td>
                                 <td class="text-muted" th:text="${cycle.startDate}"></td>
                                 <td class="text-muted" th:text="${cycle.endDate}"></td>
@@ -88,7 +90,7 @@
                             
                             <!-- Optional: Empty state if no cycles exist -->
                             <tr th:if="${#lists.isEmpty(cycles)}">
-                                <td colspan="8" class="text-center py-4 text-muted">
+                                <td colspan="9" class="text-center py-4 text-muted">
                                     No performance cycles found.
                                 </td>
                             </tr>

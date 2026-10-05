@@ -1,7 +1,9 @@
 package com.pms.system.pms.dto;
 
+import com.pms.system.enums.AppraisalCycleType;
 import com.pms.system.enums.PerformanceCycleStatus;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -20,6 +22,9 @@ public class PerformanceCycleDTO {
 	private String cycleCode;
 
 	private String cycleName;
+
+	@NotNull(message = "Select a performance cycle type")
+	private AppraisalCycleType cycleType;
 
 	private Integer performanceYear;
 

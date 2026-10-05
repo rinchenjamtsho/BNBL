@@ -1,6 +1,8 @@
 package com.pms.system.user.service;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -91,22 +93,22 @@ public class UserService implements UserDetailsService {
 
 	private List<GrantedAuthority> getAuthorities(User user) {
 
-		return user.getUserRoles().stream().map(userRole -> {
+		List<GrantedAuthority> authorities = user.getUserRoles().stream()
+				.map(userRole -> userRole.getRole().getRoleName())
+				.filter(roleName -> roleName != null && !roleName.isBlank())
+				.map(roleName -> {
+					String normalized = roleName.trim().toUpperCase(Locale.ROOT);
+					return (GrantedAuthority) new SimpleGrantedAuthority(
+							normalized.startsWith("ROLE_") ? normalized : "ROLE_" + normalized);
+				}).toList();
 
-			String roleName = userRole.getRole().getRoleName();
-
-			/*
-			 * Spring Security hasRole("ADMIN") expects ROLE_ADMIN.
-			 *
-			 * Avoid ROLE_ROLE_ADMIN if the database already contains ROLE_ADMIN.
-			 */
-
-			if (!roleName.startsWith("ROLE_")) {
-				roleName = "ROLE_" + roleName;
-			}
-
-			return (GrantedAuthority) new SimpleGrantedAuthority(roleName);
-		}).toList();
+		boolean isApprover = authorities.stream().anyMatch(authority -> "ROLE_APPROVER".equals(authority.getAuthority()));
+		boolean isAdmin = authorities.stream().anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+		if (isApprover && !isAdmin) {
+			authorities = new ArrayList<>(authorities);
+			authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
+		}
+		return authorities;
 	}
 
 	// =========================================================

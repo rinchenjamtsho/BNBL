@@ -6,37 +6,159 @@
     <title>Goal Form</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
     <style>
+        :root {
+            --primary-color: #2c3e50;
+            --primary-hover: #1a252f;
+            --bg-color: #f4f6f9;
+            --text-primary: #333;
+            --text-secondary: #6c757d;
+            --border-color: #e9ecef;
+        }
+
         body {
-            background-color: #f8f9fa; /* Light gray background */
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-primary);
+            line-height: 1.6;
         }
+
         .form-container {
-            max-width: 800px;
-            margin-top: 40px;
-            margin-bottom: 40px;
+            max-width: 900px;
+            margin-top: 50px;
+            margin-bottom: 50px;
         }
+
         .card {
             border: none;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            border-radius: 8px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+            background: #ffffff;
+            overflow: hidden;
         }
+
         .card-header {
             background-color: #ffffff;
-            border-bottom: 1px solid #eee;
-            padding: 20px 25px;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 25px 35px;
         }
+
+        .card-header h4 {
+            font-weight: 600;
+            color: var(--primary-color);
+            letter-spacing: -0.5px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
         .card-body {
-            padding: 30px;
+            padding: 40px 35px;
         }
+
+        /* Alerts */
+        .alert {
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        /* Section Styling */
+        .section-group {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #8898aa;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            font-size: 1rem;
+            color: #adb5bd;
+        }
+
+        /* Form Controls */
         .form-label {
             font-weight: 500;
-            color: #495057;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
+            color: #525f7f;
+            margin-bottom: 8px;
         }
+
+        .form-control, .form-select {
+            border: 1px solid #e9ecef;
+            border-radius: 6px;
+            padding: 10px 15px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease-in-out;
+            background-color: #fcfcfc;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #cbd3da;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.02);
+            background-color: #fff;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background-color: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 6px;
+            border: 1px dashed #dee2e6;
+        }
+
+        /* Buttons */
         .btn-action {
-            padding-left: 20px;
-            padding-right: 20px;
+            padding-left: 24px;
+            padding-right: 24px;
+            font-weight: 500;
+            border-radius: 6px;
+            transition: transform 0.1s;
+        }
+
+        .btn-action:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+
+        .btn-light {
+            color: #525f7f;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+
+        .btn-light:hover {
+            background-color: #e9ecef;
+            color: var(--primary-color);
         }
     </style>
 </head>
@@ -46,17 +168,21 @@
         <div class="card">
             <!-- Header -->
             <div class="card-header">
-                <h4 class="mb-0" th:text="${goal.id} ? 'Edit Goal' : 'Add New Goal'">Goal Form</h4>
+                <h4 class="mb-0" th:text="${goal.id} ? 'Edit Goal' : 'Add New Goal'">
+                    <i class="bi bi-pencil-square"></i> Goal Form
+                </h4>
             </div>
 
             <div class="card-body">
                 <!-- Alerts -->
-                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
                     <span th:text="${successMessage}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
 
-                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
                     <span th:text="${error}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
@@ -65,96 +191,124 @@
                 <form th:action="@{/goals/save}" th:object="${goal}" method="post">
                     <input type="hidden" th:field="*{id}" />
 
-                    <div class="row g-3">
-                        <!-- Full Width Fields -->
-                        <div class="col-12">
-                            <label for="goalCode" class="form-label">Goal Code</label>
-                            <input type="text" id="goalCode" th:field="*{goalCode}" class="form-control" placeholder="e.g., G-2026-001" required />
+                    <!-- Section: Basic Info -->
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i class="bi bi-bullseye"></i> Basic Information
                         </div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="goalCode" class="form-label">Goal Code</label>
+                                <input type="text" id="goalCode" th:field="*{goalCode}" class="form-control" placeholder="e.g., G-2026-001" required />
+                            </div>
 
-                        <div class="col-12">
-                            <label for="goalTitle" class="form-label">Goal Title</label>
-                            <input type="text" id="goalTitle" th:field="*{goalTitle}" class="form-control" placeholder="Enter goal title" required />
+                            <div class="col-12">
+                                <label for="goalTitle" class="form-label">Goal Title</label>
+                                <input type="text" id="goalTitle" th:field="*{goalTitle}" class="form-control" placeholder="Enter goal title" required />
+                            </div>
+
+                            <div class="col-12">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea id="description" th:field="*{description}" class="form-control" rows="3" placeholder="Brief description..."></textarea>
+                            </div>
                         </div>
+                    </div>
 
-                        <div class="col-12">
-                            <label for="description" class="form-label">Description</label>
-                            <textarea id="description" th:field="*{description}" class="form-control" rows="3" placeholder="Brief description..."></textarea>
+                    <!-- Section: Associations -->
+                    <div class="section-group">
+                        <div class="section-title">
+                            <i class="bi bi-diagram-3"></i> Associations & Alignment
                         </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="goalSheetId" class="form-label">Goal Sheet</label>
+                                <select id="goalSheetId" th:field="*{goalSheetId}" class="form-select" required>
+                                    <option value="" disabled selected>Select a goal sheet</option>
+                                    <option th:each="sheet : ${goalSheets}"
+                                            th:value="${sheet.id}"
+                                            th:text="${sheet.sheetTitle}"
+                                            th:selected="${goal.goalSheetId != null and goal.goalSheetId == sheet.id}"></option>
+                                </select>
+                            </div>
 
-                        <!-- Split Columns for IDs and Metrics -->
-                        <div class="col-md-6">
-                            <label for="goalSheetId" class="form-label">Goal Sheet</label>
-                            <select id="goalSheetId" th:field="*{goalSheetId}" class="form-select" required>
-                                <option value="" disabled selected>Select a goal sheet</option>
-                                <option th:each="sheet : ${goalSheets}"
-                                        th:value="${sheet.id}"
-                                        th:text="${sheet.sheetTitle}"
-                                        th:selected="${goal.goalSheetId != null and goal.goalSheetId == sheet.id}"></option>
-                            </select>
+                            <div class="col-md-6">
+                                <label for="strategicObjectiveId" class="form-label">Strategic Objective</label>
+                                <select id="strategicObjectiveId" th:field="*{strategicObjectiveId}" class="form-select">
+                                    <option value="" disabled selected>Select a strategic objective</option>
+                                    <option th:each="objective : ${strategicObjectives}"
+                                            th:value="${objective.id}"
+                                            th:text="${objective.objectiveName}"
+                                            th:selected="${goal.strategicObjectiveId != null and goal.strategicObjectiveId == objective.id}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="okrId" class="form-label">OKR</label>
+                                <select id="okrId" th:field="*{okrId}" class="form-select">
+                                    <option value="" disabled selected>Select an OKR</option>
+                                    <option th:each="okr : ${okrs}"
+                                            th:value="${okr.id}"
+                                            th:text="${okr.objective}"
+                                            th:selected="${goal.okrId != null and goal.okrId == okr.id}"></option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="bscPerspectiveId" class="form-label">BSC Perspective</label>
+                                <select id="bscPerspectiveId" th:field="*{bscPerspectiveId}" th:errorclass="is-invalid" class="form-select" required>
+                                    <option value="" disabled>Select a BSC perspective</option>
+                                    <option th:each="perspective : ${bscPerspectives}"
+                                            th:value="${perspective.id}"
+                                            th:text="${perspective.perspectiveName}"
+                                            th:selected="${goal.bscPerspectiveId != null and goal.bscPerspectiveId == perspective.id}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('bscPerspectiveId')}" th:errors="*{bscPerspectiveId}"></div>
+                            </div>
+
+                            <div class="col-12 mt-2">
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i> Link each goal to a strategic objective or an OKR to preserve its cascade.
+                                </div>
+                            </div>
                         </div>
+                    </div>
 
-                        <div class="col-md-6">
-                            <label for="strategicObjectiveId" class="form-label">Strategic Objective</label>
-                            <select id="strategicObjectiveId" th:field="*{strategicObjectiveId}" class="form-select">
-                                <option value="" disabled selected>Select a strategic objective</option>
-                                <option th:each="objective : ${strategicObjectives}"
-                                        th:value="${objective.id}"
-                                        th:text="${objective.objectiveName}"
-                                        th:selected="${goal.strategicObjectiveId != null and goal.strategicObjectiveId == objective.id}"></option>
-                            </select>
+                    <!-- Section: Metrics & Timeline -->
+                    <div class="section-group mb-0">
+                        <div class="section-title">
+                            <i class="bi bi-bar-chart"></i> Metrics & Timeline
                         </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="weightage" class="form-label">Weightage (%)</label>
+                                <input type="number" step="0.01" id="weightage" th:field="*{weightage}" class="form-control" placeholder="0.00" />
+                            </div>
 
-                        <div class="col-md-6">
-                            <label for="okrId" class="form-label">OKR</label>
-                            <select id="okrId" th:field="*{okrId}" class="form-select">
-                                <option value="" disabled selected>Select an OKR</option>
-                                <option th:each="okr : ${okrs}"
-                                        th:value="${okr.id}"
-                                        th:text="${okr.objective}"
-                                        th:selected="${goal.okrId != null and goal.okrId == okr.id}"></option>
-                            </select>
-                        </div>
+                            <div class="col-12">
+                                <label for="target" class="form-label">Target</label>
+                                <textarea id="target" th:field="*{target}" class="form-control" rows="2" placeholder="Define success criteria..."></textarea>
+                            </div>
 
-                        <div class="col-md-6">
-                            <label for="bscPerspectiveId" class="form-label">BSC Perspective</label>
-                            <select id="bscPerspectiveId" th:field="*{bscPerspectiveId}" class="form-select">
-                                <option value="" disabled selected>Select a BSC perspective</option>
-                                <option th:each="perspective : ${bscPerspectives}"
-                                        th:value="${perspective.id}"
-                                        th:text="${perspective.perspectiveName}"
-                                        th:selected="${goal.bscPerspectiveId != null and goal.bscPerspectiveId == perspective.id}"></option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="weightage" class="form-label">Weightage (%)</label>
-                            <input type="number" step="0.01" id="weightage" th:field="*{weightage}" class="form-control" placeholder="0.00" />
-                        </div>
-
-                        <!-- Bottom Fields -->
-                        <div class="col-12">
-                            <label for="target" class="form-label">Target</label>
-                            <textarea id="target" th:field="*{target}" class="form-control" rows="2" placeholder="Define success criteria..."></textarea>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label for="deadline" class="form-label">Deadline</label>
-                            <input type="datetime-local" id="deadline" th:field="*{deadline}" class="form-control" />
+                            <div class="col-md-6">
+                                <label for="deadline" class="form-label">Deadline</label>
+                                <input type="datetime-local" id="deadline" th:field="*{deadline}" class="form-control" />
+                            </div>
                         </div>
                     </div>
 
                     <!-- Actions -->
-                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
-                        <a th:href="@{/goals/all}" class="btn btn-light border btn-action">Cancel</a>
-                        <button type="submit" class="btn btn-primary btn-action">Save Goal</button>
+                    <div class="mt-5 pt-4 border-top d-flex justify-content-end gap-3">
+                        <a th:href="@{/goals/all}" class="btn btn-light btn-action">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-action">
+                            <i class="bi bi-save me-1"></i> Save Goal
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap JS (Optional, used for alert close buttons) -->
+    <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

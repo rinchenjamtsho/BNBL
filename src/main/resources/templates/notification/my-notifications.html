@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Notifications</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <main class="container py-4">
+        <header class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">My Notifications</h1>
+            <form th:if="${hasEmployeeProfile}" th:action="@{/notifications/my/read-all}" method="post">
+                <button type="submit" class="btn btn-outline-primary">Mark all as read</button>
+            </form>
+        </header>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr><th>Notification</th><th>Message</th><th>Priority</th><th>Received</th><th>Status</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="notification : ${notifications}">
+                            <td>
+                                <strong th:text="${notification.subject}">Subject</strong>
+                                <div class="small text-muted" th:text="${notification.notificationType}">Type</div>
+                            </td>
+                            <td th:text="${notification.message}">Message</td>
+                            <td th:text="${notification.priority}">Priority</td>
+                            <td th:text="${notification.createdAt}">Received</td>
+                            <td th:text="${notification.isRead ? 'Read' : 'Unread'}">Unread</td>
+                            <td class="text-end">
+                                <a th:if="${notification.link != null}" th:href="${notification.link}" class="btn btn-sm btn-outline-primary">Open</a>
+                                <form th:unless="${notification.isRead}" th:action="@{/notifications/my/{id}/read(id=${notification.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Mark read</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(notifications)}">
+                            <td colspan="6" class="text-center py-5 text-muted">No notifications yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

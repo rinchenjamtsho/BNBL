@@ -9,6 +9,7 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -47,17 +48,32 @@ public class SecurityConfig {
 				}))
 
 				.authorizeHttpRequests(auth -> auth
+						.requestMatchers(HttpMethod.PUT, "/feedback/**", "/feedback-requests/**")
+						.hasAnyRole("ADMIN", "APPROVER")
+						.requestMatchers(HttpMethod.DELETE, "/feedback/**", "/feedback-requests/**")
+						.hasAnyRole("ADMIN", "APPROVER")
+						.requestMatchers(HttpMethod.PATCH, "/feedback-requests/**").hasAnyRole("ADMIN", "APPROVER")
+						.requestMatchers("/feedback/all").hasAnyRole("ADMIN", "APPROVER")
+						.requestMatchers("/feedback/edit/**", "/feedback/code/**", "/feedback/employee/**",
+								"/feedback/reviewer/**", "/feedback/goal-sheet/**", "/feedback/goal/**", "/feedback/type/**",
+								"/feedback/source/**", "/feedback/unacknowledged/**", "/feedback-requests/all",
+								"/feedback-requests/edit/**", "/feedback-requests/code/**", "/feedback-requests/employee/**",
+								"/feedback-requests/type/**", "/feedback-requests/status/**")
+						.hasAnyRole("ADMIN", "APPROVER")
+						.requestMatchers("/admin/**", "/appraisal-templates", "/appraisal-templates/**",
+								"/calibration/**", "/workflow-config/**",
+								"/system-config/**", "/notifications/settings/**", "/notifications/all", "/notifications/form",
+								"/notifications/edit/**", "/notifications/type/**", "/notifications/priority/**",
+							"/audit-logs/**", "/audit/access-logs/**",
+								"/audit/change-history/**", "/integration-logs/**", "/integration/status/**")
+						.hasAnyRole("ADMIN", "APPROVER")
+						.requestMatchers("/feedback/my", "/feedback/request/**", "/performance-reviews/**",
+								"/notifications/my", "/notifications/my/**", "/notifications/employee/**",
+								"/notifications/unread/**").authenticated()
 						.requestMatchers("/", "/user/login", "/validateUser", "/css/**", "/images/**", "/js/**",
 								"/webfonts/**", "/user/openregistrationfrm", "/user/saveuser", "/api/activate",
 								"/request-password-reset", "/reset-password", "/forgot-password", "/error-page",
-								"/bsc-perspectives/**", "/strategic-objectives/**", "/okrs/**", "/performance-cycles/**",
-								"/goal-sheets/**", "/goals/**", "/key-results/**", "/performance-check-ins/**",
-								"/feedback/**", "/appraisal-templates/**", "/performance-plans/**", "/performance-reviews/**",
-								"/feedback-requests/**", "/dashboard/**", "/reports/**", "/analytics/**",
-								"/notifications/**", "/notifications/settings", "/integration-logs/**", "/integration/status/**",
-								"/audit-logs/**", "/audit/access-logs/**", "/audit/change-history/**",
-								"/system-config/**", "/rating-scales/**", "/competencies/**", "/calibration/**", "/workflow-config/**")
-								
+								"/error-page")
 						.permitAll().anyRequest().authenticated())
 
 				.formLogin(form -> form.loginPage("/user/login").loginProcessingUrl("/validateUser")

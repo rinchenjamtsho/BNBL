@@ -94,13 +94,6 @@ public class AuditLogServiceImpl implements AuditLogService {
 
 	@Override
 	public void deleteAuditLog(Long id) {
-		log.info("Deleting audit log ID: {}", id);
-
-		AuditLog auditLogEntity = auditLogRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Audit log not found with ID: " + id));
-
-		auditLogRepository.delete(auditLogEntity);
-
-		log.info("Audit log deleted successfully. ID: {}", id);
+		throw new IllegalStateException("Audit logs are immutable and cannot be deleted.");
 	}
 }

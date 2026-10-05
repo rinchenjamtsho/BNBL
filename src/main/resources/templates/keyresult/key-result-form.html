@@ -6,67 +6,168 @@
     <title>Key Result Form</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
     <style>
+        :root {
+            --bg-body: #f4f6f8;
+            --bg-card: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #e9ecef;
+            --primary-color: #0d6efd;
+        }
+
         body {
-            background-color: #f8f9fa; /* Light gray background */
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-body);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-primary);
+            padding-top: 40px;
+            padding-bottom: 40px;
         }
-        .form-container {
-            max-width: 800px;
-            margin-top: 40px;
-            margin-bottom: 40px;
+
+        .form-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
         }
-        .card {
-            border: none;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            border-radius: 8px;
+
+        /* Modern Card Style */
+        .clean-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
         }
-        .card-header {
-            background-color: #ffffff;
-            border-bottom: 1px solid #eee;
-            padding: 20px 25px;
+
+        .card-header-custom {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
-        .card-body {
-            padding: 30px;
+
+        .card-header-custom h4 {
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin: 0;
+            color: var(--text-primary);
         }
-        .form-label {
-            font-weight: 500;
-            color: #495057;
-            font-size: 0.9rem;
+
+        .card-body-custom {
+            padding: 32px;
         }
-        .btn-action {
-            padding-left: 20px;
-            padding-right: 20px;
+
+        /* Section Styling */
+        .form-section {
+            margin-bottom: 32px;
         }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .section-header i {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
         .section-title {
             font-size: 0.85rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #adb5bd;
-            margin-bottom: 15px;
-            margin-top: 10px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 5px;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin: 0;
         }
+
+        /* Form Controls */
+        .form-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .form-control, .form-select {
+            border-color: var(--border-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #adb5bd; /* Subtle gray focus instead of bright blue */
+            box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.1);
+        }
+
+        /* Input Group styling for metrics */
+        .metric-box {
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            height: 100%;
+        }
+
+        /* Buttons */
+        .btn-action {
+            padding: 10px 24px;
+            font-weight: 500;
+            border-radius: 6px;
+        }
+        
+        .btn-primary {
+            background-color: var(--text-primary); /* Black/Dark Gray button for minimal look */
+            border-color: var(--text-primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: #000;
+            border-color: #000;
+        }
+
+        .alert {
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border: none;
+        }
+        .alert-success { background-color: #d1e7dd; color: #0f5132; }
+        .alert-danger { background-color: #f8d7da; color: #842029; }
+
     </style>
 </head>
 <body>
 
-    <div class="container form-container">
-        <div class="card">
+    <div class="container form-wrapper">
+        <div class="clean-card">
+            
             <!-- Header -->
-            <div class="card-header">
-                <h4 class="mb-0" th:text="${keyResult.id} ? 'Edit Key Result' : 'Add New Key Result'">Key Result Form</h4>
+            <div class="card-header-custom">
+                <h4 th:text="${keyResult.id} ? 'Edit Key Result' : 'Add New Key Result'">Key Result Form</h4>
+                <!-- Optional: Add a close icon here if needed -->
             </div>
 
-            <div class="card-body">
+            <div class="card-body-custom">
+                
                 <!-- Alerts -->
-                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
                     <span th:text="${successMessage}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
 
-                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
                     <span th:text="${error}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
@@ -76,74 +177,93 @@
                     <input type="hidden" th:field="*{id}" />
 
                     <!-- Section: Basic Info -->
-                    <div class="section-title">Basic Information</div>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            <label for="keyResultCode" class="form-label">Key Result Code</label>
-                            <input type="text" id="keyResultCode" th:field="*{keyResultCode}" class="form-control" placeholder="e.g., KR-001" required />
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="bi bi-file-text"></i>
+                            <span class="section-title">Basic Information</span>
                         </div>
-                        <div class="col-md-6">
-                            <label for="keyResultTitle" class="form-label">Key Result Title</label>
-                            <input type="text" id="keyResultTitle" th:field="*{keyResultTitle}" class="form-control" placeholder="Enter key result title" required />
-                        </div>
-                        <div class="col-12">
-                            <label for="description" class="form-label">Description</label>
-                            <textarea id="description" th:field="*{description}" class="form-control" rows="3" placeholder="Brief description of the key result..."></textarea>
+                        
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <label for="keyResultCode" class="form-label">Code</label>
+                                <input type="text" id="keyResultCode" th:field="*{keyResultCode}" class="form-control" placeholder="KR-001" required />
+                            </div>
+                            <div class="col-md-8">
+                                <label for="keyResultTitle" class="form-label">Title</label>
+                                <input type="text" id="keyResultTitle" th:field="*{keyResultTitle}" class="form-control" placeholder="Enter key result title" required />
+                            </div>
+                            <div class="col-12">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea id="description" th:field="*{description}" class="form-control" rows="3" placeholder="Brief description..."></textarea>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Section: Association -->
-                    <div class="section-title">Association</div>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            <label for="goalId" class="form-label">Goal</label>
-                            <select id="goalId" th:field="*{goalId}" class="form-select" required>
-                                <option value="" disabled selected>Select a goal</option>
-                                <option th:each="goal : ${goals}"
-                                        th:value="${goal.id}"
-                                        th:text="${goal.goalTitle}"
-                                        th:selected="${keyResult.goalId != null and keyResult.goalId == goal.id}"></option>
-                            </select>
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="bi bi-link-45deg"></i>
+                            <span class="section-title">Parent Goal</span>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-md-12">
+                                <label for="goalId" class="form-label">Associated Goal</label>
+                                <select id="goalId" th:field="*{goalId}" class="form-select" required>
+                                    <option value="" disabled selected>Select a goal...</option>
+                                    <option th:each="goal : ${goals}"
+                                            th:value="${goal.id}"
+                                            th:text="${goal.goalTitle}"
+                                            th:selected="${keyResult.goalId != null and keyResult.goalId == goal.id}"></option>
+                                </select>
+                                <div class="form-text text-muted mt-1">Link this Key Result to a strategic goal.</div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Section: Metrics & Timeline -->
-                    <div class="section-title">Metrics & Timeline</div>
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label for="targetValue" class="form-label">Target Value</label>
-                            <input type="number" step="0.01" id="targetValue" th:field="*{targetValue}" class="form-control" placeholder="0.00" />
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="bi bi-graph-up"></i>
+                            <span class="section-title">Metrics & Target</span>
                         </div>
-                        <div class="col-md-4">
-                            <label for="currentValue" class="form-label">Current Value</label>
-                            <input type="number" step="0.01" id="currentValue" th:field="*{currentValue}" class="form-control" placeholder="0.00" />
-                        </div>
-                        <div class="col-md-4">
-                            <label for="measurementUnit" class="form-label">Measurement Unit</label>
-                            <select id="measurementUnit" th:field="*{measurementUnit}" class="form-select">
-                                <option value="PERCENTAGE">Percentage</option>
-                                <option value="NUMBER">Number</option>
-                                <option value="BOOLEAN">Boolean</option>
-                                <option value="TEXT">Text</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="deadline" class="form-label">Deadline</label>
-                            <input type="datetime-local" id="deadline" th:field="*{deadline}" class="form-control" />
+                        
+                        <div class="row g-3 align-items-end">
+                            <!-- Metric Values Boxed Together -->
+                            <div class="col-md-3">
+                                <label for="currentValue" class="form-label">Current Value</label>
+                                <input type="number" step="0.01" id="currentValue" th:field="*{currentValue}" class="form-control" placeholder="0.00" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="targetValue" class="form-label">Target Value</label>
+                                <input type="number" step="0.01" id="targetValue" th:field="*{targetValue}" class="form-control" placeholder="0.00" />
+                            </div>
+                            <div class="col-md-3">
+                                <label for="measurementUnit" class="form-label">Unit</label>
+                                <select id="measurementUnit" th:field="*{measurementUnit}" class="form-select">
+                                    <option value="PERCENTAGE">Percentage (%)</option>
+                                    <option value="NUMBER">Number (#)</option>
+                                    <option value="BOOLEAN">Yes/No</option>
+                                    <option value="TEXT">Text</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="deadline" class="form-label">Deadline</label>
+                                <input type="datetime-local" id="deadline" th:field="*{deadline}" class="form-control" />
+                            </div>
                         </div>
                     </div>
 
                     <!-- Actions -->
-                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
-                        <a th:href="@{/key-results/all}" class="btn btn-light border btn-action">Cancel</a>
-                        <button type="submit" class="btn btn-primary btn-action">Save Key Result</button>
+                    <div class="mt-5 pt-4 border-top d-flex justify-content-end gap-3">
+                        <a th:href="@{/key-results/all}" class="btn btn-light border btn-action text-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-action">Save Changes</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 
-    <!-- Bootstrap JS (Optional, used for alert close buttons) -->
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
