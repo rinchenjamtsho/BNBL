@@ -29,9 +29,13 @@ public interface GoalSheetService {
 
 	void submitGoalSheet(Long id);
 
+	void sendRevisedGoalSheetToEmployee(Long id);
+
 	void approveGoalSheet(Long id, String comments);
 
 	void requestRevision(Long id, String comments);
+
+	void requestRevisionByEmployee(Long id, String comments);
 
 	void acceptGoalSheet(Long id);
 

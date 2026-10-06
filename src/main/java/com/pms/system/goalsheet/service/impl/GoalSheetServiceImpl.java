@@ -59,7 +59,8 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		log.info("Creating goal sheet: {}", dto.getSheetCode());
 
 		if (goalSheetRepository.existsBySheetCode(dto.getSheetCode())) {
-			throw new RuntimeException("Goal sheet code already exists: " + dto.getSheetCode());
+			throw new IllegalArgumentException("Goal sheet code already exists: " + dto.getSheetCode()
+					+ ". Enter a unique sheet code and try again.");
 		}
 
 		GoalSheet goalSheet = goalSheetMapper.toEntity(dto);
@@ -311,6 +312,34 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 	}
 
 	@Override
+	public void sendRevisedGoalSheetToEmployee(Long id) {
+		GoalSheet goalSheet = goalSheetRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + id));
+		if (goalSheet.getStatus() != ApplicationStatus.REVISION_REQUESTED) {
+			throw new IllegalStateException("Only a goal sheet returned for revision can be sent back to the employee.");
+		}
+		List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(id);
+		if (goals.isEmpty()) {
+			throw new IllegalStateException("Add goal objectives before sending the revised sheet to the employee.");
+		}
+		BigDecimal totalWeightage = calculateTotalWeightage(id);
+		if (totalWeightage.compareTo(BigDecimal.valueOf(100)) != 0) {
+			throw new IllegalStateException("Goal weightages must total exactly 100% before sending the revised sheet to the employee.");
+		}
+
+		ApplicationStatus previousStatus = goalSheet.getStatus();
+		goalSheet.setStatus(ApplicationStatus.DRAFT);
+		goalSheet.setTotalWeightage(totalWeightage.doubleValue());
+		goalSheetRepository.save(goalSheet);
+		recordGoalSheetChange(goalSheet, AuditActionType.SUBMITTED, previousStatus.name(),
+				goalSheet.getStatus().name(), "Supervisor returned revised goal sheet to employee for review.");
+		notifyEmployee(goalSheet.getEmployeeId(), "GOAL_APPROVAL", "Revised goal sheet ready for review",
+				"Your supervisor updated " + goalSheet.getSheetTitle()
+						+ ". Review the objectives and accept or request another revision.",
+				"/goals/all");
+	}
+
+	@Override
 	public void approveGoalSheet(Long id, String comments) {
 		log.info("Approving goal sheet ID: {}", id);
 
@@ -318,7 +347,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + id));
 
 		if (goalSheet.getStatus() != ApplicationStatus.SUBMITTED) {
-			throw new RuntimeException("Goal sheet can only be approved from SUBMITTED status");
+			throw new IllegalStateException("Goal sheet can only be approved from SUBMITTED status");
 		}
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
@@ -337,6 +366,15 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 
 	@Override
 	public void requestRevision(Long id, String comments) {
+		requestRevision(id, comments, false);
+	}
+
+	@Override
+	public void requestRevisionByEmployee(Long id, String comments) {
+		requestRevision(id, comments, true);
+	}
+
+	private void requestRevision(Long id, String comments, boolean requestedByEmployee) {
 		log.info("Requesting revision for goal sheet ID: {}", id);
 
 		GoalSheet goalSheet = goalSheetRepository.findById(id)
@@ -345,20 +383,32 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 			throw new IllegalArgumentException("A revision request must include a justification.");
 		}
 
-		if (goalSheet.getStatus() != ApplicationStatus.SUBMITTED
-				&& goalSheet.getStatus() != ApplicationStatus.ACCEPTED) {
-			throw new IllegalStateException("A revision can only be requested for a submitted or accepted goal sheet.");
+		if (goalSheet.getStatus() != ApplicationStatus.DRAFT
+				&& goalSheet.getStatus() != ApplicationStatus.SUBMITTED
+				&& goalSheet.getStatus() != ApplicationStatus.APPROVED) {
+			throw new IllegalStateException("A revision can only be requested before the goal sheet is accepted.");
 		}
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.REVISION_REQUESTED);
 		goalSheet.setRevisionRequestedAt(LocalDateTime.now());
-		goalSheet.setSupervisorComments(comments);
+		if (requestedByEmployee) {
+			goalSheet.setEmployeeComments(comments.trim());
+		} else {
+			goalSheet.setSupervisorComments(comments.trim());
+		}
 		goalSheetRepository.save(goalSheet);
 		recordGoalSheetChange(goalSheet, AuditActionType.RETURNED, previousStatus.name(),
-				goalSheet.getStatus().name(), "Revision requested: " + comments);
-		notifyEmployee(goalSheet.getEmployeeId(), "GOAL_REVISION", "Goal sheet revision requested",
-				"Revision required for " + goalSheet.getSheetTitle() + ": " + comments, "/goal-sheets/all");
+				goalSheet.getStatus().name(),
+				(requestedByEmployee ? "Employee requested revision: " : "Supervisor requested revision: ") + comments.trim());
+		if (requestedByEmployee) {
+			notifyEmployee(goalSheet.getSupervisorId(), "GOAL_REVISION", "Goal sheet revision requested",
+					"The employee returned " + goalSheet.getSheetTitle() + " for revision: " + comments.trim(),
+					"/goal-sheets/edit/" + goalSheet.getId() + "?tab=goals");
+		} else {
+			notifyEmployee(goalSheet.getEmployeeId(), "GOAL_REVISION", "Goal sheet revision requested",
+					"Revision required for " + goalSheet.getSheetTitle() + ": " + comments.trim(), "/goal-sheets/all");
+		}
 
 		log.info("Goal sheet revision requested successfully. ID: {}", id);
 	}
@@ -370,12 +420,29 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		GoalSheet goalSheet = goalSheetRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + id));
 
-		if (goalSheet.getStatus() != ApplicationStatus.APPROVED) {
-			throw new RuntimeException("Goal sheet can only be accepted from APPROVED status");
+		if (goalSheet.getStatus() != ApplicationStatus.DRAFT
+				&& goalSheet.getStatus() != ApplicationStatus.SUBMITTED
+				&& goalSheet.getStatus() != ApplicationStatus.APPROVED) {
+			throw new IllegalStateException("Goal sheet can only be accepted while awaiting employee confirmation.");
+		}
+
+		List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(id);
+		if (goals.isEmpty()) {
+			throw new IllegalStateException("Add goals totaling 100% weightage before accepting the goal sheet.");
+		}
+		BigDecimal totalWeightage = calculateTotalWeightage(id);
+		if (totalWeightage.compareTo(BigDecimal.valueOf(100)) != 0) {
+			throw new IllegalStateException("Goal weightages must total exactly 100% before acceptance.");
 		}
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.ACCEPTED);
+		goals.forEach(goal -> {
+			if (goal.getStatus() != com.pms.system.enums.KpiStatus.COMPLETED) {
+				goal.setStatus(com.pms.system.enums.KpiStatus.IN_PROGRESS);
+			}
+		});
+		goalRepository.saveAll(goals);
 		goalSheetRepository.save(goalSheet);
 		recordGoalSheetChange(goalSheet, AuditActionType.COMPLETED, previousStatus.name(),
 				goalSheet.getStatus().name(), "Employee accepted and finalized the goal sheet.");

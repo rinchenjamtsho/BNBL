@@ -45,6 +45,18 @@ public class GoalDTO {
 
 	private String target;
 
+	private String measures;
+
+	private String ratingGuideline;
+
+	private Long ratingScaleId;
+
+	private Long assignedEmployeeId;
+
+	private String assignedEmployeeName;
+
+	private String remarks;
+
 	private String deadline;
 
 	private KpiStatus status;

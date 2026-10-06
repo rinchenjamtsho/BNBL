@@ -3,11 +3,8 @@ package com.pms.system.pms.entity;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-<<<<<<< HEAD
 import com.pms.system.enums.CycleStatus;
 import com.pms.system.enums.AppraisalCycleType;
-=======
->>>>>>> abfb31fde43c5fc5383b5f36d39d6c83eef7f551
 import com.pms.system.enums.PerformanceCycleStatus;
 
 import jakarta.persistence.Column;

@@ -160,17 +160,14 @@
                         <thead>
                             <tr>
                                 <th>Goal Code</th>
-                                <th>Goal Title</th>
-                                <th>Description</th>
+                                <th>Goal Title (Objective)</th>
                                 <th>Goal Sheet</th>
-                                <th>Strategic Objective</th>
-                                <th>OKR</th>
                                 <th>BSC Perspective</th>
                                 <th>Weightage</th>
                                 <th>Target</th>
-                                <th>Deadline</th>
+                                <th>Measures</th>
+                                <th>Rating Guideline</th>
                                 <th>Status</th>
-                                <th>Progress</th>
                                 <th class="text-end">Actions</th>
                             </tr>
                         </thead>
@@ -178,42 +175,20 @@
                             <tr th:each="goal : ${goals}">
                                 <td class="fw-bold" th:text="${goal.goalCode}">CODE</td>
                                 <td th:text="${goal.goalTitle}">Title</td>
-                                <td class="description-cell">
-                                    <span class="text-truncate-custom" th:title="${goal.description}" th:text="${goal.description}">Description</span>
-                                </td>
                                 <td th:text="${goal.goalSheetTitle != null ? goal.goalSheetTitle : '—'}">Sheet Title</td>
-                                <td th:text="${goal.strategicObjectiveName != null ? goal.strategicObjectiveName : '—'}">Strategic Objective</td>
-                                <td th:text="${goal.okrName != null ? goal.okrName : '—'}">OKR</td>
                                 <td th:text="${goal.bscPerspectiveName != null ? goal.bscPerspectiveName : '—'}">BSC Perspective</td>
                                 <td th:text="${goal.weightage}">0.0</td>
                                 <td>
                                     <span class="text-truncate-custom" th:title="${goal.target}" th:text="${goal.target}">Target</span>
                                 </td>
-                                <td class="text-muted" th:text="${goal.deadline}">2026-01-01</td>
                                 <td>
-                                    <span class="status-badge" th:text="${goal.status}">Status</span>
+                                    <span class="text-truncate-custom" th:title="${goal.measures}" th:text="${goal.measures}">Measures</span>
                                 </td>
                                 <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="fw-medium" th:text="${goal.progressPercentage}">0</span><span class="text-muted">%</span>
-                                    </div>
-                                    <details class="mt-1">
-                                        <summary>
-                                            <i class="bi bi-pencil-square" style="font-size: 0.7rem;"></i> Update
-                                        </summary>
-                                        <form th:action="@{/goals/{id}/progress(id=${goal.id})}" method="post" class="mt-2">
-                                            <label class="form-label" th:for="${'progress-' + goal.id}">Progress (%)</label>
-                                            <input class="form-control form-control-sm mb-3" type="number" name="progressPercentage"
-                                                   th:id="${'progress-' + goal.id}" th:value="${goal.progressPercentage}"
-                                                   min="0" max="100" step="0.01" required>
-                                            <label class="form-label" th:for="${'progress-comment-' + goal.id}">Update / blocker comment</label>
-                                            <textarea class="form-control form-control-sm mb-3" name="progressComment"
-                                                      th:id="${'progress-comment-' + goal.id}" rows="2" required placeholder="Add a comment..."></textarea>
-                                            <button type="submit" class="btn btn-sm btn-primary w-100">
-                                                <i class="bi bi-check-lg me-1"></i> Save update
-                                            </button>
-                                        </form>
-                                    </details>
+                                    <span class="text-truncate-custom" th:title="${goal.ratingGuideline}" th:text="${goal.ratingGuideline}">Rating Guideline</span>
+                                </td>
+                                <td>
+                                    <span class="status-badge" th:text="${goal.status}">Status</span>
                                 </td>
                                 <td class="text-end">
                                     <a th:href="@{/goals/edit/{id}(id=${goal.id})}" class="btn btn-sm btn-edit">
@@ -224,7 +199,7 @@
                             
                             <!-- Empty State if no goals -->
                             <tr th:if="${#lists.isEmpty(goals)}">
-                                <td colspan="13" class="text-center py-4 empty-state">
+                                <td colspan="9" class="text-center py-4 empty-state">
                                     No goals found. <a th:href="@{/goals/form}">Create one?</a>
                                 </td>
                             </tr>

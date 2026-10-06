@@ -172,8 +172,13 @@
                                     <span class="status-badge" th:text="${goalSheet.status}">Status</span>
                                 </td>
                                 <td class="text-end">
-                                    <a th:href="@{/goal-sheets/edit/{id}(id=${goalSheet.id})}" class="btn btn-sm btn-edit">
-                                        Edit
+                                    <a th:if="${editableGoalSheetIds.contains(goalSheet.id)}"
+                                       th:href="@{/goal-sheets/edit/{id}(id=${goalSheet.id})}" class="btn btn-sm btn-edit">
+                                        Manage
+                                    </a>
+                                    <a th:unless="${editableGoalSheetIds.contains(goalSheet.id)}"
+                                       th:href="@{/goal-sheets/view/{id}(id=${goalSheet.id})}" class="btn btn-sm btn-edit">
+                                        Review objectives
                                     </a>
                                 </td>
                             </tr>
