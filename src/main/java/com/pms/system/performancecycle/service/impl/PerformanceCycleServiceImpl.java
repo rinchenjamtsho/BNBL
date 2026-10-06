@@ -166,7 +166,9 @@ public class PerformanceCycleServiceImpl implements PerformanceCycleService {
 	// helper class
 	private void validateDates(PerformanceCycleDTO dto) {
 
-		if (dto.getStartDate() != null && dto.getEndDate() != null && dto.getStartDate().isAfter(dto.getEndDate())) {
+		LocalDate startDate = parseDate(dto.getStartDate());
+		LocalDate endDate = parseDate(dto.getEndDate());
+		if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
 
 			throw new RuntimeException("Performance cycle start date cannot be after end date.");
 		}
@@ -178,11 +180,17 @@ public class PerformanceCycleServiceImpl implements PerformanceCycleService {
 		validatePeriod("Appraisal", dto.getAppraisalStartDate(), dto.getAppraisalEndDate());
 	}
 
-	private void validatePeriod(String periodName, LocalDate startDate, LocalDate endDate) {
+	private void validatePeriod(String periodName, String startDate, String endDate) {
+		LocalDate parsedStartDate = parseDate(startDate);
+		LocalDate parsedEndDate = parseDate(endDate);
 
-		if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+		if (parsedStartDate != null && parsedEndDate != null && parsedStartDate.isAfter(parsedEndDate)) {
 
 			throw new RuntimeException(periodName + " start date cannot be after end date.");
 		}
+	}
+
+	private LocalDate parseDate(String date) {
+		return date == null || date.isBlank() ? null : LocalDate.parse(date, DATE_FORMATTER);
 	}
 }
