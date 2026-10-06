@@ -46,3 +46,4 @@
 2026-10-06T14:20:21.801+06:00  INFO 16168 --- [PMS] [restartedMain] com.pms.PmsApplication                   : Started PmsApplication in 18.283 seconds (process running for 19.429)
 2026-10-06T14:20:22.440+06:00  INFO 16168 --- [PMS] [restartedMain] c.pms.system.user.UserDataInitializer    : User already exists: emp001
 2026-10-06T14:20:22.459+06:00  INFO 16168 --- [PMS] [restartedMain] c.pms.system.user.UserDataInitializer    : User already exists: emp002
+2026-10-06T15:25:52.127+06:00  WARN 16168 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.HikariPool        : SPRMSPool - Thread starvation or clock leap detected (housekeeper delta=13m39s578ms12µs).
