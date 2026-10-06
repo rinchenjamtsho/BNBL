@@ -246,6 +246,8 @@
                         <th class="target-cell">Target</th>
                         <th class="weightage-cell">Weightage</th>
                         <th class="rating-cell">Rating Guideline</th>
+                        <th>Rating Done</th>
+                        <th>Total Percentage After Rating</th>
                         <th>Completion (%)</th>
                         <th>Assigned To</th>
                         <th class="remarks-cell">Remarks</th>
@@ -279,15 +281,34 @@
                             <span th:unless="${canEditGoals}" th:text="${goal.weightage + '%'}">0%</span>
                         </td>
                         <td>
-                            <select th:if="${canEditGoals}" name="ratingScaleId" th:attr="form=|goal-form-${goal.id}|"
-                                    required>
-                                <option value="">Select rating scale</option>
+                            <table class="goals-table rating-reference-table" style="min-width: 0;">
+                                <thead><tr><th>Rating</th><th>Description</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="scale : ${ratingScales}">
+                                        <td th:text="${#numbers.formatDecimal(scale.ratingValue, 1, 0)}">1</td>
+                                        <td th:text="${scale.description}">Exceeding Expectation</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </td>
+                        <td>
+                            <form th:if="${canRateGoals and (goal.status.name() == 'COMPLETION_SUBMITTED' or goal.status.name() == 'COMPLETED')}"
+                                  th:id="|rating-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/rating(id=${goalSheet.id},goalId=${goal.id})}"
+                                  method="post"></form>
+                            <select th:if="${canRateGoals and (goal.status.name() == 'COMPLETION_SUBMITTED' or goal.status.name() == 'COMPLETED')}"
+                                    name="ratingScaleId" th:attr="form=|rating-form-${goal.id}|" required>
+                                <option value="">Select rating</option>
                                 <option th:each="scale : ${ratingScales}" th:value="${scale.id}"
                                         th:selected="${goal.ratingScaleId != null and goal.ratingScaleId == scale.id}"
-                                        th:text="|${scale.ratingName} (${scale.ratingValue}) - ${scale.description}|"></option>
+                                        th:text="|${#numbers.formatDecimal(scale.ratingValue, 1, 0)} - ${scale.description}|"></option>
                             </select>
-                            <span th:unless="${canEditGoals}" th:text="${goal.ratingGuideline}">Rating Guideline</span>
+                            <button th:if="${canRateGoals and (goal.status.name() == 'COMPLETION_SUBMITTED' or goal.status.name() == 'COMPLETED')}"
+                                    type="submit" class="goal-save-button" th:attr="form=|rating-form-${goal.id}|">Save rating</button>
+                            <span th:unless="${canRateGoals and (goal.status.name() == 'COMPLETION_SUBMITTED' or goal.status.name() == 'COMPLETED')}"
+                                  th:text="${goal.ratingDone != null ? goal.ratingDone : '—'}">—</span>
                         </td>
+                        <td th:text="${goal.totalPercentageAfterRating != null ? #numbers.formatDecimal(goal.totalPercentageAfterRating, 1, 2) + '%' : '—'}">—</td>
                         <td>
                             <form th:if="${canUpdateCompletion}" th:id="|completion-form-${goal.id}|"
                                   th:action="@{/goal-sheets/view/{id}/goals/{goalId}/completion(id=${goalSheet.id},goalId=${goal.id})}" method="post"></form>
@@ -339,12 +360,18 @@
                                    th:attr="max=${remainingWeightage}"
                                    step="0.01" placeholder="%" required></td>
                         <td>
-                            <select name="ratingScaleId" form="new-goal-form" required>
-                                <option value="">Select rating scale</option>
-                                <option th:each="scale : ${ratingScales}" th:value="${scale.id}"
-                                        th:text="|${scale.ratingName} (${scale.ratingValue}) - ${scale.description}|"></option>
-                            </select>
+                            <table class="goals-table rating-reference-table" style="min-width: 0;">
+                                <thead><tr><th>Rating</th><th>Description</th></tr></thead>
+                                <tbody>
+                                    <tr th:each="scale : ${ratingScales}">
+                                        <td th:text="${#numbers.formatDecimal(scale.ratingValue, 1, 0)}">1</td>
+                                        <td th:text="${scale.description}">Exceeding Expectation</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </td>
+                        <td>—</td>
+                        <td>—</td>
                         <td><input type="number" name="progressPercentage" form="new-goal-form" min="0" max="100"
                                    step="0.01" value="0" required></td>
                         <td>
@@ -361,6 +388,8 @@
                     <tr class="total-row">
                         <td colspan="4" style="text-align: right;">Total weightage:</td>
                         <td class="weightage-cell" th:text="|${goalSheet.totalWeightage}%|">0%</td>
+                        <td></td>
+                        <td th:text="|${#numbers.formatDecimal(totalPercentageAfterRating, 1, 2)}%|">0%</td>
                         <td th:attr="colspan=${canEditGoals or canReviewObjectives ? 5 : 4}"></td>
                     </tr>
             </tbody>

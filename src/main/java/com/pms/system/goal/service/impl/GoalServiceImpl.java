@@ -260,6 +260,17 @@ public class GoalServiceImpl implements GoalService {
 			employeeRepository.findById(goal.getAssignedEmployeeId())
 					.ifPresent(employee -> dto.setAssignedEmployeeName(employee.getEmployeeName()));
 		}
+		if (goal.getRatingScaleId() != null) {
+			ratingScaleRepository.findById(goal.getRatingScaleId())
+					.ifPresent(scale -> {
+						dto.setRatingGuideline(formatRatingGuideline(scale));
+						dto.setRatingDone(formatRatingGuideline(scale));
+						if (goal.getWeightage() != null && scale.getRatingValue() != null) {
+							dto.setTotalPercentageAfterRating(
+									scale.getRatingValue() / 5.0 * goal.getWeightage());
+						}
+					});
+		}
 	}
 
 	@Override
@@ -360,11 +371,13 @@ public class GoalServiceImpl implements GoalService {
 		goal.setRemarks(dto.getRemarks());
 		goal.setAssignedEmployeeId(dto.getAssignedEmployeeId());
 
-		RatingScale ratingScale = ratingScaleRepository.findById(dto.getRatingScaleId())
-				.filter(scale -> Boolean.TRUE.equals(scale.getActive()))
-				.orElseThrow(() -> new IllegalArgumentException("Select an active rating scale."));
-		goal.setRatingScaleId(ratingScale.getId());
-		goal.setRatingGuideline(formatRatingGuideline(ratingScale));
+		if (dto.getRatingScaleId() != null) {
+			RatingScale ratingScale = ratingScaleRepository.findById(dto.getRatingScaleId())
+					.filter(scale -> Boolean.TRUE.equals(scale.getActive()))
+					.orElseThrow(() -> new IllegalArgumentException("Select an active rating scale."));
+			goal.setRatingScaleId(ratingScale.getId());
+			goal.setRatingGuideline(formatRatingGuideline(ratingScale));
+		}
 
 		Goal savedGoal = goalRepository.save(goal);
 		goalSheet.setTotalWeightage(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(goalSheetId).stream()
@@ -376,6 +389,33 @@ public class GoalServiceImpl implements GoalService {
 		GoalDTO result = goalMapper.toDTO(savedGoal);
 		populateDisplayNames(savedGoal, result);
 		return result;
+	}
+
+	@Override
+	public void updateGoalRating(Long goalSheetId, Long goalId, Long ratingScaleId) {
+		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
+				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
+		if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
+				&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
+			throw new IllegalStateException("Goals can only be rated after the employee accepts the goal sheet.");
+		}
+
+		Goal goal = goalRepository.findById(goalId)
+				.orElseThrow(() -> new IllegalArgumentException("Goal not found."));
+		if (!goalSheetId.equals(goal.getGoalSheetId())) {
+			throw new IllegalArgumentException("The selected goal does not belong to this goal sheet.");
+		}
+		if (goal.getStatus() != com.pms.system.enums.KpiStatus.COMPLETION_SUBMITTED
+				&& goal.getStatus() != com.pms.system.enums.KpiStatus.COMPLETED) {
+			throw new IllegalStateException("A goal can be rated after the employee submits it for supervisor review.");
+		}
+
+		RatingScale ratingScale = ratingScaleRepository.findById(ratingScaleId)
+				.filter(scale -> Boolean.TRUE.equals(scale.getActive()))
+				.orElseThrow(() -> new IllegalArgumentException("Select an active rating."));
+		goal.setRatingScaleId(ratingScale.getId());
+		goal.setRatingGuideline(formatRatingGuideline(ratingScale));
+		goalRepository.save(goal);
 	}
 
 	@Override
@@ -426,19 +466,17 @@ public class GoalServiceImpl implements GoalService {
 				&& (dto.getProgressPercentage() < 0 || dto.getProgressPercentage() > 100)) {
 			throw new IllegalArgumentException("Completion must be between 0 and 100.");
 		}
-		if (dto.getRatingScaleId() == null) {
-			throw new IllegalArgumentException("Select a rating guideline.");
-		}
 		if (dto.getAssignedEmployeeId() != null && !employeeRepository.existsById(dto.getAssignedEmployeeId())) {
 			throw new IllegalArgumentException("Select a valid employee for this objective.");
 		}
 	}
 
 	private String formatRatingGuideline(RatingScale scale) {
-		return scale.getRatingName() + " (score " + scale.getRatingValue() + ", range "
-				+ scale.getMinimumScore() + "-" + scale.getMaximumScore() + ")"
-				+ (scale.getDescription() == null || scale.getDescription().isBlank()
-						? "" : ": " + scale.getDescription());
+		String rating = scale.getRatingValue() == null ? scale.getRatingName()
+				: BigDecimal.valueOf(scale.getRatingValue()).stripTrailingZeros().toPlainString();
+		String description = scale.getDescription() == null || scale.getDescription().isBlank()
+				? scale.getRatingName() : scale.getDescription().trim();
+		return rating + " - " + description;
 	}
 
 	@Override

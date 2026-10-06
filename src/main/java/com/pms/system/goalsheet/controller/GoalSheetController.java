@@ -148,6 +148,10 @@ public class GoalSheetController {
 	public String editGoalSheet(@PathVariable Long id, Model model, Principal principal) {
 		requireCanEditGoalSheet(id, principal);
 		GoalSheetDTO goalSheet = goalSheetService.getGoalSheetById(id);
+		if (goalSheet.getStatus() != ApplicationStatus.DRAFT
+				&& goalSheet.getStatus() != ApplicationStatus.REVISION_REQUESTED) {
+			return "redirect:/goal-sheets/view/" + id;
+		}
 		model.addAttribute("goalSheet", goalSheet);
 		model.addAttribute("canSendRevisedSheetToEmployee",
 				goalSheet.getStatus() == ApplicationStatus.REVISION_REQUESTED
@@ -161,6 +165,10 @@ public class GoalSheetController {
 		List<GoalDTO> goals = goalService.getByGoalSheetId(id);
 		model.addAttribute("goals", goals);
 		model.addAttribute("goalCodePreview", goalService.getNextGoalCode());
+		model.addAttribute("totalPercentageAfterRating", goals.stream()
+				.map(GoalDTO::getTotalPercentageAfterRating)
+				.filter(java.util.Objects::nonNull)
+				.reduce(0.0, Double::sum));
 		return DISPLAY_GOAL_SHEET_FORM;
 	}
 
@@ -230,11 +238,34 @@ public class GoalSheetController {
 				|| goalSheet.getStatus() == ApplicationStatus.APPROVED;
 		model.addAttribute("canReviewObjectives",
 				employeeReviewStatus && isAssignedEmployee(goalSheet, principal));
+		model.addAttribute("canRateGoals",
+				(goalSheet.getStatus() == ApplicationStatus.ACCEPTED
+						|| goalSheet.getStatus() == ApplicationStatus.IN_PROGRESS)
+						&& canEditGoalSheet(goalSheet, principal)
+						&& goals.stream().anyMatch(goal -> goal.getStatus() == com.pms.system.enums.KpiStatus.COMPLETION_SUBMITTED
+								|| goal.getStatus() == com.pms.system.enums.KpiStatus.COMPLETED));
+		model.addAttribute("totalPercentageAfterRating", goals.stream()
+				.map(GoalDTO::getTotalPercentageAfterRating)
+				.filter(java.util.Objects::nonNull)
+				.reduce(0.0, Double::sum));
 		model.addAttribute("canUpdateCompletion",
 				(goalSheet.getStatus() == ApplicationStatus.ACCEPTED
 						|| goalSheet.getStatus() == ApplicationStatus.IN_PROGRESS)
 						&& isAssignedEmployee(goalSheet, principal));
 		return DISPLAY_GOAL_SHEET_VIEW;
+	}
+
+	@PostMapping("/view/{id}/goals/{goalId}/rating")
+	public String rateGoal(@PathVariable Long id, @PathVariable Long goalId,
+			@RequestParam Long ratingScaleId, Principal principal, RedirectAttributes redirectAttributes) {
+		requireSupervisorActor(id, principal);
+		try {
+			goalService.updateGoalRating(id, goalId, ratingScaleId);
+			redirectAttributes.addFlashAttribute("successMessage", "Goal rating saved.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/goal-sheets/view/" + id;
 	}
 
 	@PostMapping("/view/{id}/goals/add")
@@ -343,6 +374,20 @@ public class GoalSheetController {
 			return "redirect:/goal-sheets/edit/" + id + "?tab=goals";
 		}
 		return "redirect:/goal-sheets/all";
+	}
+
+	@PostMapping("/edit/{id}/save-draft")
+	public String saveGoalSheetDraft(@PathVariable Long id, Principal principal,
+			RedirectAttributes redirectAttributes) {
+		requireCanEditGoalSheet(id, principal);
+		GoalSheetDTO goalSheet = goalSheetService.getGoalSheetById(id);
+		if (goalSheet.getStatus() != ApplicationStatus.DRAFT
+				&& goalSheet.getStatus() != ApplicationStatus.REVISION_REQUESTED) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"Only a draft or returned goal sheet can be saved as a draft.");
+		}
+		redirectAttributes.addFlashAttribute("successMessage", "Goal sheet saved as draft.");
+		return "redirect:/goal-sheets/edit/" + id + "?tab=goals";
 	}
 
 	@PatchMapping("/{id}/approve")

@@ -51,6 +51,10 @@ public class GoalDTO {
 
 	private Long ratingScaleId;
 
+	private String ratingDone;
+
+	private Double totalPercentageAfterRating;
+
 	private Long assignedEmployeeId;
 
 	private String assignedEmployeeName;
