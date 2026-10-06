@@ -3424,3 +3424,71 @@ java.lang.RuntimeException: Goal sheet code already exists: GS08
 2026-10-06T12:23:11.441+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-2] c.p.s.a.s.impl.AuditLogServiceImpl       : Creating audit log: AUD9898f1de8b52499ab595
 2026-10-06T12:23:11.450+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-2] c.p.s.a.s.impl.AuditLogServiceImpl       : Audit log created successfully. ID: 21
 2026-10-06T12:23:11.452+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-2] c.p.s.g.s.impl.GoalSheetServiceImpl      : Goal sheet created successfully. ID: 13
+2026-10-06T12:26:38.873+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-10-06T12:26:50.624+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.pms.system.user.service.UserService    : @@@LOGIN ATTEMPT: emp002
+2026-10-06T12:26:50.632+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.pms.system.user.service.UserService    : @@@FOUND IN USER TABLE: emp002
+2026-10-06T12:26:50.632+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.pms.system.user.service.UserService    : @@@USER AUTHORITIES: [ROLE_USER]
+2026-10-06T12:26:50.814+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-1] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-06T12:26:54.063+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-2] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-06T12:26:56.408+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-6] c.p.s.g.controller.GoalSheetController   : Show all goal sheets
+2026-10-06T12:26:59.585+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-4] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-06T12:27:04.933+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-3] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:27:09.129+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.p.s.g.controller.GoalSheetController   : Show all goal sheets
+2026-10-06T12:27:10.718+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-9] c.p.s.g.controller.GoalSheetController   : View goal sheet ID: 13
+2026-10-06T12:27:10.718+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-9] c.p.s.g.controller.GoalSheetController   : Loaded 3 goal objectives for goal sheet ID 13
+2026-10-06T12:27:14.755+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-1] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:27:18.467+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-5] c.p.s.g.controller.GoalSheetController   : Show all goal sheets
+2026-10-06T12:27:21.371+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-6] c.p.s.g.controller.GoalSheetController   : View goal sheet ID: 13
+2026-10-06T12:27:21.379+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-6] c.p.s.g.controller.GoalSheetController   : Loaded 3 goal objectives for goal sheet ID 13
+2026-10-06T12:32:21.129+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-1] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:32:32.534+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-2] c.p.s.g.s.impl.GoalSheetServiceImpl      : Accepting goal sheet ID: 13
+2026-10-06T12:32:32.559+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-2] c.p.s.a.s.impl.AuditLogServiceImpl       : Creating audit log: AUD4b5385a3c9a6483cbd86
+2026-10-06T12:32:32.568+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-2] c.p.s.a.s.impl.AuditLogServiceImpl       : Audit log created successfully. ID: 22
+2026-10-06T12:32:32.568+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-2] c.p.s.g.s.impl.GoalSheetServiceImpl      : Goal sheet accepted successfully. ID: 13
+2026-10-06T12:32:32.676+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-5] c.p.s.g.controller.GoalSheetController   : View goal sheet ID: 13
+2026-10-06T12:32:32.686+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-5] c.p.s.g.controller.GoalSheetController   : Loaded 3 goal objectives for goal sheet ID 13
+2026-10-06T12:32:35.564+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-7] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-06T12:32:40.299+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-10] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:34:13.133+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-10-06T12:34:20.715+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.pms.system.user.service.UserService    : @@@LOGIN ATTEMPT: ttobgay
+2026-10-06T12:34:20.720+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.pms.system.user.service.UserService    : @@@FOUND IN USER TABLE: ttobgay
+2026-10-06T12:34:20.720+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.pms.system.user.service.UserService    : @@@USER AUTHORITIES: [ROLE_APPROVER, ROLE_ADMIN]
+2026-10-06T12:34:21.152+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-9] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-06T12:34:44.615+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-2] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-10-06T12:35:58.257+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-4] c.pms.system.user.service.UserService    : @@@LOGIN ATTEMPT: emp002
+2026-10-06T12:35:58.266+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-4] c.pms.system.user.service.UserService    : @@@FOUND IN USER TABLE: emp002
+2026-10-06T12:35:58.266+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-4] c.pms.system.user.service.UserService    : @@@USER AUTHORITIES: [ROLE_USER]
+2026-10-06T12:35:58.444+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-06T12:36:00.894+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-7] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-06T12:36:03.400+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-9] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:36:28.872+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-5] c.p.s.goal.service.impl.TaskServiceImpl  : Creating task: gdf
+2026-10-06T12:36:29.140+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-1] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:36:40.416+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-10] c.p.s.goal.service.impl.TaskServiceImpl  : Creating task: Sfas
+2026-10-06T12:36:40.700+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-2] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:36:46.802+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-3] c.p.s.goal.service.impl.TaskServiceImpl  : Updating task: 10
+2026-10-06T12:36:47.129+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-6] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:36:51.459+06:00  WARN 4596 --- [PMS] [http-nio-8080-exec-4] c.p.s.goal.service.impl.GoalServiceImpl  : Skipping goal completion notification because employee null does not exist
+2026-10-06T12:36:51.796+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:36:58.207+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-7] c.p.s.goal.service.impl.TaskServiceImpl  : Getting task by id: 9
+2026-10-06T12:37:07.958+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-6] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-10-06T12:37:18.703+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-6] c.pms.system.user.service.UserService    : @@@LOGIN ATTEMPT: emp001
+2026-10-06T12:37:18.715+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-6] c.pms.system.user.service.UserService    : @@@FOUND IN USER TABLE: emp001
+2026-10-06T12:37:18.715+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-6] c.pms.system.user.service.UserService    : @@@USER AUTHORITIES: [ROLE_APPROVER, ROLE_ADMIN]
+2026-10-06T12:37:19.044+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-8] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-06T12:37:23.578+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-10] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-06T12:37:27.264+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-9] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:37:36.850+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-4] c.p.s.n.s.impl.NotificationServiceImpl   : Creating notification: NTF048c9370bce6404792fd
+2026-10-06T12:37:36.866+06:00  WARN 4596 --- [PMS] [http-nio-8080-exec-4] c.p.s.n.s.impl.NotificationServiceImpl   : Email notifications are enabled but no SMTP sender is configured.
+2026-10-06T12:37:36.866+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-4] c.p.s.n.s.impl.NotificationServiceImpl   : Notification created successfully. ID: 4
+2026-10-06T12:37:37.205+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-1] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-06T12:37:44.379+06:00  INFO 4596 --- [PMS] [http-nio-8080-exec-3] c.p.s.g.controller.GoalSheetController   : Show all goal sheets
+2026-10-06T12:45:46.181+06:00  WARN 4596 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.PoolBase          : SPRMSPool - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@4fa8774d (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-06T12:45:46.181+06:00  WARN 4596 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.HikariPool        : SPRMSPool - Thread starvation or clock leap detected (housekeeper delta=2m41s838ms763µs300ns).
+2026-10-06T12:45:46.181+06:00  WARN 4596 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.PoolBase          : SPRMSPool - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@75364881 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-06T12:45:46.181+06:00  WARN 4596 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.PoolBase          : SPRMSPool - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@79285b75 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-06T12:46:00.033+06:00  WARN 4596 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.PoolBase          : SPRMSPool - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@5bba284b (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-06T12:46:05.536+06:00  WARN 4596 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.PoolBase          : SPRMSPool - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@708fd00e (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-06T12:46:42.837+06:00  WARN 4596 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.PoolBase          : SPRMSPool - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@2f4f4367 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-06T12:46:47.907+06:00  WARN 4596 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.PoolBase          : SPRMSPool - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@31a9ac15 (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-06T12:46:50.112+06:00  WARN 4596 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.PoolBase          : SPRMSPool - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@32f768ca (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
+2026-10-06T12:46:54.925+06:00  WARN 4596 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.PoolBase          : SPRMSPool - Failed to validate connection com.mysql.cj.jdbc.ConnectionImpl@23f784fe (No operations allowed after connection closed.). Possibly consider using a shorter maxLifetime value.
