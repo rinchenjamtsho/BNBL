@@ -105,6 +105,28 @@
             </div>
 
             <div class="card-body p-0">
+                <div th:if="${privacyError}" class="alert alert-warning m-3" role="alert" th:text="${privacyError}"></div>
+
+                <section th:if="${assignedRequests != null and not assignedRequests.isEmpty()}" class="p-3 border-bottom">
+                    <h5 class="mb-3">Feedback Requests Assigned to Me</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead>
+                                <tr><th>Request</th><th>Type</th><th>Deadline</th><th class="text-end">Action</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="request : ${assignedRequests}">
+                                    <td th:text="${request.contextTitle != null ? request.contextTitle : request.requestCode}">Review</td>
+                                    <td th:text="${request.feedbackType}">360</td>
+                                    <td th:text="${request.deadline != null ? request.deadline : 'No deadline'}">Deadline</td>
+                                    <td class="text-end">
+                                        <a th:href="@{/feedback/request/{id}(id=${request.id})}" class="btn btn-sm btn-primary">Respond</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
                 
                 <!-- Empty State -->
                 <div th:if="${feedbackList == null or feedbackList.isEmpty()}" class="p-5 text-center">

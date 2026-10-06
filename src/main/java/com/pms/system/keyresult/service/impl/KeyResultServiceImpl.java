@@ -30,7 +30,7 @@ public class KeyResultServiceImpl implements KeyResultService {
 
 	private final KeyResultMapper keyResultMapper;
 
-	private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+	private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
 
 	@Override
 	public KeyResultDTO createKeyResult(KeyResultDTO dto) {
@@ -160,7 +160,8 @@ public class KeyResultServiceImpl implements KeyResultService {
 		}
 
 		if (dto.getDeadline() != null) {
-			keyResult.setDeadline(LocalDateTime.parse(dto.getDeadline(), DATE_FORMATTER));
+			keyResult.setDeadline(dto.getDeadline().isBlank() ? null
+					: LocalDateTime.parse(dto.getDeadline(), DATE_FORMATTER));
 		}
 
 		keyResultMapper.updateEntity(dto, keyResult);

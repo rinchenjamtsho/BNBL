@@ -35,45 +35,19 @@ public class PerformanceCycleServiceImpl implements PerformanceCycleService {
 		log.info("Creating performance cycle: {}", dto.getCycleCode());
 
 		if (performanceCycleRepository.existsByCycleCode(dto.getCycleCode())) {
+
 			throw new RuntimeException("Performance cycle code already exists: " + dto.getCycleCode());
 		}
 
+		validateDates(dto);
+
 		PerformanceCycle cycle = performanceCycleMapper.toEntity(dto);
-
-		if (dto.getStartDate() != null) {
-			cycle.setStartDate(LocalDate.parse(dto.getStartDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getEndDate() != null) {
-			cycle.setEndDate(LocalDate.parse(dto.getEndDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getPlanningStartDate() != null) {
-			cycle.setPlanningStartDate(LocalDate.parse(dto.getPlanningStartDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getPlanningEndDate() != null) {
-			cycle.setPlanningEndDate(LocalDate.parse(dto.getPlanningEndDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getMidYearStartDate() != null) {
-			cycle.setMidYearStartDate(LocalDate.parse(dto.getMidYearStartDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getMidYearEndDate() != null) {
-			cycle.setMidYearEndDate(LocalDate.parse(dto.getMidYearEndDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getAppraisalStartDate() != null) {
-			cycle.setAppraisalStartDate(LocalDate.parse(dto.getAppraisalStartDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getAppraisalEndDate() != null) {
-			cycle.setAppraisalEndDate(LocalDate.parse(dto.getAppraisalEndDate(), DATE_FORMATTER));
-		}
 
 		if (cycle.getActive() == null) {
 			cycle.setActive(true);
+		}
+		if (cycle.getCycleType() == null) {
+			cycle.setCycleType(com.pms.system.enums.AppraisalCycleType.ANNUAL);
 		}
 
 		if (cycle.getStatus() == null) {
@@ -133,48 +107,21 @@ public class PerformanceCycleServiceImpl implements PerformanceCycleService {
 
 	@Override
 	public PerformanceCycleDTO updatePerformanceCycle(Long id, PerformanceCycleDTO dto) {
+
 		log.info("Updating performance cycle ID: {}", id);
 
 		PerformanceCycle cycle = performanceCycleRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Performance cycle not found with ID: " + id));
 
 		if (dto.getCycleCode() != null && !dto.getCycleCode().equalsIgnoreCase(cycle.getCycleCode())) {
+
 			if (performanceCycleRepository.existsByCycleCode(dto.getCycleCode())) {
+
 				throw new RuntimeException("Performance cycle code already exists: " + dto.getCycleCode());
 			}
 		}
 
-		if (dto.getStartDate() != null) {
-			cycle.setStartDate(LocalDate.parse(dto.getStartDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getEndDate() != null) {
-			cycle.setEndDate(LocalDate.parse(dto.getEndDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getPlanningStartDate() != null) {
-			cycle.setPlanningStartDate(LocalDate.parse(dto.getPlanningStartDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getPlanningEndDate() != null) {
-			cycle.setPlanningEndDate(LocalDate.parse(dto.getPlanningEndDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getMidYearStartDate() != null) {
-			cycle.setMidYearStartDate(LocalDate.parse(dto.getMidYearStartDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getMidYearEndDate() != null) {
-			cycle.setMidYearEndDate(LocalDate.parse(dto.getMidYearEndDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getAppraisalStartDate() != null) {
-			cycle.setAppraisalStartDate(LocalDate.parse(dto.getAppraisalStartDate(), DATE_FORMATTER));
-		}
-
-		if (dto.getAppraisalEndDate() != null) {
-			cycle.setAppraisalEndDate(LocalDate.parse(dto.getAppraisalEndDate(), DATE_FORMATTER));
-		}
+		validateDates(dto);
 
 		performanceCycleMapper.updateEntity(dto, cycle);
 
@@ -214,5 +161,36 @@ public class PerformanceCycleServiceImpl implements PerformanceCycleService {
 		cycle.setActive(true);
 		performanceCycleRepository.save(cycle);
 		log.info("Performance cycle activated successfully. ID: {}", id);
+	}
+
+	// helper class
+	private void validateDates(PerformanceCycleDTO dto) {
+
+		LocalDate startDate = parseDate(dto.getStartDate());
+		LocalDate endDate = parseDate(dto.getEndDate());
+		if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
+
+			throw new RuntimeException("Performance cycle start date cannot be after end date.");
+		}
+
+		validatePeriod("Goal Planning", dto.getPlanningStartDate(), dto.getPlanningEndDate());
+
+		validatePeriod("Mid-Year Review", dto.getMidYearStartDate(), dto.getMidYearEndDate());
+
+		validatePeriod("Appraisal", dto.getAppraisalStartDate(), dto.getAppraisalEndDate());
+	}
+
+	private void validatePeriod(String periodName, String startDate, String endDate) {
+		LocalDate parsedStartDate = parseDate(startDate);
+		LocalDate parsedEndDate = parseDate(endDate);
+
+		if (parsedStartDate != null && parsedEndDate != null && parsedStartDate.isAfter(parsedEndDate)) {
+
+			throw new RuntimeException(periodName + " start date cannot be after end date.");
+		}
+	}
+
+	private LocalDate parseDate(String date) {
+		return date == null || date.isBlank() ? null : LocalDate.parse(date, DATE_FORMATTER);
 	}
 }

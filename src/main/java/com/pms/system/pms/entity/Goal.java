@@ -1,9 +1,12 @@
 package com.pms.system.pms.entity;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.pms.system.enums.KpiStatus;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -14,6 +17,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -64,6 +68,24 @@ public class Goal {
 	@Column(name = "target", length = 500)
 	private String target;
 
+	// Measures to track the goal
+	@Column(name = "measures", length = 500)
+	private String measures;
+
+	// Rating guideline for evaluation
+	@Column(name = "rating_guideline", length = 1000)
+	private String ratingGuideline;
+
+	@Column(name = "rating_scale_id")
+	private Long ratingScaleId;
+
+	@Column(name = "assigned_employee_id")
+	private Long assignedEmployeeId;
+
+	// Additional remarks
+	@Column(name = "remarks", length = 1000)
+	private String remarks;
+
 	// Deadline for this goal
 	@Column(name = "deadline")
 	private LocalDateTime deadline;
@@ -95,6 +117,9 @@ public class Goal {
 
 	@Column(name = "active", nullable = false)
 	private Boolean active = true;
+
+	@OneToMany(mappedBy = "goal", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+	private List<Task> tasks = new ArrayList<>();
 
 	@PrePersist
 	protected void onCreate() {

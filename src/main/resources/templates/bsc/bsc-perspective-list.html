@@ -129,11 +129,12 @@
             </a>
         </div>
 
-        <!-- Success Message -->
-        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-            <span th:text="${successMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
+			<!-- Header Section -->
+			<div class="d-flex justify-content-between align-items-center mb-4">
+				<h2 class="fw-bold text-dark">BSC Perspectives</h2>
+				<a th:href="@{/bsc-perspectives/form}" class="btn btn-primary">
+					+ Add New Perspective </a>
+			</div>
 
         <!-- Main Content Card -->
         <div class="card table-card bg-white">
@@ -181,7 +182,57 @@
         </div>
     </div>
 
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+			<!-- Main Content Card -->
+			<div class="card main-card bg-white rounded">
+				<div class="card-body p-0">
+					<div class="table-responsive">
+						<table class="table table-hover align-middle mb-0">
+							<thead>
+								<tr>
+									<th scope="col" class="ps-4">Code</th>
+									<th scope="col">Name</th>
+									<th scope="col">Description</th>
+									<th scope="col" class="text-center">Display Order</th>
+									<th scope="col" class="text-center">Active</th>
+									<th scope="col" class="text-end pe-4">Actions</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="perspective : ${perspectives}">
+									<td class="ps-4 fw-medium text-secondary"
+										th:text="${perspective.perspectiveCode}"></td>
+									<td class="fw-bold text-dark"
+										th:text="${perspective.perspectiveName}"></td>
+									<td class="text-muted small"
+										th:text="${perspective.description}"></td>
+									<td class="text-center" th:text="${perspective.displayOrder}"></td>
+									<td class="text-center">
+										<!-- Using a simple badge style for Active status --> <span
+										th:if="${perspective.active}"
+										class="badge bg-success bg-opacity-10 text-success status-badge">Yes</span>
+										<span th:unless="${perspective.active}"
+										class="badge bg-secondary bg-opacity-10 text-secondary status-badge">No</span>
+									</td>
+									<td class="text-end pe-4"><a
+										th:href="@{/bsc-perspectives/edit/{id}(id=${perspective.id})}"
+										class="btn btn-sm btn-outline-info px-3"> Edit </a></td>
+								</tr>
+								<!-- Empty State if no perspectives exist -->
+								<tr th:if="${#lists.isEmpty(perspectives)}">
+									<td colspan="6" class="text-center py-5 text-muted">No
+										perspectives found.</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+
+	<!-- Bootstrap JS Bundle -->
+	<script
+		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.pms.system.pms.entity.Goal;
@@ -15,9 +17,14 @@ public interface GoalRepository extends JpaRepository<Goal, Long> {
 
 	boolean existsByGoalCode(String goalCode);
 
+	List<Goal> findByGoalCodeStartingWith(String prefix);
+
 	List<Goal> findByActiveTrueOrderByGoalTitleAsc();
 
 	List<Goal> findByGoalSheetIdOrderByGoalTitleAsc(Long goalSheetId);
+
+	@Query("select goal from Goal goal where goal.goalSheetId = :goalSheetId order by goal.createdAt asc, goal.id asc")
+	List<Goal> findAllForGoalSheet(@Param("goalSheetId") Long goalSheetId);
 
 	List<Goal> findByStrategicObjectiveIdOrderByGoalTitleAsc(Long strategicObjectiveId);
 

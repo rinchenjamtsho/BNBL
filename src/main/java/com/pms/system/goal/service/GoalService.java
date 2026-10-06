@@ -6,6 +6,8 @@ import com.pms.system.pms.dto.GoalDTO;
 
 public interface GoalService {
 
+	String getNextGoalCode();
+
 	GoalDTO createGoal(GoalDTO dto);
 
 	List<GoalDTO> getAllGoals();
@@ -26,7 +28,17 @@ public interface GoalService {
 
 	GoalDTO updateGoal(Long id, GoalDTO dto);
 
-	void updateProgress(Long id, Double progressPercentage);
+	GoalDTO saveGoalSheetGoal(Long goalSheetId, GoalDTO dto);
+
+	void updateGoalCompletion(Long goalSheetId, Long goalId, Double completionPercentage);
+
+	void submitGoalCompletion(Long goalId);
+
+	void approveGoalCompletion(Long goalId, String comments);
+
+	void returnGoalCompletion(Long goalId, String comments);
+
+	void updateProgress(Long id, Double progressPercentage, String progressComment);
 
 	void deactivateGoal(Long id);
 

@@ -152,6 +152,7 @@
                             <tr>
                                 <th class="ps-4">Cycle Code</th>
                                 <th>Cycle Name</th>
+                                <th>Cycle Type</th>
                                 <th>Year</th>
                                 <th>Start Date</th>
                                 <th>End Date</th>
@@ -164,6 +165,7 @@
                             <tr th:each="cycle : ${cycles}">
                                 <td class="ps-4 fw-medium" th:text="${cycle.cycleCode}"></td>
                                 <td th:text="${cycle.cycleName}"></td>
+                                <td th:text="${cycle.cycleType}"></td>
                                 <td th:text="${cycle.performanceYear}"></td>
                                 <td class="cycle-date" th:text="${cycle.startDate}"></td>
                                 <td class="cycle-date" th:text="${cycle.endDate}"></td>

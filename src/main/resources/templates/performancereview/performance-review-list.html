@@ -6,129 +6,356 @@
     <title>Performance Reviews List</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
     <style>
+        :root {
+            --bg-body: #f4f6f8;
+            --bg-card: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #e9ecef;
+            --hover-bg: #f8f9fa;
+        }
+
         body {
-            background-color: #f8f9fa; /* Light gray background */
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: #333;
+            background-color: var(--bg-body);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-primary);
+            padding-top: 40px;
+            padding-bottom: 40px;
         }
+
         .main-container {
-            max-width: 1200px;
-            margin-top: 40px;
-            margin-bottom: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
         }
-        .card {
-            border: none;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-            border-radius: 8px;
-            background-color: #fff;
+
+        .clean-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
         }
-        .card-header {
+
+        .card-header-custom {
             background-color: #fff;
-            border-bottom: 1px solid #eee;
-            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            padding: 24px 32px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        .table th {
+
+        .card-header-custom h4 {
             font-weight: 600;
-            color: #555;
-            background-color: #fafafa;
-            border-bottom: 2px solid #eee;
+            font-size: 1.25rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-custom {
+            margin-bottom: 0;
+            font-size: 0.9rem;
+        }
+
+        .table-custom thead th {
+            font-weight: 600;
+            color: var(--text-secondary);
+            background-color: #fafbfc;
+            border-bottom: 2px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 16px 24px;
             white-space: nowrap;
         }
-        .table td {
+
+        .table-custom tbody td {
+            padding: 16px 24px;
             vertical-align: middle;
-            color: #444;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
         }
-        .table-hover tbody tr:hover {
-            background-color: #f8f9fa;
+
+        .table-custom tbody tr:last-child td {
+            border-bottom: none;
         }
-        /* Status Badge */
-        .status-badge {
-            font-size: 0.85rem;
-            padding: 5px 10px;
-            border-radius: 20px;
-            background-color: #e9ecef;
-            color: #495057;
-            font-weight: 500;
+
+        .table-custom tbody tr:hover {
+            background-color: var(--hover-bg);
+            transition: background-color 0.15s ease-in-out;
         }
-        /* Highlight Final Score */
-        .score-highlight {
+
+        /* Minimal Badges */
+        .badge-minimal {
+            font-size: 0.75rem;
             font-weight: 600;
-            color: #2c3e50;
+            padding: 6px 12px;
+            border-radius: 6px;
+            letter-spacing: 0.02em;
+            background-color: #f1f3f5;
+            color: #495057;
         }
-        .btn-action {
-            padding: 4px 12px;
+
+        /* Subtle styling for IDs */
+        .id-tag {
+            font-family: 'SF Mono', 'Roboto Mono', monospace;
             font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Rating Highlight */
+        .score-highlight {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-family: 'SF Mono', 'Roboto Mono', monospace;
+        }
+
+        /* Action Buttons & Forms */
+        .btn-action {
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-edit {
+            color: var(--text-primary);
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+        }
+        .btn-edit:hover { background-color: var(--text-primary); color: #fff; border-color: var(--text-primary); }
+
+        .btn-delete {
+            color: #dc3545;
+            background-color: transparent;
+            border: 1px solid #f8d7da;
+        }
+        .btn-delete:hover { background-color: #dc3545; color: #fff; border-color: #dc3545; }
+
+        .btn-submit-sm {
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: 4px;
+        }
+
+        /* Details/Summary Styling for Embedded Forms */
+        details.action-details {
+            display: inline-block;
+            position: relative;
+        }
+        
+        details.action-details summary {
+            list-style: none;
+            cursor: pointer;
+        }
+        
+        details.action-details summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .embedded-form {
+            position: absolute;
+            right: 0;
+            top: 100%;
+            z-index: 100;
+            background: white;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 16px;
+            border-radius: 8px;
+            width: 280px;
+            margin-top: 8px;
+        }
+
+        .embedded-form label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .embedded-form .form-control {
+            font-size: 0.85rem;
+            padding: 6px 10px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            color: #dee2e6;
+        }
+
+        /* Alert styling */
+        .alert-custom {
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin: 24px 32px 0 32px;
+            max-width: calc(100% - 64px);
         }
     </style>
 </head>
 <body>
 
     <div class="container main-container">
-        <div th:if="${error}" class="alert alert-warning alert-dismissible fade show" role="alert">
-            <span th:text="${error}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-        <div class="card">
+        <div class="clean-card">
+            
             <!-- Header Section -->
-            <div class="card-header">
-                <h4 class="mb-0">Performance Reviews</h4>
-                <a th:href="@{/performance-reviews/form}" class="btn btn-primary">Add Performance Review</a>
+            <div class="card-header-custom">
+                <h4>
+                    <i class="bi bi-clipboard-check text-secondary"></i>
+                    Performance Reviews
+                </h4>
+                <a th:href="@{/performance-reviews/form}" class="btn btn-add" style="background-color: #212529; border-color: #212529; color: #fff; font-weight: 500; padding: 8px 20px; border-radius: 6px;">
+                    <i class="bi bi-plus-lg me-1"></i> Add Review
+                </a>
             </div>
 
-            <div class="card-body p-0">
-                <!-- Table -->
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead>
-                            <tr>
-                                <th>Plan ID</th>
-                                <th>Review Type</th>
-                                <th>Review Date</th>
-                                <th class="text-center">Self Rating</th>
-                                <th class="text-center">Manager Rating</th>
-                                <th class="text-center">Final Score</th>
-                                <th>Status</th>
-                                <th class="text-end">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="review : ${reviews}">
-                                <td th:text="${review.performancePlanTitle != null ? review.performancePlanTitle : review.performancePlanId}">PP-001</td>
-                                <td th:text="${review.reviewType}">Self Assessment</td>
-                                <td th:text="${review.reviewDate}">2026-09-30</td>
-                                <td class="text-center" th:text="${review.selfRating}">4.0</td>
-                                <td class="text-center" th:text="${review.managerRating}">4.5</td>
-                                <td class="text-center">
-                                    <span class="score-highlight" th:text="${review.finalScore}">4.25</span>
-                                </td>
-                                <td>
-                                    <span class="status-badge" th:text="${review.status}">Completed</span>
-                                </td>
-                                <td class="text-end">
-                                    <a th:href="@{/performance-reviews/edit/{id}(id=${review.id})}" class="btn btn-sm btn-outline-primary btn-action">
-                                        Edit
+            <!-- Alerts -->
+            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show alert-custom" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${error}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show alert-custom" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Table -->
+            <div class="table-responsive">
+                <table class="table table-custom table-hover">
+                    <thead>
+                        <tr>
+                            <th>Plan</th>
+                            <th>Type</th>
+                            <th>Date</th>
+                            <th class="text-center">Self</th>
+                            <th class="text-center">Manager</th>
+                            <th class="text-center">Final Score</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="review : ${reviews}">
+                            <td>
+                                <span class="id-tag" th:text="${review.performancePlanTitle != null ? review.performancePlanTitle : review.performancePlanId}">PP-001</span>
+                            </td>
+                            <td th:text="${review.reviewType}">Self Assessment</td>
+                            <td class="text-secondary" th:text="${review.reviewDate}">2026-09-30</td>
+                            <td class="text-center font-monospace" th:text="${review.selfRating}">4.0</td>
+                            <td class="text-center font-monospace" th:text="${review.managerRating}">4.5</td>
+                            <td class="text-center">
+                                <span th:if="${review.finalRatingReleasedAt != null}" class="score-highlight" th:text="${review.finalScore}">4.25</span>
+                                <span th:unless="${review.finalRatingReleasedAt != null}" class="text-muted small">Pending release</span>
+                            </td>
+                            <td>
+                                <span class="badge-minimal" th:text="${review.status}">Completed</span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end gap-2 align-items-center">
+                                    
+                                    <!-- Edit Button -->
+                                    <a th:if="${currentUserIsAdmin or (review.status.name() == 'DRAFT' and (review.employeeId == currentEmployeeId or review.supervisorId == currentEmployeeId))}"
+                                       th:href="@{/performance-reviews/edit/{id}(id=${review.id})}" class="btn btn-sm btn-action btn-edit" title="Edit">
+                                        <i class="bi bi-pencil-square"></i>
                                     </a>
-                                    <a th:href="@{/performance-reviews/delete/{id}(id=${review.id})}" 
-                                       class="btn btn-sm btn-outline-danger btn-action"
-                                       onclick="return confirm('Are you sure you want to delete this performance review?')">
-                                        Delete
+
+                                    <!-- Self Assess Dropdown -->
+                                    <details th:if="${review.employeeId == currentEmployeeId and review.status.name() == 'DRAFT'}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="Self-assess">
+                                            <i class="bi bi-person"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/self-assessment(id=${review.id})}" method="post">
+                                                <label class="form-label">Rating (1 highest, 5 lowest)</label>
+                                                <input type="number" name="rating" min="1" max="5" step="0.1" class="form-control mb-2" required>
+                                                <label class="form-label">Comments</label>
+                                                <textarea name="comments" rows="2" class="form-control mb-2"></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100" style="background-color: #212529; color: white;">Submit</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <!-- Supervisor Assess Dropdown -->
+                                    <details th:if="${review.supervisorId == currentEmployeeId and review.status.name() == 'SELF_ASSESSMENT_COMPLETED'}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="Supervisor assess">
+                                            <i class="bi bi-person-gear"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/supervisor-assessment(id=${review.id})}" method="post">
+                                                <label class="form-label">Rating (1 highest, 5 lowest)</label>
+                                                <input type="number" name="rating" min="1" max="5" step="0.1" class="form-control mb-2" required>
+                                                <label class="form-label">Comments</label>
+                                                <textarea name="comments" rows="2" class="form-control mb-2"></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100" style="background-color: #212529; color: white;">Submit</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <!-- Employee Sign-off -->
+                                    <form th:if="${review.employeeId == currentEmployeeId and review.status.name() == 'MANAGER_ASSESSMENT_COMPLETED' and review.employeeSignedOffAt == null}"
+                                          th:action="@{/performance-reviews/{id}/employee-sign-off(id=${review.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-action btn-edit" title="Employee sign-off">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Supervisor Sign-off -->
+                                    <form th:if="${review.supervisorId == currentEmployeeId and review.employeeSignedOffAt != null and review.supervisorSignedOffAt == null}"
+                                          th:action="@{/performance-reviews/{id}/supervisor-sign-off(id=${review.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-action btn-edit" title="Supervisor sign-off">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Release Rating -->
+                                    <form th:if="${review.supervisorId == currentEmployeeId and review.employeeSignedOffAt != null and review.supervisorSignedOffAt != null and review.finalRatingReleasedAt == null}"
+                                          th:action="@{/performance-reviews/{id}/release-rating(id=${review.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-action btn-edit" title="Release rating">
+                                            <i class="bi bi-unlock"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Delete -->
+                                    <a th:if="${currentUserIsAdmin and review.status.name() == 'DRAFT'}"
+                                       th:href="@{/performance-reviews/delete/{id}(id=${review.id})}"
+                                       class="btn btn-sm btn-action btn-delete"
+                                       onclick="return confirm('Are you sure you want to delete this performance review?')"
+                                       title="Delete">
+                                        <i class="bi bi-trash"></i>
                                     </a>
-                                </td>
-                            </tr>
-                            <!-- Empty State -->
-                            <tr th:if="${#lists.isEmpty(reviews)}">
-                                <td colspan="8" class="text-center py-4 text-muted">
-                                    No performance reviews found.
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <!-- Empty State -->
+                        <tr th:if="${#lists.isEmpty(reviews)}">
+                            <td colspan="8">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <h5 class="mt-2 mb-1">No performance reviews found</h5>
+                                    <p class="mb-0">Get started by creating a new review.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

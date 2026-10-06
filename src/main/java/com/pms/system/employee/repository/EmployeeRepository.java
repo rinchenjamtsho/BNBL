@@ -13,10 +13,18 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
 	Optional<Employee> findByEmployeeCode(String employeeCode);
 
+	Optional<Employee> findByEmailIgnoreCase(String email);
+
 	boolean existsByEmployeeCode(String employeeCode);
 
 	boolean existsByEmail(String email);
 
 	List<Employee> findByDepartmentId(Long departmentId);
-		
+
+	List<Employee> findByManagerId(Long managerId);
+
+	long countByManagerId(Long managerId);
+
+	Optional<Employee> findFirstByManagerIsNull();
+
 }

@@ -1,8 +1,14 @@
 package com.pms.system.goalsheet.controller;
 
+import java.security.Principal;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,13 +21,23 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.pms.system.enums.ApplicationStatus;
+import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.goalsheet.service.GoalSheetService;
+import com.pms.system.goal.service.GoalService;
 import com.pms.system.pms.dto.GoalSheetDTO;
+import com.pms.system.pms.dto.GoalDTO;
+import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.PerformanceCycle;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
+import com.pms.system.pms.repository.RatingScaleRepository;
+import com.pms.system.master.repository.EmployeeGroupRepository;
+import com.pms.system.department.repository.DepartmentRepository;
+import com.pms.system.user.entity.User;
+import com.pms.system.user.repository.UserRepository;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -34,10 +50,17 @@ import lombok.extern.slf4j.Slf4j;
 public class GoalSheetController {
 
 	private final GoalSheetService goalSheetService;
+	private final GoalService goalService;
 	private final PerformanceCycleRepository performanceCycleRepository;
+	private final RatingScaleRepository ratingScaleRepository;
+	private final EmployeeGroupRepository employeeGroupRepository;
+	private final DepartmentRepository departmentRepository;
+	private final EmployeeRepository employeeRepository;
+	private final UserRepository userRepository;
 
 	private static String DISPLAY_GOAL_SHEET_FORM = "goalsheet/goal-sheet-form";
 	private static String DISPLAY_GOAL_SHEET_LIST = "goalsheet/goal-sheet-list";
+	private static String DISPLAY_GOAL_SHEET_VIEW = "goalsheet/goal-sheet-view";
 
 	@GetMapping
 	public String index() {
@@ -51,35 +74,67 @@ public class GoalSheetController {
 		model.addAttribute("goalSheet", goalSheet);
 		List<PerformanceCycle> performanceCycles = performanceCycleRepository.findAll();
 		model.addAttribute("performanceCycles", performanceCycles);
+		model.addAttribute("employeeGroups", employeeGroupRepository.findAll());
+		model.addAttribute("departments", departmentRepository.findAll());
+		model.addAttribute("employees", employeeRepository.findAll());
 		return DISPLAY_GOAL_SHEET_FORM;
 	}
 
 	@PostMapping("/save")
 	public String saveGoalSheet(@Valid @ModelAttribute("goalSheet") GoalSheetDTO goalSheetDTO, BindingResult result,
-			RedirectAttributes redirectAttributes) {
+			Model model, RedirectAttributes redirectAttributes, Principal principal) {
 
 		if (result.hasErrors()) {
-			log.info("error happened");
-			redirectAttributes.addFlashAttribute("error", "There was some error encountered, try again!.");
+			populateGoalSheetFormOptions(model);
+			if (goalSheetDTO.getId() != null) {
+				List<GoalDTO> goals = goalService.getByGoalSheetId(goalSheetDTO.getId());
+				model.addAttribute("goals", goals);
+			}
+			model.addAttribute("error", "Please correct the highlighted goal sheet fields.");
 			return DISPLAY_GOAL_SHEET_FORM;
 		}
 
 		if (goalSheetDTO.getId() == null) {
-			goalSheetService.createGoalSheet(goalSheetDTO);
-			redirectAttributes.addFlashAttribute("successMessage", "Goal sheet created successfully.");
+			requireCanCreateGoalSheet(goalSheetDTO, principal);
+			try {
+				GoalSheetDTO createdSheet = goalSheetService.createGoalSheet(goalSheetDTO);
+				redirectAttributes.addFlashAttribute("successMessage", "Goal sheet created successfully.");
+				return "redirect:/goal-sheets/edit/" + createdSheet.getId() + "?tab=goals";
+			} catch (IllegalArgumentException e) {
+				populateGoalSheetFormOptions(model);
+				model.addAttribute("error", e.getMessage());
+				return DISPLAY_GOAL_SHEET_FORM;
+			}
 		} else {
+			requireCanEditGoalSheet(goalSheetDTO.getId(), principal);
 			goalSheetService.updateGoalSheet(goalSheetDTO.getId(), goalSheetDTO);
 			redirectAttributes.addFlashAttribute("successMessage", "Goal sheet updated successfully.");
+			return "redirect:/goal-sheets/edit/" + goalSheetDTO.getId() + "?tab=goals";
 		}
-
-		return "redirect:/goal-sheets/form";
 	}
 
 	@GetMapping("/all")
-	public String showAllGoalSheets(Model model) {
+	public String showAllGoalSheets(Model model, Principal principal) {
 		log.info("Show all goal sheets");
-		List<GoalSheetDTO> goalSheets = goalSheetService.getAllGoalSheets();
+		List<GoalSheetDTO> goalSheets;
+		if (isAdmin(principal)) {
+			goalSheets = goalSheetService.getAllGoalSheets();
+		} else {
+			Employee actor = getCurrentEmployee(principal);
+			Set<Long> visibleEmployeeIds = employeeRepository.findByManagerId(actor.getId()).stream()
+					.map(Employee::getId).collect(Collectors.toSet());
+			visibleEmployeeIds.add(actor.getId());
+			goalSheets = goalSheetService.getAllGoalSheets().stream()
+					.filter(sheet -> visibleEmployeeIds.contains(sheet.getEmployeeId())
+							|| actor.getId().equals(sheet.getSupervisorId()))
+					.toList();
+		}
 		model.addAttribute("goalSheets", goalSheets);
+		Set<Long> editableGoalSheetIds = goalSheets.stream()
+				.filter(goalSheet -> canEditGoalSheet(goalSheet, principal))
+				.map(GoalSheetDTO::getId)
+				.collect(Collectors.toSet());
+		model.addAttribute("editableGoalSheetIds", editableGoalSheetIds);
 		return DISPLAY_GOAL_SHEET_LIST;
 	}
 
@@ -89,12 +144,138 @@ public class GoalSheetController {
 	}
 
 	@GetMapping("/edit/{id}")
-	public String editGoalSheet(@PathVariable Long id, Model model) {
+	@Transactional(readOnly = true)
+	public String editGoalSheet(@PathVariable Long id, Model model, Principal principal) {
+		requireCanEditGoalSheet(id, principal);
 		GoalSheetDTO goalSheet = goalSheetService.getGoalSheetById(id);
 		model.addAttribute("goalSheet", goalSheet);
+		model.addAttribute("canSendRevisedSheetToEmployee",
+				goalSheet.getStatus() == ApplicationStatus.REVISION_REQUESTED
+						&& canEditGoalSheet(goalSheet, principal));
 		List<PerformanceCycle> performanceCycles = performanceCycleRepository.findAll();
 		model.addAttribute("performanceCycles", performanceCycles);
+		model.addAttribute("employeeGroups", employeeGroupRepository.findAll());
+		model.addAttribute("departments", departmentRepository.findAll());
+		model.addAttribute("employees", employeeRepository.findAll());
+		model.addAttribute("ratingScales", ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc());
+		List<GoalDTO> goals = goalService.getByGoalSheetId(id);
+		model.addAttribute("goals", goals);
+		model.addAttribute("goalCodePreview", goalService.getNextGoalCode());
 		return DISPLAY_GOAL_SHEET_FORM;
+	}
+
+	private void populateGoalSheetFormOptions(Model model) {
+		model.addAttribute("performanceCycles", performanceCycleRepository.findAll());
+		model.addAttribute("employeeGroups", employeeGroupRepository.findAll());
+		model.addAttribute("departments", departmentRepository.findAll());
+		model.addAttribute("employees", employeeRepository.findAll());
+		model.addAttribute("ratingScales", ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc());
+	}
+
+	@GetMapping("/view/{id}")
+	@Transactional(readOnly = true)
+	public String viewGoalSheet(@PathVariable Long id, Model model, Principal principal) {
+		requireCanViewGoalSheet(id, principal);
+		log.info("View goal sheet ID: {}", id);
+		GoalSheetDTO goalSheet = goalSheetService.getGoalSheetById(id);
+		List<GoalDTO> goals = goalService.getByGoalSheetId(id);
+		log.info("Loaded {} goal objectives for goal sheet ID {}", goals.size(), id);
+		goalSheet.setGoals(goals);
+		BigDecimal totalWeightage = goals.stream()
+				.map(goal -> goal.getWeightage() == null ? BigDecimal.ZERO : BigDecimal.valueOf(goal.getWeightage()))
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+		goalSheet.setTotalWeightage(totalWeightage.doubleValue());
+		model.addAttribute("remainingWeightage",
+				BigDecimal.valueOf(100).subtract(totalWeightage).max(BigDecimal.ZERO).doubleValue());
+		model.addAttribute("maxWeightageByGoalId", goals.stream().collect(Collectors.toMap(
+				GoalDTO::getId,
+				goal -> BigDecimal.valueOf(100).subtract(totalWeightage)
+						.add(goal.getWeightage() == null ? BigDecimal.ZERO : BigDecimal.valueOf(goal.getWeightage()))
+						.max(BigDecimal.ZERO).doubleValue())));
+
+		// Populate employee and supervisor details
+		if (goalSheet.getEmployeeId() != null) {
+			Employee employee = employeeRepository.findById(goalSheet.getEmployeeId()).orElse(null);
+			if (employee != null) {
+				goalSheet.setEmployeeName(employee.getEmployeeName());
+				if (employee.getDesignation() != null) {
+					goalSheet.setEmployeeDesignation(employee.getDesignation().getDesignationName());
+				}
+				if (employee.getDepartment() != null) {
+					goalSheet.setDepartmentName(employee.getDepartment().getDepartmentName());
+				}
+			}
+		}
+
+		if (goalSheet.getSupervisorId() != null) {
+			Employee supervisor = employeeRepository.findById(goalSheet.getSupervisorId()).orElse(null);
+			if (supervisor != null) {
+				goalSheet.setSupervisorName(supervisor.getEmployeeName());
+				if (supervisor.getDesignation() != null) {
+					goalSheet.setSupervisorDesignation(supervisor.getDesignation().getDesignationName());
+				}
+			}
+		}
+
+		model.addAttribute("goalSheet", goalSheet);
+		model.addAttribute("goals", goals);
+		model.addAttribute("goalCodePreview", goalService.getNextGoalCode());
+		model.addAttribute("ratingScales", ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc());
+		model.addAttribute("employees", employeeRepository.findAll());
+		boolean editableStatus = goalSheet.getStatus() == ApplicationStatus.DRAFT
+				|| goalSheet.getStatus() == ApplicationStatus.REVISION_REQUESTED;
+		model.addAttribute("canEditGoals", editableStatus && canEditGoalSheet(goalSheet, principal));
+		boolean employeeReviewStatus = goalSheet.getStatus() == ApplicationStatus.DRAFT
+				|| goalSheet.getStatus() == ApplicationStatus.SUBMITTED
+				|| goalSheet.getStatus() == ApplicationStatus.APPROVED;
+		model.addAttribute("canReviewObjectives",
+				employeeReviewStatus && isAssignedEmployee(goalSheet, principal));
+		model.addAttribute("canUpdateCompletion",
+				(goalSheet.getStatus() == ApplicationStatus.ACCEPTED
+						|| goalSheet.getStatus() == ApplicationStatus.IN_PROGRESS)
+						&& isAssignedEmployee(goalSheet, principal));
+		return DISPLAY_GOAL_SHEET_VIEW;
+	}
+
+	@PostMapping("/view/{id}/goals/add")
+	public String addGoalSheetGoal(@PathVariable Long id, @ModelAttribute GoalDTO goal,
+			Principal principal, RedirectAttributes redirectAttributes) {
+		requireCanEditGoalSheet(id, principal);
+		try {
+			goal.setId(null);
+			goalService.saveGoalSheetGoal(id, goal);
+			redirectAttributes.addFlashAttribute("successMessage", "Goal objective added.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/goal-sheets/edit/" + id + "?tab=goals";
+	}
+
+	@PostMapping("/view/{id}/goals/{goalId}")
+	public String updateGoalSheetGoal(@PathVariable Long id, @PathVariable Long goalId,
+			@ModelAttribute GoalDTO goal, Principal principal, RedirectAttributes redirectAttributes) {
+		requireCanEditGoalSheet(id, principal);
+		try {
+			goal.setId(goalId);
+			goalService.saveGoalSheetGoal(id, goal);
+			redirectAttributes.addFlashAttribute("successMessage", "Goal objective saved.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/goal-sheets/edit/" + id + "?tab=goals";
+	}
+
+	@PostMapping("/view/{id}/goals/{goalId}/completion")
+	public String updateGoalCompletion(@PathVariable Long id, @PathVariable Long goalId,
+			@RequestParam Double completionPercentage, Principal principal, RedirectAttributes redirectAttributes) {
+		requireCanUpdateCompletion(id, principal);
+		try {
+			goalService.updateGoalCompletion(id, goalId, completionPercentage);
+			redirectAttributes.addFlashAttribute("successMessage", "Completion updated.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/goal-sheets/view/" + id;
 	}
 
 	@GetMapping("/code/{sheetCode}")
@@ -123,42 +304,113 @@ public class GoalSheetController {
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<GoalSheetDTO> updateGoalSheet(@PathVariable Long id, @RequestBody GoalSheetDTO dto) {
+	public ResponseEntity<GoalSheetDTO> updateGoalSheet(@PathVariable Long id, @RequestBody GoalSheetDTO dto,
+			Principal principal) {
 		log.info("Request to update goal sheet ID: {}", id);
+		requireCanEditGoalSheet(id, principal);
 		return ResponseEntity.ok(goalSheetService.updateGoalSheet(id, dto));
 	}
 
 	@PatchMapping("/{id}/submit")
-	public ResponseEntity<Void> submitGoalSheet(@PathVariable Long id) {
+	public ResponseEntity<Void> submitGoalSheet(@PathVariable Long id, Principal principal) {
 		log.info("Request to submit goal sheet ID: {}", id);
+		requireEmployeeActor(id, principal);
 		goalSheetService.submitGoalSheet(id);
 		return ResponseEntity.noContent().build();
 	}
 
+	@PostMapping("/{id}/submit")
+	public String submitGoalSheetFromList(@PathVariable Long id, Principal principal, RedirectAttributes redirectAttributes) {
+		try {
+			requireEmployeeActor(id, principal);
+			goalSheetService.submitGoalSheet(id);
+			redirectAttributes.addFlashAttribute("successMessage", "Goal sheet submitted for supervisor review.");
+		} catch (IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/goal-sheets/all";
+	}
+
+	@PostMapping("/edit/{id}/submit")
+	public String resubmitGoalSheetFromEdit(@PathVariable Long id, Principal principal,
+			RedirectAttributes redirectAttributes) {
+		requireCanEditGoalSheet(id, principal);
+		try {
+			goalSheetService.sendRevisedGoalSheetToEmployee(id);
+			redirectAttributes.addFlashAttribute("successMessage", "Revised goal sheet sent to the employee for review.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			return "redirect:/goal-sheets/edit/" + id + "?tab=goals";
+		}
+		return "redirect:/goal-sheets/all";
+	}
+
 	@PatchMapping("/{id}/approve")
-	public ResponseEntity<Void> approveGoalSheet(@PathVariable Long id, @RequestParam String comments) {
+	public ResponseEntity<Void> approveGoalSheet(@PathVariable Long id, @RequestParam String comments, Principal principal) {
 		log.info("Request to approve goal sheet ID: {}", id);
+		requireSupervisorActor(id, principal);
 		goalSheetService.approveGoalSheet(id, comments);
 		return ResponseEntity.noContent().build();
 	}
 
+	@PostMapping("/{id}/approve")
+	public String approveGoalSheetFromList(@PathVariable Long id, Principal principal,
+			@RequestParam(name = "comments", required = false) String comments, RedirectAttributes redirectAttributes) {
+		try {
+			requireSupervisorActor(id, principal);
+			goalSheetService.approveGoalSheet(id, comments);
+			redirectAttributes.addFlashAttribute("successMessage", "Goal sheet approved.");
+		} catch (IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/goal-sheets/all";
+	}
+
 	@PatchMapping("/{id}/request-revision")
-	public ResponseEntity<Void> requestRevision(@PathVariable Long id, @RequestParam String comments) {
+	public ResponseEntity<Void> requestRevision(@PathVariable Long id, @RequestParam String comments, Principal principal) {
 		log.info("Request to revision for goal sheet ID: {}", id);
-		goalSheetService.requestRevision(id, comments);
+		requireGoalSheetParticipant(id, principal);
+		requestRevisionForActor(id, comments, principal);
 		return ResponseEntity.noContent().build();
 	}
 
+	@PostMapping("/{id}/request-revision")
+	public String requestRevisionFromList(@PathVariable Long id, Principal principal,
+			@RequestParam(name = "comments", required = false) String comments, RedirectAttributes redirectAttributes) {
+		try {
+			requireGoalSheetParticipant(id, principal);
+			requestRevisionForActor(id, comments, principal);
+			redirectAttributes.addFlashAttribute("successMessage", "Revision requested and justification recorded.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/goal-sheets/all";
+	}
+
 	@PatchMapping("/{id}/accept")
-	public ResponseEntity<Void> acceptGoalSheet(@PathVariable Long id) {
+	public ResponseEntity<Void> acceptGoalSheet(@PathVariable Long id, Principal principal) {
 		log.info("Request to accept goal sheet ID: {}", id);
+		requireEmployeeActor(id, principal);
 		goalSheetService.acceptGoalSheet(id);
 		return ResponseEntity.noContent().build();
 	}
 
+	@PostMapping("/{id}/accept")
+	public String acceptGoalSheetFromList(@PathVariable Long id, Principal principal, RedirectAttributes redirectAttributes) {
+		try {
+			requireEmployeeActor(id, principal);
+			goalSheetService.acceptGoalSheet(id);
+			redirectAttributes.addFlashAttribute("successMessage", "Goal sheet accepted and locked for editing.");
+		} catch (IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/goal-sheets/all";
+	}
+
 	@PatchMapping("/{id}/extend-deadline")
-	public ResponseEntity<Void> extendDeadline(@PathVariable Long id, @RequestParam String newDeadline) {
+	public ResponseEntity<Void> extendDeadline(@PathVariable Long id, @RequestParam String newDeadline, Principal principal) {
 		log.info("Request to extend deadline for goal sheet ID: {}", id);
+		requireSupervisorActor(id, principal);
 		goalSheetService.extendDeadline(id, newDeadline);
 		return ResponseEntity.noContent().build();
 	}
@@ -175,5 +427,165 @@ public class GoalSheetController {
 		log.info("Request to activate goal sheet ID: {}", id);
 		goalSheetService.activateGoalSheet(id);
 		return ResponseEntity.noContent().build();
+	}
+
+	private boolean isAdmin(Principal principal) {
+		return principal != null && userRepository.findByUsername(principal.getName()).stream()
+				.flatMap(user -> user.getUserRoles().stream())
+				.map(userRole -> userRole.getRole().getRoleName())
+				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
+						|| "APPROVER".equalsIgnoreCase(role) || "ROLE_APPROVER".equalsIgnoreCase(role));
+	}
+
+	private Employee getCurrentEmployee(Principal principal) {
+		if (principal == null) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in to manage goal sheets.");
+		}
+		User user = userRepository.findByUsername(principal.getName())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
+		if (user.getEmailAddress() == null || user.getEmailAddress().isBlank()) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Your account is not linked to an employee profile.");
+		}
+		return employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No employee profile matches your account."));
+	}
+
+	private GoalSheetDTO getGoalSheet(Long id) {
+		return goalSheetService.getGoalSheetById(id);
+	}
+
+	private void requireEmployeeActor(Long id, Principal principal) {
+		if (isAdmin(principal)) {
+			return;
+		}
+		Employee actor = getCurrentEmployee(principal);
+		if (!actor.getId().equals(getGoalSheet(id).getEmployeeId())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the assigned employee can perform this action.");
+		}
+	}
+
+	private boolean canEditGoalSheet(GoalSheetDTO goalSheet, Principal principal) {
+		if (isAdmin(principal)) {
+			return true;
+		}
+		Employee actor = getCurrentEmployee(principal);
+		if (actor.getId().equals(goalSheet.getSupervisorId())) {
+			return true;
+		}
+		return employeeRepository.findById(goalSheet.getEmployeeId())
+				.map(employee -> employee.getManager() != null
+						&& actor.getId().equals(employee.getManager().getId()))
+				.orElse(false);
+	}
+
+	private boolean isAssignedEmployee(GoalSheetDTO goalSheet, Principal principal) {
+		if (principal == null) {
+			return false;
+		}
+		return userRepository.findByUsername(principal.getName())
+				.map(User::getEmailAddress)
+				.filter(email -> email != null && !email.isBlank())
+				.flatMap(email -> employeeRepository.findByEmailIgnoreCase(email.trim()))
+				.map(employee -> employee.getId().equals(goalSheet.getEmployeeId()))
+				.orElse(false);
+	}
+
+	private void requireCanUpdateCompletion(Long id, Principal principal) {
+		GoalSheetDTO goalSheet = getGoalSheet(id);
+		if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
+				&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"Completion can only be updated after the goal sheet is accepted.");
+		}
+		if (!isAssignedEmployee(goalSheet, principal)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Only the employee assigned to this goal sheet can update completion.");
+		}
+	}
+
+	private void requireSupervisorActor(Long id, Principal principal) {
+		if (isAdmin(principal)) {
+			return;
+		}
+		Employee actor = getCurrentEmployee(principal);
+		GoalSheetDTO goalSheet = getGoalSheet(id);
+		if (actor.getId().equals(goalSheet.getSupervisorId())) {
+			return;
+		}
+		Employee employee = employeeRepository.findById(goalSheet.getEmployeeId())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee profile not found."));
+		if (employee.getManager() == null || !actor.getId().equals(employee.getManager().getId())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the employee's direct supervisor can perform this action.");
+		}
+	}
+
+	private void requireGoalSheetParticipant(Long id, Principal principal) {
+		Employee actor = getCurrentEmployee(principal);
+		GoalSheetDTO goalSheet = getGoalSheet(id);
+		if (actor.getId().equals(goalSheet.getEmployeeId())) {
+			return;
+		}
+		Employee employee = employeeRepository.findById(goalSheet.getEmployeeId())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee profile not found."));
+		if (employee.getManager() == null || !actor.getId().equals(employee.getManager().getId())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Only the employee or their direct supervisor can request a revision.");
+		}
+	}
+
+	private void requestRevisionForActor(Long id, String comments, Principal principal) {
+		if (getCurrentEmployee(principal).getId().equals(getGoalSheet(id).getEmployeeId())) {
+			goalSheetService.requestRevisionByEmployee(id, comments);
+			return;
+		}
+		goalSheetService.requestRevision(id, comments);
+	}
+
+	private void requireCanEditGoalSheet(Long id, Principal principal) {
+		if (isAdmin(principal)) {
+			return;
+		}
+		GoalSheetDTO goalSheet = getGoalSheet(id);
+		if (canEditGoalSheet(goalSheet, principal)) {
+			return;
+		}
+		throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+				"Only the assigned supervisor or an administrator can edit this goal sheet.");
+	}
+
+	private void requireCanViewGoalSheet(Long id, Principal principal) {
+		if (isAdmin(principal)) {
+			return;
+		}
+		Employee actor = getCurrentEmployee(principal);
+		GoalSheetDTO goalSheet = getGoalSheet(id);
+		if (actor.getId().equals(goalSheet.getEmployeeId())
+				|| actor.getId().equals(goalSheet.getSupervisorId())) {
+			return;
+		}
+		Employee employee = employeeRepository.findById(goalSheet.getEmployeeId())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee profile not found."));
+		if (employee.getManager() == null || !actor.getId().equals(employee.getManager().getId())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to view this goal sheet.");
+		}
+	}
+
+	private void requireCanCreateGoalSheet(GoalSheetDTO goalSheet, Principal principal) {
+		if (isAdmin(principal)) {
+			return;
+		}
+		Employee actor = getCurrentEmployee(principal);
+		Employee subject = employeeRepository.findById(goalSheet.getEmployeeId())
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee profile not found."));
+		boolean isSubject = actor.getId().equals(subject.getId());
+		boolean isManager = subject.getManager() != null && actor.getId().equals(subject.getManager().getId());
+		if (!isSubject && !isManager) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the employee or their direct supervisor can create this goal sheet.");
+		}
+		if (isManager) {
+			goalSheet.setSupervisorId(actor.getId());
+		} else if (subject.getManager() != null) {
+			goalSheet.setSupervisorId(subject.getManager().getId());
+		}
 	}
 }

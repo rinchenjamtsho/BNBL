@@ -12,6 +12,7 @@ import com.pms.system.pms.entity.FeedbackRequest;
 @Mapper(componentModel = "spring")
 public interface FeedbackRequestMapper {
 
+	@Mapping(target = "reviewerIds", ignore = true)
 	FeedbackRequestDTO toDTO(FeedbackRequest entity);
 
 	@Mapping(target = "id", ignore = true)

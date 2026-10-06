@@ -8,6 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -25,6 +27,10 @@ public class GoalSheetDTO {
 
 	private String employeeName;
 
+	private String employeeDesignation;
+
+	private String departmentName;
+
 	private Long performanceCycleId;
 
 	private String performanceCycleName;
@@ -32,6 +38,8 @@ public class GoalSheetDTO {
 	private Long supervisorId;
 
 	private String supervisorName;
+
+	private String supervisorDesignation;
 
 	private ApplicationStatus status;
 
@@ -52,4 +60,6 @@ public class GoalSheetDTO {
 	private Double totalWeightage;
 
 	private Boolean active;
+
+	private List<GoalDTO> goals;
 }

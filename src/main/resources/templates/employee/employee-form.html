@@ -129,7 +129,9 @@
 
 	</div>
 
-	<div class="container-fluid mt-3">
+	<div class="container-fluid mt-4 px-3">
+		<div class="border rounded p-4 bg-white shadow-sm">
+			<!-- Success message -->
 
 
 		<div th:if="${successMessage}" class="alert alert-success">
@@ -151,18 +153,25 @@
 				</h5>
 			</div>
 
-			<div class="card-body">
+			<div th:if="${error}" class="alert alert-danger">
+				<span th:text="${error}"></span>
+			</div>
 
-				<form th:action="@{/employees/save}" th:object="${employee}"
-					method="post">
+			<div class="card shadow-sm">
 
-					<!-- Employee ID -->
-					<input type="hidden" th:field="*{id}">
+				<!-- Header -->
+				<div class="card-header bg-success text-white">
+					<h5 class="mb-0">
+						<span
+							th:text="${employee.id == null ? 'Add Employee' : 'Edit Employee'}">
+							Add Employee </span>
+					</h5>
+				</div>
 
-					<div class="row g-3">
+				<div class="card-body">
 
-						<!-- Employee Code -->
-						<div class="col-md-4">
+					<form th:action="@{/employees/save}" th:object="${employee}"
+						method="post">
 
 							<label class="form-label"> Employee Code <span
 								class="required">*</span>
@@ -170,14 +179,16 @@
 								th:field="*{employeeCode}" placeholder="Enter employee code"
 								maxlength="50" required>
 
-							<div class="text-danger"
-								th:if="${#fields.hasErrors('employeeCode')}"
-								th:errors="*{employeeCode}"></div>
+						<div class="row g-3">
 
-						</div>
+							<!-- Employee Code -->
+							<div class="col-md-4">
 
-						<!-- Employee Name -->
-						<div class="col-md-8">
+								<label class="form-label"> Employee Code <span
+									class="text-danger">*</span>
+								</label> <input type="text" class="form-control"
+									th:field="*{employeeCode}" placeholder="Enter employee code"
+									maxlength="50" required>
 
 							<label class="form-label"> Employee Name <span
 								class="required">*</span>
@@ -185,35 +196,38 @@
 								th:field="*{employeeName}" placeholder="Enter employee name"
 								maxlength="150" required>
 
-							<div class="text-danger"
-								th:if="${#fields.hasErrors('employeeName')}"
-								th:errors="*{employeeName}"></div>
+							</div>
 
-						</div>
+							<!-- Employee Name -->
+							<div class="col-md-8">
 
-						<!-- Email -->
-						<div class="col-md-4">
+								<label class="form-label"> Employee Name <span
+									class="text-danger">*</span>
+								</label> <input type="text" class="form-control"
+									th:field="*{employeeName}" placeholder="Enter employee name"
+									maxlength="150" required>
 
 							<label class="form-label"> Email <span
 								class="required">*</span>
 							</label> <input type="email" class="form-control" th:field="*{email}"
 								placeholder="employee@example.com" maxlength="150" required>
 
-							<div class="text-danger small mt-1"
-								th:if="${#fields.hasErrors('email')}" th:errors="*{email}">
 							</div>
 
 						</div>
 
-						<!-- Mobile -->
-						<div class="col-md-4">
 
-							<label class="form-label"> Mobile Number </label> <input
-								type="text" class="form-control" th:field="*{mobileNumber}"
-								placeholder="Enter 8-digit mobile number" maxlength="8"
-								minlength="8" pattern="[0-9]{8}" inputmode="numeric"
-								oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 8)"
-								title="Mobile number must contain exactly 8 digits" required>
+						<!-- Buttons -->
+						<div class="mt-4 text-end">
+
+							<a th:href="@{/employees}" class="btn btn-secondary"> Cancel
+							</a>
+
+							<button type="reset" class="btn btn-outline-secondary">
+								Reset</button>
+
+							<button type="submit" class="btn btn-success">Save
+								Employee</button>
 
 						</div>
 
@@ -327,6 +341,7 @@
 
 				</form>
 
+				</div>
 			</div>
 		</div>
 

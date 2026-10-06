@@ -6,67 +6,172 @@
     <title>Performance Check-In Form</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
     <style>
+        :root {
+            --bg-body: #f4f6f8;
+            --bg-card: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #e9ecef;
+            --primary-color: #212529; /* Dark Gray/Black for minimal look */
+        }
+
         body {
-            background-color: #f8f9fa; /* Light gray background */
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-body);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-primary);
+            padding-top: 40px;
+            padding-bottom: 40px;
         }
-        .form-container {
-            max-width: 800px;
-            margin-top: 40px;
-            margin-bottom: 40px;
+
+        .form-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
         }
-        .card {
-            border: none;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            border-radius: 8px;
+
+        /* Modern Card Style */
+        .clean-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
         }
-        .card-header {
-            background-color: #ffffff;
-            border-bottom: 1px solid #eee;
-            padding: 20px 25px;
+
+        .card-header-custom {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border-color);
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
-        .card-body {
-            padding: 30px;
+
+        .card-header-custom h4 {
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin: 0;
+            color: var(--text-primary);
         }
-        .form-label {
-            font-weight: 500;
-            color: #495057;
-            font-size: 0.9rem;
+
+        .card-body-custom {
+            padding: 32px;
         }
-        .btn-action {
-            padding-left: 20px;
-            padding-right: 20px;
+
+        /* Section Styling */
+        .form-section {
+            margin-bottom: 32px;
         }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .section-header i {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
         .section-title {
             font-size: 0.85rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            color: #adb5bd;
-            margin-bottom: 15px;
-            margin-top: 10px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 5px;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            margin: 0;
         }
+
+        /* Form Controls */
+        .form-label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .form-control, .form-select {
+            border-color: var(--border-color);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background-color: #fff;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #adb5bd;
+            box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.1);
+        }
+
+        .form-control::placeholder {
+            color: #ced4da;
+        }
+
+        /* Error State */
+        .is-invalid {
+            border-color: #dc3545;
+        }
+        .invalid-feedback {
+            font-size: 0.85rem;
+        }
+
+        /* Buttons */
+        .btn-action {
+            padding: 10px 24px;
+            font-weight: 500;
+            border-radius: 6px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            background-color: #000;
+            border-color: #000;
+        }
+
+        .alert {
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border: none;
+        }
+        .alert-success { background-color: #d1e7dd; color: #0f5132; }
+        .alert-danger { background-color: #f8d7da; color: #842029; }
+
     </style>
 </head>
 <body>
 
-    <div class="container form-container">
-        <div class="card">
+    <div class="container form-wrapper">
+        <div class="clean-card">
+            
             <!-- Header -->
-            <div class="card-header">
-                <h4 class="mb-0" th:text="${checkIn.id} ? 'Edit Performance Check-In' : 'New Performance Check-In'">Performance Check-In Form</h4>
+            <div class="card-header-custom">
+                <h4 th:text="${checkIn.id} ? 'Edit Performance Check-In' : 'New Performance Check-In'">Performance Check-In Form</h4>
             </div>
 
-            <div class="card-body">
+            <div class="card-body-custom">
+                
                 <!-- Alerts -->
-                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-check-circle-fill me-2"></i>
                     <span th:text="${successMessage}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
 
-                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
                     <span th:text="${error}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
@@ -76,78 +181,98 @@
                     <input type="hidden" th:field="*{id}" />
 
                     <!-- Section: Basic Info -->
-                    <div class="section-title">Check-In Details</div>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            <label for="checkInCode" class="form-label">Check-In Code</label>
-                            <input type="text" id="checkInCode" th:field="*{checkInCode}" class="form-control" placeholder="e.g., CI-2026-01" required />
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="bi bi-info-circle"></i>
+                            <span class="section-title">Check-In Details</span>
                         </div>
-                        <div class="col-md-6">
-                            <label for="checkInType" class="form-label">Check-In Type</label>
-                            <select id="checkInType" th:field="*{checkInType}" th:errorclass="is-invalid" class="form-select" required>
-                                <option value="" disabled>Select check-in type</option>
-                                <option th:each="type : ${checkInTypes}" th:value="${type}" th:text="${type.label}"></option>
-                            </select>
-                            <div class="invalid-feedback" th:if="${#fields.hasErrors('checkInType')}" th:errors="*{checkInType}"></div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="checkInCode" class="form-label">Check-In Code</label>
+                                <input type="text" id="checkInCode" th:field="*{checkInCode}" class="form-control" placeholder="e.g., CI-2026-01" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="checkInType" class="form-label">Check-In Type</label>
+                                <select id="checkInType" th:field="*{checkInType}" th:errorclass="is-invalid" class="form-select" required>
+                                    <option value="" disabled>Select check-in type</option>
+                                    <option th:each="type : ${checkInTypes}" th:value="${type}" th:text="${type.label}"></option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('checkInType')}" th:errors="*{checkInType}"></div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Section: Participants & Context -->
-                    <div class="section-title">Participants & Context</div>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-4">
-                            <label for="employeeId" class="form-label">Employee ID</label>
-                            <input type="number" id="employeeId" th:field="*{employeeId}" class="form-control" required />
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="bi bi-people"></i>
+                            <span class="section-title">Participants & Context</span>
                         </div>
-                        <div class="col-md-4">
-                            <label for="supervisorId" class="form-label">Supervisor ID</label>
-                            <input type="number" id="supervisorId" th:field="*{supervisorId}" class="form-control" required />
-                        </div>
-                        <div class="col-md-4">
-                            <label for="goalSheetId" class="form-label">Goal Sheet</label>
-                            <select id="goalSheetId" th:field="*{goalSheetId}" class="form-select">
-                                <option value="">Select Goal Sheet</option>
-                                <option th:each="goalSheet : ${goalSheets}" 
-                                        th:value="${goalSheet.id}" 
-                                        th:text="${goalSheet.sheetTitle}">
-                                </option>
-                            </select>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="employeeId" class="form-label">Employee ID</label>
+                                <input type="number" id="employeeId" th:field="*{employeeId}" class="form-control" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="supervisorId" class="form-label">Supervisor ID</label>
+                                <input type="number" id="supervisorId" th:field="*{supervisorId}" class="form-control" required />
+                            </div>
+                            <div class="col-md-4">
+                                <label for="goalSheetId" class="form-label">Goal Sheet</label>
+                                <select id="goalSheetId" th:field="*{goalSheetId}" class="form-select">
+                                    <option value="">Select Goal Sheet</option>
+                                    <option th:each="goalSheet : ${goalSheets}" 
+                                            th:value="${goalSheet.id}" 
+                                            th:text="${goalSheet.sheetTitle}">
+                                    </option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Section: Discussion Notes -->
-                    <div class="section-title">Discussion Notes</div>
-                    <div class="row g-3 mb-4">
-                        <div class="col-12">
-                            <label for="overallProgress" class="form-label">Overall Progress</label>
-                            <textarea id="overallProgress" th:field="*{overallProgress}" class="form-control" rows="3" placeholder="Summary of progress..."></textarea>
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="bi bi-chat-left-text"></i>
+                            <span class="section-title">Discussion Notes</span>
                         </div>
-                        <div class="col-md-6">
-                            <label for="achievements" class="form-label">Achievements</label>
-                            <textarea id="achievements" th:field="*{achievements}" class="form-control" rows="3" placeholder="Key wins..."></textarea>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="challenges" class="form-label">Challenges</label>
-                            <textarea id="challenges" th:field="*{challenges}" class="form-control" rows="3" placeholder="Roadblocks faced..."></textarea>
-                        </div>
-                        <div class="col-12">
-                            <label for="supportNeeded" class="form-label">Support Needed</label>
-                            <textarea id="supportNeeded" th:field="*{supportNeeded}" class="form-control" rows="2" placeholder="Resources or help required..."></textarea>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="overallProgress" class="form-label">Overall Progress</label>
+                                <textarea id="overallProgress" th:field="*{overallProgress}" class="form-control" rows="3" placeholder="Summary of progress..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="achievements" class="form-label">Achievements</label>
+                                <textarea id="achievements" th:field="*{achievements}" class="form-control" rows="3" placeholder="Key wins..."></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="challenges" class="form-label">Challenges</label>
+                                <textarea id="challenges" th:field="*{challenges}" class="form-control" rows="3" placeholder="Roadblocks faced..."></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label for="supportNeeded" class="form-label">Support Needed</label>
+                                <textarea id="supportNeeded" th:field="*{supportNeeded}" class="form-control" rows="2" placeholder="Resources or help required..."></textarea>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Section: Next Steps -->
-                    <div class="section-title">Next Steps</div>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <label for="nextCheckInDate" class="form-label">Next Check-In Date</label>
-                            <input type="datetime-local" id="nextCheckInDate" th:field="*{nextCheckInDate}" class="form-control" />
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="bi bi-calendar-check"></i>
+                            <span class="section-title">Next Steps</span>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="nextCheckInDate" class="form-label">Next Check-In Date</label>
+                                <input type="datetime-local" id="nextCheckInDate" th:field="*{nextCheckInDate}" class="form-control" />
+                            </div>
                         </div>
                     </div>
 
                     <!-- Actions -->
-                    <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
-                        <a th:href="@{/performance-check-ins/all}" class="btn btn-light border btn-action">Cancel</a>
+                    <div class="mt-5 pt-4 border-top d-flex justify-content-end gap-3">
+                        <a th:href="@{/performance-check-ins/all}" class="btn btn-light border btn-action text-secondary">Cancel</a>
                         <button type="submit" class="btn btn-primary btn-action">Save Check-In</button>
                     </div>
                 </form>
@@ -155,7 +280,7 @@
         </div>
     </div>
 
-    <!-- Bootstrap JS (Optional, used for alert close buttons) -->
+    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
