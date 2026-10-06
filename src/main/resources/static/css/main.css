@@ -1,24 +1,41 @@
 @charset "ISO-8859-1";
 
 :root {
-	--bnb-navy: #252d60;
-	--bnb-navy-dark: #1a2045;
-	--bnb-navy-light: #3b4285;
-	--bnb-red: #f40000;
-	--bg: #ffffff;
-	--text: #1b2040;
-	--muted: #5d6385;
-	--line: #c9cde0;
-	--line-soft: #d9dcea;
-	--field: #f6f7fb;
-	--hover: #e9ebf5;
-	--err: #c40000;
-	--error-bg: #fef2f2;
-	--success: #065f46;
-	--success-bg: #ecfdf5;
-	--warning: #92400e;
-	--warning-bg: #fffbeb;
-	--soft-white: #b9bfe6;
+    /* Brand */
+    --bnb-navy: #252d60;
+    --bnb-navy-dark: #1a2045;
+    --bnb-navy-light: #3b4285;
+    --bnb-red: #f40000;
+
+    /* Text and surfaces */
+    --text: #1b2040;
+    --muted: #5d6385;
+    --placeholder: #8a90ae;
+    --bg: #ffffff;
+    --page-bg: #f6f7fb;
+    --hover: #e9ebf5;
+    --border: #c9cde0;
+    --border-soft: #d9dcea;
+
+    /* Legacy aliases used across existing pages */
+    --line: var(--border);
+    --line-soft: var(--border-soft);
+    --field: var(--page-bg);
+
+    /* Messages and badges */
+    --err: #c40000;
+    --err-bg: #fef2f2;
+    --ok: #065f46;
+    --ok-bg: #ecfdf5;
+    --warn: #92400e;
+    --warn-bg: #fffbeb;
+
+    --success: var(--ok);
+    --success-bg: var(--ok-bg);
+    --warning: var(--warn);
+    --warning-bg: var(--warn-bg);
+    --error-bg: var(--err-bg);
+    --soft-white: #b9bfe6;
 }
 
 html, body {
@@ -154,7 +171,7 @@ body:not(.login-page) .form-select {
 }
 
 body:not(.login-page) .form-control::placeholder {
-	color: var(--muted);
+	color: var(--placeholder);
 }
 
 body:not(.login-page) .form-control:focus,
