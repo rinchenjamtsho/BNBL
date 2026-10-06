@@ -72,8 +72,14 @@ public class SecurityConfig {
 								"/notifications/unread/**").authenticated()
 						.requestMatchers("/", "/user/login", "/validateUser", "/css/**", "/images/**", "/js/**",
 								"/webfonts/**", "/user/openregistrationfrm", "/user/saveuser", "/api/activate",
-								"/request-password-reset", "/reset-password", "/forgot-password", "/error-page",
-								"/error-page")
+								"/user/request-password-reset", "/user/reset-password", "/user/forgot-password", "/error-page",
+								"/bsc-perspectives/**", "/strategic-objectives/**", "/okrs/**", "/performance-cycles/**",
+								"/goal-sheets/**", "/goals/**", "/key-results/**", "/performance-check-ins/**",
+								"/feedback/**", "/appraisal-templates/**", "/performance-plans/**", "/performance-reviews/**",
+								"/feedback-requests/**", "/dashboard/**", "/reports/**", "/analytics/**",
+								"/notifications/**", "/notifications/settings", "/integration-logs/**", "/integration/status/**",
+								"/audit-logs/**", "/audit/access-logs/**", "/audit/change-history/**",
+								"/system-config/**", "/rating-scales/**", "/competencies/**", "/calibration/**", "/workflow-config/**")			
 						.permitAll().anyRequest().authenticated())
 
 				.formLogin(form -> form.loginPage("/user/login").loginProcessingUrl("/validateUser")

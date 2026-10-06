@@ -22,5 +22,9 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 	List<Employee> findByDepartmentId(Long departmentId);
 
 	List<Employee> findByManagerId(Long managerId);
-		
+
+	long countByManagerId(Long managerId);
+
+	Optional<Employee> findFirstByManagerIsNull();
+
 }
