@@ -33,7 +33,12 @@ public class RatingScaleController {
 	@GetMapping("/all")
 	public String ratingScales(Model model) {
 		log.info("Show all rating scales");
-		List<RatingScale> ratingScales = ratingScaleRepository.findAll();
+		List<RatingScale> ratingScales = ratingScaleRepository.findAll().stream()
+				.sorted(java.util.Comparator.comparing(RatingScale::getDisplayOrder,
+						java.util.Comparator.nullsLast(Integer::compareTo))
+						.thenComparing(RatingScale::getRatingValue,
+								java.util.Comparator.nullsLast(Double::compareTo)))
+				.toList();
 		model.addAttribute("ratingScales", ratingScales);
 		model.addAttribute("ratingScale", new RatingScale());
 		return "ratingscale/rating-scale-list";

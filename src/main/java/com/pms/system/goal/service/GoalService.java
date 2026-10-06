@@ -30,6 +30,8 @@ public interface GoalService {
 
 	GoalDTO saveGoalSheetGoal(Long goalSheetId, GoalDTO dto);
 
+	void updateGoalRating(Long goalSheetId, Long goalId, Long ratingScaleId);
+
 	void updateGoalCompletion(Long goalSheetId, Long goalId, Double completionPercentage);
 
 	void submitGoalCompletion(Long goalId);

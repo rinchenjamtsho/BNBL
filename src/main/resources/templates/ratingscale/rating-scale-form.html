@@ -21,6 +21,9 @@
 
         <section class="card border-0 shadow-sm">
             <div class="card-body p-4">
+                <p class="text-muted">
+                    Goal sheets use Rating Value as the displayed score and Description as its rating guideline.
+                </p>
                 <form th:action="@{/rating-scales/save}" th:object="${ratingScale}" method="post">
                     <input type="hidden" th:field="*{id}">
 
