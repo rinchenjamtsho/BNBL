@@ -75,24 +75,141 @@
             padding: 4px 12px;
             font-size: 0.85rem;
         }
+
+        :root {
+            --goal-navy: #252d60;
+            --goal-navy-dark: #1a2045;
+            --goal-red: #f40000;
+            --goal-page: #f6f7fb;
+            --goal-text: #1b2040;
+            --goal-muted: #5d6385;
+            --goal-line: #d9dcea;
+            --goal-table-head: #e9ebf5;
+        }
+
+        body {
+            background: var(--goal-page);
+            color: var(--goal-text);
+        }
+
+        .main-container {
+            margin-top: 24px;
+            margin-bottom: 24px;
+        }
+
+        .page-heading {
+            gap: 16px;
+        }
+
+        .page-title {
+            color: var(--goal-navy);
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: var(--goal-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--goal-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--goal-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+            overflow: hidden;
+        }
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-card th {
+            color: var(--goal-navy);
+            background: var(--goal-table-head);
+            border-bottom: 2px solid var(--goal-navy);
+            padding: 14px 20px;
+            text-align: left;
+        }
+
+        .table-card td {
+            color: var(--goal-text);
+            border-bottom: 1px solid var(--goal-line);
+            padding: 14px 20px;
+        }
+
+        .table-card tbody tr:hover td {
+            background: var(--goal-page);
+        }
+
+        .text-truncate-custom {
+            color: var(--goal-muted);
+        }
+
+        .badge-minimal {
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: var(--goal-table-head);
+            color: var(--goal-navy);
+        }
+
+        .badge-active {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .badge-inactive {
+            background: #fef2f2;
+            color: #c40000;
+        }
+
+        .btn-edit {
+            color: var(--goal-navy);
+            background: #fff;
+            border: 1.5px solid var(--goal-navy);
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            color: #fff;
+            background: var(--goal-navy);
+            border-color: var(--goal-navy);
+        }
+
+        @media (max-width: 700px) {
+            .page-heading {
+                align-items: flex-start !important;
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 <body>
 
     <div class="container main-container">
-        <div class="card">
-            <!-- Header Section -->
-            <div class="card-header">
-                <h4 class="mb-0">System Configurations</h4>
-                <a th:href="@{/system-config/form}" class="btn btn-primary">
-                    + Add New Configuration
-                </a>
-            </div>
+        <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
+            <h2 class="page-title mb-0">System Configurations</h2>
+            <a th:href="@{/system-config/form}" class="btn btn-add">
+                + Add New Configuration
+            </a>
+        </div>
 
+        <div class="card table-card">
             <div class="card-body p-0">
-                <!-- Alerts -->
                 <div class="p-4 pb-0">
-                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-3" role="alert">
                         <span th:text="${successMessage}"></span>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>
@@ -131,7 +248,7 @@
                                     <span th:unless="${config.active}" class="badge-minimal badge-inactive">Inactive</span>
                                 </td>
                                 <td class="text-end">
-                                    <a th:href="@{/system-config/edit/{id}(id=${config.id})}" class="btn btn-sm btn-outline-info btn-action">
+                                    <a th:href="@{/system-config/edit/{id}(id=${config.id})}" class="btn btn-sm btn-edit btn-action">
                                         Edit
                                     </a>
                                 </td>

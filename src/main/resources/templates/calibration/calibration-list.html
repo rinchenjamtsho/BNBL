@@ -80,6 +80,118 @@
             line-height: 1.6;
             margin: 0;
         }
+
+        :root {
+            --calibration-navy: #252d60;
+            --calibration-red: #f40000;
+            --calibration-page: #f6f7fb;
+            --calibration-muted: #5d6385;
+            --calibration-border: #d9dcea;
+            --calibration-hover: #e9ebf5;
+        }
+
+        body {
+            background-color: var(--calibration-page);
+            color: #1b2040;
+        }
+
+        .page-title {
+            color: var(--calibration-navy);
+            font-weight: 700;
+        }
+
+        .page-title i {
+            color: var(--calibration-navy);
+        }
+
+        .btn-back {
+            color: var(--calibration-navy);
+            background: #fff;
+            border: 1.5px solid #c9cde0;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-back:hover,
+        .btn-back:focus-visible {
+            color: var(--calibration-navy);
+            background: var(--calibration-hover);
+            border-color: #c9cde0;
+        }
+
+        .info-card {
+            border: 0;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+            overflow: hidden;
+        }
+
+        .info-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 26px;
+            background: #fff;
+            border-bottom: 1px solid var(--calibration-border);
+        }
+
+        .info-card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: var(--calibration-navy);
+            font-weight: 700;
+        }
+
+        .info-card-title::before {
+            content: "";
+            width: 4px;
+            height: 20px;
+            flex: 0 0 4px;
+            border-radius: 2px;
+            background: var(--calibration-red);
+        }
+
+        .info-card-body {
+            color: var(--calibration-muted);
+            line-height: 1.7;
+        }
+
+        .summary-text {
+            color: var(--calibration-muted);
+        }
+
+        .total-pill {
+            flex: 0 0 auto;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--calibration-hover);
+            color: var(--calibration-navy);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            padding: 44px 26px 48px;
+            color: var(--calibration-muted);
+            text-align: center;
+        }
+
+        .empty-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: var(--calibration-hover);
+            color: var(--calibration-navy);
+            font-size: 1.5rem;
+        }
     </style>
 </head>
 <body>
@@ -88,8 +200,8 @@
         
         <!-- Page Header -->
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h4 class="mb-0"><i class="bi bi-sliders me-2"></i> Performance Calibration</h4>
-            <a href="/dashboard" class="btn btn-light border">Back to Dashboard</a>
+            <h4 class="page-title mb-0"><i class="bi bi-sliders me-2"></i> Performance Calibration</h4>
+            <a href="/dashboard" class="btn btn-back">Back to Dashboard</a>
         </div>
 
         <!-- Alerts -->
@@ -99,11 +211,11 @@
         </div>
 
         <!-- Summary Card -->
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Calibration Summary</h5>
+        <div class="card info-card">
+            <div class="card-header info-card-header">
+                <h5 class="info-card-title">Calibration Summary</h5>
             </div>
-            <div class="card-body">
+            <div class="card-body info-card-body">
                 <p class="summary-text">
                     Performance calibration ensures fair and consistent ratings across the organization 
                     by reviewing and adjusting ratings when necessary. Use the records below to track 
@@ -113,18 +225,18 @@
         </div>
 
         <!-- Calibration Records Table -->
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Calibration Records</h5>
-                <span class="text-muted small" th:if="${calibrations != null}" 
+        <div class="card info-card">
+            <div class="card-header info-card-header">
+                <h5 class="info-card-title">Calibration Records</h5>
+                <span class="total-pill" th:if="${calibrations != null}" 
                       th:text="'Total: ' + ${#lists.size(calibrations)} + ' records'"></span>
             </div>
             <div class="card-body p-0">
                 
                 <!-- Empty State -->
-                <div th:if="${calibrations == null or calibrations.isEmpty()}" class="p-5 text-center">
-                    <i class="bi bi-inbox text-muted" style="font-size: 2.5rem;"></i>
-                    <p class="text-muted mt-3 mb-0">No calibration records found.</p>
+                <div th:if="${calibrations == null or calibrations.isEmpty()}" class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                    <p class="mb-0">No calibration records found.</p>
                 </div>
 
                 <!-- Table -->

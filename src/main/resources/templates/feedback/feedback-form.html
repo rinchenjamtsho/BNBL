@@ -11,57 +11,74 @@
     
     <style>
         :root {
-            --bg-body: #f4f6f8;
-            --bg-card: #ffffff;
-            --text-primary: #212529;
-            --text-secondary: #6c757d;
-            --border-color: #e9ecef;
-            --primary-color: #212529; /* Dark Gray/Black for minimal look */
+            --kr-navy: #252d60;
+            --kr-navy-dark: #1a2045;
+            --kr-red: #f40000;
+            --kr-page: #f6f7fb;
+            --kr-text: #1b2040;
+            --kr-muted: #5d6385;
+            --kr-line: #d9dcea;
+            --kr-field: #c9cde0;
         }
 
         body {
-            background-color: var(--bg-body);
+            background: var(--kr-page);
+            color: var(--kr-text);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: var(--text-primary);
-            padding-top: 40px;
-            padding-bottom: 40px;
+            padding: 0;
         }
 
-        .form-wrapper {
-            max-width: 900px;
+        .form-container {
+            max-width: 1200px;
             margin: 0 auto;
+            padding-top: 30px;
+            padding-bottom: 30px;
         }
 
-        /* Modern Card Style */
-        .clean-card {
-            background: var(--bg-card);
-            border-radius: 12px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-            border: 1px solid var(--border-color);
-            overflow: hidden;
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--kr-line);
         }
 
-        .card-header-custom {
-            padding: 24px 32px;
-            border-bottom: 1px solid var(--border-color);
-            background-color: #fff;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .card-header-custom h4 {
-            font-weight: 600;
-            font-size: 1.25rem;
+        .page-title {
             margin: 0;
-            color: var(--text-primary);
+            color: var(--kr-navy);
+            font-size: 1.5rem;
+            font-weight: 700;
         }
 
-        .card-body-custom {
-            padding: 32px;
+        .page-subtitle {
+            margin: 5px 0 0;
+            color: var(--kr-muted);
+            font-size: 0.9rem;
         }
 
-        /* Section Styling */
+        .form-card {
+            overflow: hidden;
+            background: #fff;
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+        }
+
+        .form-card-header {
+            padding: 15px 22px;
+            color: #fff;
+            background: var(--kr-navy);
+            border-bottom: 3px solid var(--kr-red);
+        }
+
+        .form-card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-card-body {
+            padding: 30px;
+        }
+
         .form-section {
             margin-bottom: 32px;
         }
@@ -72,111 +89,164 @@
             gap: 10px;
             margin-bottom: 20px;
             padding-bottom: 10px;
-            border-bottom: 1px dashed var(--border-color);
+            border-bottom: 1px dashed var(--kr-line);
         }
 
         .section-header i {
-            color: var(--text-secondary);
+            color: var(--kr-muted);
             font-size: 1.1rem;
         }
 
         .section-title {
+            margin: 0;
+            color: var(--kr-muted);
             font-size: 0.85rem;
             font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-secondary);
-            margin: 0;
+            letter-spacing: 0;
         }
 
-        /* Form Controls */
         .form-label {
-            font-weight: 500;
-            font-size: 0.9rem;
-            color: var(--text-primary);
             margin-bottom: 6px;
+            color: var(--kr-text);
+            font-size: 0.9rem;
+            font-weight: 600;
         }
 
-        .form-control, .form-select {
-            border-color: var(--border-color);
+        .form-control,
+        .form-select {
+            color: var(--kr-text);
+            background-color: #fff;
+            border: 1.5px solid var(--kr-field);
             border-radius: 6px;
             padding: 10px 12px;
             font-size: 0.95rem;
-            transition: all 0.2s;
-            background-color: #fff;
-        }
-
-        .form-control:focus, .form-select:focus {
-            border-color: #adb5bd;
-            box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.1);
         }
 
         .form-control::placeholder {
-            color: #ced4da;
+            color: #8a90ae;
+            opacity: 1;
         }
 
-        /* Read-only Reviewer Field */
+        .form-select {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--kr-navy);
+            outline: 3px solid var(--kr-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .is-invalid {
+            border-color: #c40000;
+        }
+
+        .invalid-feedback {
+            font-size: 0.85rem;
+        }
+
         .reviewer-display {
-            background-color: #f8f9fa;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
             padding: 10px 12px;
+            color: var(--kr-muted);
+            background: var(--kr-page);
+            border: 1px solid var(--kr-field);
+            border-radius: 6px;
             font-size: 0.95rem;
-            color: var(--text-secondary);
             font-weight: 500;
         }
 
-        /* Custom Switch/Checkbox */
         .form-check-input:checked {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
+            background-color: var(--kr-navy);
+            border-color: var(--kr-navy);
         }
-        
+
+        .form-check-input:focus {
+            border-color: var(--kr-navy);
+            box-shadow: 0 0 0 3px rgba(244, 0, 0, .16);
+        }
+
         .form-switch .form-check-input {
             width: 2.5em;
             height: 1.25em;
             cursor: pointer;
         }
 
-        /* Buttons */
+        .form-actions {
+            border-color: var(--kr-line) !important;
+        }
+
         .btn-action {
             padding: 10px 24px;
-            font-weight: 500;
+            font-weight: 600;
             border-radius: 6px;
         }
-        
-        .btn-primary {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
+
+        .btn-save {
             color: #fff;
+            background: var(--kr-navy);
+            border: 0;
+            border-bottom: 4px solid var(--kr-red);
         }
-        
-        .btn-primary:hover {
-            background-color: #000;
-            border-color: #000;
+
+        .btn-save:hover,
+        .btn-save:focus-visible {
+            color: #fff;
+            background: var(--kr-navy-dark);
+        }
+
+        .btn-cancel {
+            color: var(--kr-navy);
+            background: #fff;
+            border: 1.5px solid var(--kr-field);
+        }
+
+        .btn-cancel:hover,
+        .btn-cancel:focus-visible {
+            color: var(--kr-navy);
+            background: #e9ebf5;
         }
 
         .alert {
             border-radius: 8px;
             font-size: 0.9rem;
-            border: none;
         }
-        .alert-success { background-color: #d1e7dd; color: #0f5132; }
-        .alert-danger { background-color: #f8d7da; color: #842029; }
 
+        @media (max-width: 700px) {
+            .form-container {
+                padding: 18px 12px;
+            }
+
+            .form-card-body {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <div class="container form-wrapper">
-        <div class="clean-card">
-            
-            <!-- Header -->
-            <div class="card-header-custom">
-                <h4 th:text="${feedback.id} ? 'Edit Feedback' : 'Add New Feedback'">Feedback Form</h4>
+    <div class="container form-container">
+        <div class="page-header">
+            <h2 class="page-title" th:text="${feedback.id} ? 'Edit Feedback' : 'Add New Feedback'">Feedback Form</h2>
+            <p class="page-subtitle" th:text="${feedback.id} ? 'Update feedback details and settings.' : 'Share meaningful feedback to support employee development.'">Share meaningful feedback to support employee development.</p>
+        </div>
+
+        <div class="card form-card">
+            <div class="form-card-header">
+                <h3>Feedback Details</h3>
             </div>
 
-            <div class="card-body-custom">
+            <div class="card-body form-card-body">
                 
                 <!-- Alerts -->
                 <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
@@ -304,9 +374,9 @@
                     </div>
 
                     <!-- Actions -->
-                    <div class="mt-5 pt-4 border-top d-flex justify-content-end gap-3">
-                        <a th:href="@{/feedback/all}" class="btn btn-light border btn-action text-secondary">Cancel</a>
-                        <button type="submit" class="btn btn-primary btn-action">Save Feedback</button>
+                    <div class="form-actions mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a th:href="@{/feedback/all}" class="btn btn-cancel btn-action">Cancel</a>
+                        <button type="submit" class="btn btn-save btn-action">Save Feedback</button>
                     </div>
                 </form>
             </div>

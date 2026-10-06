@@ -153,28 +153,177 @@
         }
         .alert-success { background-color: #d1e7dd; color: #0f5132; }
         .alert-danger { background-color: #f8d7da; color: #842029; }
+
+        :root {
+            --kr-navy: #252d60;
+            --kr-navy-dark: #1a2045;
+            --kr-red: #f40000;
+            --kr-page: #f6f7fb;
+            --kr-text: #1b2040;
+            --kr-muted: #5d6385;
+            --kr-line: #d9dcea;
+            --kr-field: #c9cde0;
+        }
+
+        body {
+            background: var(--kr-page);
+            color: var(--kr-text);
+            padding: 0;
+        }
+
+        .form-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 30px;
+            padding-bottom: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--kr-line);
+        }
+
+        .page-title {
+            margin: 0;
+            color: var(--kr-navy);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            margin: 5px 0 0;
+            color: var(--kr-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-card {
+            overflow: hidden;
+            background: #fff;
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+        }
+
+        .form-card-header {
+            padding: 15px 22px;
+            color: #fff;
+            background: var(--kr-navy);
+            border-bottom: 3px solid var(--kr-red);
+        }
+
+        .form-card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-card-body {
+            padding: 30px;
+        }
+
+        .form-card .form-label {
+            color: var(--kr-text);
+            font-weight: 600;
+        }
+
+        .form-card .form-control,
+        .form-card .form-select {
+            color: var(--kr-text);
+            background-color: #fff;
+            border: 1.5px solid var(--kr-field);
+            border-radius: 6px;
+        }
+
+        .form-card .form-control:focus,
+        .form-card .form-select:focus {
+            border-color: var(--kr-navy);
+            outline: 3px solid var(--kr-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .section-header {
+            border-color: var(--kr-line);
+        }
+
+        .section-header i,
+        .section-title {
+            color: var(--kr-muted);
+        }
+
+        .section-title {
+            letter-spacing: 0;
+        }
+
+        .form-actions {
+            border-color: var(--kr-line) !important;
+        }
+
+        .btn-action {
+            padding: 10px 24px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .btn-save {
+            color: #fff;
+            background: var(--kr-navy);
+            border: 0;
+            border-bottom: 4px solid var(--kr-red);
+        }
+
+        .btn-save:hover,
+        .btn-save:focus-visible {
+            color: #fff;
+            background: var(--kr-navy-dark);
+        }
+
+        .btn-cancel {
+            color: var(--kr-navy);
+            background: #fff;
+            border: 1.5px solid var(--kr-field);
+        }
+
+        .btn-cancel:hover,
+        .btn-cancel:focus-visible {
+            color: var(--kr-navy);
+            background: #e9ebf5;
+        }
+
+        @media (max-width: 700px) {
+            .form-container {
+                padding: 18px 12px;
+            }
+
+            .form-card-body {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <div class="container form-wrapper">
-        
-        <!-- Top Back Link -->
-        <a th:href="@{/performance-reviews/all}" class="back-link">
-            <i class="bi bi-arrow-left me-2"></i> Back to List
-        </a>
+    <div class="container form-container">
+        <div class="page-header">
+            <h2 class="page-title" th:text="${review.id != null ? 'Edit Performance Review' : 'Create Performance Review'}">Create Performance Review</h2>
+            <p class="page-subtitle" th:text="${review.id != null ? 'Update this review configuration.' : 'Set up a review for a performance plan.'}">Set up a review for a performance plan.</p>
+        </div>
 
-        <div class="clean-card">
-            
-            <!-- Header -->
-            <div class="card-header-custom">
-                <h4>
-                    <i class="bi bi-clipboard-check text-secondary"></i>
-                    <span th:text="${review.id != null ? 'Edit Performance Review' : 'Create Performance Review'}">Create Performance Review</span>
-                </h4>
+        <div class="card form-card">
+            <div class="form-card-header">
+                <h3>Performance Review Details</h3>
             </div>
 
-            <div class="card-body-custom">
+            <div class="card-body form-card-body">
                 
                 <!-- Alerts -->
                 <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show alert-custom" role="alert">
@@ -236,9 +385,9 @@
                     </div>
 
                     <!-- Actions -->
-                    <div class="mt-4 pt-4 border-top d-flex justify-content-end gap-3">
-                        <a th:href="@{/performance-reviews/all}" class="btn btn-light border btn-action text-secondary">Cancel</a>
-                        <button type="submit" class="btn btn-primary btn-action">
+                    <div class="form-actions mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a th:href="@{/performance-reviews/all}" class="btn btn-cancel btn-action">Cancel</a>
+                        <button type="submit" class="btn btn-save btn-action">
                             <i class="bi bi-save me-1"></i> Save
                         </button>
                     </div>

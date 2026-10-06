@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Appraisal Templates</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <style>
         :root {
             --bg-body: #f9fafb;
@@ -231,21 +233,134 @@
             padding: 60px 20px;
             color: var(--text-muted);
         }
+
+        :root {
+            --goal-navy: #252d60;
+            --goal-navy-dark: #1a2045;
+            --goal-red: #f40000;
+            --goal-page: #f6f7fb;
+            --goal-text: #1b2040;
+            --goal-muted: #5d6385;
+            --goal-line: #d9dcea;
+            --goal-table-head: #e9ebf5;
+        }
+
+        body {
+            background: var(--goal-page);
+            color: var(--goal-text);
+            padding: 0;
+        }
+
+        .container.main-container {
+            max-width: 1200px;
+            margin: 24px auto;
+        }
+
+        .header-section {
+            gap: 16px;
+        }
+
+        h2.page-title {
+            color: var(--goal-navy);
+            letter-spacing: 0;
+        }
+
+        .btn-add {
+            background: var(--goal-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--goal-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--goal-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
+            border: 0;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+            overflow: hidden;
+        }
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-card thead th {
+            color: var(--goal-navy);
+            background: var(--goal-table-head);
+            border-bottom: 2px solid var(--goal-navy);
+            padding: 14px 20px;
+            letter-spacing: 0;
+        }
+
+        .table-card tbody td {
+            color: var(--goal-text);
+            border-bottom: 1px solid var(--goal-line);
+            padding: 14px 20px;
+        }
+
+        .table-card tbody tr:hover {
+            background: var(--goal-page);
+        }
+
+        .col-code {
+            color: var(--goal-navy);
+            background: var(--goal-page);
+        }
+
+        .status-badge {
+            border-radius: 6px;
+        }
+
+        .btn-edit {
+            color: var(--goal-navy);
+            background: #fff;
+            border: 1.5px solid var(--goal-navy);
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            color: #fff;
+            background: var(--goal-navy);
+            border-color: var(--goal-navy);
+        }
+
+        .empty-state {
+            color: var(--goal-muted);
+        }
+
+        @media (max-width: 700px) {
+            .header-section {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <div class="container">
+    <div class="container main-container">
         
         <!-- Header Section -->
         <div class="header-section">
-            <h2>Appraisal Templates</h2>
-            <a th:if="${canManageTemplates}" th:href="@{/appraisal-templates/form}" class="btn btn-primary">
+            <h2 class="page-title">Appraisal Templates</h2>
+            <a th:if="${canManageTemplates}" th:href="@{/appraisal-templates/form}" class="btn btn-add">
                 + Add New Template
             </a>
         </div>
 
-        <div class="card">
+        <div class="card table-card">
             
             <!-- Alerts -->
             <div class="alert-container">
@@ -257,7 +372,7 @@
 
             <!-- Table -->
             <div class="table-responsive">
-                <table>
+                <table class="table table-hover mb-0">
                     <thead>
                         <tr>
                             <th>Code</th>

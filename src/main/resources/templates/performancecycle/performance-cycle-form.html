@@ -141,6 +141,7 @@
 
         .form-actions {
             display: flex;
+            justify-content: flex-end;
             gap: 0.75rem;
             margin-top: 1.5rem;
             padding-top: 1.5rem;
@@ -286,7 +287,12 @@
         }
 
         .form-card select.form-control {
+            appearance: none;
+            -webkit-appearance: none;
             background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 4 4 4 4-4'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            padding-right: 2rem;
         }
 
         .form-actions {
@@ -374,6 +380,7 @@
 
             .form-actions {
                 flex-direction: column;
+                justify-content: flex-start;
             }
 
             .form-actions .btn {
@@ -491,7 +498,7 @@
 
             <div class="form-group checkbox-group">
                 <label>
-                    <input type="checkbox" th:field="*{active}" /> Active
+                    <input type="checkbox" th:field="*{active}" /> Active Status
                 </label>
             </div>
 

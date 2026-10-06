@@ -168,27 +168,148 @@
             margin-bottom: 16px;
             color: #dee2e6;
         }
+
+        :root {
+            --goal-navy: #252d60;
+            --goal-navy-dark: #1a2045;
+            --goal-red: #f40000;
+            --goal-page: #f6f7fb;
+            --goal-text: #1b2040;
+            --goal-muted: #5d6385;
+            --goal-line: #d9dcea;
+            --goal-table-head: #e9ebf5;
+        }
+
+        body {
+            background: var(--goal-page);
+            color: var(--goal-text);
+            padding: 0;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 24px auto;
+        }
+
+        .page-heading {
+            gap: 16px;
+        }
+
+        .page-title {
+            color: var(--goal-navy);
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: var(--goal-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--goal-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--goal-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
+            border: 0;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+            overflow: hidden;
+        }
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-card thead th {
+            color: var(--goal-navy);
+            background: var(--goal-table-head);
+            border-bottom: 2px solid var(--goal-navy);
+            padding: 14px 20px;
+            letter-spacing: 0;
+        }
+
+        .table-card tbody td {
+            color: var(--goal-text);
+            border-bottom: 1px solid var(--goal-line);
+            padding: 14px 20px;
+        }
+
+        .table-card tbody tr:hover {
+            background: var(--goal-page);
+        }
+
+        .badge-minimal {
+            background: var(--goal-table-head);
+            color: var(--goal-navy);
+            padding: 4px 10px;
+        }
+
+        .id-tag {
+            color: var(--goal-muted);
+        }
+
+        .btn-edit {
+            color: var(--goal-navy);
+            background: #fff;
+            border: 1.5px solid var(--goal-navy);
+            border-radius: 5px;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            color: #fff;
+            background: var(--goal-navy);
+            border-color: var(--goal-navy);
+        }
+
+        .btn-delete {
+            color: #c40000;
+            background: #fff;
+            border: 1px solid #c40000;
+        }
+
+        .btn-delete:hover,
+        .btn-delete:focus-visible {
+            color: #c40000;
+            background: #fef2f2;
+            border-color: #c40000;
+        }
+
+        .empty-state {
+            color: var(--goal-muted);
+        }
+
+        @media (max-width: 700px) {
+            .page-heading {
+                align-items: flex-start !important;
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 <body>
 
     <div class="container main-container">
-        <div class="clean-card">
-            
-            <!-- Header Section -->
-            <div class="card-header-custom">
-                <h4>
-                    <i class="bi bi-clipboard-data text-secondary"></i>
-                    Performance Plans Management
-                </h4>
-                <a th:href="@{/performance-plans/form}" class="btn btn-add">
-                    <i class="bi bi-plus-lg me-1"></i> Add Performance Plan
-                </a>
-            </div>
+        <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
+            <h2 class="page-title mb-0">Performance Plans Management</h2>
+            <a th:href="@{/performance-plans/form}" class="btn btn-add">
+                <i class="bi bi-plus-lg me-1"></i> Add Performance Plan
+            </a>
+        </div>
 
-            <!-- Table -->
-            <div class="table-responsive">
-                <table class="table table-custom table-hover">
+        <div class="card table-card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
                     <thead>
                         <tr>
                             <th>Title</th>
@@ -234,7 +355,8 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

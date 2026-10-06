@@ -4,112 +4,283 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Workflow Configuration</title>
-    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
+        :root {
+            --workflow-navy: #252d60;
+            --workflow-navy-dark: #1a2045;
+            --workflow-red: #f40000;
+            --workflow-page: #f6f7fb;
+            --workflow-text: #1b2040;
+            --workflow-muted: #5d6385;
+            --workflow-line: #d9dcea;
+            --workflow-field: #c9cde0;
+            --workflow-hover: #e9ebf5;
+        }
+
         body {
-            background-color: #f8f9fa;
+            background: var(--workflow-page);
+            color: var(--workflow-text);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: #333;
         }
+
         .main-container {
-            max-width: 900px;
-            margin-top: 40px;
-            margin-bottom: 40px;
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px 42px;
         }
-        .card {
-            border: none;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+
+        .page-title {
+            color: var(--workflow-navy);
+            font-weight: 700;
+        }
+
+        .page-title i,
+        .section-title i {
+            color: var(--workflow-navy);
+        }
+
+        .config-card {
+            overflow: hidden;
+            background: #fff;
+            border: 0;
             border-radius: 8px;
-            background-color: #fff;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
         }
-        .card-header {
-            background-color: #fff;
-            border-bottom: 1px solid #eee;
-            padding: 20px 25px;
+
+        .config-card-header {
+            padding: 18px 26px;
+            background: #fff;
+            border-bottom: 1px solid var(--workflow-line);
         }
-        .card-body {
-            padding: 30px;
+
+        .config-card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: var(--workflow-navy);
+            font-weight: 700;
         }
+
+        .config-card-title::before {
+            content: "";
+            width: 4px;
+            height: 20px;
+            flex: 0 0 4px;
+            border-radius: 2px;
+            background: var(--workflow-red);
+        }
+
+        .config-card-body {
+            padding: 30px 26px;
+        }
+
         .section-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 20px;
             display: flex;
             align-items: center;
             gap: 10px;
+            margin-bottom: 16px;
+            color: var(--workflow-navy);
+            font-size: 1rem;
+            font-weight: 700;
         }
+
         .form-label {
-            font-weight: 500;
-            color: #495057;
+            color: var(--workflow-text);
             font-size: 0.9rem;
+            font-weight: 700;
         }
-        .form-check-label {
+
+        .option-highlight {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 100%;
+            padding: 12px !important;
+            background: var(--workflow-page);
+            border: 1px solid var(--workflow-field) !important;
+            border-radius: 8px;
+        }
+
+        .form-switch.option-highlight {
+            padding-left: 12px !important;
+        }
+
+        .form-switch .form-check-input {
+            flex: 0 0 auto;
+            width: 2.5em;
+            margin: 0;
+            background-color: var(--workflow-field);
+            border-color: var(--workflow-field);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
             cursor: pointer;
-            width: 100%;
         }
-        .form-check-label strong {
-            color: #495057;
-            display: block;
-        }
-        /* Custom Switch Color */
+
         .form-switch .form-check-input:checked {
-            background-color: #0d6efd;
-            border-color: #0d6efd;
+            background-color: var(--workflow-navy);
+            border-color: var(--workflow-navy);
         }
+
+        .form-switch .form-check-input:focus {
+            border-color: var(--workflow-navy);
+            box-shadow: 0 0 0 3px rgba(244, 0, 0, .35);
+        }
+
+        .form-check-label {
+            color: var(--workflow-text);
+            cursor: pointer;
+        }
+
+        .form-check-label strong,
+        .option-title {
+            display: block;
+            color: var(--workflow-text);
+            font-weight: 700;
+        }
+
+        .option-desc,
+        .help-text,
+        .form-text {
+            color: var(--workflow-muted);
+        }
+
+        .option-desc,
+        .help-text {
+            margin-top: 4px;
+            font-size: 0.85rem;
+        }
+
+        .config-card .form-control {
+            color: var(--workflow-text);
+            background: #fff;
+            border: 1.5px solid var(--workflow-field);
+            border-radius: 6px;
+        }
+
+        .config-card .form-control:focus {
+            border-color: var(--workflow-navy);
+            outline: 3px solid var(--workflow-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
         .divider {
             height: 1px;
-            background-color: #eee;
-            margin: 30px 0;
+            margin: 24px 0;
+            background: var(--workflow-line);
         }
-        .help-text {
-            font-size: 0.85rem;
-            color: #adb5bd;
-            margin-top: 4px;
+
+        .cols-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0 36px;
+        }
+
+        .automation-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px 36px;
+        }
+
+        .btn-save {
+            color: #fff;
+            background: var(--workflow-navy);
+            border: 0;
+            border-bottom: 4px solid var(--workflow-red);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-save:hover,
+        .btn-save:focus-visible {
+            color: #fff;
+            background: var(--workflow-navy-dark);
+        }
+
+        .btn-cancel {
+            color: var(--workflow-navy);
+            background: #fff;
+            border: 1.5px solid var(--workflow-field);
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-cancel:hover,
+        .btn-cancel:focus-visible {
+            color: var(--workflow-navy);
+            background: var(--workflow-hover);
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                padding: 24px;
+            }
+
+            .cols-3,
+            .automation-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .main-container {
+                padding: 18px 12px;
+            }
+
+            .config-card-body {
+                padding: 20px 16px;
+            }
+
+            .config-card-header {
+                padding: 16px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
         }
     </style>
 </head>
 <body>
-
     <div class="container main-container">
-        
-        <!-- Page Header -->
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h4 class="mb-0"><i class="bi bi-diagram-3 me-2"></i> Workflow Configuration</h4>
+            <h4 class="page-title mb-0"><i class="bi bi-diagram-3 me-2"></i> Workflow Configuration</h4>
         </div>
 
-        <!-- Alerts -->
         <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
             <span th:text="${successMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
 
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Manage System Workflows</h5>
+        <div class="card config-card">
+            <div class="card-header config-card-header">
+                <h5 class="config-card-title">Manage System Workflows</h5>
             </div>
-            <div class="card-body">
+            <div class="card-body config-card-body">
                 <form method="post" th:action="@{/workflow-config}">
-                    
-                    <!-- Section 1: Goal Approval -->
                     <div class="section-title">
-                        <i class="bi bi-check-circle text-muted"></i> Goal Approval Workflow
+                        <i class="bi bi-check-circle"></i> Goal Approval Workflow
                     </div>
-                    <div class="row g-3 mb-2">
-                        <div class="col-md-6">
-                            <div class="form-check form-switch p-3 border rounded bg-light h-100">
+                    <div class="row g-4 mb-2">
+                        <div class="col-lg-4 col-md-6">
+                            <div class="form-check form-switch option-highlight h-100">
                                 <input class="form-check-input" type="checkbox" id="goal_approval_required" name="goal_approval_required"
                                        th:checked="${settings.get('goal_approval_required') == 'true'}">
-                                <label class="form-check-label d-block" for="goal_approval_required">
+                                <label class="form-check-label" for="goal_approval_required">
                                     <strong>Require Goal Approval</strong>
-                                    <p class="text-muted small mb-0 mt-1">Goals must be approved before activation</p>
+                                    <p class="option-desc mb-0">Goals must be approved before activation</p>
                                 </label>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-lg-4 col-md-6">
                             <label for="goal_approval_levels" class="form-label">Approval Levels</label>
                             <input type="number" class="form-control" id="goal_approval_levels" name="goal_approval_levels"
                                    th:value="${settings.get('goal_approval_levels')}" min="1" max="5">
@@ -119,88 +290,83 @@
 
                     <div class="divider"></div>
 
-                    <!-- Section 2: Feedback & Appraisal -->
-                    <div class="row">
-                        <div class="col-md-6">
+                    <div class="cols-3">
+                        <div>
                             <div class="section-title">
-                                <i class="bi bi-chat-dots text-muted"></i> Feedback Workflow
+                                <i class="bi bi-chat-dots"></i> Feedback Workflow
                             </div>
                             <div class="form-check form-switch mb-3">
                                 <input class="form-check-input" type="checkbox" id="feedback_request_enabled" name="feedback_request_enabled"
                                        th:checked="${settings.get('feedback_request_enabled') == 'true'}">
                                 <label class="form-check-label" for="feedback_request_enabled">
-                                    <strong>Enable Feedback Requests</strong>
-                                    <p class="text-muted small mb-0">Allow employees to request feedback from peers</p>
+                                    <strong class="option-title">Enable Feedback Requests</strong>
+                                    <p class="option-desc mb-0">Allow employees to request feedback from peers</p>
                                 </label>
                             </div>
                         </div>
-                        
-                        <div class="col-md-6">
+
+                        <div>
                             <div class="section-title">
-                                <i class="bi bi-clipboard-check text-muted"></i> Appraisal Workflow
+                                <i class="bi bi-clipboard-check"></i> Appraisal Workflow
                             </div>
                             <div class="form-check form-switch mb-3">
                                 <input class="form-check-input" type="checkbox" id="self_assessment_required" name="self_assessment_required"
                                        th:checked="${settings.get('self_assessment_required') == 'true'}">
                                 <label class="form-check-label" for="self_assessment_required">
-                                    <strong>Require Self Assessment</strong>
-                                    <p class="text-muted small mb-0">Employees must complete self-assessment first</p>
+                                    <strong class="option-title">Require Self Assessment</strong>
+                                    <p class="option-desc mb-0">Employees must complete self-assessment first</p>
                                 </label>
                             </div>
                             <div class="form-check form-switch mb-3">
                                 <input class="form-check-input" type="checkbox" id="manager_review_required" name="manager_review_required"
                                        th:checked="${settings.get('manager_review_required') == 'true'}">
                                 <label class="form-check-label" for="manager_review_required">
-                                    <strong>Require Manager Review</strong>
-                                    <p class="text-muted small mb-0">Manager must review and approve appraisals</p>
+                                    <strong class="option-title">Require Manager Review</strong>
+                                    <p class="option-desc mb-0">Manager must review and approve appraisals</p>
                                 </label>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="divider"></div>
-
-                    <!-- Section 3: Calibration & Automation -->
-                    <div class="row">
-                        <div class="col-md-6">
+                        <div>
                             <div class="section-title">
-                                <i class="bi bi-sliders text-muted"></i> Calibration
+                                <i class="bi bi-sliders"></i> Calibration
                             </div>
                             <div class="form-check form-switch mb-3">
                                 <input class="form-check-input" type="checkbox" id="calibration_enabled" name="calibration_enabled"
                                        th:checked="${settings.get('calibration_enabled') == 'true'}">
                                 <label class="form-check-label" for="calibration_enabled">
-                                    <strong>Enable Calibration</strong>
-                                    <p class="text-muted small mb-0">Enable performance rating calibration process</p>
+                                    <strong class="option-title">Enable Calibration</strong>
+                                    <p class="option-desc mb-0">Enable performance rating calibration process</p>
                                 </label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-6">
-                            <div class="section-title">
-                                <i class="bi bi-clock-history text-muted"></i> Automation Settings
-                            </div>
-                            <div class="mb-3">
-                                <label for="auto_escalation_days" class="form-label">Auto-Escalation (Days)</label>
-                                <input type="number" class="form-control" id="auto_escalation_days" name="auto_escalation_days"
-                                       th:value="${settings.get('auto_escalation_days')}" min="1" max="30">
-                                <p class="help-text">Days before auto-escalating pending approvals</p>
-                            </div>
-                            <div class="mb-3">
-                                <label for="reminder_frequency_days" class="form-label">Reminder Frequency (Days)</label>
-                                <input type="number" class="form-control" id="reminder_frequency_days" name="reminder_frequency_days"
-                                       th:value="${settings.get('reminder_frequency_days')}" min="1" max="14">
-                                <p class="help-text">Days between reminder notifications</p>
                             </div>
                         </div>
                     </div>
 
                     <div class="divider"></div>
 
-                    <!-- Actions -->
-                    <div class="d-flex justify-content-end gap-2">
-                        <a href="/workflow-config/all" class="btn btn-light border">Cancel</a>
-                        <button type="submit" class="btn btn-primary">
+                    <div class="section-title">
+                        <i class="bi bi-clock-history"></i> Automation Settings
+                    </div>
+                    <div class="automation-grid">
+                        <div>
+                            <label for="auto_escalation_days" class="form-label">Auto-Escalation (Days)</label>
+                            <input type="number" class="form-control" id="auto_escalation_days" name="auto_escalation_days"
+                                   th:value="${settings.get('auto_escalation_days')}" min="1" max="30">
+                            <p class="help-text">Days before auto-escalating pending approvals</p>
+                        </div>
+                        <div>
+                            <label for="reminder_frequency_days" class="form-label">Reminder Frequency (Days)</label>
+                            <input type="number" class="form-control" id="reminder_frequency_days" name="reminder_frequency_days"
+                                   th:value="${settings.get('reminder_frequency_days')}" min="1" max="14">
+                            <p class="help-text">Days between reminder notifications</p>
+                        </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="form-actions d-flex justify-content-end gap-2">
+                        <a href="/workflow-config/all" class="btn btn-cancel">Cancel</a>
+                        <button type="submit" class="btn btn-save">
                             <i class="bi bi-save me-1"></i> Save Configuration
                         </button>
                     </div>
@@ -209,7 +375,6 @@
         </div>
     </div>
 
-    <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
