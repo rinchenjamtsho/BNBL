@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.pms.system.enums.KpiStatus;
+import com.pms.system.enums.GoalReviewStatus;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -76,8 +77,29 @@ public class Goal {
 	@Column(name = "rating_guideline", length = 1000)
 	private String ratingGuideline;
 
+	@Column(name = "rating_1_description", length = 500)
+	private String rating1Description;
+
+	@Column(name = "rating_2_description", length = 500)
+	private String rating2Description;
+
+	@Column(name = "rating_3_description", length = 500)
+	private String rating3Description;
+
+	@Column(name = "rating_4_description", length = 500)
+	private String rating4Description;
+
+	@Column(name = "rating_5_description", length = 500)
+	private String rating5Description;
+
 	@Column(name = "rating_scale_id")
 	private Long ratingScaleId;
+
+	@Column(name = "self_rating_scale_id")
+	private Long selfRatingScaleId;
+
+	@Column(name = "self_feedback", length = 1000)
+	private String selfFeedback;
 
 	@Column(name = "assigned_employee_id")
 	private Long assignedEmployeeId;
@@ -102,6 +124,16 @@ public class Goal {
 
 	@Column(name = "supervisor_comments", length = 500)
 	private String supervisorComments;
+
+	@Enumerated(EnumType.STRING)
+	@Column(name = "employee_review_status", length = 30)
+	private GoalReviewStatus employeeReviewStatus = GoalReviewStatus.PENDING;
+
+	@Column(name = "employee_review_comments", length = 1000)
+	private String employeeReviewComments;
+
+	@Column(name = "employee_reviewed_at")
+	private LocalDateTime employeeReviewedAt;
 
 	@Column(name = "created_at", updatable = false)
 	private LocalDateTime createdAt;

@@ -35,6 +35,8 @@ public class GoalSheetDTO {
 
 	private String performanceCycleName;
 
+	private Integer performanceYear;
+
 	private Long supervisorId;
 
 	private String supervisorName;
@@ -60,6 +62,8 @@ public class GoalSheetDTO {
 	private Double totalWeightage;
 
 	private Boolean active;
+
+	private String createdBy;
 
 	private List<GoalDTO> goals;
 }

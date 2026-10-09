@@ -360,14 +360,6 @@
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Appraisal Template</label>
-                                <select class="form-select" th:field="*{appraisalTemplateId}">
-                                    <option value="">Use default workflow</option>
-                                    <option th:each="template : ${templates}" th:value="${template.id}"
-                                            th:text="${template.templateName + (template.feedback360Required ? ' (360 required)' : '')}"></option>
-                                </select>
-                            </div>
-                            <div class="col-md-4">
                                 <label class="form-label">Review Type</label>
                                 <select class="form-select" th:field="*{reviewType}">
                                     <option value="">Select Type</option>
@@ -380,6 +372,40 @@
                             <div class="col-md-4">
                                 <label class="form-label">Review Date</label>
                                 <input type="date" class="form-control" th:field="*{reviewDate}">
+                            </div>
+                            <div class="col-12" th:if="${canConfigureContractReview}">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="contractPositionReview"
+                                           th:field="*{contractPositionReview}">
+                                    <label class="form-check-label" for="contractPositionReview">
+                                        Contract-position executive appraisal (OSM and HR Chief review)
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4" th:if="${canConfigureContractReview}">
+                                <label class="form-label" for="osmReviewerId">OSM Reviewer</label>
+                                <select class="form-select" id="osmReviewerId" th:field="*{osmReviewerId}">
+                                    <option value="">Select OSM reviewer</option>
+                                    <option th:each="employee : ${employees}" th:value="${employee.id}"
+                                            th:text="${employee.employeeName}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4" th:if="${canConfigureContractReview}">
+                                <label class="form-label" for="hrChiefReviewerId">HR Chief Reviewer</label>
+                                <select class="form-select" id="hrChiefReviewerId" th:field="*{hrChiefReviewerId}">
+                                    <option value="">Select HR Chief reviewer</option>
+                                    <option th:each="employee : ${employees}" th:value="${employee.id}"
+                                            th:text="${employee.employeeName}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4" th:if="${canConfigureContractReview}">
+                                <label class="form-label" for="finalSupervisorId">Final Supervisor</label>
+                                <select class="form-select" id="finalSupervisorId" th:field="*{finalSupervisorId}">
+                                    <option value="">Select final supervisor</option>
+                                    <option th:each="employee : ${employees}" th:value="${employee.id}"
+                                            th:text="${employee.employeeName}"></option>
+                                </select>
+                                <small class="text-muted">Select the Board of Directors user for the CEO’s appraisal.</small>
                             </div>
                         </div>
                     </div>

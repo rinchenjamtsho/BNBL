@@ -89,6 +89,10 @@ public class FeedbackRequestController {
 
 		try {
 			requireCanRequestForEmployee(requestDTO.getEmployeeId(), principal);
+			if ("360".equalsIgnoreCase(requestDTO.getFeedbackType())) {
+				throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+						"360 evaluator assignments are managed by the annual HR assignment workflow.");
+			}
 			if (requestDTO.getId() != null) {
 				FeedbackRequestDTO existing = feedbackRequestService.getFeedbackRequestById(requestDTO.getId());
 				requireCanRequestForEmployee(existing.getEmployeeId(), principal);
@@ -110,57 +114,93 @@ public class FeedbackRequestController {
 	}
 
 	@GetMapping("/all")
-	public String showAllFeedbackRequests(Model model) {
+	public String showAllFeedbackRequests(Model model, Principal principal) {
 		log.info("Show all feedback requests");
-		List<FeedbackRequestDTO> requests = feedbackRequestService.getAllFeedbackRequests();
+		boolean hrAdministrator = isHrAdministrator(principal);
+		List<FeedbackRequestDTO> requests = feedbackRequestService.getAllFeedbackRequests().stream()
+				.filter(request -> hrAdministrator || !"360".equalsIgnoreCase(request.getFeedbackType()))
+				.toList();
 		model.addAttribute("requests", requests);
+		model.addAttribute("canManage360", hrAdministrator);
 		return DISPLAY_REQUEST_LIST;
 	}
 
 	@GetMapping("/edit/{id}")
-	public String editFeedbackRequest(@PathVariable Long id, Model model) {
+	public String editFeedbackRequest(@PathVariable Long id, Model model, Principal principal) {
 		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(id);
+		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
+			requireHrAdministrator(principal);
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"Annual 360 assignments are immutable; rerun assignment only before responses are received.");
+		}
 		model.addAttribute("request", request);
 		populateFormOptions(model);
 		return DISPLAY_REQUEST_FORM;
 	}
 
 	@GetMapping("/code/{requestCode}")
-	public ResponseEntity<FeedbackRequestDTO> getFeedbackRequestByCode(@PathVariable String requestCode) {
-		return ResponseEntity.ok(feedbackRequestService.getFeedbackRequestByCode(requestCode));
+	public ResponseEntity<FeedbackRequestDTO> getFeedbackRequestByCode(@PathVariable String requestCode,
+			Principal principal) {
+		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestByCode(requestCode);
+		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
+			requireHrAdministrator(principal);
+		}
+		return ResponseEntity.ok(request);
 	}
 
 	@GetMapping("/employee/{employeeId}")
-	public ResponseEntity<List<FeedbackRequestDTO>> getByEmployeeId(@PathVariable Long employeeId) {
-		return ResponseEntity.ok(feedbackRequestService.getByEmployeeId(employeeId));
+	public ResponseEntity<List<FeedbackRequestDTO>> getByEmployeeId(@PathVariable Long employeeId, Principal principal) {
+		return ResponseEntity.ok(feedbackRequestService.getByEmployeeId(employeeId).stream()
+				.filter(request -> isHrAdministrator(principal) || !"360".equalsIgnoreCase(request.getFeedbackType()))
+				.toList());
 	}
 
 	@GetMapping("/type/{feedbackType}")
-	public ResponseEntity<List<FeedbackRequestDTO>> getByFeedbackType(@PathVariable String feedbackType) {
+	public ResponseEntity<List<FeedbackRequestDTO>> getByFeedbackType(@PathVariable String feedbackType,
+			Principal principal) {
+		if ("360".equalsIgnoreCase(feedbackType)) {
+			requireHrAdministrator(principal);
+		}
 		return ResponseEntity.ok(feedbackRequestService.getByFeedbackType(feedbackType));
 	}
 
 	@GetMapping("/status/{status}")
-	public ResponseEntity<List<FeedbackRequestDTO>> getByStatus(@PathVariable String status) {
-		return ResponseEntity.ok(feedbackRequestService.getByStatus(status));
+	public ResponseEntity<List<FeedbackRequestDTO>> getByStatus(@PathVariable String status, Principal principal) {
+		return ResponseEntity.ok(feedbackRequestService.getByStatus(status).stream()
+				.filter(request -> isHrAdministrator(principal) || !"360".equalsIgnoreCase(request.getFeedbackType()))
+				.toList());
 	}
 
 	@PutMapping("/{id}")
 	public ResponseEntity<FeedbackRequestDTO> updateFeedbackRequest(@PathVariable Long id,
-			@RequestBody FeedbackRequestDTO dto) {
+			@RequestBody FeedbackRequestDTO dto, Principal principal) {
+		FeedbackRequestDTO existing = feedbackRequestService.getFeedbackRequestById(id);
+		if ("360".equalsIgnoreCase(existing.getFeedbackType()) || "360".equalsIgnoreCase(dto.getFeedbackType())) {
+			requireHrAdministrator(principal);
+			throw new ResponseStatusException(HttpStatus.CONFLICT,
+					"Annual 360 assignments are managed by the annual HR assignment workflow.");
+		}
 		log.info("Request to update feedback request ID: {}", id);
 		return ResponseEntity.ok(feedbackRequestService.updateFeedbackRequest(id, dto));
 	}
 
 	@PatchMapping("/{id}/status")
-	public ResponseEntity<Void> updateStatus(@PathVariable Long id, @RequestParam String status) {
+	public ResponseEntity<Void> updateStatus(@PathVariable Long id, @RequestParam String status, Principal principal) {
+		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(id);
+		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
+			requireHrAdministrator(principal);
+		}
 		log.info("Request to update feedback request status ID: {}", id);
 		feedbackRequestService.updateStatus(id, status);
 		return ResponseEntity.noContent().build();
 	}
 
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteFeedbackRequest(@PathVariable Long id) {
+	public ResponseEntity<Void> deleteFeedbackRequest(@PathVariable Long id, Principal principal) {
+		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(id);
+		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
+			requireHrAdministrator(principal);
+		}
 		log.info("Request to delete feedback request ID: {}", id);
 		feedbackRequestService.deleteFeedbackRequest(id);
 		return ResponseEntity.noContent().build();
@@ -211,5 +251,22 @@ public class FeedbackRequestController {
 				.map(userRole -> userRole.getRole().getRoleName())
 				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
 						|| "APPROVER".equalsIgnoreCase(role) || "ROLE_APPROVER".equalsIgnoreCase(role));
+	}
+
+	private void requireHrAdministrator(Principal principal) {
+		if (!isHrAdministrator(principal)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Only the HR Administrator can manage annual 360-degree feedback.");
+		}
+	}
+
+	private boolean isHrAdministrator(Principal principal) {
+		return principal != null && userRepository.findByUsername(principal.getName()).stream()
+				.flatMap(user -> user.getUserRoles().stream())
+				.map(userRole -> userRole.getRole().getRoleName())
+				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
+						|| "HR_ADMIN".equalsIgnoreCase(role) || "ROLE_HR_ADMIN".equalsIgnoreCase(role)
+						|| "HR_ADMINISTRATOR".equalsIgnoreCase(role)
+						|| "ROLE_HR_ADMINISTRATOR".equalsIgnoreCase(role));
 	}
 }

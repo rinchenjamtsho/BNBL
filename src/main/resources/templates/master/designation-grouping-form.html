@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Designation Performance Group</title>
+	<th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+</head>
+<body>
+	<div class="container-fluid page-title-bar">
+		<h5 class="mb-0">Designation Grouping Master</h5>
+	</div>
+	<div class="container-fluid mt-3">
+		<div class="card">
+			<div class="card-header">
+				<h5 class="mb-0" th:text="${grouping.id == null ? 'Add Designation Group' : 'Edit Designation Group'}">Add Designation Group</h5>
+			</div>
+			<div class="card-body">
+				<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+				<form th:action="@{/designation-groupings/save}" th:object="${grouping}" method="post">
+					<input type="hidden" th:field="*{id}">
+					<div class="mb-3">
+						<label for="designationId" class="form-label">Designation <span class="text-danger">*</span></label>
+						<select id="designationId" th:field="*{designationId}" class="form-select"
+								th:disabled="${grouping.id != null}" required>
+							<option value="">Select designation</option>
+							<option th:each="designation : ${designations}" th:value="${designation.id}"
+									th:text="${designation.designationCode + ' - ' + designation.designationName}"></option>
+						</select>
+						<input th:if="${grouping.id != null}" type="hidden" th:field="*{designationId}">
+						<div class="text-danger" th:if="${#fields.hasErrors('designationId')}" th:errors="*{designationId}"></div>
+					</div>
+					<div class="mb-3">
+						<label for="employeeGroupId" class="form-label">Performance Group <span class="text-danger">*</span></label>
+						<select id="employeeGroupId" th:field="*{employeeGroupId}" class="form-select" required>
+							<option value="">Select Group A, B, C, or D</option>
+							<option th:each="group : ${performanceGroups}" th:value="${group.id}"
+									th:text="${group.groupName}"></option>
+						</select>
+						<div class="text-danger" th:if="${#fields.hasErrors('employeeGroupId')}" th:errors="*{employeeGroupId}"></div>
+					</div>
+					<div class="form-check mb-4" th:if="${grouping.id != null}">
+						<input id="active" class="form-check-input" type="checkbox" th:field="*{active}">
+						<label for="active" class="form-check-label">Active mapping</label>
+					</div>
+					<p class="text-muted small">
+						Saving an active mapping assigns this group to employees with this designation. Employee records cannot choose a different group manually.
+					</p>
+					<div class="d-flex gap-2">
+						<button class="btn btn-primary" type="submit">Save Mapping</button>
+						<a class="btn btn-outline-secondary" th:href="@{/designation-groupings/all}">Cancel</a>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

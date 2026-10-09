@@ -444,7 +444,7 @@
         }
     </style>
 </head>
-<body>
+<body th:attr="data-cycle-id=${goalSheet != null ? goalSheet.performanceCycleId : ''}">
 
     <div class="container form-container">
         <div class="page-header" th:unless="${canAcceptGoalSheet}">
@@ -481,7 +481,7 @@
                         <label for="employeeRevisionComments" class="form-label">Justification for returning this goal sheet for revision</label>
                         <textarea id="employeeRevisionComments" name="comments" class="form-control" rows="3"
                                   maxlength="1000" required></textarea>
-                        <button type="submit" class="btn btn-cancel btn-action mt-2">Submit for supervisor review</button>
+                        <button type="submit" class="btn btn-cancel btn-action mt-2">Submit for review</button>
                     </form>
                 </div>
 
@@ -521,10 +521,10 @@
 
                             </div>
 
-                            <!-- Section: Associations -->
+                            <!-- Section: Goal sheet -->
                             <div class="section-group">
                                 <div class="section-title">
-                                    <i class="bi bi-diagram-3"></i> Associations & Alignment
+                                    <i class="bi bi-diagram-3"></i> Goal Sheet
                                 </div>
                                 <div class="row g-3">
                                     <div class="col-md-6">
@@ -534,43 +534,13 @@
                                             <option th:each="sheet : ${goalSheets}"
                                                     th:value="${sheet.id}"
                                                     th:text="${sheet.sheetTitle}"
+                                                    th:attr="data-cycle-id=${sheet.performanceCycleId}"
                                                     th:selected="${goal.goalSheetId != null and goal.goalSheetId == sheet.id}"></option>
                                         </select>
                                         <p th:if="${goal.id != null}" class="form-control-plaintext mb-0"
                                            th:text="${goalSheet != null ? goalSheet.sheetTitle : (goal.goalSheetTitle != null ? goal.goalSheetTitle : 'Goal sheet')}">Goal sheet</p>
                                     </div>
 
-                                    <div class="col-md-6">
-                                        <label for="bscPerspectiveId" class="form-label">BSC Perspective <span class="required">*</span></label>
-                                        <select id="bscPerspectiveId" th:field="*{bscPerspectiveId}" class="form-select" required>
-                                            <option value="" disabled selected>Select a BSC perspective</option>
-                                            <option th:each="perspective : ${bscPerspectives}"
-                                                    th:value="${perspective.id}"
-                                                    th:text="${perspective.perspectiveName}"
-                                                    th:selected="${goal.bscPerspectiveId != null and goal.bscPerspectiveId == perspective.id}"></option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="strategicObjectiveId" class="form-label">Strategic Objective</label>
-                                        <select id="strategicObjectiveId" th:field="*{strategicObjectiveId}" class="form-select">
-                                            <option value="">Select a strategic objective</option>
-                                            <option th:each="objective : ${strategicObjectives}"
-                                                    th:value="${objective.id}"
-                                                    th:text="${objective.objectiveName}"></option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="okrId" class="form-label">OKR</label>
-                                        <select id="okrId" th:field="*{okrId}" class="form-select">
-                                            <option value="">Select an OKR</option>
-                                            <option th:each="okr : ${okrs}"
-                                                    th:value="${okr.id}"
-                                                    th:text="${okr.objective}"></option>
-                                        </select>
-                                    </div>
-                                    <div class="col-12">
-                                        <small class="text-muted">Link this goal to one strategic objective or one OKR.</small>
-                                    </div>
                                 </div>
                             </div>
 
@@ -726,11 +696,6 @@
                                                 <button type="submit" form="new-task-form" class="task-add-button">Add task</button>
                                             </td>
                                         </tr>
-                                        <tr class="total-row">
-                                            <td colspan="3" style="text-align: right;">Total Completion:</td>
-                                            <td id="totalCompletion">0%</td>
-                                            <td></td>
-                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -741,7 +706,7 @@
                                     </p>
                                     <div class="d-flex justify-content-end">
                                         <button type="submit" class="btn btn-save btn-action">
-                                            Submit this goal for supervisor approval
+                                            Submit this goal for approval
                                         </button>
                                     </div>
                                 </form>
@@ -785,21 +750,6 @@
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const strategicObjectiveSelect = document.getElementById('strategicObjectiveId');
-        const okrSelect = document.getElementById('okrId');
-        if (strategicObjectiveSelect && okrSelect) {
-            strategicObjectiveSelect.addEventListener('change', function() {
-                if (this.value) {
-                    okrSelect.value = '';
-                }
-            });
-            okrSelect.addEventListener('change', function() {
-                if (this.value) {
-                    strategicObjectiveSelect.value = '';
-                }
-            });
-        }
-
         // Automatically switch to tasks tab if URL parameter is present
         document.addEventListener('DOMContentLoaded', function() {
             const urlParams = new URLSearchParams(window.location.search);
@@ -811,31 +761,7 @@
                 }
             }
 
-            // Calculate total completion percentage
-            calculateTotalCompletion();
-
-            // Recalculate on input change
-            const completionInputs = document.querySelectorAll('input[name="completionPercentage"]');
-            completionInputs.forEach(input => {
-                input.addEventListener('input', calculateTotalCompletion);
-                input.addEventListener('change', calculateTotalCompletion);
-            });
         });
-
-        function calculateTotalCompletion() {
-            const completionInputs = document.querySelectorAll('input[name="completionPercentage"]');
-            let total = 0;
-            completionInputs.forEach(input => {
-                const value = parseFloat(input.value) || 0;
-                total += value;
-            });
-            // Cap at 100%
-            total = Math.min(total, 100);
-            const totalElement = document.getElementById('totalCompletion');
-            if (totalElement) {
-                totalElement.textContent = total.toFixed(2) + '%';
-            }
-        }
     </script>
 </body>
 </html>

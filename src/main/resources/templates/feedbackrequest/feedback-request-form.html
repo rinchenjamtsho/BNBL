@@ -263,7 +263,6 @@
                         <div class="col-md-6">
                             <label for="feedbackType" class="form-label">Feedback Type</label>
                             <select id="feedbackType" th:field="*{feedbackType}" class="form-select" required>
-                                <option value="360">360</option>
                                 <option value="PEER">Peer</option>
                                 <option value="SUPERVISOR">Supervisor</option>
                             </select>
@@ -279,7 +278,7 @@
                                     <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
                                     <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
                                 </svg>
-                                Hold <strong>Ctrl</strong> (or <strong>Cmd</strong> on Mac) to select multiple reviewers. At least two distinct reviewers are required for a 360 request.
+                                Select one or more reviewers. Annual 360-degree evaluator assignments are managed by the HR Administrator from Performance Reviews.
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -341,15 +340,13 @@
             document.getElementById('contextId').value = value;
         }
 
-        const feedbackType = document.getElementById('feedbackType');
         const reviewerIds = document.getElementById('reviewerIds');
         function updateReviewerRequirement() {
-            reviewerIds.required = feedbackType.value === '360';
-            reviewerIds.setCustomValidity(feedbackType.value === '360' && reviewerIds.selectedOptions.length < 2
-                ? 'Select at least two reviewers for 360-degree feedback.'
+            reviewerIds.required = true;
+            reviewerIds.setCustomValidity(reviewerIds.selectedOptions.length < 1
+                ? 'Select at least one reviewer.'
                 : '');
         }
-        feedbackType.addEventListener('change', updateReviewerRequirement);
         reviewerIds.addEventListener('change', updateReviewerRequirement);
         
         // Initialize on page load

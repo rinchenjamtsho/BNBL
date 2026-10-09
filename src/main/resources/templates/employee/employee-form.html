@@ -268,6 +268,7 @@
 
 								<option th:each="designation : ${designations}"
 									th:value="${designation.id}"
+									th:attr="data-group-name=${designationGroupNames[designation.id]}"
 									th:text="${designation.designationName}"></option>
 
 							</select>
@@ -275,18 +276,14 @@
 						</div>
 
 
-						<!-- Employee Group -->
+						<!-- Performance group is derived from the selected designation -->
 						<div class="col-md-4">
 
-							<label class="form-label"> Employee Group </label> <select
-								class="form-select" th:field="*{employeeGroupId}" required>
-
-								<option value="">-- Select Employee Group --</option>
-
-								<option th:each="group : ${employeeGroups}"
-									th:value="${group.id}" th:text="${group.groupName}"></option>
-
-							</select>
+							<label class="form-label" for="employeeGroupDisplay">Performance Group</label>
+							<input id="employeeGroupDisplay" class="form-control" type="text"
+								   th:value="${employee.employeeGroupName != null ? employee.employeeGroupName : ''}"
+								   placeholder="Select a mapped designation" readonly>
+							<div class="form-text">Group A/B/C/D is assigned from the designation grouping master.</div>
 
 						</div>
 
@@ -346,6 +343,21 @@
 		</div>
 
 	</div>
+	<script>
+		const designationSelect = document.getElementById('designationId');
+		const groupDisplay = document.getElementById('employeeGroupDisplay');
+		if (designationSelect && groupDisplay) {
+			const updateGroupDisplay = () => {
+				const selected = designationSelect.options[designationSelect.selectedIndex];
+				groupDisplay.value = selected ? (selected.dataset.groupName || '') : '';
+				if (!groupDisplay.value && designationSelect.value) {
+					groupDisplay.placeholder = 'No active grouping configured';
+				}
+			};
+			designationSelect.addEventListener('change', updateGroupDisplay);
+			updateGroupDisplay();
+		}
+	</script>
 	<!-- JS Fragment -->
 	<th:block
 		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>

@@ -22,5 +22,8 @@ public interface FeedbackRequestRepository extends JpaRepository<FeedbackRequest
 	List<FeedbackRequest> findByContextTypeAndContextIdAndFeedbackType(String contextType, Long contextId,
 			String feedbackType);
 
+	Optional<FeedbackRequest> findFirstByContextTypeAndContextIdAndFeedbackType(String contextType, Long contextId,
+			String feedbackType);
+
 	List<FeedbackRequest> findByStatusOrderByCreatedAtDesc(String status);
 }

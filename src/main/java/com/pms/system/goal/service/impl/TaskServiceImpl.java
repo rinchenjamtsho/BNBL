@@ -157,20 +157,4 @@ public class TaskServiceImpl implements TaskService {
 		taskRepository.save(task);
 	}
 
-	@Override
-	public Double calculateTotalCompletion(Long goalId) {
-		log.info("Calculating total completion for goal id: {}", goalId);
-		List<Task> tasks = taskRepository.findByGoalIdOrderByTaskTitleAsc(goalId);
-		
-		if (tasks.isEmpty()) {
-			return 0.0;
-		}
-		
-		double totalCompletion = tasks.stream()
-				.mapToDouble(task -> task.getCompletionPercentage() != null ? task.getCompletionPercentage() : 0.0)
-				.sum();
-		
-		// Cap at 100%
-		return Math.min(totalCompletion, 100.0);
-	}
 }

@@ -13,6 +13,9 @@ import com.pms.system.pms.entity.FeedbackRequest;
 public interface FeedbackRequestMapper {
 
 	@Mapping(target = "reviewerIds", ignore = true)
+	@Mapping(target = "assignedReviewerCount", ignore = true)
+	@Mapping(target = "responsesReceived", ignore = true)
+	@Mapping(target = "reviewerMixSummary", ignore = true)
 	FeedbackRequestDTO toDTO(FeedbackRequest entity);
 
 	@Mapping(target = "id", ignore = true)

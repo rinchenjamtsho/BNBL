@@ -1,8 +1,8 @@
 package com.pms.system.pms.dto;
 
 import com.pms.system.enums.KpiStatus;
+import com.pms.system.enums.GoalReviewStatus;
 
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -36,7 +36,6 @@ public class GoalDTO {
 
 	private String okrName;
 
-	@NotNull(message = "Select a BSC perspective")
 	private Long bscPerspectiveId;
 
 	private String bscPerspectiveName;
@@ -49,11 +48,27 @@ public class GoalDTO {
 
 	private String ratingGuideline;
 
+	private String rating1Description;
+
+	private String rating2Description;
+
+	private String rating3Description;
+
+	private String rating4Description;
+
+	private String rating5Description;
+
 	private Long ratingScaleId;
+
+	private Long selfRatingScaleId;
+
+	private String selfFeedback;
 
 	private String ratingDone;
 
-	private Double totalPercentageAfterRating;
+	private String selfRatingDone;
+
+	private Double weightedScore;
 
 	private Long assignedEmployeeId;
 
@@ -64,6 +79,10 @@ public class GoalDTO {
 	private String deadline;
 
 	private KpiStatus status;
+
+	private GoalReviewStatus employeeReviewStatus;
+
+	private String employeeReviewComments;
 
 	private Double progressPercentage;
 

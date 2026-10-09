@@ -27,11 +27,17 @@ public class StrategicObjectiveDTO {
 
 	private Long parentObjectiveId;
 
+	private String parentObjectiveName;
+
 	private String objectiveLevel;
 
 	private Double weightage;
 
 	private Integer targetYear;
+
+	private Long performanceCycleId;
+
+	private String performanceCycleName;
 
 	private Boolean active;
 }

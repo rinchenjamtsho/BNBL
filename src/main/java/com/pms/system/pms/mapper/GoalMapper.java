@@ -15,9 +15,21 @@ public interface GoalMapper {
 	GoalDTO toDTO(Goal entity);
 
 	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "ratingScaleId", ignore = true)
+	@Mapping(target = "selfRatingScaleId", ignore = true)
+	@Mapping(target = "selfFeedback", ignore = true)
+	@Mapping(target = "employeeReviewStatus", ignore = true)
+	@Mapping(target = "employeeReviewComments", ignore = true)
+	@Mapping(target = "employeeReviewedAt", ignore = true)
 	Goal toEntity(GoalDTO dto);
 
 	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "ratingScaleId", ignore = true)
+	@Mapping(target = "selfRatingScaleId", ignore = true)
+	@Mapping(target = "selfFeedback", ignore = true)
+	@Mapping(target = "employeeReviewStatus", ignore = true)
+	@Mapping(target = "employeeReviewComments", ignore = true)
+	@Mapping(target = "employeeReviewedAt", ignore = true)
 	void updateEntity(GoalDTO dto, @MappingTarget Goal entity);
 }

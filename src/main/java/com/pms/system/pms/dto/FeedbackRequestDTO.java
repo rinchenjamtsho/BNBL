@@ -33,6 +33,12 @@ public class FeedbackRequestDTO {
 
 	private List<Long> reviewerIds;
 
+	private Integer assignedReviewerCount;
+
+	private Integer responsesReceived;
+
+	private String reviewerMixSummary;
+
 	private String deadline;
 
 	private String status;

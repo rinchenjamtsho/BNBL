@@ -395,6 +395,29 @@
             </a>
         </div>
 
+        <div th:if="${canManage360}" class="card table-card mb-4">
+            <div class="card-body">
+                <h5 class="mb-2">Annual 360-degree assignments</h5>
+                <p class="text-secondary mb-3">
+                    Randomly assign Group A and B evaluators for the selected active performance cycle.
+                    Group A requires 10 subordinates; Group B requires 3 peers, 3 subordinates, and 3 supervisors.
+                </p>
+                <form th:action="@{/performance-reviews/360/assign}" method="post"
+                      class="d-flex flex-wrap gap-2 align-items-center">
+                    <label for="performanceCycleId" class="visually-hidden">Performance cycle</label>
+                    <select id="performanceCycleId" name="performanceCycleId" class="form-select"
+                            style="max-width: 420px" required>
+                        <option value="">Select a performance cycle</option>
+                        <option th:each="cycle : ${activePerformanceCycles}" th:value="${cycle.id}"
+                                th:text="${cycle.cycleName + ' (' + cycle.performanceYear + ')'}"></option>
+                    </select>
+                    <button type="submit" class="btn btn-add">
+                        <i class="bi bi-shuffle me-1"></i> Assign evaluators
+                    </button>
+                </form>
+            </div>
+        </div>
+
         <div class="card table-card">
             <div class="card-body p-0">
                 <div class="p-4 pb-0">
@@ -456,8 +479,9 @@
                                         </summary>
                                         <div class="embedded-form">
                                             <form th:action="@{/performance-reviews/{id}/self-assessment(id=${review.id})}" method="post">
-                                                <label class="form-label">Rating (1 highest, 5 lowest)</label>
-                                                <input type="number" name="rating" min="1" max="5" step="0.1" class="form-control mb-2" required>
+                                                <label class="form-label">Self-rating (1 highest, 5 lowest)</label>
+                                                <input type="number" name="rating" min="1" max="5" step="0.1"
+                                                       class="form-control mb-2" required>
                                                 <label class="form-label">Comments</label>
                                                 <textarea name="comments" rows="2" class="form-control mb-2"></textarea>
                                                 <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit</button>
@@ -465,21 +489,64 @@
                                         </div>
                                     </details>
 
+                                    <details th:if="${review.osmReviewerId == currentEmployeeId and review.status.name() == 'OSM_REVIEW_PENDING'}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="OSM review">
+                                            <i class="bi bi-clipboard-check"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/osm-review(id=${review.id})}" method="post">
+                                                <label class="form-label">OSM review comments</label>
+                                                <textarea name="comments" rows="3" class="form-control mb-2"></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit to HR Chief</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <details th:if="${review.hrChiefReviewerId == currentEmployeeId and review.status.name() == 'HR_CHIEF_REVIEW_PENDING'}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="HR Chief review">
+                                            <i class="bi bi-clipboard-check"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/hr-chief-review(id=${review.id})}" method="post">
+                                                <label class="form-label">HR Chief review comments</label>
+                                                <textarea name="comments" rows="3" class="form-control mb-2"></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit to supervisor</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
                                     <!-- Supervisor Assess Dropdown -->
-                                    <details th:if="${review.supervisorId == currentEmployeeId and review.status.name() == 'SELF_ASSESSMENT_COMPLETED'}" class="action-details">
+                                    <details th:if="${review.supervisorId == currentEmployeeId and (review.status.name() == 'SELF_ASSESSMENT_COMPLETED' or review.status.name() == 'SUPERVISOR_REVIEW_PENDING')}" class="action-details">
                                         <summary class="btn btn-sm btn-action btn-edit" title="Supervisor assess">
                                             <i class="bi bi-person-gear"></i>
                                         </summary>
                                         <div class="embedded-form">
                                             <form th:action="@{/performance-reviews/{id}/supervisor-assessment(id=${review.id})}" method="post">
-                                                <label class="form-label">Rating (1 highest, 5 lowest)</label>
-                                                <input type="number" name="rating" min="1" max="5" step="0.1" class="form-control mb-2" required>
+                                                <div th:unless="${review.contractPositionReview}">
+                                                    <label class="form-label">Rating (1 highest, 5 lowest)</label>
+                                                    <input type="number" name="rating" min="1" max="5" step="0.1"
+                                                           class="form-control mb-2" required>
+                                                </div>
+                                                <div th:if="${review.contractPositionReview}">
+                                                    <label class="form-label">Corporate scorecard rating (1–5)</label>
+                                                    <input type="number" name="corporateScore" min="1" max="5" step="0.1"
+                                                           class="form-control mb-2" required>
+                                                </div>
                                                 <label class="form-label">Comments</label>
                                                 <textarea name="comments" rows="2" class="form-control mb-2"></textarea>
                                                 <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit</button>
                                             </form>
                                         </div>
                                     </details>
+
+                                    <form th:if="${review.supervisorId == currentEmployeeId and review.status.name() == 'FEEDBACK_360_PENDING'}"
+                                          th:action="@{/performance-reviews/{id}/complete-360(id=${review.id})}"
+                                          method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-action btn-edit"
+                                                title="Verify all assigned 360 responses and continue">
+                                            <i class="bi bi-people-check"></i>
+                                        </button>
+                                    </form>
 
                                     <!-- Employee Sign-off -->
                                     <form th:if="${review.employeeId == currentEmployeeId and review.status.name() == 'MANAGER_ASSESSMENT_COMPLETED' and review.employeeSignedOffAt == null}"

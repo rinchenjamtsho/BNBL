@@ -21,7 +21,7 @@ import com.pms.system.department.service.DepartmentService;
 import com.pms.system.okr.service.OkrService;
 import com.pms.system.pms.dto.DepartmentDTO;
 import com.pms.system.pms.dto.OkrDTO;
-import com.pms.system.pms.entity.StrategicObjective;
+import com.pms.system.pms.repository.PerformanceCycleRepository;
 import com.pms.system.pms.repository.StrategicObjectiveRepository;
 
 import jakarta.validation.Valid;
@@ -36,6 +36,7 @@ public class OkrController {
 
 	private final OkrService okrService;
 	private final StrategicObjectiveRepository strategicObjectiveRepository;
+	private final PerformanceCycleRepository performanceCycleRepository;
 	private final DepartmentService departmentService;
 
 	private static String DISPLAY_OKR_FORM = "okr/okr-form";
@@ -50,34 +51,33 @@ public class OkrController {
 	public String showOkrForm(Model model) {
 		log.info("Get the OKR form");
 		OkrDTO okr = new OkrDTO();
-		List<StrategicObjective> strategicObjectives = strategicObjectiveRepository.findByActiveTrueOrderByObjectiveNameAsc();
-		List<DepartmentDTO> departments = departmentService.getAllDepartments();
 		model.addAttribute("okr", okr);
-		model.addAttribute("strategicObjectives", strategicObjectives);
-		model.addAttribute("departments", departments);
+		populateOkrOptions(model);
 		return DISPLAY_OKR_FORM;
 	}
 
 	@PostMapping("/save")
 	public String saveOkr(@Valid @ModelAttribute("okr") OkrDTO okrDTO, BindingResult result,
-			RedirectAttributes redirectAttributes) {
+			Model model, RedirectAttributes redirectAttributes) {
 
 		if (result.hasErrors()) {
-			log.info("error happened");
-			List<StrategicObjective> strategicObjectives = strategicObjectiveRepository.findByActiveTrueOrderByObjectiveNameAsc();
-			List<DepartmentDTO> departments = departmentService.getAllDepartments();
-			redirectAttributes.addFlashAttribute("strategicObjectives", strategicObjectives);
-			redirectAttributes.addFlashAttribute("departments", departments);
-			redirectAttributes.addFlashAttribute("error", "There was some error encountered, try again!.");
+			populateOkrOptions(model);
+			model.addAttribute("error", "Please correct the highlighted OKR fields.");
 			return DISPLAY_OKR_FORM;
 		}
 
-		if (okrDTO.getId() == null) {
-			okrService.createOkr(okrDTO);
-			redirectAttributes.addFlashAttribute("successMessage", "OKR created successfully.");
-		} else {
-			okrService.updateOkr(okrDTO.getId(), okrDTO);
-			redirectAttributes.addFlashAttribute("successMessage", "OKR updated successfully.");
+		try {
+			if (okrDTO.getId() == null) {
+				okrService.createOkr(okrDTO);
+				redirectAttributes.addFlashAttribute("successMessage", "OKR created successfully.");
+			} else {
+				okrService.updateOkr(okrDTO.getId(), okrDTO);
+				redirectAttributes.addFlashAttribute("successMessage", "OKR updated successfully.");
+			}
+		} catch (IllegalArgumentException e) {
+			populateOkrOptions(model);
+			model.addAttribute("error", e.getMessage());
+			return DISPLAY_OKR_FORM;
 		}
 
 		return "redirect:/okrs/all";
@@ -102,12 +102,17 @@ public class OkrController {
 	@GetMapping("/edit/{id}")
 	public String editOkr(@PathVariable Long id, Model model) {
 		OkrDTO okr = okrService.getOkrById(id);
-		List<StrategicObjective> strategicObjectives = strategicObjectiveRepository.findByActiveTrueOrderByObjectiveNameAsc();
-		List<DepartmentDTO> departments = departmentService.getAllDepartments();
 		model.addAttribute("okr", okr);
-		model.addAttribute("strategicObjectives", strategicObjectives);
-		model.addAttribute("departments", departments);
+		populateOkrOptions(model);
 		return DISPLAY_OKR_FORM;
+	}
+
+	private void populateOkrOptions(Model model) {
+		model.addAttribute("strategicObjectives", strategicObjectiveRepository.findByActiveTrueOrderByObjectiveNameAsc());
+		model.addAttribute("performanceCycles",
+				performanceCycleRepository.findByActiveTrueOrderByPerformanceYearDescStartDateDesc());
+		List<DepartmentDTO> departments = departmentService.getAllDepartments();
+		model.addAttribute("departments", departments);
 	}
 
 	@GetMapping("/code/{okrCode}")
