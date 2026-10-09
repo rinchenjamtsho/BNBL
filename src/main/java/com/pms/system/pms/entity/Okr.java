@@ -45,6 +45,9 @@ public class Okr {
 	@Column(name = "strategic_objective_id")
 	private Long strategicObjectiveId;
 
+	@Column(name = "performance_cycle_id")
+	private Long performanceCycleId;
+
 	// Department that owns the OKR
 	@Column(name = "department_id")
 	private Long departmentId;

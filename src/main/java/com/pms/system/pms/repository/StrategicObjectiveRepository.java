@@ -18,9 +18,13 @@ public interface StrategicObjectiveRepository extends JpaRepository<StrategicObj
 
 	List<StrategicObjective> findByActiveTrueOrderByObjectiveNameAsc();
 
+	List<StrategicObjective> findByActiveTrueAndPerformanceCycleIdOrderByObjectiveNameAsc(Long performanceCycleId);
+
 	List<StrategicObjective> findByBscPerspectiveIdOrderByObjectiveNameAsc(Long bscPerspectiveId);
 
 	List<StrategicObjective> findByParentObjectiveIdOrderByObjectiveNameAsc(Long parentObjectiveId);
+
+	boolean existsByParentObjectiveId(Long parentObjectiveId);
 
 	List<StrategicObjective> findByObjectiveLevelAndTargetYearOrderByObjectiveNameAsc(String objectiveLevel, Integer targetYear);
 

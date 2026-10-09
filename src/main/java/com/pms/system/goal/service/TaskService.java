@@ -21,5 +21,4 @@ public interface TaskService {
 
 	void deleteTask(Long id);
 
-	Double calculateTotalCompletion(Long goalId);
 }

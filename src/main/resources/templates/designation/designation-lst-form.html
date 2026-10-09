@@ -176,11 +176,14 @@
 
 				<h5 class="mb-0">Designation List</h5>
 
-				<a th:href="@{/designations/designation-form}" class="btn btn-add btn-sm">
-
-					<i class="bi bi-plus-circle"></i> Add Designation
-
-				</a>
+				<div class="d-flex gap-2">
+					<a th:href="@{/designation-groupings/all}" class="btn btn-outline-primary btn-sm">
+						<i class="bi bi-diagram-3"></i> Grouping Master
+					</a>
+					<a th:href="@{/designations/designation-form}" class="btn btn-add btn-sm">
+						<i class="bi bi-plus-circle"></i> Add Designation
+					</a>
+				</div>
 
 			</div>
 

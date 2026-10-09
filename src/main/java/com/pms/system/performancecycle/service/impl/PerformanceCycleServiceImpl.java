@@ -168,26 +168,51 @@ public class PerformanceCycleServiceImpl implements PerformanceCycleService {
 
 		LocalDate startDate = parseDate(dto.getStartDate());
 		LocalDate endDate = parseDate(dto.getEndDate());
-		if (startDate != null && endDate != null && startDate.isAfter(endDate)) {
-
-			throw new RuntimeException("Performance cycle start date cannot be after end date.");
+		if (startDate == null || endDate == null) {
+			throw new IllegalArgumentException("Performance cycle start and end dates are required.");
+		}
+		if (startDate.isAfter(endDate)) {
+			throw new IllegalArgumentException("Performance cycle start date cannot be after end date.");
 		}
 
-		validatePeriod("Goal Planning", dto.getPlanningStartDate(), dto.getPlanningEndDate());
-
-		validatePeriod("Mid-Year Review", dto.getMidYearStartDate(), dto.getMidYearEndDate());
-
-		validatePeriod("Appraisal", dto.getAppraisalStartDate(), dto.getAppraisalEndDate());
+		LocalDate planningStart = validatePeriod("Goal Planning", dto.getPlanningStartDate(),
+				dto.getPlanningEndDate(), startDate, endDate);
+		LocalDate planningEnd = parseDate(dto.getPlanningEndDate());
+		LocalDate midYearStart = validatePeriod("Mid-Year Review", dto.getMidYearStartDate(),
+				dto.getMidYearEndDate(), startDate, endDate);
+		LocalDate midYearEnd = parseDate(dto.getMidYearEndDate());
+		LocalDate appraisalStart = validatePeriod("Appraisal", dto.getAppraisalStartDate(),
+				dto.getAppraisalEndDate(), startDate, endDate);
+		if (planningStart != null && midYearStart != null && planningStart.isAfter(midYearStart)) {
+			throw new IllegalArgumentException("Goal planning must begin before the mid-year review.");
+		}
+		if (planningEnd != null && midYearStart != null && planningEnd.isAfter(midYearStart)) {
+			throw new IllegalArgumentException("Goal planning must end before the mid-year review begins.");
+		}
+		if (midYearEnd != null && appraisalStart != null && midYearEnd.isAfter(appraisalStart)) {
+			throw new IllegalArgumentException("The mid-year review must end before the appraisal begins.");
+		}
+		if (midYearEnd == null && planningEnd != null && appraisalStart != null
+				&& planningEnd.isAfter(appraisalStart)) {
+			throw new IllegalArgumentException("Goal planning must end before the appraisal begins.");
+		}
 	}
 
-	private void validatePeriod(String periodName, String startDate, String endDate) {
+	private LocalDate validatePeriod(String periodName, String startDate, String endDate,
+			LocalDate cycleStart, LocalDate cycleEnd) {
 		LocalDate parsedStartDate = parseDate(startDate);
 		LocalDate parsedEndDate = parseDate(endDate);
-
-		if (parsedStartDate != null && parsedEndDate != null && parsedStartDate.isAfter(parsedEndDate)) {
-
-			throw new RuntimeException(periodName + " start date cannot be after end date.");
+		if ((parsedStartDate == null) != (parsedEndDate == null)) {
+			throw new IllegalArgumentException(periodName + " requires both start and end dates.");
 		}
+		if (parsedStartDate != null && parsedStartDate.isAfter(parsedEndDate)) {
+			throw new IllegalArgumentException(periodName + " start date cannot be after end date.");
+		}
+		if (parsedStartDate != null
+				&& (parsedStartDate.isBefore(cycleStart) || parsedEndDate.isAfter(cycleEnd))) {
+			throw new IllegalArgumentException(periodName + " dates must fall within the performance cycle.");
+		}
+		return parsedStartDate;
 	}
 
 	private LocalDate parseDate(String date) {

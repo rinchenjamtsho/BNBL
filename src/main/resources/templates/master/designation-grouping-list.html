@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Designation Grouping Master</title>
+	<th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+</head>
+<body>
+	<div class="container-fluid page-title-bar">
+		<h5 class="mb-0">Designation Grouping Master</h5>
+	</div>
+	<div class="container-fluid mt-3">
+		<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+		<div class="card">
+			<div class="card-header d-flex justify-content-between align-items-center">
+				<div>
+					<h5 class="mb-1">Designation to Performance Group</h5>
+					<div class="text-muted">Each designation is assigned to one of Groups A, B, C, or D.</div>
+				</div>
+				<a class="btn btn-primary" th:href="@{/designation-groupings/form}">Add Group Mapping</a>
+			</div>
+			<div class="card-body table-responsive">
+				<table class="table table-hover align-middle">
+					<thead>
+						<tr>
+							<th>Designation Code</th>
+							<th>Designation</th>
+							<th>Performance Group</th>
+							<th>Status</th>
+							<th>Action</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="mapping : ${groupings}">
+							<td th:text="${mapping.designationCode}">DES-001</td>
+							<td th:text="${mapping.designationName}">Designation</td>
+							<td><span class="badge text-bg-primary" th:text="${mapping.groupName}">Group A</span></td>
+							<td>
+								<span th:if="${mapping.active}" class="badge text-bg-success">Active</span>
+								<span th:unless="${mapping.active}" class="badge text-bg-secondary">Inactive</span>
+							</td>
+							<td><a class="btn btn-sm btn-outline-primary"
+								   th:href="@{/designation-groupings/edit/{id}(id=${mapping.id})}">Edit</a></td>
+						</tr>
+						<tr th:if="${#lists.isEmpty(groupings)}">
+							<td colspan="5" class="text-center text-muted py-4">
+								No designation mappings yet. Add one before creating or updating employee profiles.
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

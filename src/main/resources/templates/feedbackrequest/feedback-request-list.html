@@ -184,6 +184,10 @@
             <div class="card-body p-0">
                 <!-- Alerts -->
                 <div class="p-4 pb-0">
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
                     <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-0" role="alert">
                         <span th:text="${successMessage}"></span>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -200,6 +204,7 @@
                                 <th>Context Type</th>
                                 <th>Context</th>
                                 <th>Type</th>
+                                <th>Evaluator progress</th>
                                 <th>Deadline</th>
                                 <th>Status</th>
                                 <th class="text-end">Actions</th>
@@ -214,19 +219,29 @@
                                 <td>
                                     <span class="badge-minimal" th:text="${request.feedbackType}">360</span>
                                 </td>
+                                <td>
+                                    <span th:if="${request.feedbackType == '360'}">
+                                        <span th:text="${request.responsesReceived + ' / ' + request.assignedReviewerCount + ' responses'}">0 / 10 responses</span>
+                                        <small class="d-block text-muted" th:if="${request.reviewerMixSummary != null and !request.reviewerMixSummary.isBlank()}"
+                                               th:text="${request.reviewerMixSummary}">SUBORDINATE: 10</small>
+                                    </span>
+                                    <span th:unless="${request.feedbackType == '360'}" class="text-muted">—</span>
+                                </td>
                                 <td th:text="${request.deadline}">2026-10-15</td>
                                 <td>
                                     <span class="badge-minimal" th:text="${request.status}">Pending</span>
                                 </td>
                                 <td class="text-end">
-                                    <a th:href="@{/feedback-requests/edit/{id}(id=${request.id})}" class="btn btn-outline-edit">
+                                    <a th:if="${request.feedbackType != '360'}"
+                                       th:href="@{/feedback-requests/edit/{id}(id=${request.id})}" class="btn btn-outline-edit">
                                         Edit
                                     </a>
+                                    <span th:if="${request.feedbackType == '360'}" class="text-muted small">HR annual assignment</span>
                                 </td>
                             </tr>
                             <!-- Empty State -->
                             <tr th:if="${#lists.isEmpty(requests)}">
-                                <td colspan="8">
+                                <td colspan="9">
                                     <div class="empty-state">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-inbox mb-3 d-block mx-auto opacity-50" viewBox="0 0 16 16">
                                             <path d="M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4H4.98zm.17-1h5.7a1.5 1.5 0 0 1 1.17.563L15.46 8H15.5a.5.5 0 0 1 .5.5v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-5a.5.5 0 0 1 .5-.5h.04l3.43-4.312A1.5 1.5 0 0 1 5.15 3z"/>

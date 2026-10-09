@@ -365,7 +365,7 @@ public class GoalController {
 		model.addAttribute("goalSheets", goalSheetRepository.findAll());
 		model.addAttribute("strategicObjectives", strategicObjectiveRepository.findByActiveTrueOrderByObjectiveNameAsc());
 		model.addAttribute("okrs", okrRepository.findByActiveTrueOrderByObjectiveAsc());
-		model.addAttribute("bscPerspectives", bscPerspectiveRepository.findAll());
+		model.addAttribute("bscPerspectives", bscPerspectiveRepository.findByActiveTrueOrderByDisplayOrderAsc());
 	}
 	@PatchMapping("/{id}/activate")
 	public ResponseEntity<Void> activateGoal(@PathVariable Long id) {

@@ -9,6 +9,8 @@ public interface GoalSheetService {
 
 	GoalSheetDTO createGoalSheet(GoalSheetDTO dto);
 
+	int cascadeToDirectReports(Long goalSheetId);
+
 	List<GoalSheetDTO> getAllGoalSheets();
 
 	List<GoalSheetDTO> getActiveGoalSheets();

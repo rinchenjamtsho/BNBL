@@ -316,6 +316,7 @@
                             <th>Objective</th>
                             <th>Key Result</th>
                             <th>Strategic Obj.</th>
+                            <th>Performance Cycle</th>
                             <th>Department</th>
                             <th style="text-align: center;">Progress</th>
                             <th>Status</th>
@@ -336,6 +337,7 @@
                             </td>
                             
                             <td th:text="${okr.strategicObjectiveName != null ? okr.strategicObjectiveName : '—'}" style="color: var(--text-muted);"></td>
+                            <td th:text="${okr.performanceCycleName != null ? okr.performanceCycleName : '—'}"></td>
                             
                             <!-- Department Info -->
                             <td>
@@ -369,7 +371,7 @@
                         
                         <!-- Empty State -->
                         <tr th:if="${#lists.isEmpty(okrs)}">
-                            <td colspan="9" class="empty-state">
+                            <td colspan="10" class="empty-state">
                                 <p style="margin:0; font-size: 1rem;">No OKRs found.</p>
                                 <p style="margin:5px 0 0 0; font-size: 0.85rem;">Create your first <a th:href="@{/okrs/form}">objective and key result</a>.</p>
                             </td>

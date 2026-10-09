@@ -7,4 +7,6 @@ import com.pms.system.pms.dto.EmployeeGroupDTO;
 public interface EmployeeGroupService {
 
 	List<EmployeeGroupDTO> getAllEmployeeGroup();
+
+	List<EmployeeGroupDTO> getPerformanceGroups();
 }

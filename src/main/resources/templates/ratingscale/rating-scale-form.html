@@ -205,7 +205,7 @@
                         <div class="col-md-4">
                             <label for="ratingValue" class="form-label">Rating Value</label>
                             <input id="ratingValue" type="number" class="form-control" th:field="*{ratingValue}"
-                                   step="0.1" required>
+                                   min="1" max="5" step="1" required>
                         </div>
                         <div class="col-md-4">
                             <label for="minimumScore" class="form-label">Minimum Score</label>

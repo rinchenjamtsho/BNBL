@@ -280,7 +280,8 @@
                                 <label for="objectiveLevel" class="form-label">
                                     <i class="fas fa-layer-group me-1 text-muted"></i> Objective Level
                                 </label>
-                                <select id="objectiveLevel" th:field="*{objectiveLevel}" class="form-select">
+                                <select id="objectiveLevel" th:field="*{objectiveLevel}" class="form-select" required>
+                                    <option value="">Select objective level</option>
                                     <option value="ORGANIZATIONAL">Organizational</option>
                                     <option value="VERTICAL">Vertical</option>
                                     <option value="DEPARTMENT">Department</option>
@@ -299,10 +300,22 @@
 
                             <!-- Row 3: IDs -->
                             <div class="col-md-6">
+                                <label for="performanceCycleId" class="form-label">
+                                    <i class="fas fa-calendar-alt me-1 text-muted"></i> Performance Cycle
+                                </label>
+                                <select id="performanceCycleId" th:field="*{performanceCycleId}" class="form-select" required>
+                                    <option value="">Select performance cycle</option>
+                                    <option th:each="cycle : ${performanceCycles}"
+                                            th:value="${cycle.id}"
+                                            th:text="${cycle.cycleName + ' (' + cycle.performanceYear + ')'}"
+                                            th:attr="data-year=${cycle.performanceYear}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
                                 <label for="bscPerspectiveId" class="form-label">
                                     <i class="fas fa-chart-pie me-1 text-muted"></i> BSC Perspective
                                 </label>
-                                <select id="bscPerspectiveId" th:field="*{bscPerspectiveId}" class="form-select">
+                                <select id="bscPerspectiveId" th:field="*{bscPerspectiveId}" class="form-select" required>
                                     <option value="">Select BSC Perspective</option>
                                     <option th:each="bsc : ${bscPerspectives}" 
                                             th:value="${bsc.id}" 
@@ -314,9 +327,15 @@
                             
                             <div class="col-md-6">
                                 <label for="parentObjectiveId" class="form-label">
-                                    <i class="fas fa-sitemap me-1 text-muted"></i> Parent Objective ID
+                                    <i class="fas fa-sitemap me-1 text-muted"></i> Parent Objective
                                 </label>
-                                <input type="number" id="parentObjectiveId" th:field="*{parentObjectiveId}" class="form-control" placeholder="Leave blank if top-level" />
+                                <select id="parentObjectiveId" th:field="*{parentObjectiveId}" class="form-select">
+                                    <option value="">No parent (organizational level)</option>
+                                    <option th:each="parent : ${parentObjectives}"
+                                            th:value="${parent.id}"
+                                            th:text="${parent.objectiveName + ' (' + parent.objectiveLevel + ')'}"
+                                            th:attr="data-cycle-id=${parent.performanceCycleId},data-level=${parent.objectiveLevel}"></option>
+                                </select>
                             </div>
 
                             <!-- Row 4: Weightage and Year -->
@@ -331,7 +350,8 @@
                                 <label for="targetYear" class="form-label">
                                     <i class="fas fa-calendar-alt me-1 text-muted"></i> Target Year
                                 </label>
-                                <input type="number" id="targetYear" th:field="*{targetYear}" class="form-control" placeholder="e.g., 2024" />
+                                <input type="number" id="targetYear" th:field="*{targetYear}" class="form-control" readonly
+                                       placeholder="Derived from selected performance cycle" />
                             </div>
 
                             <!-- Row 5: Description -->
@@ -353,6 +373,32 @@
                                 <small class="form-text d-block mt-1">Toggle to make this objective active and available for tracking.</small>
                             </div>
                         </div>
+                        <script>
+                            const cycleSelect = document.getElementById('performanceCycleId');
+                            const levelSelect = document.getElementById('objectiveLevel');
+                            const parentSelect = document.getElementById('parentObjectiveId');
+                            const yearField = document.getElementById('targetYear');
+                            function filterParentObjectives() {
+                                yearField.value = cycleSelect.selectedOptions[0]?.dataset.year || '';
+                                const level = levelSelect.value;
+                                const requiredLevel = {
+                                    VERTICAL: 'ORGANIZATIONAL',
+                                    DEPARTMENT: 'VERTICAL',
+                                    INDIVIDUAL: 'DEPARTMENT'
+                                }[level];
+                                Array.from(parentSelect.options).forEach(option => {
+                                    if (!option.value) return;
+                                    const matches = option.dataset.cycleId === cycleSelect.value
+                                        && option.dataset.level === requiredLevel;
+                                    option.hidden = !matches;
+                                    if (!matches && option.selected) parentSelect.value = '';
+                                });
+                                parentSelect.required = level !== 'ORGANIZATIONAL';
+                            }
+                            cycleSelect.addEventListener('change', filterParentObjectives);
+                            levelSelect.addEventListener('change', filterParentObjectives);
+                            filterParentObjectives();
+                        </script>
 
                         <!-- Actions -->
                         <div class="action-buttons">

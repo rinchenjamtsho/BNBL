@@ -32,4 +32,7 @@ public class FeedbackRequestReviewer {
 
 	@Column(name = "reviewer_id", nullable = false)
 	private Long reviewerId;
+
+	@Column(name = "reviewer_type", length = 30)
+	private String reviewerType;
 }

@@ -18,7 +18,11 @@ public interface OkrRepository extends JpaRepository<Okr, Long> {
 
 	List<Okr> findByActiveTrueOrderByObjectiveAsc();
 
+	List<Okr> findByActiveTrueAndPerformanceCycleIdOrderByObjectiveAsc(Long performanceCycleId);
+
 	List<Okr> findByStrategicObjectiveIdOrderByObjectiveAsc(Long strategicObjectiveId);
 
 	List<Okr> findByDepartmentIdOrderByObjectiveAsc(Long departmentId);
+
+	boolean existsByStrategicObjectiveId(Long strategicObjectiveId);
 }

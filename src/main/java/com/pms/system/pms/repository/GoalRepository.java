@@ -31,4 +31,12 @@ public interface GoalRepository extends JpaRepository<Goal, Long> {
 	List<Goal> findByOkrIdOrderByGoalTitleAsc(Long okrId);
 
 	List<Goal> findByBscPerspectiveIdOrderByGoalTitleAsc(Long bscPerspectiveId);
+
+	boolean existsByStrategicObjectiveId(Long strategicObjectiveId);
+
+	boolean existsByOkrId(Long okrId);
+
+	boolean existsByRatingScaleId(Long ratingScaleId);
+
+	boolean existsBySelfRatingScaleId(Long selfRatingScaleId);
 }

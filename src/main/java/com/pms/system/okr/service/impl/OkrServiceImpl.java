@@ -10,11 +10,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.pms.system.department.repository.DepartmentRepository;
 import com.pms.system.okr.service.OkrService;
 import com.pms.system.pms.dto.OkrDTO;
-import com.pms.system.pms.entity.Department;
 import com.pms.system.pms.entity.Okr;
+import com.pms.system.pms.entity.PerformanceCycle;
 import com.pms.system.pms.entity.StrategicObjective;
 import com.pms.system.pms.mapper.OkrMapper;
+import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.OkrRepository;
+import com.pms.system.pms.repository.PerformanceCycleRepository;
 import com.pms.system.pms.repository.StrategicObjectiveRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -28,9 +30,13 @@ public class OkrServiceImpl implements OkrService {
 
 	private final OkrRepository okrRepository;
 
+	private final GoalRepository goalRepository;
+
 	private final StrategicObjectiveRepository strategicObjectiveRepository;
 
 	private final DepartmentRepository departmentRepository;
+
+	private final PerformanceCycleRepository performanceCycleRepository;
 
 	private final OkrMapper okrMapper;
 
@@ -62,13 +68,7 @@ public class OkrServiceImpl implements OkrService {
 		}
 
 		Okr okr = okrMapper.toEntity(dto);
-
-		if (dto.getStrategicObjectiveId() != null) {
-			StrategicObjective objective = strategicObjectiveRepository.findById(dto.getStrategicObjectiveId())
-					.orElseThrow(() -> new RuntimeException(
-							"Strategic objective not found with ID: " + dto.getStrategicObjectiveId()));
-			okr.setStrategicObjectiveId(objective.getId());
-		}
+		assignAndValidateAlignment(dto, okr);
 
 		if (dto.getDepartmentId() != null) {
 			departmentRepository.findById(dto.getDepartmentId()).ifPresentOrElse(
@@ -103,6 +103,7 @@ public class OkrServiceImpl implements OkrService {
 				resultDto.setStrategicObjectiveName(objective.getObjectiveName());
 			});
 		}
+		setPerformanceCycleName(resultDto, savedOkr.getPerformanceCycleId());
 		if (savedOkr.getDepartmentId() != null) {
 			departmentRepository.findById(savedOkr.getDepartmentId()).ifPresent(department -> {
 				resultDto.setDepartmentCode(department.getDepartmentCode());
@@ -122,6 +123,7 @@ public class OkrServiceImpl implements OkrService {
 					dto.setStrategicObjectiveName(objective.getObjectiveName());
 				});
 			}
+			setPerformanceCycleName(dto, okr.getPerformanceCycleId());
 			if (okr.getDepartmentId() != null) {
 				departmentRepository.findById(okr.getDepartmentId()).ifPresent(department -> {
 					dto.setDepartmentCode(department.getDepartmentCode());
@@ -142,6 +144,7 @@ public class OkrServiceImpl implements OkrService {
 					dto.setStrategicObjectiveName(objective.getObjectiveName());
 				});
 			}
+			setPerformanceCycleName(dto, okr.getPerformanceCycleId());
 			if (okr.getDepartmentId() != null) {
 				departmentRepository.findById(okr.getDepartmentId()).ifPresent(department -> {
 					dto.setDepartmentCode(department.getDepartmentCode());
@@ -163,6 +166,7 @@ public class OkrServiceImpl implements OkrService {
 				dto.setStrategicObjectiveName(objective.getObjectiveName());
 			});
 		}
+		setPerformanceCycleName(dto, okr.getPerformanceCycleId());
 		if (okr.getDepartmentId() != null) {
 			departmentRepository.findById(okr.getDepartmentId()).ifPresent(department -> {
 				dto.setDepartmentCode(department.getDepartmentCode());
@@ -183,6 +187,7 @@ public class OkrServiceImpl implements OkrService {
 				dto.setStrategicObjectiveName(objective.getObjectiveName());
 			});
 		}
+		setPerformanceCycleName(dto, okr.getPerformanceCycleId());
 		if (okr.getDepartmentId() != null) {
 			departmentRepository.findById(okr.getDepartmentId()).ifPresent(department -> {
 				dto.setDepartmentCode(department.getDepartmentCode());
@@ -240,18 +245,19 @@ public class OkrServiceImpl implements OkrService {
 
 		Okr okr = okrRepository.findById(id).orElseThrow(() -> new RuntimeException("OKR not found with ID: " + id));
 
+		if (goalRepository.existsByOkrId(id)
+				&& (!java.util.Objects.equals(okr.getStrategicObjectiveId(), dto.getStrategicObjectiveId())
+						|| !java.util.Objects.equals(okr.getPerformanceCycleId(), dto.getPerformanceCycleId()))) {
+			throw new IllegalStateException("An OKR linked to employee goals cannot be moved to another objective or cycle.");
+		}
+
 		if (dto.getOkrCode() != null && !dto.getOkrCode().equalsIgnoreCase(okr.getOkrCode())) {
 			if (okrRepository.existsByOkrCode(dto.getOkrCode())) {
 				throw new RuntimeException("OKR code already exists: " + dto.getOkrCode());
 			}
 		}
 
-		if (dto.getStrategicObjectiveId() != null) {
-			StrategicObjective objective = strategicObjectiveRepository.findById(dto.getStrategicObjectiveId())
-					.orElseThrow(() -> new RuntimeException(
-							"Strategic objective not found with ID: " + dto.getStrategicObjectiveId()));
-			okr.setStrategicObjectiveId(objective.getId());
-		}
+		okrMapper.updateEntity(dto, okr);
 
 		if (dto.getDepartmentId() != null) {
 			departmentRepository.findById(dto.getDepartmentId()).ifPresentOrElse(
@@ -268,7 +274,7 @@ public class OkrServiceImpl implements OkrService {
 			okr.setEndDate(parseDate(dto.getEndDate()));
 		}
 
-		okrMapper.updateEntity(dto, okr);
+		assignAndValidateAlignment(dto, okr);
 
 		Okr updatedOkr = okrRepository.save(okr);
 
@@ -280,6 +286,7 @@ public class OkrServiceImpl implements OkrService {
 				resultDto.setStrategicObjectiveName(objective.getObjectiveName());
 			});
 		}
+		setPerformanceCycleName(resultDto, updatedOkr.getPerformanceCycleId());
 		if (updatedOkr.getDepartmentId() != null) {
 			departmentRepository.findById(updatedOkr.getDepartmentId()).ifPresent(department -> {
 				resultDto.setDepartmentCode(department.getDepartmentCode());
@@ -287,6 +294,49 @@ public class OkrServiceImpl implements OkrService {
 			});
 		}
 		return resultDto;
+	}
+
+	private void assignAndValidateAlignment(OkrDTO dto, Okr okr) {
+		if (dto.getPerformanceCycleId() == null) {
+			throw new IllegalArgumentException("Assign the OKR to a performance cycle.");
+		}
+		PerformanceCycle cycle = performanceCycleRepository.findById(dto.getPerformanceCycleId())
+				.filter(item -> Boolean.TRUE.equals(item.getActive()))
+				.orElseThrow(() -> new IllegalArgumentException("Select an active performance cycle."));
+		if (dto.getStrategicObjectiveId() == null) {
+			throw new IllegalArgumentException("Every OKR must be linked to a strategic objective.");
+		}
+		StrategicObjective objective = strategicObjectiveRepository.findById(dto.getStrategicObjectiveId())
+				.filter(item -> Boolean.TRUE.equals(item.getActive()))
+				.orElseThrow(() -> new IllegalArgumentException("Select an active strategic objective."));
+		if (!cycle.getId().equals(objective.getPerformanceCycleId())) {
+			throw new IllegalArgumentException("The OKR and strategic objective must belong to the same performance cycle.");
+		}
+		if (dto.getObjective() == null || dto.getObjective().isBlank()
+				|| dto.getKeyResult() == null || dto.getKeyResult().isBlank()) {
+			throw new IllegalArgumentException("An OKR needs an objective and a measurable key result.");
+		}
+		if (dto.getStartDate() == null || dto.getEndDate() == null) {
+			throw new IllegalArgumentException("Set start and end dates for the cycle-aligned OKR.");
+		}
+		LocalDateTime startDate = parseDate(dto.getStartDate());
+		LocalDateTime endDate = parseDate(dto.getEndDate());
+		if (startDate.isAfter(endDate)) {
+			throw new IllegalArgumentException("OKR start date cannot be after its end date.");
+		}
+		if (startDate.toLocalDate().isBefore(cycle.getStartDate())
+				|| endDate.toLocalDate().isAfter(cycle.getEndDate())) {
+			throw new IllegalArgumentException("OKR dates must fall within its performance cycle.");
+		}
+		okr.setStrategicObjectiveId(objective.getId());
+		okr.setPerformanceCycleId(cycle.getId());
+	}
+
+	private void setPerformanceCycleName(OkrDTO dto, Long performanceCycleId) {
+		if (performanceCycleId != null) {
+			dto.setPerformanceCycleName(performanceCycleRepository.findById(performanceCycleId)
+					.map(PerformanceCycle::getCycleName).orElse(null));
+		}
 	}
 
 	@Override
@@ -308,6 +358,9 @@ public class OkrServiceImpl implements OkrService {
 	@Override
 	public void deactivateOkr(Long id) {
 		Okr okr = okrRepository.findById(id).orElseThrow(() -> new RuntimeException("OKR not found with ID: " + id));
+		if (goalRepository.existsByOkrId(id)) {
+			throw new IllegalStateException("This OKR is referenced by one or more employee goals and cannot be deactivated.");
+		}
 		okr.setActive(false);
 		okrRepository.save(okr);
 		log.info("OKR deactivated successfully. ID: {}", id);

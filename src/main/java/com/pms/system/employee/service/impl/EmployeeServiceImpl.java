@@ -10,7 +10,7 @@ import com.pms.system.designation.repository.DesignationRepository;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.employee.service.EmployeeService;
 import com.pms.system.enums.EmploymentStatus;
-import com.pms.system.master.repository.EmployeeGroupRepository;
+import com.pms.system.master.repository.DesignationGroupingRepository;
 import com.pms.system.pms.dto.EmployeeDTO;
 import com.pms.system.pms.entity.Department;
 import com.pms.system.pms.entity.Designation;
@@ -31,7 +31,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
 	private final DepartmentRepository departmentRepository;
 	private final DesignationRepository designationRepository;
-	private final EmployeeGroupRepository employeeGroupRepository;
+	private final DesignationGroupingRepository designationGroupingRepository;
 
 	private final EmployeeMapper employeeMapper;
 
@@ -76,8 +76,10 @@ public class EmployeeServiceImpl implements EmployeeService {
 		// LOAD EMPLOYEE GROUP
 		// =====================================================
 
-		EmployeeGroup employeeGroup = employeeGroupRepository.findById(dto.getEmployeeGroupId())
-				.orElseThrow(() -> new RuntimeException("Employee Group not found: " + dto.getEmployeeGroupId()));
+		EmployeeGroup employeeGroup = designationGroupingRepository.findByDesignationIdAndActiveTrue(designation.getId())
+				.map(com.pms.system.pms.entity.DesignationGrouping::getEmployeeGroup)
+				.orElseThrow(() -> new IllegalStateException("No active Group A/B/C/D mapping exists for designation "
+						+ designation.getDesignationName() + ". Configure the Designation Grouping Master first."));
 
 		// =====================================================
 		// LOAD REPORTING MANAGER
@@ -158,12 +160,15 @@ public class EmployeeServiceImpl implements EmployeeService {
 		// LOAD EMPLOYEE GROUP
 		// =====================================================
 
-		if(dto.getEmployeeGroupId()!=null) {
-			EmployeeGroup employeeGroup = employeeGroupRepository.findById(dto.getEmployeeGroupId())
-					.orElseThrow(() -> new RuntimeException("Employee Group not found: " + dto.getEmployeeGroupId()));
-			
-			employee.setEmployeeGroup(employeeGroup);
+		Designation employeeDesignation = employee.getDesignation();
+		if (employeeDesignation == null) {
+			throw new IllegalStateException("Assign a designation before assigning a performance group.");
 		}
+		EmployeeGroup employeeGroup = designationGroupingRepository.findByDesignationIdAndActiveTrue(employeeDesignation.getId())
+				.map(com.pms.system.pms.entity.DesignationGrouping::getEmployeeGroup)
+				.orElseThrow(() -> new IllegalStateException("No active Group A/B/C/D mapping exists for designation "
+						+ employeeDesignation.getDesignationName() + ". Configure the Designation Grouping Master first."));
+		employee.setEmployeeGroup(employeeGroup);
 
 		// =====================================================
 		// LOAD REPORTING MANAGER

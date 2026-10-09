@@ -34,6 +34,22 @@ public class PerformanceReviewDTO {
 
 	private String appraisalTemplateName;
 
+	private Boolean contractPositionReview;
+
+	private Long osmReviewerId;
+
+	private Long hrChiefReviewerId;
+
+	private Long finalSupervisorId;
+
+	private String osmComments;
+
+	private String hrChiefComments;
+
+	private Double corporateScore;
+
+	private Double individualGoalsheetScore;
+
 	@NotNull(message = "Select a review type")
 	private ReviewType reviewType;
 

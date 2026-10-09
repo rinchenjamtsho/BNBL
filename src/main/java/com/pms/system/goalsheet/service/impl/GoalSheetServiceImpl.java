@@ -1,6 +1,5 @@
 package com.pms.system.goalsheet.service.impl;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -27,6 +26,7 @@ import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
+import com.pms.system.master.repository.DesignationGroupingRepository;
 import com.pms.system.user.repository.UserRepository;
 import com.pms.system.util.GetCurrentUserUtil;
 
@@ -49,6 +49,8 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 
 	private final PerformanceCycleRepository performanceCycleRepository;
 
+	private final DesignationGroupingRepository designationGroupingRepository;
+
 	private final GoalSheetMapper goalSheetMapper;
 
 	private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
@@ -64,12 +66,15 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 
 		GoalSheet goalSheet = goalSheetMapper.toEntity(dto);
+		goalSheet.setTotalWeightage(null);
+		goalSheet.setCreatedBy(GetCurrentUserUtil.getCurrentUsername());
 
+		Employee employee;
 		if (dto.getEmployeeId() != null) {
-			employeeRepository.findById(dto.getEmployeeId()).ifPresentOrElse(
-					employee -> goalSheet.setEmployeeId(employee.getId()),
-					() -> log.warn("Employee not found with ID: {}, proceeding without employee assignment", dto.getEmployeeId())
-			);
+			employee = validateEmployeeDesignationGroup(dto.getEmployeeId());
+			goalSheet.setEmployeeId(employee.getId());
+		} else {
+			throw new IllegalArgumentException("Select an employee for the goal sheet.");
 		}
 
 		if (dto.getPerformanceCycleId() != null) {
@@ -80,10 +85,11 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 
 		if (dto.getSupervisorId() != null) {
-			employeeRepository.findById(dto.getSupervisorId()).ifPresentOrElse(
-					supervisor -> goalSheet.setSupervisorId(supervisor.getId()),
-					() -> log.warn("Supervisor not found with ID: {}, proceeding without supervisor assignment", dto.getSupervisorId())
-			);
+			Employee supervisor = employeeRepository.findById(dto.getSupervisorId())
+					.orElseThrow(() -> new IllegalArgumentException("Select a valid supervisor."));
+			goalSheet.setSupervisorId(supervisor.getId());
+		} else if (employee.getManager() != null) {
+			goalSheet.setSupervisorId(employee.getManager().getId());
 		}
 
 		if (goalSheet.getActive() == null) {
@@ -113,11 +119,73 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 	}
 
 	@Override
+	public int cascadeToDirectReports(Long goalSheetId) {
+		GoalSheet source = goalSheetRepository.findById(goalSheetId)
+				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
+		ensureGoalSheetEditable(source);
+		if (source.getSupervisorId() == null) {
+			throw new IllegalStateException("Assign a supervisor before cascading this goal sheet.");
+		}
+		List<Goal> sourceGoals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(goalSheetId);
+		if (sourceGoals.isEmpty()) {
+			throw new IllegalStateException("Add at least one goal before cascading the sheet.");
+		}
+		List<Employee> directReports = employeeRepository.findByManagerId(source.getSupervisorId()).stream()
+				.filter(employee -> !employee.getId().equals(source.getEmployeeId()))
+				.filter(employee -> goalSheetRepository
+						.findByEmployeeIdAndPerformanceCycleId(employee.getId(), source.getPerformanceCycleId())
+						.isEmpty())
+				.toList();
+		if (directReports.isEmpty()) {
+			throw new IllegalStateException(
+					"There are no eligible direct reports without a goal sheet in this performance cycle.");
+		}
+
+		for (Employee employee : directReports) {
+			GoalSheet copy = new GoalSheet();
+			copy.setSheetCode("GSC-" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
+			copy.setSheetTitle(source.getSheetTitle());
+			copy.setEmployeeId(employee.getId());
+			copy.setPerformanceCycleId(source.getPerformanceCycleId());
+			copy.setSupervisorId(source.getSupervisorId());
+			copy.setStatus(ApplicationStatus.DRAFT);
+			copy.setCreatedBy(GetCurrentUserUtil.getCurrentUsername());
+			copy.setFinalDeadline(source.getFinalDeadline());
+			copy.setActive(true);
+			GoalSheet savedCopy = goalSheetRepository.save(copy);
+			for (Goal original : sourceGoals) {
+				Goal goal = new Goal();
+				goal.setGoalCode("GOAL-CASC-" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
+				goal.setGoalTitle(original.getGoalTitle());
+				goal.setDescription(original.getDescription());
+				goal.setGoalSheetId(savedCopy.getId());
+				goal.setWeightage(original.getWeightage());
+				goal.setTarget(original.getTarget());
+				goal.setMeasures(original.getMeasures());
+				goal.setRatingGuideline(original.getRatingGuideline());
+				goal.setRating1Description(original.getRating1Description());
+				goal.setRating2Description(original.getRating2Description());
+				goal.setRating3Description(original.getRating3Description());
+				goal.setRating4Description(original.getRating4Description());
+				goal.setRating5Description(original.getRating5Description());
+				goal.setDeadline(original.getDeadline());
+				goal.setRemarks(original.getRemarks());
+				goal.setStatus(com.pms.system.enums.KpiStatus.DRAFT);
+				goal.setProgressPercentage(0.0);
+				goal.setActive(true);
+				goalRepository.save(goal);
+			}
+			notifyEmployee(employee.getId(), "GOAL_APPROVAL", "Goal sheet assigned",
+					"Goal sheet " + savedCopy.getSheetTitle() + " is ready for review.", "/goal-sheets/all");
+		}
+		return directReports.size();
+	}
+
+	@Override
 	@Transactional(readOnly = true)
 	public List<GoalSheetDTO> getAllGoalSheets() {
 		return goalSheetRepository.findAll().stream().map(goalSheet -> {
 			GoalSheetDTO dto = goalSheetMapper.toDTO(goalSheet);
-			dto.setTotalWeightage(calculateTotalWeightage(goalSheet.getId()).doubleValue());
 			if (goalSheet.getPerformanceCycleId() != null) {
 				performanceCycleRepository.findById(goalSheet.getPerformanceCycleId()).ifPresent(cycle -> {
 					dto.setPerformanceCycleName(cycle.getCycleName());
@@ -243,10 +311,8 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 
 		if (dto.getEmployeeId() != null) {
-			employeeRepository.findById(dto.getEmployeeId()).ifPresentOrElse(
-					employee -> goalSheet.setEmployeeId(employee.getId()),
-					() -> log.warn("Employee not found with ID: {}, proceeding without employee assignment", dto.getEmployeeId())
-			);
+			Employee employee = validateEmployeeDesignationGroup(dto.getEmployeeId());
+			goalSheet.setEmployeeId(employee.getId());
 		}
 
 		if (dto.getPerformanceCycleId() != null) {
@@ -264,6 +330,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 
 		goalSheetMapper.updateEntity(dto, goalSheet);
+		goalSheet.setTotalWeightage(null);
 
 		GoalSheet updatedGoalSheet = goalSheetRepository.save(goalSheet);
 
@@ -291,16 +358,11 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 		List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(id);
 		if (goals.isEmpty()) {
-			throw new IllegalStateException("Add goals totaling 100% weightage before submitting the goal sheet.");
-		}
-		BigDecimal totalWeightage = calculateTotalWeightage(id);
-		if (totalWeightage.compareTo(BigDecimal.valueOf(100)) != 0) {
-			throw new IllegalStateException("Goal weightages must total exactly 100% before submission.");
+			throw new IllegalStateException("Add at least one goal before submitting the goal sheet.");
 		}
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.SUBMITTED);
-		goalSheet.setTotalWeightage(totalWeightage.doubleValue());
 		goalSheet.setSubmittedAt(LocalDateTime.now());
 		goalSheetRepository.save(goalSheet);
 		recordGoalSheetChange(goalSheet, AuditActionType.SUBMITTED, previousStatus.name(),
@@ -322,14 +384,8 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		if (goals.isEmpty()) {
 			throw new IllegalStateException("Add goal objectives before sending the revised sheet to the employee.");
 		}
-		BigDecimal totalWeightage = calculateTotalWeightage(id);
-		if (totalWeightage.compareTo(BigDecimal.valueOf(100)) != 0) {
-			throw new IllegalStateException("Goal weightages must total exactly 100% before sending the revised sheet to the employee.");
-		}
-
 		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.DRAFT);
-		goalSheet.setTotalWeightage(totalWeightage.doubleValue());
 		goalSheetRepository.save(goalSheet);
 		recordGoalSheetChange(goalSheet, AuditActionType.SUBMITTED, previousStatus.name(),
 				goalSheet.getStatus().name(), "Supervisor returned revised goal sheet to employee for review.");
@@ -428,11 +484,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 
 		List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(id);
 		if (goals.isEmpty()) {
-			throw new IllegalStateException("Add goals totaling 100% weightage before accepting the goal sheet.");
-		}
-		BigDecimal totalWeightage = calculateTotalWeightage(id);
-		if (totalWeightage.compareTo(BigDecimal.valueOf(100)) != 0) {
-			throw new IllegalStateException("Goal weightages must total exactly 100% before acceptance.");
+			throw new IllegalStateException("Add at least one goal before accepting the goal sheet.");
 		}
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
@@ -490,10 +542,21 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 	}
 
-	private BigDecimal calculateTotalWeightage(Long goalSheetId) {
-		return goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(goalSheetId).stream()
-				.map(goal -> goal.getWeightage() == null ? BigDecimal.ZERO : BigDecimal.valueOf(goal.getWeightage()))
-				.reduce(BigDecimal.ZERO, BigDecimal::add);
+	private Employee validateEmployeeDesignationGroup(Long employeeId) {
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new IllegalArgumentException("Select a valid employee."));
+		if (employee.getDesignation() == null || employee.getEmployeeGroup() == null) {
+			throw new IllegalArgumentException("The selected employee must have a designation and performance group.");
+		}
+		boolean designationMatchesGroup = designationGroupingRepository
+				.findByDesignationIdAndActiveTrue(employee.getDesignation().getId())
+				.map(mapping -> mapping.getEmployeeGroup().getId().equals(employee.getEmployeeGroup().getId()))
+				.orElse(false);
+		if (!designationMatchesGroup) {
+			throw new IllegalArgumentException(
+					"The selected employee's designation is not actively mapped to their performance group.");
+		}
+		return employee;
 	}
 
 	private void recordGoalSheetChange(GoalSheet goalSheet, AuditActionType action, String oldValue,
