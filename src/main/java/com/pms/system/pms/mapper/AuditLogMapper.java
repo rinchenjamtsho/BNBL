@@ -9,6 +9,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.entity.AuditLog;
 
+
 @Mapper(componentModel = "spring")
 public interface AuditLogMapper {
 

@@ -1,146 +1,129 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Goal Sheet Form</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons (Optional but recommended for the design) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    
-    <style>
-        body {
-            background-color: #f4f6f9; /* Very subtle cool gray */
-            font-family: 'Segoe UI', Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: #333;
-            line-height: 1.6;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goal Sheet Form</title>
+<!-- Bootstrap 5 CSS -->
+<link
+	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+	rel="stylesheet">
+<!-- Bootstrap Icons (Optional but recommended for the design) -->
+<link rel="stylesheet"
+	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
-        .form-container {
-            max-width: 900px; /* Slightly wider for better breathing room */
-            margin-top: 50px;
-            margin-bottom: 50px;
-        }
+<style>
+body {
+	background-color: #f4f6f9; /* Very subtle cool gray */
+	font-family: 'Segoe UI', Roboto, "Helvetica Neue", Arial, sans-serif;
+	color: #333;
+	line-height: 1.6;
+}
 
-        .card {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03); /* Soft, diffused shadow */
-            background: #ffffff;
-            overflow: hidden;
-        }
+.form-container {
+	max-width: 900px; /* Slightly wider for better breathing room */
+	margin-top: 50px;
+	margin-bottom: 50px;
+}
 
-        .card-header {
-            background-color: #ffffff;
-            border-bottom: 1px solid #f0f0f0;
-            padding: 25px 35px;
-        }
+.card {
+	border: none;
+	border-radius: 12px;
+	box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+	/* Soft, diffused shadow */
+	background: #ffffff;
+	overflow: hidden;
+}
 
-        .card-header h4 {
-            font-weight: 600;
-            color: #2c3e50;
-            letter-spacing: -0.5px;
-        }
+.card-header {
+	background-color: #ffffff;
+	border-bottom: 1px solid #f0f0f0;
+	padding: 25px 35px;
+}
 
-        .card-body {
-            padding: 40px 35px;
-        }
+.card-header h4 {
+	font-weight: 600;
+	color: #2c3e50;
+	letter-spacing: -0.5px;
+}
 
-        /* Section Styling */
-        .section-group {
-            margin-bottom: 35px;
-        }
+.card-body {
+	padding: 40px 35px;
+}
 
-        .section-title {
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: #8898aa;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .section-title i {
-            font-size: 1rem;
-            color: #adb5bd;
-        }
+/* Section Styling */
+.section-group {
+	margin-bottom: 35px;
+}
 
-        /* Form Controls */
-        .form-label {
-            font-weight: 500;
-            font-size: 0.85rem;
-            color: #525f7f;
-            margin-bottom: 8px;
-        }
+.section-title {
+	font-size: 0.8rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 1.2px;
+	color: #8898aa;
+	margin-bottom: 20px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
 
-        .form-control, .form-select {
-            border: 1px solid #e9ecef;
-            border-radius: 6px;
-            padding: 10px 15px;
-            font-size: 0.95rem;
-            transition: all 0.2s ease-in-out;
-            background-color: #fcfcfc;
-        }
+.section-title i {
+	font-size: 1rem;
+	color: #adb5bd;
+}
 
-        .form-control:focus, .form-select:focus {
-            border-color: #cbd3da;
-            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.02);
-            background-color: #fff;
-        }
+/* Form Controls */
+.form-label {
+	font-weight: 500;
+	font-size: 0.85rem;
+	color: #525f7f;
+	margin-bottom: 8px;
+}
 
-        textarea.form-control {
-            resize: vertical;
-            min-height: 100px;
-        }
+.form-control, .form-select {
+	border: 1px solid #e9ecef;
+	border-radius: 6px;
+	padding: 10px 15px;
+	font-size: 0.95rem;
+	transition: all 0.2s ease-in-out;
+	background-color: #fcfcfc;
+}
 
-        /* Buttons */
-        .btn-action {
-            padding-left: 24px;
-            padding-right: 24px;
-            font-weight: 500;
-            border-radius: 6px;
-            transition: transform 0.1s;
-        }
+.form-control:focus, .form-select:focus {
+	border-color: #cbd3da;
+	box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.02);
+	background-color: #fff;
+}
 
-        .btn-action:active {
-            transform: scale(0.98);
-        }
+textarea.form-control {
+	resize: vertical;
+	min-height: 100px;
+}
 
-        .btn-primary {
-            background-color: #2c3e50; /* Dark Slate Blue instead of bright Bootstrap blue */
-            border-color: #2c3e50;
-        }
-        
-        .btn-primary:hover {
-            background-color: #1a252f;
-            border-color: #1a252f;
-        }
+/* Buttons */
+.btn-action {
+	padding-left: 24px;
+	padding-right: 24px;
+	font-weight: 500;
+	border-radius: 6px;
+	transition: transform 0.1s;
+}
 
-        .btn-light {
-            color: #525f7f;
-            background-color: #f8f9fa;
-            border: 1px solid #e9ecef;
-        }
+.btn-action:active {
+	transform: scale(0.98);
+}
 
-        .btn-light:hover {
-            background-color: #e9ecef;
-            color: #2c3e50;
-        }
+.btn-primary {
+	background-color: #2c3e50;
+	/* Dark Slate Blue instead of bright Bootstrap blue */
+	border-color: #2c3e50;
+}
 
-        :root {
-            --goal-navy: #252d60;
-            --goal-navy-dark: #1a2045;
-            --goal-red: #f40000;
-            --goal-page: #f6f7fb;
-            --goal-text: #1b2040;
-            --goal-muted: #5d6385;
-            --goal-line: #d9dcea;
-            --goal-field: #c9cde0;
-        }
+.btn-primary:hover {
+	background-color: #1a252f;
+	border-color: #1a252f;
+}
 
         body {
             background: var(--goal-page);
@@ -194,48 +177,52 @@
             box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
         }
 
-        .form-card-header {
-            padding: 15px 22px;
-            color: #fff;
-            background: var(--goal-navy);
-            border-bottom: 3px solid var(--goal-red);
-        }
+.page-title {
+	margin: 0;
+	color: var(- -goal-navy);
+	font-size: 1.5rem;
+	font-weight: 700;
+}
 
-        .form-card-header h3 {
-            margin: 0;
-            font-size: 1.1rem;
-            font-weight: 700;
-        }
+.page-subtitle {
+	margin: 5px 0 0;
+	color: var(- -goal-muted);
+	font-size: 0.9rem;
+}
 
-        .form-card-body {
-            padding: 30px;
-        }
+.form-card {
+	overflow: hidden;
+	background: #fff;
+	border: 0;
+	border-radius: 8px;
+	box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+}
 
-        .form-card .form-label {
-            color: var(--goal-text);
-            font-weight: 600;
-        }
+.form-card-header {
+	padding: 15px 22px;
+	color: #fff;
+	background: var(- -goal-navy);
+	border-bottom: 3px solid var(- -goal-red);
+}
 
-        .required {
-            color: var(--goal-red);
-        }
+.form-card-header h3 {
+	margin: 0;
+	font-size: 1.1rem;
+	font-weight: 700;
+}
 
-        .form-card .form-control,
-        .form-card .form-select {
-            color: var(--goal-text);
-            background-color: #fff;
-            border: 1.5px solid var(--goal-field);
-            border-radius: 6px;
-        }
+.form-card-body {
+	padding: 30px;
+}
 
-        .form-card .form-control::placeholder {
-            color: #8a90ae;
-            opacity: 1;
-        }
+.form-card .form-label {
+	color: var(- -goal-text);
+	font-weight: 600;
+}
 
-        .form-card .form-select {
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
-        }
+.required {
+	color: var(- -goal-red);
+}
 
         .form-card .form-control,
         .form-card .form-select {
@@ -248,110 +235,109 @@
             border-bottom: 2px solid var(--goal-line);
         }
 
-        .nav-tabs .nav-link {
-            color: var(--goal-muted);
-            border: none;
-            padding: 12px 20px;
-            font-weight: 600;
-            border-bottom: 3px solid transparent;
-            transition: all 0.2s ease;
-        }
+.form-card .form-control::placeholder {
+	color: #8a90ae;
+	opacity: 1;
+}
 
-        .nav-tabs .nav-link:hover {
-            color: var(--goal-navy);
-            border-bottom-color: var(--goal-line);
-        }
+.form-card .form-select {
+	background-image:
+		url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
 
-        .nav-tabs .nav-link.active {
-            color: var(--goal-navy);
-            background-color: transparent;
-            border-bottom: 3px solid var(--goal-red);
-        }
+/* Tab Styles */
+.nav-tabs {
+	border-bottom: 2px solid var(- -goal-line);
+}
 
-        .tab-content {
-            padding-top: 25px;
-        }
+.nav-tabs .nav-link {
+	color: var(- -goal-muted);
+	border: none;
+	padding: 12px 20px;
+	font-weight: 600;
+	border-bottom: 3px solid transparent;
+	transition: all 0.2s ease;
+}
 
-        .tab-pane {
-            display: none;
-        }
+.nav-tabs .nav-link:hover {
+	color: var(- -goal-navy);
+	border-bottom-color: var(- -goal-line);
+}
 
-        .tab-pane.active {
-            display: block;
-        }
+.nav-tabs .nav-link.active {
+	color: var(- -goal-navy);
+	background-color: transparent;
+	border-bottom: 3px solid var(- -goal-red);
+}
 
-        .goals-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 30px;
-            min-width: 1450px;
-        }
+.tab-content {
+	padding-top: 25px;
+}
 
-        .goals-table th {
-            background-color: var(--goal-navy);
-            color: white;
-            padding: 10px;
-            text-align: left;
-            border: 1px solid var(--goal-text);
-            font-size: 12px;
-            font-weight: bold;
-        }
+.tab-pane {
+	display: none;
+}
 
-        .goals-table td {
-            border: 1px solid var(--goal-text);
-            padding: 8px;
-            font-size: 11px;
-            vertical-align: top;
-        }
+.tab-pane.active {
+	display: block;
+}
 
-        .goals-table input,
-        .goals-table select,
-        .goals-table textarea {
-            box-sizing: border-box;
-            width: 100%;
-            min-width: 100px;
-            padding: 6px;
-            border: 1px solid #9ca3af;
-            border-radius: 4px;
-            font: inherit;
-        }
+.goals-table {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 30px;
+	min-width: 1450px;
+}
 
-        .goals-table textarea {
-            min-width: 150px;
-            resize: vertical;
-        }
+.goals-table th {
+	background-color: var(- -goal-navy);
+	color: white;
+	padding: 10px;
+	text-align: left;
+	border: 1px solid var(- -goal-text);
+	font-size: 12px;
+	font-weight: bold;
+}
 
-        .goal-table-scroll {
-            overflow-x: auto;
-        }
+.goals-table td {
+	border: 1px solid var(- -goal-text);
+	padding: 8px;
+	font-size: 11px;
+	vertical-align: top;
+}
 
-        .goal-save-button,
-        .goal-add-button {
-            padding: 7px 12px;
-            border: 0;
-            border-radius: 4px;
-            background: var(--goal-navy);
-            color: white;
-            cursor: pointer;
-            white-space: nowrap;
-        }
+.goals-table input, .goals-table select, .goals-table textarea {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 100px;
+	padding: 6px;
+	border: 1px solid #9ca3af;
+	border-radius: 4px;
+	font: inherit;
+}
 
-        .goals-table .objective-cell {
-            width: 20%;
-        }
+.goals-table textarea {
+	min-width: 150px;
+	resize: vertical;
+}
 
-        .goals-table .measures-cell {
-            width: 18%;
-        }
+.goal-table-scroll {
+	overflow-x: auto;
+}
 
-        .goals-table .target-cell {
-            width: 15%;
-        }
+.goal-save-button, .goal-add-button {
+	padding: 7px 12px;
+	border: 0;
+	border-radius: 4px;
+	background: var(- -goal-navy);
+	color: white;
+	cursor: pointer;
+	white-space: nowrap;
+}
 
-        .goals-table .weightage-cell {
-            width: 10%;
-            text-align: center;
-        }
+.goals-table .objective-cell {
+	width: 20%;
+}
 
         .goals-table .alignment-cell select {
             display: block;
@@ -363,32 +349,27 @@
             width: 22%;
         }
 
-        .goals-table .remarks-cell {
-            width: 15%;
-        }
+.goals-table .target-cell {
+	width: 15%;
+}
 
-        .total-row td {
-            background-color: #f0f0f0;
-            font-weight: bold;
-        }
+.goals-table .weightage-cell {
+	width: 10%;
+	text-align: center;
+}
 
-        .form-card .form-control:focus,
-        .form-card .form-select:focus {
-            border-color: var(--goal-navy);
-            outline: 3px solid var(--goal-red);
-            outline-offset: 1px;
-            box-shadow: none;
-        }
+.goals-table .rating-cell {
+	width: 22%;
+}
 
-        .section-title {
-            color: var(--goal-muted);
-            border-color: var(--goal-line);
-            letter-spacing: 0;
-        }
+.goals-table .remarks-cell {
+	width: 15%;
+}
 
-        .form-actions {
-            border-color: var(--goal-line) !important;
-        }
+.total-row td {
+	background-color: #f0f0f0;
+	font-weight: bold;
+}
 
         .btn-save {
             color: #fff;
@@ -400,11 +381,11 @@
             transition: background .2s ease, transform .2s ease;
         }
 
-        .btn-save:hover,
-        .btn-save:focus-visible {
-            color: #fff;
-            background: var(--goal-navy-dark);
-        }
+.section-title {
+	color: var(- -goal-muted);
+	border-color: var(- -goal-line);
+	letter-spacing: 0;
+}
 
         .btn-cancel {
             color: var(--goal-navy);
@@ -415,11 +396,14 @@
             transition: background .2s ease, color .2s ease;
         }
 
-        .btn-cancel:hover,
-        .btn-cancel:focus-visible {
-            color: var(--goal-navy);
-            background: #e9ebf5;
-        }
+.btn-save {
+	color: #fff;
+	background: var(- -goal-navy);
+	border: 0;
+	border-bottom: 4px solid var(- -goal-red);
+	border-radius: 6px;
+	font-weight: 600;
+}
 
         @media (max-width: 700px) {
             .form-container {
@@ -466,54 +450,69 @@
             </div>
         </div>
 
-        <div class="card form-card">
-            <div class="form-card-header">
-                <h3>Goal Sheet Details</h3>
-            </div>
+		<div class="card form-card">
+			<div class="form-card-header">
+				<h3>Goal Sheet Details</h3>
+			</div>
 
-            <div class="card-body form-card-body">
-                <!-- Alerts -->
-                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm border-0" role="alert">
-                    <i class="bi bi-check-circle-fill me-2"></i>
-                    <span th:text="${successMessage}"></span>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
+			<div class="card-body form-card-body">
+				<!-- Alerts -->
+				<div th:if="${successMessage}"
+					class="alert alert-success alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-check-circle-fill me-2"></i> <span
+						th:text="${successMessage}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"
+						aria-label="Close"></button>
+				</div>
 
-                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                    <span th:text="${error}"></span>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
+				<div th:if="${error}"
+					class="alert alert-danger alert-dismissible fade show shadow-sm border-0"
+					role="alert">
+					<i class="bi bi-exclamation-triangle-fill me-2"></i> <span
+						th:text="${error}"></span>
+					<button type="button" class="btn-close" data-bs-dismiss="alert"
+						aria-label="Close"></button>
+				</div>
 
-                <!-- Tabs -->
-                <ul class="nav nav-tabs" id="goalSheetTabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="header-tab" data-bs-toggle="tab" data-bs-target="#header" type="button" role="tab">Header</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="goals-tab" data-bs-toggle="tab" data-bs-target="#goals" type="button" role="tab">Goal Sheet</button>
-                    </li>
-                </ul>
+				<!-- Tabs -->
+				<ul class="nav nav-tabs" id="goalSheetTabs" role="tablist">
+					<li class="nav-item" role="presentation">
+						<button class="nav-link active" id="header-tab"
+							data-bs-toggle="tab" data-bs-target="#header" type="button"
+							role="tab">Header</button>
+					</li>
+					<li class="nav-item" role="presentation">
+						<button class="nav-link" id="goals-tab" data-bs-toggle="tab"
+							data-bs-target="#goals" type="button" role="tab">Goal
+							Sheet</button>
+					</li>
+				</ul>
 
-                <!-- Tab Content -->
-                <div class="tab-content" id="goalSheetTabContent">
-                    <!-- Header Tab -->
-                    <div class="tab-pane fade show active" id="header" role="tabpanel">
-                        <form th:action="@{/goal-sheets/save}" th:object="${goalSheet}" method="post">
-                            <input type="hidden" th:field="*{id}" />
+				<!-- Tab Content -->
+				<div class="tab-content" id="goalSheetTabContent">
+					<!-- Header Tab -->
+					<div class="tab-pane fade show active" id="header" role="tabpanel">
+						<form th:action="@{/goal-sheets/save}" th:object="${goalSheet}"
+							method="post">
+							<input type="hidden" th:field="*{id}" />
 
-                            <!-- Section: Basic Info -->
-                            <div class="section-title">Basic Information</div>
-                            <div class="row g-3 mb-4">
-                                <div class="col-md-6">
-                                    <label for="sheetCode" class="form-label">Sheet Code <span class="required">*</span></label>
-                                    <input type="text" id="sheetCode" th:field="*{sheetCode}" class="form-control" placeholder="e.g., GS-2026-01" required />
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="sheetTitle" class="form-label">Sheet Title <span class="required">*</span></label>
-                                    <input type="text" id="sheetTitle" th:field="*{sheetTitle}" class="form-control" placeholder="Enter sheet title" required />
-                                </div>
-                            </div>
+							<!-- Section: Basic Info -->
+							<div class="section-title">Basic Information</div>
+							<div class="row g-3 mb-4">
+								<div class="col-md-6">
+									<label for="sheetCode" class="form-label">Sheet Code <span
+										class="required">*</span></label> <input type="text" id="sheetCode"
+										th:field="*{sheetCode}" class="form-control"
+										placeholder="e.g., GS-2026-01" required />
+								</div>
+								<div class="col-md-6">
+									<label for="sheetTitle" class="form-label">Sheet Title
+										<span class="required">*</span>
+									</label> <input type="text" id="sheetTitle" th:field="*{sheetTitle}"
+										class="form-control" placeholder="Enter sheet title" required />
+								</div>
+							</div>
 
                             <!-- Section: Associations -->
                             <div class="section-title">Associations</div>
@@ -593,20 +592,22 @@
                         </form>
                     </div>
 
-                    <!-- Goal Sheet Tab -->
-                    <div class="tab-pane fade" id="goals" role="tabpanel">
-                        <div th:if="${goalSheet.id == null}" class="alert alert-info">
-                            <i class="bi bi-info-circle-fill me-2"></i>
-                            Save the goal sheet header first to add goals.
-                        </div>
-                        <div th:if="${goalSheet.id != null}">
-                            <div th:if="${goalSheet.status.name() == 'REVISION_REQUESTED'
+					<!-- Goal Sheet Tab -->
+					<div class="tab-pane fade" id="goals" role="tabpanel">
+						<div th:if="${goalSheet.id == null}" class="alert alert-info">
+							<i class="bi bi-info-circle-fill me-2"></i> Save the goal sheet
+							header first to add goals.
+						</div>
+						<div th:if="${goalSheet.id != null}">
+							<div
+								th:if="${goalSheet.status.name() == 'REVISION_REQUESTED'
                                          and goalSheet.employeeComments != null and !#strings.isEmpty(goalSheet.employeeComments)}"
-                                 class="alert alert-warning">
-                                <strong>Employee's revision justification:</strong>
-                                <span th:text="${goalSheet.employeeComments}"></span>
-                            </div>
-                            <div th:if="${goalSheet.status.name() == 'REVISION_REQUESTED'
+								class="alert alert-warning">
+								<strong>Employee's revision justification:</strong> <span
+									th:text="${goalSheet.employeeComments}"></span>
+							</div>
+							<div
+								th:if="${goalSheet.status.name() == 'REVISION_REQUESTED'
                                          and goalSheet.supervisorComments != null and !#strings.isEmpty(goalSheet.supervisorComments)}"
                                  class="alert alert-warning">
                                 <strong>Supervisor's revision justification:</strong>
