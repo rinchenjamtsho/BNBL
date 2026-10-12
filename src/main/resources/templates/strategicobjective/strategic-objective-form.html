@@ -1,374 +1,390 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" lang="en">
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Strategic Objective Form - SPRMS</title>
-    
-    <!-- Bootstrap 5 CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strategic Objective Form - SPRMS</title>
 
-    <style>
-        :root {
-            --primary-color: #252d60;
-            --primary-hover: #1a2045;
-            --accent-color: #f40000;
-            --danger-color: #c40000;
-            --secondary-bg: #f6f7fb;
-            --card-border: #d9dcea;
-            --field-border: #c9cde0;
-            --text-main: #1b2040;
-            --text-muted: #5d6385;
-            --placeholder: #8a90ae;
-        }
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
 
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--secondary-bg);
-            color: var(--text-main);
-            overflow-x: hidden;
-        }
+<style>
+:root { -
+	-primary-color: #252d60; -
+	-primary-hover: #1a2045; -
+	-accent-color: #f40000; -
+	-danger-color: #c40000; -
+	-secondary-bg: #f6f7fb; -
+	-card-border: #d9dcea; -
+	-field-border: #c9cde0; -
+	-text-main: #1b2040; -
+	-text-muted: #5d6385; -
+	-placeholder: #8a90ae;
+}
 
-        #content {
-            width: 100%;
-            padding: 30px;
-            transition: all 0.3s;
-        }
+body {
+	font-family: 'Inter', sans-serif;
+	background-color: var(- -secondary-bg);
+	color: var(- -text-main);
+	overflow-x: hidden;
+}
 
-        .form-card {
-            border: none;
-            border-radius: 8px;
-            background: #fff;
-            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
-            margin-bottom: 25px;
-            overflow: hidden;
-        }
+#content {
+	width: 100%;
+	padding: 30px;
+	transition: all 0.3s;
+}
 
-        .form-card-header {
-            background: var(--primary-color);
-            color: #fff;
-            padding: 15px 22px;
-            border: none;
-            border-bottom: 3px solid var(--accent-color);
-        }
+.form-card {
+	border: none;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
+	margin-bottom: 25px;
+	overflow: hidden;
+}
 
-        .form-card-header h5 {
-            margin: 0;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-        }
+.form-card-header {
+	background: var(- -primary-color);
+	color: #fff;
+	padding: 15px 22px;
+	border: none;
+	border-bottom: 3px solid var(- -accent-color);
+}
 
-        .card-body-custom {
-            padding: 30px;
-        }
+.form-card-header h5 {
+	margin: 0;
+	font-weight: 700;
+	display: flex;
+	align-items: center;
+}
 
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid var(--card-border);
-        }
+.card-body-custom {
+	padding: 30px;
+}
 
-        .form-title {
-            display: flex;
-            align-items: center;
-            margin: 0;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
+.page-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 30px;
+	padding-bottom: 20px;
+	border-bottom: 1px solid var(- -card-border);
+}
 
-        .form-title i {
-            margin-right: 10px;
-            color: var(--primary-color);
-        }
+.form-title {
+	display: flex;
+	align-items: center;
+	margin: 0;
+	font-weight: 700;
+	color: var(- -primary-color);
+}
 
-        .form-subtitle {
-            margin: 5px 0 0 0;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
+.form-title i {
+	margin-right: 10px;
+	color: var(- -primary-color);
+}
 
-        .form-card label {
-            color: var(--text-main);
-            font-weight: 600;
-        }
+.form-subtitle {
+	margin: 5px 0 0 0;
+	color: var(- -text-muted);
+	font-size: 14px;
+}
 
-        .form-card .required {
-            color: var(--accent-color);
-        }
+.form-card label {
+	color: var(- -text-main);
+	font-weight: 600;
+}
 
-        .form-card .form-control,
-        .form-card .form-select {
-            border: 1.5px solid var(--field-border);
-            border-radius: 6px;
-            padding: 12px 15px;
-            font-size: 14px;
-            transition: all 0.3s;
-            background: #fff;
-            color: var(--text-main);
-        }
+.form-card .required {
+	color: var(- -accent-color);
+}
 
-        .form-card .form-control::placeholder {
-            color: var(--placeholder);
-            opacity: 1;
-        }
+.form-card .form-control, .form-card .form-select {
+	border: 1.5px solid var(- -field-border);
+	border-radius: 6px;
+	padding: 12px 15px;
+	font-size: 14px;
+	transition: all 0.3s;
+	background: #fff;
+	color: var(- -text-main);
+}
 
-        .form-card .form-control:focus,
-        .form-card .form-select:focus {
-            border-color: var(--primary-color);
-            outline: 3px solid var(--accent-color);
-            outline-offset: 1px;
-            box-shadow: none;
-        }
+.form-card .form-control::placeholder {
+	color: var(- -placeholder);
+	opacity: 1;
+}
 
-        .form-label {
-            font-weight: 600;
-            color: var(--text-main);
-            margin-bottom: 8px;
-            font-size: 14px;
-        }
+.form-card .form-control:focus, .form-card .form-select:focus {
+	border-color: var(- -primary-color);
+	outline: 3px solid var(- -accent-color);
+	outline-offset: 1px;
+	box-shadow: none;
+}
 
-        .error-text {
-            color: var(--danger-color);
-            font-size: 0.875em;
-            margin-top: 0.25rem;
-            display: block;
-        }
+.form-label {
+	font-weight: 600;
+	color: var(- -text-main);
+	margin-bottom: 8px;
+	font-size: 14px;
+}
 
-        .btn-save {
-            background: var(--primary-color);
-            border: none;
-            border-bottom: 4px solid var(--accent-color);
-            border-radius: 6px;
-            padding: 10px 24px;
-            font-weight: 600;
-            color: white;
-            transition: all 0.3s;
-        }
+.error-text {
+	color: var(- -danger-color);
+	font-size: 0.875em;
+	margin-top: 0.25rem;
+	display: block;
+}
 
-        .btn-save:hover,
-        .btn-save:focus-visible {
-            background: var(--primary-hover);
-            color: #fff;
-        }
+.btn-save {
+	background: var(- -primary-color);
+	border: none;
+	border-bottom: 4px solid var(- -accent-color);
+	border-radius: 6px;
+	padding: 10px 24px;
+	font-weight: 600;
+	color: white;
+	transition: all 0.3s;
+}
 
-        .btn-cancel {
-            background: #fff;
-            color: var(--primary-color);
-            border: 1.5px solid var(--field-border);
-            border-radius: 6px;
-            padding: 10px 24px;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
+.btn-save:hover, .btn-save:focus-visible {
+	background: var(- -primary-hover);
+	color: #fff;
+}
 
-        .btn-cancel:hover,
-        .btn-cancel:focus-visible {
-            background: #e9ebf5;
-            color: var(--primary-color);
-        }
+.btn-cancel {
+	background: #fff;
+	color: var(- -primary-color);
+	border: 1.5px solid var(- -field-border);
+	border-radius: 6px;
+	padding: 10px 24px;
+	font-weight: 600;
+	transition: all 0.3s;
+}
 
-        .action-buttons {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 30px;
-            padding-top: 20px;
-            border-top: 1px solid var(--card-border);
-        }
+.btn-cancel:hover, .btn-cancel:focus-visible {
+	background: #e9ebf5;
+	color: var(- -primary-color);
+}
 
-        /* Custom switch styling to match the theme */
-        .form-switch .form-check-input {
-            width: 3em;
-            height: 1.5em;
-            margin-top: 0.25em;
-            cursor: pointer;
-        }
-        
-        .form-check-input:checked {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
+.action-buttons {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	margin-top: 30px;
+	padding-top: 20px;
+	border-top: 1px solid var(- -card-border);
+}
 
-        .form-check-input:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(244, 0, 0, 0.35);
-        }
+/* Custom switch styling to match the theme */
+.form-switch .form-check-input {
+	width: 3em;
+	height: 1.5em;
+	margin-top: 0.25em;
+	cursor: pointer;
+}
 
-        .form-text {
-            color: var(--text-muted);
-        }
+.form-check-input:checked {
+	background-color: var(- -primary-color);
+	border-color: var(- -primary-color);
+}
 
-        @media (max-width: 768px) {
-            #content {
-                padding: 15px;
-            }
-            .card-body-custom {
-                padding: 20px;
-            }
-            .page-header {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            .action-buttons {
-                flex-direction: column;
-            }
-            .action-buttons .btn {
-                width: 100%;
-            }
-        }
-    </style>
+.form-check-input:focus {
+	border-color: var(- -primary-color);
+	box-shadow: 0 0 0 3px rgba(244, 0, 0, 0.35);
+}
+
+.form-text {
+	color: var(- -text-muted);
+}
+
+@media ( max-width : 768px) {
+	#content {
+		padding: 15px;
+	}
+	.card-body-custom {
+		padding: 20px;
+	}
+	.page-header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.action-buttons {
+		flex-direction: column;
+	}
+	.action-buttons .btn {
+		width: 100%;
+	}
+}
+</style>
 </head>
 <body>
-    <section layout:fragment="content">
-        <div id="content">
-            <!-- Page Header -->
-            <div class="page-header">
-                <div class="page-title-section">
-                    <h2 class="form-title">
-                        <i class="fas fa-bullseye"></i>
-                        <span th:text="${objective.id} ? 'Edit Strategic Objective' : 'Add Strategic Objective'">Strategic Objective Form</span>
-                    </h2>
-                    <p class="form-subtitle" th:text="${objective.id} ? 'Update the details of the existing strategic objective.' : 'Define a new strategic objective aligned with your Balanced Scorecard.'">Manage Strategic Objective details</p>
-                </div>
-            </div>
+	<section layout:fragment="content">
+		<div id="content">
+			<!-- Page Header -->
+			<div class="page-header">
+				<div class="page-title-section">
+					<h2 class="form-title">
+						<i class="fas fa-bullseye"></i> <span
+							th:text="${objective.id} ? 'Edit Strategic Objective' : 'Add Strategic Objective'">Strategic
+							Objective Form</span>
+					</h2>
+					<p class="form-subtitle"
+						th:text="${objective.id} ? 'Update the details of the existing strategic objective.' : 'Define a new strategic objective aligned with your Balanced Scorecard.'">Manage
+						Strategic Objective details</p>
+				</div>
+			</div>
 
-            <!-- Global Messages -->
-            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-                <i class="fas fa-check-circle me-2"></i>
-                <strong>Success:</strong> <span th:text="${successMessage}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+			<!-- Global Messages -->
+			<div th:if="${successMessage}"
+				class="alert alert-success alert-dismissible fade show mb-4"
+				role="alert">
+				<i class="fas fa-check-circle me-2"></i> <strong>Success:</strong> <span
+					th:text="${successMessage}"></span>
+				<button type="button" class="btn-close" data-bs-dismiss="alert"
+					aria-label="Close"></button>
+			</div>
 
-            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                <i class="fas fa-exclamation-circle me-2"></i>
-                <strong>Error:</strong> <span th:text="${error}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+			<div th:if="${error}"
+				class="alert alert-danger alert-dismissible fade show mb-4"
+				role="alert">
+				<i class="fas fa-exclamation-circle me-2"></i> <strong>Error:</strong>
+				<span th:text="${error}"></span>
+				<button type="button" class="btn-close" data-bs-dismiss="alert"
+					aria-label="Close"></button>
+			</div>
 
-            <!-- Form Card -->
-            <div class="card form-card">
-                <div class="card-header form-card-header">
-                    <h5>
-                        <i class="fas fa-tasks me-2"></i>
-                        Objective Details
-                    </h5>
-                </div>
-                <div class="card-body card-body-custom">
-                    <form th:action="@{/strategic-objectives/save}" th:object="${objective}" method="post">
-                        <input type="hidden" th:field="*{id}" />
+			<!-- Form Card -->
+			<div class="card form-card">
+				<div class="card-header form-card-header">
+					<h5>
+						<i class="fas fa-tasks me-2"></i> Objective Details
+					</h5>
+				</div>
+				<div class="card-body card-body-custom">
+					<form th:action="@{/strategic-objectives/save}"
+						th:object="${objective}" method="post">
+						<input type="hidden" th:field="*{id}" />
 
-                        <div class="row g-4">
-                            <!-- Row 1: Code and Level -->
-                            <div class="col-md-6">
-                                <label for="objectiveCode" class="form-label">
-                                    <i class="fas fa-hashtag me-1 text-muted"></i> Objective Code <span class="required">*</span>
-                                </label>
-                                <input type="text" id="objectiveCode" th:field="*{objectiveCode}" class="form-control" placeholder="e.g., SO-001" required />
-                                <span th:if="${#fields.hasErrors('objectiveCode')}" th:errors="*{objectiveCode}" class="error-text"></span>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <label for="objectiveLevel" class="form-label">
-                                    <i class="fas fa-layer-group me-1 text-muted"></i> Objective Level
-                                </label>
-                                <select id="objectiveLevel" th:field="*{objectiveLevel}" class="form-select">
-                                    <option value="ORGANIZATIONAL">Organizational</option>
-                                    <option value="VERTICAL">Vertical</option>
-                                    <option value="DEPARTMENT">Department</option>
-                                    <option value="INDIVIDUAL">Individual</option>
-                                </select>
-                            </div>
+						<div class="row g-4">
+							<!-- Row 1: Code and Level -->
+							<div class="col-md-6">
+								<label for="objectiveCode" class="form-label"> <i
+									class="fas fa-hashtag me-1 text-muted"></i> Objective Code <span
+									class="required">*</span>
+								</label> <input type="text" id="objectiveCode"
+									th:field="*{objectiveCode}" class="form-control"
+									placeholder="e.g., SO-001" required /> <span
+									th:if="${#fields.hasErrors('objectiveCode')}"
+									th:errors="*{objectiveCode}" class="error-text"></span>
+							</div>
 
-                            <!-- Row 2: Name -->
-                            <div class="col-12">
-                                <label for="objectiveName" class="form-label">
-                                    <i class="fas fa-heading me-1 text-muted"></i> Objective Name <span class="required">*</span>
-                                </label>
-                                <input type="text" id="objectiveName" th:field="*{objectiveName}" class="form-control" placeholder="Enter objective name" required />
-                                <span th:if="${#fields.hasErrors('objectiveName')}" th:errors="*{objectiveName}" class="error-text"></span>
-                            </div>
+							<div class="col-md-6">
+								<label for="objectiveLevel" class="form-label"> <i
+									class="fas fa-layer-group me-1 text-muted"></i> Objective Level
+								</label> <select id="objectiveLevel" th:field="*{objectiveLevel}"
+									class="form-select">
+									<option value="ORGANIZATIONAL">Organizational</option>
+									<option value="VERTICAL">Vertical</option>
+									<option value="DEPARTMENT">Department</option>
+									<option value="INDIVIDUAL">Individual</option>
+								</select>
+							</div>
 
-                            <!-- Row 3: IDs -->
-                            <div class="col-md-6">
-                                <label for="bscPerspectiveId" class="form-label">
-                                    <i class="fas fa-chart-pie me-1 text-muted"></i> BSC Perspective
-                                </label>
-                                <select id="bscPerspectiveId" th:field="*{bscPerspectiveId}" class="form-select">
-                                    <option value="">Select BSC Perspective</option>
-                                    <option th:each="bsc : ${bscPerspectives}" 
-                                            th:value="${bsc.id}" 
-                                            th:text="${bsc.perspectiveName + ' - ' + bsc.description}">
-                                    </option>
-                                </select>
-                                <span th:if="${#fields.hasErrors('bscPerspectiveId')}" th:errors="*{bscPerspectiveId}" class="error-text"></span>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <label for="parentObjectiveId" class="form-label">
-                                    <i class="fas fa-sitemap me-1 text-muted"></i> Parent Objective ID
-                                </label>
-                                <input type="number" id="parentObjectiveId" th:field="*{parentObjectiveId}" class="form-control" placeholder="Leave blank if top-level" />
-                            </div>
+							<!-- Row 2: Name -->
+							<div class="col-12">
+								<label for="objectiveName" class="form-label"> <i
+									class="fas fa-heading me-1 text-muted"></i> Objective Name <span
+									class="required">*</span>
+								</label> <input type="text" id="objectiveName"
+									th:field="*{objectiveName}" class="form-control"
+									placeholder="Enter objective name" required /> <span
+									th:if="${#fields.hasErrors('objectiveName')}"
+									th:errors="*{objectiveName}" class="error-text"></span>
+							</div>
 
-                            <!-- Row 4: Weightage and Year -->
-                            <div class="col-md-6">
-                                <label for="weightage" class="form-label">
-                                    <i class="fas fa-percentage me-1 text-muted"></i> Weightage
-                                </label>
-                                <input type="number" step="0.01" id="weightage" th:field="*{weightage}" class="form-control" placeholder="e.g., 0.25" />
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <label for="targetYear" class="form-label">
-                                    <i class="fas fa-calendar-alt me-1 text-muted"></i> Target Year
-                                </label>
-                                <input type="number" id="targetYear" th:field="*{targetYear}" class="form-control" placeholder="e.g., 2024" />
-                            </div>
+							<!-- Row 3: IDs -->
+							<div class="col-md-6">
+								<label for="bscPerspectiveId" class="form-label"> <i
+									class="fas fa-chart-pie me-1 text-muted"></i> BSC Perspective
+								</label> <select id="bscPerspectiveId" th:field="*{bscPerspectiveId}"
+									class="form-select">
+									<option value="">Select BSC Perspective</option>
+									<option th:each="bsc : ${bscPerspectives}" th:value="${bsc.id}"
+										th:text="${bsc.perspectiveName + ' - ' + bsc.description}">
+									</option>
+								</select> <span th:if="${#fields.hasErrors('bscPerspectiveId')}"
+									th:errors="*{bscPerspectiveId}" class="error-text"></span>
+							</div>
 
-                            <!-- Row 5: Description -->
-                            <div class="col-12">
-                                <label for="description" class="form-label">
-                                    <i class="fas fa-align-left me-1 text-muted"></i> Description
-                                </label>
-                                <textarea id="description" th:field="*{description}" class="form-control" rows="4" placeholder="Optional detailed description of the objective..."></textarea>
-                            </div>
+							<div class="col-md-6">
+								<label for="parentObjectiveId" class="form-label"> <i
+									class="fas fa-sitemap me-1 text-muted"></i> Parent Objective ID
+								</label> <input type="number" id="parentObjectiveId"
+									th:field="*{parentObjectiveId}" class="form-control"
+									placeholder="Leave blank if top-level" />
+							</div>
 
-                            <!-- Row 6: Active Status -->
-                            <div class="col-12">
-                                <div class="form-check form-switch mt-2">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="active" th:field="*{active}" />
-                                    <label class="form-check-label fw-semibold" for="active" style="color: var(--text-main); cursor: pointer;">
-                                        <i class="fas fa-toggle-on me-1" style="color: var(--primary-color);"></i> Active Status
-                                    </label>
-                                </div>
-                                <small class="form-text d-block mt-1">Toggle to make this objective active and available for tracking.</small>
-                            </div>
-                        </div>
+							<!-- Row 4: Weightage and Year -->
+							<div class="col-md-6">
+								<label for="weightage" class="form-label"> <i
+									class="fas fa-percentage me-1 text-muted"></i> Weightage
+								</label> <input type="number" step="0.01" id="weightage"
+									th:field="*{weightage}" class="form-control"
+									placeholder="e.g., 0.25" />
+							</div>
 
-                        <!-- Actions -->
-                        <div class="action-buttons">
-                            <button type="submit" class="btn btn-save">
-                                <i class="fas fa-save me-2"></i>Save Objective
-                            </button>
-                            <a th:href="@{/strategic-objectives/all}" class="btn btn-cancel">
-                                <i class="fas fa-times me-2"></i>Cancel
-                            </a>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </section>
+							<div class="col-md-6">
+								<label for="targetYear" class="form-label"> <i
+									class="fas fa-calendar-alt me-1 text-muted"></i> Target Year
+								</label> <input type="number" id="targetYear" th:field="*{targetYear}"
+									class="form-control" placeholder="e.g., 2024" />
+							</div>
 
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+							<!-- Row 5: Description -->
+							<div class="col-12">
+								<label for="description" class="form-label"> <i
+									class="fas fa-align-left me-1 text-muted"></i> Description
+								</label>
+								<textarea id="description" th:field="*{description}"
+									class="form-control" rows="4"
+									placeholder="Optional detailed description of the objective..."></textarea>
+							</div>
+
+							<!-- Row 6: Active Status -->
+							<div class="col-12">
+								<div class="form-check form-switch mt-2">
+									<input class="form-check-input" type="checkbox" role="switch"
+										id="active" th:field="*{active}" /> <label
+										class="form-check-label fw-semibold" for="active"
+										style="color: var(- -text-main); cursor: pointer;"> <i
+										class="fas fa-toggle-on me-1"
+										style="color: var(- -primary-color);"></i> Active Status
+									</label>
+								</div>
+								<small class="form-text d-block mt-1">Toggle to make
+									this objective active and available for tracking.</small>
+							</div>
+						</div>
+
+						<!-- Actions -->
+						<div class="action-buttons">
+							<button type="submit" class="btn btn-save">
+								<i class="fas fa-save me-2"></i>Save Objective
+							</button>
+							<a th:href="@{/strategic-objectives/all}" class="btn btn-cancel">
+								<i class="fas fa-times me-2"></i>Cancel
+							</a>
+						</div>
+					</form>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- JS Fragment -->
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 </body>
 </html>

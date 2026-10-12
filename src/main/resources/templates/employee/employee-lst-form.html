@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Employee List</title>
 
 <th:block
@@ -220,6 +221,8 @@
 		$(document).ready(function() {
 
 			$('#employeeTable').DataTable({
+			    responsive: true,
+			    autoWidth: false,
 				searching : true,
 				paging : true,
 				ordering : true,
@@ -230,8 +233,23 @@
 				lengthMenu : [ 5, 10, 25, 50, 100 ],
 
 				columnDefs : [ {
-					targets : [ 0 ],
-					orderable : false
+					
+				    {
+				        responsivePriority: 1,
+				        targets: 0       // Sl. No
+				    },
+				    {
+				        responsivePriority: 2,
+				        targets: 1       // employee Code
+				    },
+				    {
+				        responsivePriority: 3,
+				        targets: 2      // employee Name
+				    },
+				    {
+				        responsivePriority: 4,
+				        targets: -1      // Action
+				    }
 				} ]
 			});
 
