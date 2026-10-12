@@ -1,0 +1,421 @@
+
+        :root {
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #e2e8f0;
+            --accent-color: #334155; /* Muted slate for a professional, low-color look */
+            --accent-hover: #1e293b;
+            --focus-ring: rgba(51, 65, 85, 0.15);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-primary);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .form-container {
+            max-width: 820px;
+            margin-top: 48px;
+            margin-bottom: 48px;
+        }
+
+        .card {
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 24px 32px;
+        }
+
+        .card-header h4 {
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .card-body {
+            padding: 32px;
+        }
+
+        .section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 14px;
+            background-color: var(--accent-color);
+            border-radius: 2px;
+            margin-right: 10px;
+            opacity: 0.6;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            margin-bottom: 6px;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            background-color: #fff;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px var(--focus-ring);
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: #adb5bd;
+        }
+
+        /* Improve multiple select appearance */
+        select[multiple].form-select {
+            min-height: 130px;
+            padding: 8px;
+        }
+        
+        select[multiple].form-select option {
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 2px;
+            cursor: pointer;
+        }
+        
+        select[multiple].form-select option:checked {
+            background-color: var(--accent-color) !important;
+            color: #fff !important;
+        }
+
+        .form-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .btn-action {
+            padding: 10px 24px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn-light {
+            background-color: #fff;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-light:hover {
+            background-color: #f8f9fa;
+            border-color: #cbd5e1;
+            color: var(--text-primary);
+        }
+
+        .alert {
+            border-radius: 8px;
+            font-size: 0.9rem;
+            border: 1px solid transparent;
+        }
+        
+        .alert-success {
+            background-color: #f0fdf4;
+            color: #166534;
+            border-color: #bbf7d0;
+        }
+        
+        .alert-danger {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+
+        :root {
+            --bsc-navy: #252d60;
+            --bsc-navy-dark: #1a2045;
+            --bsc-red: #f40000;
+            --bsc-page: #f6f7fb;
+            --bsc-text: #1b2040;
+            --bsc-muted: #5d6385;
+            --bsc-line: #d9dcea;
+            --bsc-field: #c9cde0;
+            --bsc-placeholder: #8a90ae;
+        }
+
+        body {
+            overflow-x: hidden;
+            background: var(--bsc-page);
+            color: var(--bsc-text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px 44px;
+        }
+
+        .feedback-page-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--bsc-line);
+        }
+
+        .feedback-page-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: var(--bsc-navy);
+            font-size: 1.6rem;
+            font-weight: 750;
+        }
+
+        .feedback-page-title svg {
+            flex: 0 0 auto;
+        }
+
+        .feedback-page-subtitle {
+            margin: 6px 0 0;
+            color: var(--bsc-muted);
+            font-size: 14px;
+        }
+
+        .feedback-card {
+            overflow: hidden;
+            margin-bottom: 25px;
+            border: 0;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+        }
+
+        .feedback-card-header {
+            padding: 15px 22px;
+            border: 0;
+            border-bottom: 3px solid var(--bsc-red);
+            border-radius: 0;
+            background: var(--bsc-navy);
+            color: #fff;
+        }
+
+        .feedback-card-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .feedback-card-body {
+            padding: 30px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 18px;
+            padding: 0;
+            border: 0;
+            color: var(--bsc-navy);
+            font-size: .95rem;
+            font-weight: 750;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .section-title::before {
+            width: 4px;
+            height: 19px;
+            flex: 0 0 4px;
+            margin: 0;
+            border-radius: 2px;
+            background: var(--bsc-red);
+            opacity: 1;
+            content: "";
+        }
+
+        .feedback-form .form-label {
+            margin-bottom: 8px;
+            color: var(--bsc-text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .feedback-form .form-control,
+        .feedback-form .form-select {
+            padding: 12px 15px;
+            border: 1.5px solid var(--bsc-field);
+            border-radius: 6px;
+            background-color: #fff;
+            color: var(--bsc-text);
+            font-size: 14px;
+            transition: border-color .2s ease, outline .2s ease;
+        }
+
+        .feedback-form .form-control::placeholder {
+            color: var(--bsc-placeholder);
+            opacity: 1;
+        }
+
+        .feedback-form .form-control:focus,
+        .feedback-form .form-select:focus {
+            border-color: var(--bsc-navy);
+            outline: 3px solid var(--bsc-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .feedback-form select[multiple].form-select {
+            min-height: 150px;
+            padding: 8px;
+        }
+
+        .feedback-form select[multiple].form-select option {
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+
+        .feedback-form select[multiple].form-select option:checked {
+            background: var(--bsc-navy) linear-gradient(var(--bsc-navy), var(--bsc-navy)) !important;
+            color: #fff !important;
+        }
+
+        .feedback-form .form-text {
+            margin-top: 7px;
+            color: var(--bsc-muted);
+            font-size: .82rem;
+            line-height: 1.5;
+        }
+
+        .reviewer-info-icon {
+            vertical-align: -2px;
+        }
+
+        .feedback-alert {
+            border-radius: 7px;
+            font-size: .9rem;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--bsc-line);
+        }
+
+        .btn-save-request,
+        .btn-cancel-request {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .btn-save-request {
+            border: 0;
+            border-bottom: 4px solid var(--bsc-red);
+            background: var(--bsc-navy);
+            color: #fff;
+        }
+
+        .btn-save-request:hover,
+        .btn-save-request:focus-visible {
+            background: var(--bsc-navy-dark);
+            color: #fff;
+        }
+
+        .btn-cancel-request {
+            border: 1.5px solid var(--bsc-field);
+            background: #fff;
+            color: var(--bsc-navy);
+        }
+
+        .btn-cancel-request:hover,
+        .btn-cancel-request:focus-visible {
+            background: #e9ebf5;
+            color: var(--bsc-navy);
+        }
+
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 22px 16px;
+            }
+
+            .feedback-page-title {
+                font-size: 1.4rem;
+            }
+
+            .feedback-card-body {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .feedback-form .form-control,
+            .feedback-form .form-select,
+            .btn-save-request,
+            .btn-cancel-request {
+                transition: none;
+            }
+        }
+    
