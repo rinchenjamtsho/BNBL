@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
 
 <title>Sign in | BNB-PMS</title>
-<link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/logo_pry.svg}" />
+<link rel="icon" type="image/png" sizes="32x32"
+	th:href="@{/images/logo_pry.svg}" />
 
 <script type="text/javascript">
 	function togglePassword() {
@@ -33,8 +35,8 @@ body {
 	margin: 0;
 	padding: 0;
 	font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-	background: var(--bg);
-	color: var(--text);
+	background: var(- -bg);
+	color: var(- -text);
 	min-height: 100vh;
 }
 
@@ -49,13 +51,13 @@ body {
 
 /* ---------- Brand panel (left) ---------- */
 .brand-panel {
-	background: var(--bnb-navy);
+	background: var(- -bnb-navy);
 	color: #fff;
 	padding: 48px 56px;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	border-right: 6px solid var(--bnb-red);
+	border-right: 6px solid var(- -bnb-red);
 }
 
 .brand-panel .brand-logo {
@@ -95,7 +97,7 @@ body {
 	justify-content: center;
 	align-items: center;
 	padding: 40px 24px;
-	background: var(--bg);
+	background: var(- -bg);
 }
 
 .login-card {
@@ -119,7 +121,7 @@ body {
 
 .login-header h3 {
 	margin: 0 0 4px;
-	color: var(--bnb-navy);
+	color: var(- -bnb-navy);
 	font-size: 28px;
 	font-weight: 700;
 	line-height: 1.2;
@@ -127,7 +129,7 @@ body {
 
 .login-header p {
 	margin: 0;
-	color: var(--muted);
+	color: var(- -muted);
 	font-size: 15px;
 }
 
@@ -143,7 +145,7 @@ body {
 	margin-bottom: 6px;
 	font-size: 14px;
 	font-weight: 600;
-	color: var(--text);
+	color: var(- -text);
 }
 
 .input-group {
@@ -155,7 +157,7 @@ body {
 .input-icon {
 	position: absolute;
 	left: 14px;
-	color: var(--muted);
+	color: var(- -muted);
 	font-size: 16px;
 	pointer-events: none;
 	transition: color 0.2s ease;
@@ -164,34 +166,34 @@ body {
 .form-control {
 	width: 100%;
 	height: 48px;
-	border: 1.5px solid var(--line);
+	border: 1.5px solid var(- -line);
 	border-radius: 6px;
 	padding: 0 44px 0 40px;
 	font-size: 15px;
-	color: var(--text);
-	background-color: var(--field);
+	color: var(- -text);
+	background-color: var(- -field);
 	box-sizing: border-box;
 	transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .form-control:focus {
-	border-color: var(--bnb-navy);
-	outline: 3px solid var(--bnb-red);
+	border-color: var(- -bnb-navy);
+	outline: 3px solid var(- -bnb-red);
 	outline-offset: 2px;
-	background-color: var(--bg);
+	background-color: var(- -bg);
 }
 
 .input-group:focus-within .input-icon {
-	color: var(--bnb-navy);
+	color: var(- -bnb-navy);
 }
 
 .form-control::placeholder {
-	color: var(--muted);
+	color: var(- -muted);
 	opacity: 0.8;
 }
 
 .form-control[aria-invalid="true"] {
-	border-color: var(--err);
+	border-color: var(- -err);
 }
 
 /* =========================================
@@ -209,16 +211,16 @@ body {
 	border: 0;
 	border-radius: 4px;
 	cursor: pointer;
-	color: var(--muted);
+	color: var(- -muted);
 	font-size: 16px;
 }
 
 .toggle-password:hover {
-	color: var(--bnb-navy);
+	color: var(- -bnb-navy);
 }
 
 .toggle-password:focus-visible {
-	outline: 3px solid var(--bnb-red);
+	outline: 3px solid var(- -bnb-red);
 	outline-offset: 1px;
 }
 
@@ -238,7 +240,7 @@ body {
 	align-items: center;
 	gap: 8px;
 	cursor: pointer;
-	color: var(--text);
+	color: var(- -text);
 }
 
 .remember-section input[type="checkbox"] {
@@ -246,26 +248,25 @@ body {
 	height: 18px;
 	margin: 0;
 	cursor: pointer;
-	accent-color: var(--bnb-red);
+	accent-color: var(- -bnb-red);
 }
 
 .forgot-password a {
-	color: var(--text);
+	color: var(- -text);
 	font-weight: 600;
 	text-decoration: underline;
-	text-decoration-color: var(--bnb-red);
+	text-decoration-color: var(- -bnb-red);
 	text-decoration-thickness: 2px;
 	text-underline-offset: 3px;
 }
 
 .forgot-password a:hover {
-	color: var(--bnb-navy);
+	color: var(- -bnb-navy);
 }
 
-.forgot-password a:focus-visible,
-.remember-section input:focus-visible,
-.btn-login:focus-visible {
-	outline: 3px solid var(--bnb-red);
+.forgot-password a:focus-visible, .remember-section input:focus-visible,
+	.btn-login:focus-visible {
+	outline: 3px solid var(- -bnb-red);
 	outline-offset: 2px;
 }
 
@@ -276,9 +277,9 @@ body {
 	width: 100%;
 	height: 50px;
 	border: 0;
-	border-bottom: 4px solid var(--bnb-red);
+	border-bottom: 4px solid var(- -bnb-red);
 	border-radius: 6px;
-	background: var(--bnb-navy);
+	background: var(- -bnb-navy);
 	color: #fff;
 	font-size: 16px;
 	font-weight: 600;
@@ -290,7 +291,7 @@ body {
 }
 
 .btn-login:hover {
-	background: var(--bnb-navy-dark);
+	background: var(- -bnb-navy-dark);
 }
 
 .btn-login:active {
@@ -317,8 +318,8 @@ body {
 
 .alert-danger {
 	background: #fef2f2;
-	color: var(--err);
-	border-left-color: var(--err);
+	color: var(- -err);
+	border-left-color: var(- -err);
 }
 
 .alert-success {
@@ -336,27 +337,24 @@ body {
 /* =========================================
    RESPONSIVE
 ========================================= */
-@media (max-width: 760px) {
+@media ( max-width : 760px) {
 	.login-page {
 		grid-template-columns: 1fr;
 		min-height: auto;
 	}
-
 	.brand-panel {
 		display: none;
 	}
-
 	.mobile-logo {
 		display: block;
 	}
-
 	.login-container {
 		align-items: flex-start;
 		padding-top: 48px;
 	}
 }
 
-@media (max-width: 400px) {
+@media ( max-width : 400px) {
 	.form-options {
 		flex-direction: column;
 		align-items: flex-start;
@@ -372,10 +370,11 @@ body {
 		<!-- BRAND PANEL -->
 		<section class="brand-panel">
 			<img th:src="@{/images/logo_pry.svg}" class="brand-logo" alt="BNB">
-			<p class="brand-title">BNB-PMS
-				<span>Performance Management System</span>
+			<p class="brand-title">
+				BNB-PMS <span>Performance Management System</span>
 			</p>
-			<small>Keep your password private. Never share it with anyone.</small>
+			<small>Keep your password private. Never share it with
+				anyone.</small>
 		</section>
 
 		<!-- FORM -->
@@ -391,32 +390,34 @@ body {
 
 				<!-- ERROR MESSAGE -->
 				<div th:if="${param.error != null}" class="alert alert-danger">
-					<i class="bi bi-exclamation-circle-fill"></i>
-					<span>Invalid username or password.</span>
+					<i class="bi bi-exclamation-circle-fill"></i> <span>Invalid
+						username or password.</span>
 				</div>
 
 				<!-- LOGOUT MESSAGE -->
 				<div th:if="${param.logout}" class="alert alert-success">
-					<i class="bi bi-check-circle-fill"></i>
-					<span>You have been logged out successfully.</span>
+					<i class="bi bi-check-circle-fill"></i> <span>You have been
+						logged out successfully.</span>
 				</div>
 
 				<!-- CUSTOM ERROR -->
 				<div th:if="${error}" class="alert alert-danger">
-					<i class="bi bi-exclamation-circle-fill"></i>
-					<span th:text="${error}"></span>
+					<i class="bi bi-exclamation-circle-fill"></i> <span
+						th:text="${error}"></span>
 				</div>
 
 				<div th:if="${successMessage}" class="alert alert-success">
-					<i class="bi bi-check-circle-fill"></i>
-					<span th:text="${successMessage}"></span>
+					<i class="bi bi-check-circle-fill"></i> <span
+						th:text="${successMessage}"></span>
 				</div>
 
 				<div th:if="${param.locked}" class="alert alert-warning">
 					<i class="bi bi-shield-lock-fill"></i>
 					<div>
-						<strong>Too many failed login attempts.</strong><br>
-						<span style="font-weight: 400; font-size: 13px;">For your security, login has been temporarily restricted. Please try again after 15 minutes.</span>
+						<strong>Too many failed login attempts.</strong><br> <span
+							style="font-weight: 400; font-size: 13px;">For your
+							security, login has been temporarily restricted. Please try again
+							after 15 minutes.</span>
 					</div>
 				</div>
 
@@ -427,8 +428,9 @@ body {
 					<div class="form-group">
 						<label for="username">Username</label>
 						<div class="input-group">
-							<i class="bi bi-person input-icon"></i>
-							<input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" required autofocus>
+							<i class="bi bi-person input-icon"></i> <input type="text"
+								id="username" name="username" class="form-control"
+								placeholder="Enter your username" required autofocus>
 						</div>
 					</div>
 
@@ -436,9 +438,12 @@ body {
 					<div class="form-group">
 						<label for="password">Password</label>
 						<div class="input-group">
-							<i class="bi bi-lock input-icon"></i>
-							<input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
-							<button type="button" class="toggle-password" id="toggleBtn" onclick="togglePassword()" aria-label="Show or hide password" aria-pressed="false">
+							<i class="bi bi-lock input-icon"></i> <input type="password"
+								id="password" name="password" class="form-control"
+								placeholder="Enter your password" required>
+							<button type="button" class="toggle-password" id="toggleBtn"
+								onclick="togglePassword()" aria-label="Show or hide password"
+								aria-pressed="false">
 								<i class="bi bi-eye" id="toggleIcon"></i>
 							</button>
 						</div>
@@ -447,8 +452,7 @@ body {
 					<!-- OPTIONS -->
 					<div class="form-options">
 						<div class="remember-section">
-							<label>
-								<input type="checkbox" name="remember-me">
+							<label> <input type="checkbox" name="remember-me">
 								Remember this device
 							</label>
 						</div>
@@ -458,23 +462,21 @@ body {
 					</div>
 
 					<!-- CSRF -->
-					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+					<input type="hidden" th:name="${_csrf.parameterName}"
+						th:value="${_csrf.token}" />
 
 					<!-- LOGIN BUTTON -->
 					<button type="submit" class="btn-login">
 						<span>Sign in</span>
 					</button>
 
-						<a th:href="@{/user/request-password-reset}"
-							class="small text-primary text-decoration-none fs-6"> <i
-							class="bi bi-key"></i> Forgot Password?
+					<a th:href="@{/user/request-password-reset}"
+						class="small text-primary text-decoration-none fs-6"> <i
+						class="bi bi-key"></i> Forgot Password?
 
-						</a>
-
-					</div>
-				</form>
-
+					</a>
 			</div>
+
 		</div>
 	</main>
 
