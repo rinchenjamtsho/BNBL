@@ -12,6 +12,8 @@ public interface FeedbackRequestReviewerRepository extends JpaRepository<Feedbac
 
 	List<FeedbackRequestReviewer> findByFeedbackRequestId(Long feedbackRequestId);
 
+	long countByFeedbackRequestIdAndReviewerType(Long feedbackRequestId, String reviewerType);
+
 	List<FeedbackRequestReviewer> findByReviewerId(Long reviewerId);
 
 	boolean existsByFeedbackRequestIdAndReviewerId(Long feedbackRequestId, Long reviewerId);

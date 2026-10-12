@@ -11,208 +11,188 @@
     
     <style>
         :root {
-            --bg-body: #f4f6f8;
-            --bg-card: #ffffff;
-            --text-primary: #212529;
-            --text-secondary: #6c757d;
-            --border-color: #e9ecef;
-            --hover-bg: #f8f9fa;
+            --feedback-navy: #252d60;
+            --feedback-navy-dark: #1a2045;
+            --feedback-red: #f40000;
+            --feedback-page: #f6f7fb;
+            --feedback-text: #1b2040;
+            --feedback-muted: #5d6385;
+            --feedback-line: #d9dcea;
+            --feedback-table-head: #e9ebf5;
         }
 
         body {
-            background-color: var(--bg-body);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: var(--text-primary);
-            padding-top: 40px;
-            padding-bottom: 40px;
+            background-color: var(--feedback-page);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--feedback-text);
         }
 
         .main-container {
-            max-width: 1400px;
-            margin: 0 auto;
+            max-width: 1200px;
+            margin-top: 24px;
+            margin-bottom: 24px;
         }
 
-        .clean-card {
-            background-color: var(--bg-card);
-            border-radius: 12px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-            border: 1px solid var(--border-color);
+        .page-title {
+            color: var(--feedback-navy);
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: var(--feedback-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--feedback-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--feedback-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
+            border: none;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
+            border-radius: 8px;
+            background-color: #fff;
             overflow: hidden;
         }
 
-        .card-header-custom {
-            background-color: #fff;
-            border-bottom: 1px solid var(--border-color);
-            padding: 24px 32px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
         }
 
-        .card-header-custom h4 {
-            font-weight: 600;
-            font-size: 1.25rem;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .table-custom {
-            margin-bottom: 0;
-            font-size: 0.9rem;
-        }
-
-        .table-custom thead th {
-            font-weight: 600;
-            color: var(--text-secondary);
-            background-color: #fafbfc;
-            border-bottom: 2px solid var(--border-color);
-            text-transform: uppercase;
-            font-size: 0.75rem;
-            letter-spacing: 0.05em;
-            padding: 16px 24px;
+        .table-card th {
+            font-weight: 700;
+            color: var(--feedback-navy);
+            background-color: var(--feedback-table-head);
+            border-bottom: 2px solid var(--feedback-navy);
+            padding: 14px 20px;
+            text-align: left;
             white-space: nowrap;
         }
 
-        .table-custom tbody td {
-            padding: 16px 24px;
+        .table-card td {
             vertical-align: middle;
-            border-bottom: 1px solid var(--border-color);
-            color: var(--text-primary);
+            color: var(--feedback-text);
+            border-bottom: 1px solid var(--feedback-line);
+            padding: 14px 20px;
         }
 
-        .table-custom tbody tr:last-child td {
-            border-bottom: none;
+        .table-card tbody tr:hover td {
+            background-color: var(--feedback-page);
         }
 
-        .table-custom tbody tr:hover {
-            background-color: var(--hover-bg);
-            transition: background-color 0.15s ease-in-out;
-        }
-
-        /* Minimal Badges */
         .badge-minimal {
             font-size: 0.75rem;
             font-weight: 600;
-            padding: 6px 12px;
+            padding: 4px 10px;
             border-radius: 6px;
-            letter-spacing: 0.02em;
-            background-color: #f1f3f5;
-            color: #495057;
+            background-color: var(--feedback-table-head);
+            color: var(--feedback-navy);
         }
 
         .badge-yes {
-            background-color: #d1e7dd;
-            color: #0f5132;
+            background-color: #ecfdf5;
+            color: #065f46;
         }
 
         .badge-no {
-            background-color: #f1f3f5;
-            color: #6c757d;
+            background-color: var(--feedback-page);
+            color: var(--feedback-muted);
         }
 
-        /* ID Styling */
         .code-text {
             font-family: 'SF Mono', 'Roboto Mono', monospace;
             font-weight: 600;
-            color: var(--text-primary);
-            background-color: #f8f9fa;
+            color: var(--feedback-navy);
+            background-color: var(--feedback-page);
             padding: 4px 8px;
             border-radius: 4px;
-            border: 1px solid var(--border-color);
+            border: 1px solid var(--feedback-line);
         }
 
         .id-tag {
             font-family: 'SF Mono', 'Roboto Mono', monospace;
             font-size: 0.85rem;
-            color: var(--text-secondary);
+            color: var(--feedback-muted);
         }
 
-        /* Action Buttons */
         .btn-action {
             padding: 6px 16px;
             font-size: 0.85rem;
-            font-weight: 500;
-            border-radius: 6px;
-            transition: all 0.2s;
+            font-weight: 600;
         }
 
         .btn-edit {
-            color: var(--text-primary);
-            background-color: transparent;
-            border: 1px solid var(--border-color);
+            background: #fff;
+            color: var(--feedback-navy);
+            border: 1.5px solid var(--feedback-navy);
+            border-radius: 5px;
         }
 
-        .btn-edit:hover {
-            background-color: var(--text-primary);
-            color: #fff;
-            border-color: var(--text-primary);
-        }
-
-        .btn-add {
-            background-color: var(--text-primary);
-            border-color: var(--text-primary);
-            color: #fff;
-            font-weight: 500;
-            padding: 8px 20px;
-            border-radius: 6px;
-        }
-
-        .btn-add:hover {
-            background-color: #000;
-            border-color: #000;
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            background: var(--feedback-navy);
             color: #fff;
         }
 
-        /* Empty State */
         .empty-state {
-            padding: 60px 20px;
-            text-align: center;
-            color: var(--text-secondary);
+            padding: 40px 20px;
+            color: var(--feedback-muted);
         }
+
         .empty-state i {
             font-size: 2.5rem;
             margin-bottom: 16px;
-            color: #dee2e6;
+            color: var(--feedback-line);
         }
 
-        /* Alert styling */
         .alert-custom {
-            border: none;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            margin: 24px 32px 0 32px;
-            max-width: calc(100% - 64px);
+            margin: 16px 20px 0;
+        }
+
+        @media (max-width: 700px) {
+            .main-container {
+                margin-top: 12px;
+                margin-bottom: 12px;
+            }
+
+            .page-heading {
+                align-items: flex-start !important;
+                flex-direction: column;
+                gap: 12px;
+            }
         }
     </style>
 </head>
 <body>
 
     <div class="container main-container">
-        <div class="clean-card">
-            
-            <!-- Header Section -->
-            <div class="card-header-custom">
-                <h4>
-                    <i class="bi bi-chat-left-text text-secondary"></i>
-                    Feedback Management
-                </h4>
-                <a th:if="${canManageFeedback}" th:href="@{/feedback/form}" class="btn btn-add">
-                    <i class="bi bi-plus-lg me-1"></i> Add New Feedback
-                </a>
-            </div>
+        <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
+            <h2 class="page-title mb-0">Feedback Management</h2>
+            <a th:if="${canManageFeedback}" th:href="@{/feedback/form}" class="btn btn-add">
+                <i class="bi bi-plus-lg me-1"></i> Add New Feedback
+            </a>
+        </div>
 
-            <!-- Alerts -->
-            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show alert-custom" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i>
-                <span th:text="${successMessage}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+        <div class="card table-card">
+            <div class="card-body p-0">
+                <div class="p-4 pb-0">
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
 
-            <!-- Table -->
-            <div class="table-responsive">
-                <table class="table table-custom table-hover">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
                     <thead>
                         <tr>
                             <th>Code</th>
@@ -284,7 +264,8 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

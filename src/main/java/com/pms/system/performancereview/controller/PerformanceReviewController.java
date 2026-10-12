@@ -19,14 +19,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.pms.system.appraisal.service.AppraisalTemplateService;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.performancereview.service.PerformanceReviewService;
 import com.pms.system.performanceplan.service.PerformancePlanService;
-import com.pms.system.pms.dto.AppraisalTemplateDTO;
 import com.pms.system.pms.dto.PerformancePlanDTO;
 import com.pms.system.pms.dto.PerformanceReviewDTO;
 import com.pms.system.pms.entity.Employee;
+import com.pms.system.pms.repository.PerformanceCycleRepository;
+import com.pms.system.feedbackrequest.service.FeedbackRequestService;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
 
@@ -41,9 +41,10 @@ public class PerformanceReviewController {
 
 	private final PerformanceReviewService performanceReviewService;
 	private final PerformancePlanService performancePlanService;
-	private final AppraisalTemplateService appraisalTemplateService;
 	private final UserRepository userRepository;
 	private final EmployeeRepository employeeRepository;
+	private final PerformanceCycleRepository performanceCycleRepository;
+	private final FeedbackRequestService feedbackRequestService;
 
 	private static String DISPLAY_REVIEW_LIST = "performancereview/performance-review-list";
 	private static String DISPLAY_REVIEW_FORM = "performancereview/performance-review-form";
@@ -58,13 +59,21 @@ public class PerformanceReviewController {
 		log.info("Show all performance reviews");
 		boolean administrator = isAdmin(principal);
 		Set<Long> visibleEmployeeIds = administrator ? Set.of() : getVisibleEmployeeIds(principal);
+		Long currentEmployeeId = administrator ? null : getCurrentEmployee(principal).getId();
 		List<PerformanceReviewDTO> reviews = performanceReviewService.getAllPerformanceReviews().stream()
-				.filter(review -> administrator || visibleEmployeeIds.contains(
-						performancePlanService.getPerformancePlanById(review.getPerformancePlanId()).getEmployeeId()))
+				.filter(review -> administrator || visibleEmployeeIds.contains(review.getEmployeeId())
+						|| currentEmployeeId.equals(review.getOsmReviewerId())
+						|| currentEmployeeId.equals(review.getHrChiefReviewerId())
+						|| currentEmployeeId.equals(review.getSupervisorId()))
 				.toList();
 		model.addAttribute("reviews", reviews);
-		model.addAttribute("currentEmployeeId", administrator ? null : getCurrentEmployee(principal).getId());
+		model.addAttribute("currentEmployeeId", currentEmployeeId);
 		model.addAttribute("currentUserIsAdmin", administrator);
+		model.addAttribute("canManage360", isHrAdministrator(principal));
+		if (isHrAdministrator(principal)) {
+			model.addAttribute("activePerformanceCycles",
+					performanceCycleRepository.findByActiveTrueOrderByPerformanceYearDescStartDateDesc());
+		}
 		return DISPLAY_REVIEW_LIST;
 	}
 
@@ -72,7 +81,8 @@ public class PerformanceReviewController {
 	public String showForm(Model model, Principal principal) {
 		List<PerformancePlanDTO> plans = getVisiblePlans(principal);
 		model.addAttribute("plans", plans);
-		model.addAttribute("templates", appraisalTemplateService.getActiveAppraisalTemplates());
+		model.addAttribute("employees", employeeRepository.findAll());
+		model.addAttribute("canConfigureContractReview", isAdmin(principal));
 		model.addAttribute("review", new PerformanceReviewDTO());
 		return DISPLAY_REVIEW_FORM;
 	}
@@ -83,7 +93,8 @@ public class PerformanceReviewController {
 		log.info("Save performance review");
 		if (result.hasErrors()) {
 			model.addAttribute("plans", getVisiblePlans(principal));
-			model.addAttribute("templates", appraisalTemplateService.getActiveAppraisalTemplates());
+			model.addAttribute("employees", employeeRepository.findAll());
+			model.addAttribute("canConfigureContractReview", isAdmin(principal));
 			model.addAttribute("error", "Enter valid ratings between 1 and 5 and complete the required review fields.");
 			return DISPLAY_REVIEW_FORM;
 		}
@@ -94,6 +105,10 @@ public class PerformanceReviewController {
 				PerformanceReviewDTO existing = performanceReviewService.getPerformanceReviewById(review.getId());
 				requireCanAccessPlan(existing.getPerformancePlanId(), principal);
 				requireCanAccessPlan(review.getPerformancePlanId(), principal);
+			}
+			if (Boolean.TRUE.equals(review.getContractPositionReview()) && !isAdmin(principal)) {
+				throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+						"Only an administrator can assign reviewers for a contract-position appraisal.");
 			}
 			if (review.getId() == null) {
 				performanceReviewService.createPerformanceReview(review);
@@ -141,13 +156,68 @@ public class PerformanceReviewController {
 
 	@PostMapping("/{id}/supervisor-assessment")
 	public String submitSupervisorAssessment(@PathVariable Long id,
-			@jakarta.validation.constraints.DecimalMin("1.0") @jakarta.validation.constraints.DecimalMax("5.0")
-			@RequestParam Double rating, @RequestParam(required = false) String comments, Principal principal,
+			@RequestParam(required = false) Double rating, @RequestParam(required = false) String comments, Principal principal,
+			@RequestParam(required = false) Double corporateScore,
 			RedirectAttributes redirectAttributes) {
 		try {
 			Employee employee = getCurrentEmployee(principal);
-			performanceReviewService.submitSupervisorAssessment(id, employee.getId(), rating, comments, principal.getName());
+			performanceReviewService.submitSupervisorAssessment(id, employee.getId(), rating, corporateScore,
+					comments, principal.getName());
 			redirectAttributes.addFlashAttribute("successMessage", "Supervisor assessment submitted.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/performance-reviews/all";
+	}
+
+	@PostMapping("/{id}/complete-360")
+	public String complete360(@PathVariable Long id, Principal principal, RedirectAttributes redirectAttributes) {
+		try {
+			Employee employee = getCurrentEmployee(principal);
+			performanceReviewService.complete360FeedbackStage(id, employee.getId(), principal.getName());
+			redirectAttributes.addFlashAttribute("successMessage", "360 feedback is complete; appraisal sign-off is now available.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/performance-reviews/all";
+	}
+
+	@PostMapping("/360/assign")
+	public String assignAnnual360(@RequestParam Long performanceCycleId, Principal principal,
+			RedirectAttributes redirectAttributes) {
+		if (!isHrAdministrator(principal)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Only the HR Administrator can manage annual 360-degree assignments.");
+		}
+		try {
+			redirectAttributes.addFlashAttribute("successMessage",
+					feedbackRequestService.assignAnnual360ForCycle(performanceCycleId, principal.getName()));
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/performance-reviews/all";
+	}
+
+	@PostMapping("/{id}/osm-review")
+	public String submitOsmReview(@PathVariable Long id, @RequestParam(required = false) String comments,
+			Principal principal, RedirectAttributes redirectAttributes) {
+		try {
+			Employee employee = getCurrentEmployee(principal);
+			performanceReviewService.submitOsmReview(id, employee.getId(), comments, principal.getName());
+			redirectAttributes.addFlashAttribute("successMessage", "OSM review submitted to HR Chief.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/performance-reviews/all";
+	}
+
+	@PostMapping("/{id}/hr-chief-review")
+	public String submitHrChiefReview(@PathVariable Long id, @RequestParam(required = false) String comments,
+			Principal principal, RedirectAttributes redirectAttributes) {
+		try {
+			Employee employee = getCurrentEmployee(principal);
+			performanceReviewService.submitHrChiefReview(id, employee.getId(), comments, principal.getName());
+			redirectAttributes.addFlashAttribute("successMessage", "HR Chief review submitted to the supervisor.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
 			redirectAttributes.addFlashAttribute("error", e.getMessage());
 		}
@@ -185,7 +255,8 @@ public class PerformanceReviewController {
 		List<PerformancePlanDTO> plans = getVisiblePlans(principal);
 		model.addAttribute("review", review);
 		model.addAttribute("plans", plans);
-		model.addAttribute("templates", appraisalTemplateService.getActiveAppraisalTemplates());
+		model.addAttribute("employees", employeeRepository.findAll());
+		model.addAttribute("canConfigureContractReview", isAdmin(principal));
 		return DISPLAY_REVIEW_FORM;
 	}
 
@@ -225,6 +296,19 @@ public class PerformanceReviewController {
 				.map(userRole -> userRole.getRole().getRoleName())
 				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
 						|| "APPROVER".equalsIgnoreCase(role) || "ROLE_APPROVER".equalsIgnoreCase(role));
+	}
+
+	private boolean isHrAdministrator(Principal principal) {
+		if (principal == null) {
+			return false;
+		}
+		return userRepository.findByUsername(principal.getName()).stream()
+				.flatMap(user -> user.getUserRoles().stream())
+				.map(userRole -> userRole.getRole().getRoleName())
+				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
+						|| "HR_ADMIN".equalsIgnoreCase(role) || "ROLE_HR_ADMIN".equalsIgnoreCase(role)
+						|| "HR_ADMINISTRATOR".equalsIgnoreCase(role)
+						|| "ROLE_HR_ADMINISTRATOR".equalsIgnoreCase(role));
 	}
 
 	private Set<Long> getVisibleEmployeeIds(Principal principal) {

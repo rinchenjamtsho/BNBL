@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OKR Form</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-color: #f4f6f8;
@@ -23,7 +24,7 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Inter', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-primary);
             margin: 0;
@@ -437,12 +438,23 @@
             </div>
 
             <div class="form-group">
-                <label for="strategicObjectiveId">Strategic Objective</label>
-                <select id="strategicObjectiveId" th:field="*{strategicObjectiveId}">
-                    <option value="" disabled selected>Select a strategic objective</option>
+                <label for="performanceCycleId">Performance Cycle <span class="required">*</span></label>
+                <select id="performanceCycleId" th:field="*{performanceCycleId}" required>
+                    <option value="">Select a performance cycle</option>
+                    <option th:each="cycle : ${performanceCycles}"
+                            th:value="${cycle.id}"
+                            th:text="${cycle.cycleName + ' (' + cycle.performanceYear + ')'}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="strategicObjectiveId">Strategic Objective <span class="required">*</span></label>
+                <select id="strategicObjectiveId" th:field="*{strategicObjectiveId}" required>
+                    <option value="">Select a strategic objective</option>
                     <option th:each="objective : ${strategicObjectives}"
                             th:value="${objective.id}"
-                            th:text="${objective.objectiveName}"
+                            th:text="${objective.objectiveName + ' (' + objective.objectiveLevel + ')'}"
+                            th:attr="data-cycle-id=${objective.performanceCycleId}"
                             th:selected="${okr.strategicObjectiveId != null and okr.strategicObjectiveId == objective.id}"></option>
                 </select>
             </div>
@@ -461,13 +473,13 @@
             <!-- Grid layout for dates -->
             <div class="date-range" style="display: flex; gap: 20px;">
                 <div class="form-group" style="flex: 1;">
-                    <label for="startDate">Start Date</label>
-                    <input type="datetime-local" id="startDate" th:field="*{startDate}" />
+                    <label for="startDate">Start Date <span class="required">*</span></label>
+                    <input type="datetime-local" id="startDate" th:field="*{startDate}" required />
                 </div>
 
                 <div class="form-group" style="flex: 1;">
-                    <label for="endDate">End Date</label>
-                    <input type="datetime-local" id="endDate" th:field="*{endDate}" />
+                    <label for="endDate">End Date <span class="required">*</span></label>
+                    <input type="datetime-local" id="endDate" th:field="*{endDate}" required />
                 </div>
             </div>
 
@@ -489,5 +501,19 @@
             </div>
         </div>
     </div>
+    <script>
+        const cycleSelect = document.getElementById('performanceCycleId');
+        const objectiveSelect = document.getElementById('strategicObjectiveId');
+        function filterObjectivesByCycle() {
+            Array.from(objectiveSelect.options).forEach(option => {
+                if (!option.value) return;
+                const matches = option.dataset.cycleId === cycleSelect.value;
+                option.hidden = !matches;
+                if (!matches && option.selected) objectiveSelect.value = '';
+            });
+        }
+        cycleSelect.addEventListener('change', filterObjectivesByCycle);
+        filterObjectivesByCycle();
+    </script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 package com.pms.system.employee.controller;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
@@ -20,7 +22,7 @@ import com.pms.system.department.service.DepartmentService;
 import com.pms.system.designation.service.DesignationService;
 import com.pms.system.employee.service.EmployeeService;
 import com.pms.system.enums.EmploymentStatus;
-import com.pms.system.master.service.EmployeeGroupService;
+import com.pms.system.master.service.DesignationGroupingService;
 import com.pms.system.pms.dto.EmployeeDTO;
 
 import jakarta.validation.Valid;
@@ -36,7 +38,7 @@ public class EmployeeController {
 	private final EmployeeService employeeService;
 	private final DepartmentService departmentService;
 	private final DesignationService designationService;
-	private final EmployeeGroupService employeeGroupService;
+	private final DesignationGroupingService designationGroupingService;
 
 	// set the form to variable
 	private static String DISPLAY_EMPLOYEE_FROM = "employee/employee-form";
@@ -51,15 +53,7 @@ public class EmployeeController {
 		EmployeeDTO employee = new EmployeeDTO();
 		model.addAttribute("employee", employee);
 
-		model.addAttribute("departments", departmentService.getAllDepartments());
-
-		model.addAttribute("designations", designationService.getAllDesignation());
-
-		model.addAttribute("employeeGroups", employeeGroupService.getAllEmployeeGroup());
-
-		model.addAttribute("managers", employeeService.getAllEmployees());
-
-		model.addAttribute("employmentStatuses", EmploymentStatus.values());
+		loadEmployeeFormOptions(model);
 
 		return DISPLAY_EMPLOYEE_FROM;
 	}
@@ -75,24 +69,23 @@ public class EmployeeController {
 		log.info("Saving employee: {}", employeeDTO.getEmployeeCode());
 
 		if (result.hasErrors()) {
-			// loadMasterData(model);
+			loadEmployeeFormOptions(model);
 			redirectAttributes.addFlashAttribute("error", "There was some errot encountered, try again!.");
 			return DISPLAY_EMPLOYEE_FROM;
 		}
 
-		if (employeeDTO.getId() == null) {
-
-			// NEW EMPLOYEE
-			employeeService.createEmployee(employeeDTO);
-
-			redirectAttributes.addFlashAttribute("successMessage", "Employee created successfully.");
-
-		} else {
-
-			// UPDATE EMPLOYEE
-			employeeService.updateEmployee(employeeDTO.getId(), employeeDTO);
-
-			redirectAttributes.addFlashAttribute("successMessage", "Employee updated successfully.");
+		try {
+			if (employeeDTO.getId() == null) {
+				employeeService.createEmployee(employeeDTO);
+				redirectAttributes.addFlashAttribute("successMessage", "Employee created successfully.");
+			} else {
+				employeeService.updateEmployee(employeeDTO.getId(), employeeDTO);
+				redirectAttributes.addFlashAttribute("successMessage", "Employee updated successfully.");
+			}
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			return employeeDTO.getId() == null ? "redirect:/employees/employee-form"
+					: "redirect:/employees/edit/" + employeeDTO.getId();
 		}
 
 		return "redirect:/employees/employee-form";
@@ -127,15 +120,7 @@ public class EmployeeController {
 
 		System.out.println("@@@Check the return date of Joining :" + employee.getDateOfJoining());
 
-		model.addAttribute("departments", departmentService.getAllDepartments());
-
-		model.addAttribute("designations", designationService.getAllDesignation());
-
-		model.addAttribute("employeeGroups", employeeGroupService.getAllEmployeeGroup());
-
-		model.addAttribute("managers", employeeService.getAllEmployees());
-
-		model.addAttribute("employmentStatuses", EmploymentStatus.values());
+		loadEmployeeFormOptions(model);
 
 		return DISPLAY_EMPLOYEE_FROM;
 	}
@@ -186,6 +171,17 @@ public class EmployeeController {
 		log.info("Get employee by Department ID");
 
 		return ResponseEntity.ok(employeeService.getEmployeesByDepartment(departmentId));
+	}
+
+	private void loadEmployeeFormOptions(Model model) {
+		model.addAttribute("departments", departmentService.getAllDepartments());
+		model.addAttribute("designations", designationService.getAllDesignation());
+		model.addAttribute("managers", employeeService.getAllEmployees());
+		model.addAttribute("employmentStatuses", EmploymentStatus.values());
+		Map<Long, String> designationGroupNames = designationGroupingService.getAll().stream()
+				.filter(grouping -> Boolean.TRUE.equals(grouping.getActive()))
+				.collect(Collectors.toMap( grouping -> grouping.getDesignationId(), grouping -> grouping.getGroupName()));
+		model.addAttribute("designationGroupNames", designationGroupNames);
 	}
 
 }

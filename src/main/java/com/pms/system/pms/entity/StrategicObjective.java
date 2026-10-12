@@ -56,6 +56,9 @@ public class StrategicObjective {
 	@Column(name = "target_year")
 	private Integer targetYear;
 
+	@Column(name = "performance_cycle_id")
+	private Long performanceCycleId;
+
 	@Column(name = "active", nullable = false)
 	private Boolean active = true;
 

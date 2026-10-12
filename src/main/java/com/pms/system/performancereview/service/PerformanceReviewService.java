@@ -20,7 +20,14 @@ public interface PerformanceReviewService {
 
 	void submitSelfAssessment(Long id, Long employeeId, Double rating, String comments, String username);
 
-	void submitSupervisorAssessment(Long id, Long supervisorId, Double rating, String comments, String username);
+	void submitOsmReview(Long id, Long reviewerId, String comments, String username);
+
+	void submitHrChiefReview(Long id, Long reviewerId, String comments, String username);
+
+	void submitSupervisorAssessment(Long id, Long supervisorId, Double rating, Double corporateScore,
+			String comments, String username);
+
+	void complete360FeedbackStage(Long id, Long supervisorId, String username);
 
 	void signOffByEmployee(Long id, Long employeeId, String username);
 

@@ -6,21 +6,185 @@
     <title>Rating Scale Form</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --kr-navy: #252d60;
+            --kr-navy-dark: #1a2045;
+            --kr-red: #f40000;
+            --kr-page: #f6f7fb;
+            --kr-text: #1b2040;
+            --kr-muted: #5d6385;
+            --kr-line: #d9dcea;
+            --kr-field: #c9cde0;
+        }
+
+        body {
+            background: var(--kr-page);
+            color: var(--kr-text);
+        }
+
+        .form-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 30px;
+            padding-bottom: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--kr-line);
+        }
+
+        .page-title {
+            margin: 0;
+            color: var(--kr-navy);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            margin: 5px 0 0;
+            color: var(--kr-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-card {
+            overflow: hidden;
+            background: #fff;
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+        }
+
+        .form-card-header {
+            padding: 15px 22px;
+            color: #fff;
+            background: var(--kr-navy);
+            border-bottom: 3px solid var(--kr-red);
+        }
+
+        .form-card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-card-body {
+            padding: 30px;
+        }
+
+        .form-card .form-label,
+        .form-card .form-check-label {
+            color: var(--kr-text);
+            font-weight: 600;
+        }
+
+        .form-card .form-control,
+        .form-card .form-select {
+            color: var(--kr-text);
+            background-color: #fff;
+            border: 1.5px solid var(--kr-field);
+            border-radius: 6px;
+        }
+
+        .form-card .form-control::placeholder {
+            color: #8a90ae;
+            opacity: 1;
+        }
+
+        .form-card .form-control:focus,
+        .form-card .form-select:focus {
+            border-color: var(--kr-navy);
+            outline: 3px solid var(--kr-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--kr-navy);
+            border-color: var(--kr-navy);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--kr-navy);
+            box-shadow: 0 0 0 3px rgba(244, 0, 0, .16);
+        }
+
+        .form-actions {
+            border-color: var(--kr-line) !important;
+        }
+
+        .btn-action {
+            padding: 10px 24px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .btn-save {
+            color: #fff;
+            background: var(--kr-navy);
+            border: 0;
+            border-bottom: 4px solid var(--kr-red);
+        }
+
+        .btn-save:hover,
+        .btn-save:focus-visible {
+            color: #fff;
+            background: var(--kr-navy-dark);
+        }
+
+        .btn-cancel {
+            color: var(--kr-navy);
+            background: #fff;
+            border: 1.5px solid var(--kr-field);
+        }
+
+        .btn-cancel:hover,
+        .btn-cancel:focus-visible {
+            color: var(--kr-navy);
+            background: #e9ebf5;
+        }
+
+        @media (max-width: 700px) {
+            .form-container {
+                padding: 18px 12px;
+            }
+
+            .form-card-body {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
-<body class="bg-light">
-    <main class="container py-4" style="max-width: 900px;">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h3 mb-0" th:text="${ratingScale.id != null ? 'Edit Rating Scale' : 'Add Rating Scale'}">Add Rating Scale</h1>
-            <a th:href="@{/rating-scales/all}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left me-1"></i> Back to Rating Scales
-            </a>
+<body>
+    <main class="container form-container">
+        <div class="page-header">
+            <h2 class="page-title" th:text="${ratingScale.id != null ? 'Edit Rating Scale' : 'Add Rating Scale'}">Add Rating Scale</h2>
+            <p class="page-subtitle">Set the displayed score, score range, and guideline.</p>
         </div>
 
-        <div th:if="${successMessage}" class="alert alert-success" role="alert" th:text="${successMessage}"></div>
-        <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
-
-        <section class="card border-0 shadow-sm">
-            <div class="card-body p-4">
+        <section class="card form-card">
+            <div class="form-card-header">
+                <h3>Rating Scale Details</h3>
+            </div>
+            <div class="card-body form-card-body">
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
                 <p class="text-muted">
                     Goal sheets use Rating Value as the displayed score and Description as its rating guideline.
                 </p>
@@ -41,7 +205,7 @@
                         <div class="col-md-4">
                             <label for="ratingValue" class="form-label">Rating Value</label>
                             <input id="ratingValue" type="number" class="form-control" th:field="*{ratingValue}"
-                                   step="0.1" required>
+                                   min="1" max="5" step="1" required>
                         </div>
                         <div class="col-md-4">
                             <label for="minimumScore" class="form-label">Minimum Score</label>
@@ -71,9 +235,9 @@
                         </div>
                     </div>
 
-                    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
-                        <a th:href="@{/rating-scales/all}" class="btn btn-outline-secondary">Cancel</a>
-                        <button type="submit" class="btn btn-primary">
+                    <div class="form-actions d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a th:href="@{/rating-scales/all}" class="btn btn-cancel btn-action">Cancel</a>
+                        <button type="submit" class="btn btn-save btn-action">
                             <i class="bi bi-save me-1"></i>
                             <span th:text="${ratingScale.id != null ? 'Update Rating Scale' : 'Save Rating Scale'}">Save Rating Scale</span>
                         </button>

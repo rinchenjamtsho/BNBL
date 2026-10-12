@@ -85,6 +85,131 @@
             background-color: #0d6efd;
             border-color: #0d6efd;
         }
+
+        :root {
+            --goal-navy: #252d60;
+            --goal-navy-dark: #1a2045;
+            --goal-red: #f40000;
+            --goal-page: #f6f7fb;
+            --goal-text: #1b2040;
+            --goal-muted: #5d6385;
+            --goal-line: #d9dcea;
+            --goal-table-head: #e9ebf5;
+        }
+
+        body {
+            background: var(--goal-page);
+            color: var(--goal-text);
+        }
+
+        .main-container {
+            margin-top: 24px;
+            margin-bottom: 24px;
+        }
+
+        .page-heading {
+            gap: 16px;
+        }
+
+        .page-title {
+            color: var(--goal-navy);
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: var(--goal-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--goal-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--goal-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
+            margin-bottom: 0;
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+            overflow: hidden;
+        }
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-card th {
+            color: var(--goal-navy);
+            background: var(--goal-table-head);
+            border-bottom: 2px solid var(--goal-navy);
+            padding: 14px 20px;
+            text-align: left;
+        }
+
+        .table-card td {
+            color: var(--goal-text);
+            border-bottom: 1px solid var(--goal-line);
+            padding: 14px 20px;
+        }
+
+        .table-card tbody tr:hover td {
+            background: var(--goal-page);
+        }
+
+        .badge-active {
+            background: #ecfdf5;
+            color: #065f46;
+        }
+
+        .badge-inactive {
+            background: #fef2f2;
+            color: #c40000;
+        }
+
+        .btn-edit,
+        .btn-delete {
+            background: #fff;
+            border-radius: 5px;
+            font-weight: 600;
+        }
+
+        .btn-edit {
+            color: var(--goal-navy);
+            border: 1.5px solid var(--goal-navy);
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            color: #fff;
+            background: var(--goal-navy);
+            border-color: var(--goal-navy);
+        }
+
+        .btn-delete {
+            color: #c40000;
+            border: 1px solid #c40000;
+        }
+
+        .btn-delete:hover,
+        .btn-delete:focus-visible {
+            color: #c40000;
+            background: #fef2f2;
+            border-color: #c40000;
+        }
+
+        @media (max-width: 700px) {
+            .page-heading {
+                align-items: flex-start !important;
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 <body>
@@ -92,23 +217,19 @@
     <div class="container main-container">
         
         <!-- Page Header -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h4 class="mb-0"><i class="bi bi-star me-2"></i> Rating Scales</h4>
-            <a th:href="@{/rating-scales/form}" class="btn btn-primary">Add Rating Scale</a>
+        <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
+            <h2 class="page-title mb-0">Rating Scales</h2>
+            <a th:href="@{/rating-scales/form}" class="btn btn-add">Add Rating Scale</a>
         </div>
 
-        <!-- Alerts -->
-        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-            <span th:text="${successMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-
-        <!-- Existing Rating Scales Table -->
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-list-ul me-2 text-muted"></i> Existing Rating Scales</h5>
-            </div>
+        <div class="card table-card">
             <div class="card-body p-0">
+                <div class="p-4 pb-0">
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
                         <thead>
@@ -138,14 +259,18 @@
                                     <span th:unless="${scale.active}" class="badge-minimal badge-inactive">No</span>
                                 </td>
                                 <td class="text-end">
-                                    <a th:href="@{/rating-scales/edit/{id}(id=${scale.id})}" class="btn btn-sm btn-outline-primary btn-action me-1">
+                                    <a th:if="${!usedRatingScaleIds.contains(scale.id)}"
+                                       th:href="@{/rating-scales/edit/{id}(id=${scale.id})}" class="btn btn-sm btn-edit btn-action me-1">
                                         <i class="bi bi-pencil"></i> Edit
                                     </a>
-                                    <a th:href="@{/rating-scales/delete/{id}(id=${scale.id})}" 
-                                       class="btn btn-sm btn-outline-danger btn-action" 
+                                    <a th:if="${!usedRatingScaleIds.contains(scale.id)}"
+                                       th:href="@{/rating-scales/delete/{id}(id=${scale.id})}"
+                                       class="btn btn-sm btn-delete btn-action" 
                                        onclick="return confirm('Are you sure you want to delete this rating scale?')">
                                         <i class="bi bi-trash"></i> Delete
                                     </a>
+                                    <span th:if="${usedRatingScaleIds.contains(scale.id)}"
+                                          class="text-muted small">Locked: in use</span>
                                 </td>
                             </tr>
                             <!-- Empty State -->

@@ -20,6 +20,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.pms.system.pms.dto.BscPerspectiveDTO;
 import com.pms.system.pms.dto.StrategicObjectiveDTO;
 import com.pms.system.pms.repository.BscPerspectiveRepository;
+import com.pms.system.pms.repository.PerformanceCycleRepository;
+import com.pms.system.pms.repository.StrategicObjectiveRepository;
 import com.pms.system.strategicobjective.service.StrategicObjectiveService;
 
 import jakarta.validation.Valid;
@@ -35,6 +37,10 @@ public class StrategicObjectiveController {
 	private final StrategicObjectiveService strategicObjectiveService;
 	private final BscPerspectiveRepository bscPerspectiveRepository;
 
+	private final PerformanceCycleRepository performanceCycleRepository;
+
+	private final StrategicObjectiveRepository strategicObjectiveRepository;
+
 	private static String DISPLAY_STRATEGIC_OBJECTIVE_FORM = "strategicobjective/strategic-objective-form";
 	private static String DISPLAY_STRATEGIC_OBJECTIVE_LIST = "strategicobjective/strategic-objective-list";
 
@@ -48,38 +54,31 @@ public class StrategicObjectiveController {
 		log.info("Get the strategic objective form");
 		StrategicObjectiveDTO objective = new StrategicObjectiveDTO();
 		model.addAttribute("objective", objective);
-		
-		// Load BSC perspectives for dropdown
-		List<BscPerspectiveDTO> bscPerspectives = bscPerspectiveRepository.findAll().stream()
-				.map(p -> {
-					BscPerspectiveDTO dto = new BscPerspectiveDTO();
-					dto.setId(p.getId());
-					dto.setPerspectiveCode(p.getPerspectiveCode());
-					dto.setPerspectiveName(p.getPerspectiveName());
-					dto.setDescription(p.getDescription());
-					return dto;
-				}).toList();
-		model.addAttribute("bscPerspectives", bscPerspectives);
-		
+		populateAlignmentOptions(model);
 		return DISPLAY_STRATEGIC_OBJECTIVE_FORM;
 	}
 
 	@PostMapping("/save")
 	public String saveStrategicObjective(@Valid @ModelAttribute("objective") StrategicObjectiveDTO objectiveDTO,
-			BindingResult result, RedirectAttributes redirectAttributes) {
+			BindingResult result, Model model, RedirectAttributes redirectAttributes) {
 
 		if (result.hasErrors()) {
-			log.info("error happened");
-			redirectAttributes.addFlashAttribute("error", "There was some error encountered, try again!.");
+			populateAlignmentOptions(model);
 			return DISPLAY_STRATEGIC_OBJECTIVE_FORM;
 		}
 
-		if (objectiveDTO.getId() == null) {
-			strategicObjectiveService.createStrategicObjective(objectiveDTO);
-			redirectAttributes.addFlashAttribute("successMessage", "Strategic objective created successfully.");
-		} else {
-			strategicObjectiveService.updateStrategicObjective(objectiveDTO.getId(), objectiveDTO);
-			redirectAttributes.addFlashAttribute("successMessage", "Strategic objective updated successfully.");
+		try {
+			if (objectiveDTO.getId() == null) {
+				strategicObjectiveService.createStrategicObjective(objectiveDTO);
+				redirectAttributes.addFlashAttribute("successMessage", "Strategic objective created successfully.");
+			} else {
+				strategicObjectiveService.updateStrategicObjective(objectiveDTO.getId(), objectiveDTO);
+				redirectAttributes.addFlashAttribute("successMessage", "Strategic objective updated successfully.");
+			}
+		} catch (IllegalArgumentException e) {
+			populateAlignmentOptions(model);
+			model.addAttribute("error", e.getMessage());
+			return DISPLAY_STRATEGIC_OBJECTIVE_FORM;
 		}
 
 		return "redirect:/strategic-objectives/form";
@@ -103,9 +102,13 @@ public class StrategicObjectiveController {
 		StrategicObjectiveDTO objective = strategicObjectiveService.getStrategicObjectiveById(id);
 		model.addAttribute("objective", objective);
 		
-		// Load BSC perspectives for dropdown
-		List<BscPerspectiveDTO> bscPerspectives = bscPerspectiveRepository.findAll().stream()
-				.map(p -> {
+		populateAlignmentOptions(model);
+		return DISPLAY_STRATEGIC_OBJECTIVE_FORM;
+	}
+
+	private void populateAlignmentOptions(Model model) {
+		List<BscPerspectiveDTO> perspectives = bscPerspectiveRepository.findByActiveTrueOrderByDisplayOrderAsc()
+				.stream().map(p -> {
 					BscPerspectiveDTO dto = new BscPerspectiveDTO();
 					dto.setId(p.getId());
 					dto.setPerspectiveCode(p.getPerspectiveCode());
@@ -113,9 +116,10 @@ public class StrategicObjectiveController {
 					dto.setDescription(p.getDescription());
 					return dto;
 				}).toList();
-		model.addAttribute("bscPerspectives", bscPerspectives);
-		
-		return DISPLAY_STRATEGIC_OBJECTIVE_FORM;
+		model.addAttribute("bscPerspectives", perspectives);
+		model.addAttribute("performanceCycles", performanceCycleRepository
+				.findByActiveTrueOrderByPerformanceYearDescStartDateDesc());
+		model.addAttribute("parentObjectives", strategicObjectiveRepository.findByActiveTrueOrderByObjectiveNameAsc());
 	}
 
 	@GetMapping("/code/{objectiveCode}")

@@ -206,39 +206,235 @@
             margin: 24px 32px 0 32px;
             max-width: calc(100% - 64px);
         }
+
+        :root {
+            --goal-navy: #252d60;
+            --goal-navy-dark: #1a2045;
+            --goal-red: #f40000;
+            --goal-page: #f6f7fb;
+            --goal-text: #1b2040;
+            --goal-muted: #5d6385;
+            --goal-line: #d9dcea;
+            --goal-table-head: #e9ebf5;
+        }
+
+        body {
+            background: var(--goal-page);
+            color: var(--goal-text);
+            padding: 0;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 24px auto;
+        }
+
+        .page-heading {
+            gap: 16px;
+        }
+
+        .page-title {
+            margin: 0;
+            color: var(--goal-navy);
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: var(--goal-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--goal-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--goal-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
+            border: 0;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+            overflow: visible;
+        }
+
+        .table-card .table-custom {
+            margin-bottom: 0;
+        }
+
+        .table-card .table-custom thead th {
+            color: var(--goal-navy);
+            background: var(--goal-table-head);
+            border-bottom: 2px solid var(--goal-navy);
+            padding: 14px 20px;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .table-card .table-custom tbody td {
+            color: var(--goal-text);
+            border-bottom: 1px solid var(--goal-line);
+            padding: 14px 20px;
+        }
+
+        .table-card .table-custom tbody tr:hover td {
+            background: var(--goal-page);
+        }
+
+        .badge-minimal {
+            background: var(--goal-table-head);
+            color: var(--goal-navy);
+            padding: 4px 10px;
+        }
+
+        .id-tag {
+            color: var(--goal-muted);
+        }
+
+        .score-highlight {
+            color: var(--goal-navy);
+        }
+
+        .btn-edit {
+            color: var(--goal-navy);
+            background: #fff;
+            border: 1.5px solid var(--goal-navy);
+            border-radius: 5px;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            color: #fff;
+            background: var(--goal-navy);
+            border-color: var(--goal-navy);
+        }
+
+        .btn-delete {
+            color: #c40000;
+            background: #fff;
+            border: 1px solid #c40000;
+        }
+
+        .btn-delete:hover,
+        .btn-delete:focus-visible {
+            color: #c40000;
+            background: #fef2f2;
+            border-color: #c40000;
+        }
+
+        .embedded-form {
+            border-color: var(--goal-line);
+            box-shadow: 0 4px 20px rgba(37, 45, 96, .14);
+            border-radius: 6px;
+        }
+
+        .embedded-form label {
+            color: var(--goal-muted);
+        }
+
+        .embedded-form .form-control {
+            color: var(--goal-text);
+            background: #fff;
+            border: 1.5px solid #c9cde0;
+            border-radius: 6px;
+        }
+
+        .embedded-form .form-control:focus {
+            border-color: var(--goal-navy);
+            outline: 2px solid var(--goal-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .btn-submit-sm {
+            color: #fff;
+            background: var(--goal-navy);
+            border: 0;
+            border-bottom: 2px solid var(--goal-red);
+        }
+
+        .btn-submit-sm:hover,
+        .btn-submit-sm:focus-visible {
+            color: #fff;
+            background: var(--goal-navy-dark);
+        }
+
+        .empty-state {
+            color: var(--goal-muted);
+        }
+
+        .empty-state i {
+            color: var(--goal-line);
+        }
+
+        .alert-custom {
+            margin: 0;
+            max-width: none;
+        }
+
+        @media (max-width: 700px) {
+            .page-heading {
+                align-items: flex-start !important;
+                flex-direction: column;
+            }
+        }
     </style>
 </head>
 <body>
 
     <div class="container main-container">
-        <div class="clean-card">
-            
-            <!-- Header Section -->
-            <div class="card-header-custom">
-                <h4>
-                    <i class="bi bi-clipboard-check text-secondary"></i>
-                    Performance Reviews
-                </h4>
-                <a th:href="@{/performance-reviews/form}" class="btn btn-add" style="background-color: #212529; border-color: #212529; color: #fff; font-weight: 500; padding: 8px 20px; border-radius: 6px;">
-                    <i class="bi bi-plus-lg me-1"></i> Add Review
-                </a>
-            </div>
+        <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
+            <h2 class="page-title">Performance Reviews</h2>
+            <a th:href="@{/performance-reviews/form}" class="btn btn-add">
+                <i class="bi bi-plus-lg me-1"></i> Add Review
+            </a>
+        </div>
 
-            <!-- Alerts -->
-            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show alert-custom" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                <span th:text="${error}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <div th:if="${canManage360}" class="card table-card mb-4">
+            <div class="card-body">
+                <h5 class="mb-2">Annual 360-degree assignments</h5>
+                <p class="text-secondary mb-3">
+                    Randomly assign Group A and B evaluators for the selected active performance cycle.
+                    Group A requires 10 subordinates; Group B requires 3 peers, 3 subordinates, and 3 supervisors.
+                </p>
+                <form th:action="@{/performance-reviews/360/assign}" method="post"
+                      class="d-flex flex-wrap gap-2 align-items-center">
+                    <label for="performanceCycleId" class="visually-hidden">Performance cycle</label>
+                    <select id="performanceCycleId" name="performanceCycleId" class="form-select"
+                            style="max-width: 420px" required>
+                        <option value="">Select a performance cycle</option>
+                        <option th:each="cycle : ${activePerformanceCycles}" th:value="${cycle.id}"
+                                th:text="${cycle.cycleName + ' (' + cycle.performanceYear + ')'}"></option>
+                    </select>
+                    <button type="submit" class="btn btn-add">
+                        <i class="bi bi-shuffle me-1"></i> Assign evaluators
+                    </button>
+                </form>
             </div>
-            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show alert-custom" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i>
-                <span th:text="${successMessage}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+        </div>
 
-            <!-- Table -->
-            <div class="table-responsive">
-                <table class="table table-custom table-hover">
+        <div class="card table-card">
+            <div class="card-body p-0">
+                <div class="p-4 pb-0">
+                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show alert-custom mb-3" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <span th:text="${error}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show alert-custom mb-3" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-custom table-hover mb-0">
                     <thead>
                         <tr>
                             <th>Plan</th>
@@ -283,30 +479,74 @@
                                         </summary>
                                         <div class="embedded-form">
                                             <form th:action="@{/performance-reviews/{id}/self-assessment(id=${review.id})}" method="post">
-                                                <label class="form-label">Rating (1 highest, 5 lowest)</label>
-                                                <input type="number" name="rating" min="1" max="5" step="0.1" class="form-control mb-2" required>
+                                                <label class="form-label">Self-rating (1 highest, 5 lowest)</label>
+                                                <input type="number" name="rating" min="1" max="5" step="0.1"
+                                                       class="form-control mb-2" required>
                                                 <label class="form-label">Comments</label>
                                                 <textarea name="comments" rows="2" class="form-control mb-2"></textarea>
-                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100" style="background-color: #212529; color: white;">Submit</button>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <details th:if="${review.osmReviewerId == currentEmployeeId and review.status.name() == 'OSM_REVIEW_PENDING'}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="OSM review">
+                                            <i class="bi bi-clipboard-check"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/osm-review(id=${review.id})}" method="post">
+                                                <label class="form-label">OSM review comments</label>
+                                                <textarea name="comments" rows="3" class="form-control mb-2"></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit to HR Chief</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <details th:if="${review.hrChiefReviewerId == currentEmployeeId and review.status.name() == 'HR_CHIEF_REVIEW_PENDING'}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="HR Chief review">
+                                            <i class="bi bi-clipboard-check"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/hr-chief-review(id=${review.id})}" method="post">
+                                                <label class="form-label">HR Chief review comments</label>
+                                                <textarea name="comments" rows="3" class="form-control mb-2"></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit to supervisor</button>
                                             </form>
                                         </div>
                                     </details>
 
                                     <!-- Supervisor Assess Dropdown -->
-                                    <details th:if="${review.supervisorId == currentEmployeeId and review.status.name() == 'SELF_ASSESSMENT_COMPLETED'}" class="action-details">
+                                    <details th:if="${review.supervisorId == currentEmployeeId and (review.status.name() == 'SELF_ASSESSMENT_COMPLETED' or review.status.name() == 'SUPERVISOR_REVIEW_PENDING')}" class="action-details">
                                         <summary class="btn btn-sm btn-action btn-edit" title="Supervisor assess">
                                             <i class="bi bi-person-gear"></i>
                                         </summary>
                                         <div class="embedded-form">
                                             <form th:action="@{/performance-reviews/{id}/supervisor-assessment(id=${review.id})}" method="post">
-                                                <label class="form-label">Rating (1 highest, 5 lowest)</label>
-                                                <input type="number" name="rating" min="1" max="5" step="0.1" class="form-control mb-2" required>
+                                                <div th:unless="${review.contractPositionReview}">
+                                                    <label class="form-label">Rating (1 highest, 5 lowest)</label>
+                                                    <input type="number" name="rating" min="1" max="5" step="0.1"
+                                                           class="form-control mb-2" required>
+                                                </div>
+                                                <div th:if="${review.contractPositionReview}">
+                                                    <label class="form-label">Corporate scorecard rating (1–5)</label>
+                                                    <input type="number" name="corporateScore" min="1" max="5" step="0.1"
+                                                           class="form-control mb-2" required>
+                                                </div>
                                                 <label class="form-label">Comments</label>
                                                 <textarea name="comments" rows="2" class="form-control mb-2"></textarea>
-                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100" style="background-color: #212529; color: white;">Submit</button>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit</button>
                                             </form>
                                         </div>
                                     </details>
+
+                                    <form th:if="${review.supervisorId == currentEmployeeId and review.status.name() == 'FEEDBACK_360_PENDING'}"
+                                          th:action="@{/performance-reviews/{id}/complete-360(id=${review.id})}"
+                                          method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-action btn-edit"
+                                                title="Verify all assigned 360 responses and continue">
+                                            <i class="bi bi-people-check"></i>
+                                        </button>
+                                    </form>
 
                                     <!-- Employee Sign-off -->
                                     <form th:if="${review.employeeId == currentEmployeeId and review.status.name() == 'MANAGER_ASSESSMENT_COMPLETED' and review.employeeSignedOffAt == null}"
@@ -355,7 +595,8 @@
                             </td>
                         </tr>
                     </tbody>
-                </table>
+                    </table>
+                </div>
             </div>
         </div>
     </div>

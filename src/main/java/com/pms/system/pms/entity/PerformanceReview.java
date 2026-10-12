@@ -45,6 +45,30 @@ public class PerformanceReview {
 	@Column(name = "appraisal_template_id")
 	private Long appraisalTemplateId;
 
+	@Column(name = "contract_position_review")
+	private Boolean contractPositionReview = false;
+
+	@Column(name = "osm_reviewer_id")
+	private Long osmReviewerId;
+
+	@Column(name = "hr_chief_reviewer_id")
+	private Long hrChiefReviewerId;
+
+	@Column(name = "final_supervisor_id")
+	private Long finalSupervisorId;
+
+	@Column(name = "osm_comments", length = 1000)
+	private String osmComments;
+
+	@Column(name = "hr_chief_comments", length = 1000)
+	private String hrChiefComments;
+
+	@Column(name = "corporate_score")
+	private BigDecimal corporateScore;
+
+	@Column(name = "individual_goalsheet_score")
+	private BigDecimal individualGoalsheetScore;
+
 	// MID_YEAR or YEAR_END
 	@Enumerated(EnumType.STRING)
 	@Column(name = "review_type", nullable = false, length = 30)

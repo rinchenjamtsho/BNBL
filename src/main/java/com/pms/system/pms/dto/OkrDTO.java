@@ -27,6 +27,10 @@ public class OkrDTO {
 
 	private String strategicObjectiveName;
 
+	private Long performanceCycleId;
+
+	private String performanceCycleName;
+
 	private Long departmentId;
 
 	private String departmentCode;

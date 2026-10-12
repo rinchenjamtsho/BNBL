@@ -48,18 +48,23 @@ public class SecurityConfig {
 				}))
 
 				.authorizeHttpRequests(auth -> auth
+						.requestMatchers("/goal-sheet-permissions/**")
+						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR")
+						.requestMatchers("/designation-groupings/**")
+						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers(HttpMethod.PUT, "/feedback/**", "/feedback-requests/**")
-						.hasAnyRole("ADMIN", "APPROVER")
+						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers(HttpMethod.DELETE, "/feedback/**", "/feedback-requests/**")
-						.hasAnyRole("ADMIN", "APPROVER")
-						.requestMatchers(HttpMethod.PATCH, "/feedback-requests/**").hasAnyRole("ADMIN", "APPROVER")
+						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
+						.requestMatchers(HttpMethod.PATCH, "/feedback-requests/**")
+						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers("/feedback/all").hasAnyRole("ADMIN", "APPROVER")
 						.requestMatchers("/feedback/edit/**", "/feedback/code/**", "/feedback/employee/**",
 								"/feedback/reviewer/**", "/feedback/goal-sheet/**", "/feedback/goal/**", "/feedback/type/**",
 								"/feedback/source/**", "/feedback/unacknowledged/**", "/feedback-requests/all",
 								"/feedback-requests/edit/**", "/feedback-requests/code/**", "/feedback-requests/employee/**",
 								"/feedback-requests/type/**", "/feedback-requests/status/**")
-						.hasAnyRole("ADMIN", "APPROVER")
+						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers("/admin/**", "/appraisal-templates", "/appraisal-templates/**",
 								"/calibration/**", "/workflow-config/**",
 								"/system-config/**", "/notifications/settings/**", "/notifications/all", "/notifications/form",

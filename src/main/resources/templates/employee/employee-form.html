@@ -309,10 +309,59 @@ body {
 
 									<option value="">-- Select Status --</option>
 
-									<option th:each="status : ${employmentStatuses}"
-										th:value="${status}" th:text="${status}"></option>
+								<option th:each="designation : ${designations}"
+									th:value="${designation.id}"
+									th:attr="data-group-name=${designationGroupNames[designation.id]}"
+									th:text="${designation.designationName}"></option>
 
-								</select>
+							</select>
+
+						</div>
+
+
+						<!-- Performance group is derived from the selected designation -->
+						<div class="col-md-4">
+
+							<label class="form-label" for="employeeGroupDisplay">Performance Group</label>
+							<input id="employeeGroupDisplay" class="form-control" type="text"
+								   th:value="${employee.employeeGroupName != null ? employee.employeeGroupName : ''}"
+								   placeholder="Select a mapped designation" readonly>
+							<div class="form-text">Group A/B/C/D is assigned from the designation grouping master.</div>
+
+						</div>
+
+
+						<!-- Reporting Manager -->
+						<div class="col-md-6">
+
+							<label class="form-label"> Reporting Manager </label> <select
+								class="form-select" th:field="*{managerId}">
+
+								<option value="">-- Select Reporting Manager --</option>
+
+								<option th:each="manager : ${managers}" th:value="${manager.id}"
+									th:text="${manager.employeeName + ' (' + manager.employeeCode + ')'}">
+								</option>
+
+							</select>
+
+						</div>
+
+
+						<!-- Employment Status -->
+						<div class="col-md-6">
+
+							<label class="form-label"> Employment Status </label> <select
+								class="form-select" th:field="*{employmentStatus}">
+
+								<option value="">-- Select Status --</option>
+
+								<option th:each="status : ${employmentStatuses}"
+									th:value="${status}" th:text="${status}"></option>
+
+							</select>
+
+						</div>
 
 							</div>
 					</div>
@@ -336,6 +385,21 @@ body {
 		</div>
 
 	</div>
+	<script>
+		const designationSelect = document.getElementById('designationId');
+		const groupDisplay = document.getElementById('employeeGroupDisplay');
+		if (designationSelect && groupDisplay) {
+			const updateGroupDisplay = () => {
+				const selected = designationSelect.options[designationSelect.selectedIndex];
+				groupDisplay.value = selected ? (selected.dataset.groupName || '') : '';
+				if (!groupDisplay.value && designationSelect.value) {
+					groupDisplay.placeholder = 'No active grouping configured';
+				}
+			};
+			designationSelect.addEventListener('change', updateGroupDisplay);
+			updateGroupDisplay();
+		}
+	</script>
 	<!-- JS Fragment -->
 	<th:block
 		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>

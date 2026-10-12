@@ -25,4 +25,6 @@ public interface FeedbackRequestService {
 	void updateStatus(Long id, String status);
 
 	void deleteFeedbackRequest(Long id);
+
+	String assignAnnual360ForCycle(Long performanceCycleId, String assignedBy);
 }

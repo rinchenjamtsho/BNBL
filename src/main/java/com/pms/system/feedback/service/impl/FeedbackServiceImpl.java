@@ -49,6 +49,9 @@ public class FeedbackServiceImpl implements FeedbackService {
 
 		Feedback feedback = feedbackMapper.toEntity(dto);
 		FeedbackRequest request = null;
+		if ("360".equalsIgnoreCase(dto.getFeedbackSource()) && dto.getFeedbackRequestId() == null) {
+			throw new IllegalArgumentException("360 feedback can only be submitted in response to an assigned request.");
+		}
 		if (dto.getFeedbackRequestId() != null) {
 			request = feedbackRequestRepository.findById(dto.getFeedbackRequestId())
 					.orElseThrow(() -> new IllegalArgumentException("Feedback request not found."));
@@ -65,6 +68,14 @@ public class FeedbackServiceImpl implements FeedbackService {
 			if (feedbackRepository.existsByFeedbackRequestIdAndReviewerId(request.getId(), dto.getReviewerId())) {
 				throw new IllegalStateException("You have already submitted feedback for this request.");
 			}
+			if ("360".equalsIgnoreCase(request.getFeedbackType())) {
+				if (dto.getRating() == null || dto.getRating() < 1 || dto.getRating() > 5) {
+					throw new IllegalArgumentException("360 feedback requires a rating between 1 and 5.");
+				}
+				feedback.setFeedbackType("360");
+				feedback.setFeedbackSource("360");
+				feedback.setIsAnonymous(true);
+			}
 			feedback.setFeedbackRequestId(request.getId());
 		}
 
@@ -72,6 +83,9 @@ public class FeedbackServiceImpl implements FeedbackService {
 			Employee employee = employeeRepository.findById(dto.getEmployeeId())
 					.orElseThrow(() -> new RuntimeException("Employee not found with ID: " + dto.getEmployeeId()));
 			feedback.setEmployeeId(employee.getId());
+		}
+		if (request != null && "360".equalsIgnoreCase(request.getFeedbackType())) {
+			feedback.setEmployeeId(request.getEmployeeId());
 		}
 
 		if (dto.getReviewerId() != null) {
@@ -182,6 +196,13 @@ public class FeedbackServiceImpl implements FeedbackService {
 
 		Feedback feedback = feedbackRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Feedback not found with ID: " + id));
+		if (feedback.getFeedbackRequestId() != null) {
+			FeedbackRequest request = feedbackRequestRepository.findById(feedback.getFeedbackRequestId())
+					.orElseThrow(() -> new IllegalStateException("The feedback request for this response no longer exists."));
+			if ("360".equalsIgnoreCase(request.getFeedbackType())) {
+				throw new IllegalStateException("Submitted 360 responses are immutable to protect evaluator anonymity and appraisal history.");
+			}
+		}
 
 		if (dto.getFeedbackCode() != null && !dto.getFeedbackCode().equalsIgnoreCase(feedback.getFeedbackCode())) {
 			if (feedbackRepository.existsByFeedbackCode(dto.getFeedbackCode())) {
