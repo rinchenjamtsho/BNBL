@@ -1,88 +1,127 @@
-2026-10-09T10:16:39.872+06:00  INFO 15812 --- [PMS] [restartedMain] com.pms.PmsApplication                   : Starting PmsApplication using Java 17.0.12 with PID 15812 (D:\KPI_Project\BNB-PMS\target\classes started by jigme in D:\KPI_Project\BNB-PMS)
-2026-10-09T10:16:39.900+06:00  INFO 15812 --- [PMS] [restartedMain] com.pms.PmsApplication                   : The following 1 profile is active: "dev"
-2026-10-09T10:17:10.223+06:00  WARN 15812 --- [PMS] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
-2026-10-09T10:17:13.413+06:00  INFO 15812 --- [PMS] [restartedMain] com.pms.PmsApplication                   : Started PmsApplication in 35.494 seconds (process running for 36.917)
-2026-10-09T10:17:14.776+06:00  INFO 15812 --- [PMS] [restartedMain] c.pms.system.user.UserDataInitializer    : User already exists: emp001
-2026-10-09T10:17:14.800+06:00  INFO 15812 --- [PMS] [restartedMain] c.pms.system.user.UserDataInitializer    : User already exists: emp002
-2026-10-09T11:10:58.827+06:00  WARN 15812 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.HikariPool        : SPRMSPool - Thread starvation or clock leap detected (housekeeper delta=20m36s480ms625µs100ns).
-2026-10-09T12:10:43.830+06:00  WARN 15812 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.HikariPool        : SPRMSPool - Thread starvation or clock leap detected (housekeeper delta=16m14s275ms328µs500ns).
-2026-10-09T12:11:35.168+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-1] c.p.s.controller.HomePageController      : Calling the Hope Page
-2026-10-09T12:11:36.137+06:00  WARN 15812 --- [PMS] [http-nio-8080-exec-1] o.a.c.util.SessionIdGeneratorBase        : Creation of SecureRandom instance for session ID generation using [SHA1PRNG] took [136] milliseconds.
-2026-10-09T12:11:36.545+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-3] c.p.s.u.controller.UserLoginController   : Show user login form
-2026-10-09T12:11:43.238+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-6] c.p.s.u.controller.UserLoginController   : Show user login form
-2026-10-09T12:11:46.663+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-6] c.pms.system.user.service.UserService    : @@@LOGIN ATTEMPT: ttobgay
-2026-10-09T12:11:46.701+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-6] c.pms.system.user.service.UserService    : @@@FOUND IN USER TABLE: ttobgay
-2026-10-09T12:11:46.710+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-6] c.pms.system.user.service.UserService    : @@@USER AUTHORITIES: [ROLE_APPROVER, ROLE_ADMIN]
-2026-10-09T12:11:47.557+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-2] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
-2026-10-09T12:12:00.251+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-4] c.p.s.s.c.StrategicObjectiveController   : Show all strategic objectives
-2026-10-09T12:12:53.114+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-2] c.p.system.okr.controller.OkrController  : Show all OKRs
-2026-10-09T12:13:07.576+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-4] c.p.s.e.controller.EmployeeController    : Displaying employee form
-2026-10-09T12:13:07.634+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-4] c.p.s.d.s.impl.DesignationServiceImpl    : Get all the designation
-2026-10-09T12:13:07.688+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-4] c.p.s.m.s.impl.EmployeeGroupServiceImpl  : Get all employee Group
-2026-10-09T12:13:19.873+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-9] c.p.s.e.controller.EmployeeController    : Show all the employee
-2026-10-09T12:13:25.678+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-1] c.p.s.d.controller.DepartmentController  : Get the department form
-2026-10-09T12:13:29.163+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-6] c.p.s.d.controller.DepartmentController  : Show all the department
-2026-10-09T12:14:03.148+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-8] c.p.s.d.c.DesignationController          : show all the designation
-2026-10-09T12:14:03.164+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-8] c.p.s.d.s.impl.DesignationServiceImpl    : Get all the designation
-2026-10-09T12:14:09.903+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-10] c.p.s.u.c.UserRegistrationController     : @@@Calling the User Registration Form--------
-2026-10-09T12:14:12.759+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-9] c.p.s.u.c.UserRegistrationController     : @@@Calling the user list procedure..............
-2026-10-09T12:14:12.773+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-9] c.pms.system.user.service.UserService    : @@@Calling list users
-2026-10-09T12:14:14.533+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-5] c.p.s.menu.controller.MenuController     : @@@Caliing the menu entry forms.................
-2026-10-09T12:14:20.395+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-6] c.p.s.b.c.BscPerspectiveController       : Show all BSC perspectives
-2026-10-09T12:14:57.500+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-8] c.p.s.s.c.StrategicObjectiveController   : Show all strategic objectives
-2026-10-09T12:15:11.078+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-7] c.p.s.g.controller.GoalSheetController   : Show all goal sheets
-2026-10-09T12:15:18.409+06:00  INFO 15812 --- [PMS] [http-nio-8080-exec-8] c.p.s.goal.controller.GoalController     : Show all goals
-2026-10-09T12:22:35.237+06:00  INFO 15812 --- [PMS] [restartedMain] com.pms.PmsApplication                   : Starting PmsApplication using Java 17.0.12 with PID 15812 (D:\KPI_Project\BNB-PMS\target\classes started by jigme in D:\KPI_Project\BNB-PMS)
-2026-10-09T12:22:35.242+06:00  INFO 15812 --- [PMS] [restartedMain] com.pms.PmsApplication                   : The following 1 profile is active: "dev"
-2026-10-09T12:22:45.436+06:00  WARN 15812 --- [PMS] [restartedMain] ConfigServletWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'appraisalTemplateController': Lookup method resolution failed
-2026-10-09T12:22:45.503+06:00 ERROR 15812 --- [PMS] [restartedMain] o.s.boot.SpringApplication               : Application run failed
-
-org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'appraisalTemplateController': Lookup method resolution failed
-	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor.checkLookupMethods(AutowiredAnnotationBeanPostProcessor.java:482) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor.determineCandidateConstructors(AutowiredAnnotationBeanPostProcessor.java:352) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.determineConstructorsFromBeanPostProcessors(AbstractAutowireCapableBeanFactory.java:1319) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1216) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:565) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:525) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:333) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:371) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:331) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:196) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.DefaultListableBeanFactory.instantiateSingleton(DefaultListableBeanFactory.java:1225) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingleton(DefaultListableBeanFactory.java:1191) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.support.DefaultListableBeanFactory.preInstantiateSingletons(DefaultListableBeanFactory.java:1121) ~[spring-beans-7.0.9.jar:7.0.9]
-	at org.springframework.context.support.AbstractApplicationContext.finishBeanFactoryInitialization(AbstractApplicationContext.java:994) ~[spring-context-7.0.9.jar:7.0.9]
-	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:621) ~[spring-context-7.0.9.jar:7.0.9]
-	at org.springframework.boot.web.server.servlet.context.ServletWebServerApplicationContext.refresh(ServletWebServerApplicationContext.java:143) ~[spring-boot-web-server-4.1.1.jar:4.1.1]
-	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:756) ~[spring-boot-4.1.1.jar:4.1.1]
-	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:445) ~[spring-boot-4.1.1.jar:4.1.1]
-	at org.springframework.boot.SpringApplication.run(SpringApplication.java:321) ~[spring-boot-4.1.1.jar:4.1.1]
-	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1365) ~[spring-boot-4.1.1.jar:4.1.1]
-	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1354) ~[spring-boot-4.1.1.jar:4.1.1]
-	at com.pms.PmsApplication.main(PmsApplication.java:12) ~[classes/:na]
-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method) ~[na:na]
-	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77) ~[na:na]
-	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43) ~[na:na]
-	at java.base/java.lang.reflect.Method.invoke(Method.java:568) ~[na:na]
-	at org.springframework.boot.devtools.restart.RestartLauncher.run(RestartLauncher.java:52) ~[spring-boot-devtools-4.1.1.jar:4.1.1]
-Caused by: java.lang.IllegalStateException: Failed to introspect Class [com.pms.system.appraisal.controller.AppraisalTemplateController] from ClassLoader [org.springframework.boot.devtools.restart.classloader.RestartClassLoader@776453d9]
-	at org.springframework.util.ReflectionUtils.getDeclaredMethods(ReflectionUtils.java:483) ~[spring-core-7.0.9.jar:7.0.9]
-	at org.springframework.util.ReflectionUtils.doWithLocalMethods(ReflectionUtils.java:320) ~[spring-core-7.0.9.jar:7.0.9]
-	at org.springframework.beans.factory.annotation.AutowiredAnnotationBeanPostProcessor.checkLookupMethods(AutowiredAnnotationBeanPostProcessor.java:460) ~[spring-beans-7.0.9.jar:7.0.9]
-	... 26 common frames omitted
-Caused by: java.lang.NoClassDefFoundError: com/pms/system/pms/dto/AppraisalTemplateDTO
-	at java.base/java.lang.Class.getDeclaredMethods0(Native Method) ~[na:na]
-	at java.base/java.lang.Class.privateGetDeclaredMethods(Class.java:3402) ~[na:na]
-	at java.base/java.lang.Class.getDeclaredMethods(Class.java:2504) ~[na:na]
-	at org.springframework.util.ReflectionUtils.getDeclaredMethods(ReflectionUtils.java:465) ~[spring-core-7.0.9.jar:7.0.9]
-	... 28 common frames omitted
-Caused by: java.lang.ClassNotFoundException: com.pms.system.pms.dto.AppraisalTemplateDTO
-	at java.base/jdk.internal.loader.BuiltinClassLoader.loadClass(BuiltinClassLoader.java:641) ~[na:na]
-	at java.base/jdk.internal.loader.ClassLoaders$AppClassLoader.loadClass(ClassLoaders.java:188) ~[na:na]
-	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:525) ~[na:na]
-	at java.base/java.lang.Class.forName0(Native Method) ~[na:na]
-	at java.base/java.lang.Class.forName(Class.java:467) ~[na:na]
-	at org.springframework.boot.devtools.restart.classloader.RestartClassLoader.loadClass(RestartClassLoader.java:123) ~[spring-boot-devtools-4.1.1.jar:4.1.1]
-	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:525) ~[na:na]
-	... 32 common frames omitted
-
+2026-10-12T09:38:30.297+06:00  INFO 5292 --- [PMS] [restartedMain] com.pms.PmsApplication                   : Starting PmsApplication using Java 17.0.12 with PID 5292 (D:\KPI_Project\BNB-PMS\target\classes started by jigme in D:\KPI_Project\BNB-PMS)
+2026-10-12T09:38:30.314+06:00  INFO 5292 --- [PMS] [restartedMain] com.pms.PmsApplication                   : The following 1 profile is active: "dev"
+2026-10-12T09:38:47.149+06:00  WARN 5292 --- [PMS] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-10-12T09:38:48.588+06:00  INFO 5292 --- [PMS] [restartedMain] com.pms.PmsApplication                   : Started PmsApplication in 19.313 seconds (process running for 20.526)
+2026-10-12T09:38:49.256+06:00  INFO 5292 --- [PMS] [restartedMain] c.pms.system.user.UserDataInitializer    : User already exists: emp001
+2026-10-12T09:38:49.273+06:00  INFO 5292 --- [PMS] [restartedMain] c.pms.system.user.UserDataInitializer    : User already exists: emp002
+2026-10-12T09:39:22.716+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-1] c.p.s.controller.HomePageController      : Calling the Hope Page
+2026-10-12T09:39:23.538+06:00  WARN 5292 --- [PMS] [http-nio-8080-exec-1] o.a.c.util.SessionIdGeneratorBase        : Creation of SecureRandom instance for session ID generation using [SHA1PRNG] took [140] milliseconds.
+2026-10-12T09:39:27.246+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-3] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-10-12T09:39:30.491+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-3] c.pms.system.user.service.UserService    : @@@LOGIN ATTEMPT: emp001
+2026-10-12T09:39:30.518+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-3] c.pms.system.user.service.UserService    : @@@FOUND IN USER TABLE: emp001
+2026-10-12T09:39:30.521+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-3] c.pms.system.user.service.UserService    : @@@USER AUTHORITIES: [ROLE_APPROVER, ROLE_ADMIN]
+2026-10-12T09:39:31.349+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-2] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T09:39:38.761+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-5] c.p.s.p.c.PerformanceCycleController     : Show all performance cycles
+2026-10-12T09:39:47.088+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-10] c.p.s.g.controller.GoalSheetController   : Show all goal sheets
+2026-10-12T09:39:52.586+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-9] c.p.s.g.controller.GoalSheetController   : View goal sheet ID: 13
+2026-10-12T09:39:52.656+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-9] c.p.s.g.controller.GoalSheetController   : Loaded 3 goal objectives for goal sheet ID 13
+2026-10-12T09:40:01.367+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-2] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T09:40:03.913+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-6] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-12T09:50:36.066+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-8] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T09:50:38.258+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-2] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T09:50:40.176+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-1] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-12T09:50:47.106+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-6] c.p.s.goal.service.impl.TaskServiceImpl  : Getting task by id: 9
+2026-10-12T09:50:52.903+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-5] c.p.s.goal.service.impl.TaskServiceImpl  : Getting task by id: 9
+2026-10-12T09:52:55.048+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-2] c.p.s.g.controller.GoalSheetController   : Show all goal sheets
+2026-10-12T09:52:58.018+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-6] c.p.s.g.controller.GoalSheetController   : View goal sheet ID: 13
+2026-10-12T09:52:58.148+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-6] c.p.s.g.controller.GoalSheetController   : Loaded 3 goal objectives for goal sheet ID 13
+2026-10-12T09:53:08.318+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-9] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T09:53:11.449+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-7] c.p.s.goal.controller.GoalController     : Get the goal form
+2026-10-12T09:53:18.759+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-3] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T09:53:21.016+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-8] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-12T09:55:32.825+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-1] c.p.s.controller.HomePageController      : Calling the Hope Page
+2026-10-12T10:02:01.682+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-4] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-10-12T10:02:03.399+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-4] c.pms.system.user.service.UserService    : @@@LOGIN ATTEMPT: emp001
+2026-10-12T10:02:03.412+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-4] c.pms.system.user.service.UserService    : @@@FOUND IN USER TABLE: emp001
+2026-10-12T10:02:03.413+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-4] c.pms.system.user.service.UserService    : @@@USER AUTHORITIES: [ROLE_APPROVER, ROLE_ADMIN]
+2026-10-12T10:02:03.887+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-7] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T10:02:06.394+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-10] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T10:02:09.111+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-3] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-12T10:02:11.704+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-2] c.p.s.goal.service.impl.TaskServiceImpl  : Getting task by id: 9
+2026-10-12T10:05:31.893+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-5] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T10:05:36.023+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-10] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T10:05:38.649+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-7] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-12T10:05:44.016+06:00  INFO 5292 --- [PMS] [http-nio-8080-exec-2] c.p.s.goal.service.impl.TaskServiceImpl  : Getting task by id: 9
+2026-10-12T10:14:29.028+06:00  INFO 17020 --- [PMS] [restartedMain] com.pms.PmsApplication                   : Starting PmsApplication using Java 17.0.12 with PID 17020 (D:\KPI_Project\BNB-PMS\target\classes started by jigme in D:\KPI_Project\BNB-PMS)
+2026-10-12T10:14:29.035+06:00  INFO 17020 --- [PMS] [restartedMain] com.pms.PmsApplication                   : The following 1 profile is active: "dev"
+2026-10-12T10:14:45.523+06:00  WARN 17020 --- [PMS] [restartedMain] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with an AuthenticationProvider bean. UserDetailsService beans will not be used by Spring Security for automatically configuring username/password login. Consider removing the AuthenticationProvider bean. Alternatively, consider using the UserDetailsService in a manually instantiated DaoAuthenticationProvider. If the current configuration is intentional, to turn off this warning, increase the logging level of 'org.springframework.security.config.annotation.authentication.configuration.InitializeUserDetailsBeanManagerConfigurer' to ERROR
+2026-10-12T10:14:47.069+06:00  INFO 17020 --- [PMS] [restartedMain] com.pms.PmsApplication                   : Started PmsApplication in 19.093 seconds (process running for 20.322)
+2026-10-12T10:14:47.730+06:00  INFO 17020 --- [PMS] [restartedMain] c.pms.system.user.UserDataInitializer    : User already exists: emp001
+2026-10-12T10:14:47.743+06:00  INFO 17020 --- [PMS] [restartedMain] c.pms.system.user.UserDataInitializer    : User already exists: emp002
+2026-10-12T10:22:56.392+06:00  WARN 17020 --- [PMS] [http-nio-8080-exec-1] o.a.c.util.SessionIdGeneratorBase        : Creation of SecureRandom instance for session ID generation using [SHA1PRNG] took [125] milliseconds.
+2026-10-12T10:22:56.502+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-2] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-10-12T10:22:59.742+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-2] c.pms.system.user.service.UserService    : @@@LOGIN ATTEMPT: emp001
+2026-10-12T10:22:59.769+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-2] c.pms.system.user.service.UserService    : @@@FOUND IN USER TABLE: emp001
+2026-10-12T10:22:59.771+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-2] c.pms.system.user.service.UserService    : @@@USER AUTHORITIES: [ROLE_APPROVER, ROLE_ADMIN]
+2026-10-12T10:23:00.492+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-4] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T10:23:09.574+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-5] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T10:23:13.279+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-3] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-12T10:23:17.129+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-6] c.p.s.goal.service.impl.TaskServiceImpl  : Getting task by id: 9
+2026-10-12T10:55:06.031+06:00  WARN 17020 --- [PMS] [SPRMSPool:housekeeper] com.zaxxer.hikari.pool.HikariPool        : SPRMSPool - Thread starvation or clock leap detected (housekeeper delta=12m59s912ms57µs800ns).
+2026-10-12T10:58:52.636+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-4] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-10-12T10:58:52.830+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-4] c.p.s.u.controller.UserLoginController   : Show user login form
+2026-10-12T10:58:54.421+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-7] c.pms.system.user.service.UserService    : @@@LOGIN ATTEMPT: emp001
+2026-10-12T10:58:54.433+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-7] c.pms.system.user.service.UserService    : @@@FOUND IN USER TABLE: emp001
+2026-10-12T10:58:54.434+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-7] c.pms.system.user.service.UserService    : @@@USER AUTHORITIES: [ROLE_APPROVER, ROLE_ADMIN]
+2026-10-12T10:58:54.999+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-3] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T10:58:57.096+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-1] c.p.s.a.c.AppraisalTemplateController    : Show all appraisal templates
+2026-10-12T10:59:52.140+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-6] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T10:59:54.353+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-5] c.p.s.a.c.AppraisalTemplateController    : Show all appraisal templates
+2026-10-12T10:59:59.444+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-1] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T11:00:01.697+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-9] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-12T11:00:09.054+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-6] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T11:00:11.475+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-10] c.p.s.goal.service.impl.TaskServiceImpl  : Getting tasks for goal id: 20
+2026-10-12T11:00:15.987+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-5] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T11:00:18.131+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-4] c.p.s.goal.controller.GoalController     : Get the goal form
+2026-10-12T11:00:20.355+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-8] c.p.s.goal.controller.GoalController     : Show all goals
+2026-10-12T11:00:59.513+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-2] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T11:01:01.354+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-6] c.p.s.a.c.AppraisalTemplateController    : Show all appraisal templates
+2026-10-12T11:01:10.419+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-1] c.p.s.a.c.AppraisalTemplateController    : Show all appraisal templates
+2026-10-12T11:01:11.540+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-7] c.p.s.a.c.AppraisalTemplateController    : Get the appraisal template form
+2026-10-12T11:01:37.836+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-4] c.p.s.a.c.AppraisalTemplateController    : Show all appraisal templates
+2026-10-12T11:01:40.531+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-8] c.p.s.f.c.FeedbackRequestController      : Show all feedback requests
+2026-10-12T11:01:43.357+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-2] c.p.s.f.controller.FeedbackController    : Show my 360 feedback
+2026-10-12T11:01:48.063+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-9] c.p.s.n.c.NotificationSettingsController : Load notification settings
+2026-10-12T11:02:08.275+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-6] c.p.s.a.c.AppraisalTemplateController    : Show all appraisal templates
+2026-10-12T11:02:51.286+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-3] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T11:02:57.029+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-1] c.p.s.a.c.AppraisalTemplateController    : Show all appraisal templates
+2026-10-12T11:03:42.998+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-4] c.p.s.a.c.AppraisalTemplateController    : Show all appraisal templates
+2026-10-12T11:03:55.760+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-9] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T11:06:18.108+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-4] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T11:06:20.154+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-3] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T11:06:29.763+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-6] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T11:06:37.623+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-9] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T11:06:55.685+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-4] c.p.s.p.c.PerformanceReviewController    : Show all performance reviews
+2026-10-12T11:10:00.386+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-2] c.p.s.p.c.PerformanceReviewController    : Show all performance reviews
+2026-10-12T11:10:02.159+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-4] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T11:10:03.545+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-8] c.p.s.p.c.PerformanceReviewController    : Show all performance reviews
+2026-10-12T11:10:07.418+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-7] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T11:10:12.205+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-9] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T11:10:19.651+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-5] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T11:10:21.652+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-10] c.p.s.p.c.PerformanceReviewController    : Show all performance reviews
+2026-10-12T11:13:15.491+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-7] c.p.s.p.c.PerformanceReviewController    : Show all performance reviews
+2026-10-12T11:13:46.149+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-3] c.p.s.a.c.AppraisalTemplateController    : Show all appraisal templates
+2026-10-12T11:13:46.967+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-2] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T11:13:50.924+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-4] c.p.s.p.c.PerformanceReviewController    : Show all performance reviews
+2026-10-12T11:13:58.724+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-6] c.p.s.p.c.PerformanceReviewController    : Show all performance reviews
+2026-10-12T11:14:05.944+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-7] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T11:14:09.824+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-1] c.p.s.p.c.PerformanceReviewController    : Show all performance reviews
+2026-10-12T11:14:34.080+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-3] c.p.s.f.c.FeedbackRequestController      : Show all feedback requests
+2026-10-12T11:14:40.710+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-5] c.p.s.f.controller.FeedbackController    : Show my 360 feedback
+2026-10-12T11:14:46.687+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-8] c.p.s.n.c.NotificationSettingsController : Load notification settings
+2026-10-12T11:15:01.495+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-9] c.p.s.f.c.FeedbackRequestController      : Show all feedback requests
+2026-10-12T11:15:17.763+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-6] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T11:15:21.694+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-8] c.p.s.p.c.PerformanceReviewController    : Show all performance reviews
+2026-10-12T11:15:40.272+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-9] c.p.s.f.c.FeedbackRequestController      : Show all feedback requests
+2026-10-12T11:18:57.328+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-8] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T11:19:00.821+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-9] c.p.s.f.c.FeedbackRequestController      : Show all feedback requests
+2026-10-12T11:19:03.872+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-7] c.p.s.f.c.FeedbackRequestController      : Get the feedback request form
+2026-10-12T11:20:56.785+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-10] c.p.s.u.controller.UserLoginController   : @@@@Calling the getDashboard proc...................
+2026-10-12T11:21:01.355+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-10] c.p.s.f.controller.FeedbackController    : Show my 360 feedback
+2026-10-12T11:21:04.284+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-3] c.p.s.f.c.FeedbackRequestController      : Show all feedback requests
+2026-10-12T11:21:06.730+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-9] c.p.s.f.c.FeedbackRequestController      : Get the feedback request form
+2026-10-12T11:23:52.972+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-6] c.p.s.f.controller.FeedbackController    : Show my 360 feedback
+2026-10-12T11:23:59.468+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-8] c.p.s.f.c.FeedbackRequestController      : Show all feedback requests
+2026-10-12T11:24:02.644+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-9] c.p.s.a.c.AppraisalTemplateController    : Show all appraisal templates
+2026-10-12T11:24:05.390+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-2] c.p.s.p.c.PerformancePlanController      : Show all performance plans
+2026-10-12T11:24:08.877+06:00  INFO 17020 --- [PMS] [http-nio-8080-exec-5] c.p.s.p.c.PerformanceReviewController    : Show all performance reviews

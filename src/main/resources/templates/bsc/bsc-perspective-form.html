@@ -23,6 +23,7 @@
             --text-main: #1b2040;
             --text-muted: #5d6385;
             --placeholder: #8a90ae;
+            --danger-color: #c40000;
         }
 
         body {
@@ -34,8 +35,12 @@
 
         #content {
             width: 100%;
-            padding: 30px;
+            padding: 30px 44px;
             transition: all 0.3s;
+        }
+
+        .form-wrap {
+            width: 100%;
         }
 
         .form-card {
@@ -175,6 +180,7 @@
 
         .form-actions {
             display: flex;
+            justify-content: flex-end;
             gap: 10px;
             flex-wrap: wrap;
             margin-top: 30px;
@@ -186,7 +192,12 @@
             width: 3em;
             height: 1.5em;
             margin-top: 0.25em;
+            margin-right: 0.75rem;
             cursor: pointer;
+        }
+
+        .form-switch .form-check-label {
+            line-height: 1.5em;
         }
         
         .form-check-input:checked {
@@ -215,7 +226,7 @@
                 align-items: flex-start;
             }
             .form-actions {
-                flex-direction: column;
+                flex-direction: column-reverse;
             }
             .form-actions .btn {
                 width: 100%;
@@ -226,99 +237,101 @@
 <body>
     <section layout:fragment="content">
         <div id="content">
-            <!-- Page Header -->
-            <div class="page-header">
-                <div class="page-title-section">
-                    <h2 class="form-title">
-                        <i class="fas fa-layer-group"></i>
-                        <span th:text="${perspective.id} ? 'Edit BSC Perspective' : 'Add BSC Perspective'">BSC Perspective Form</span>
-                    </h2>
-                    <p class="form-subtitle" th:text="${perspective.id} ? 'Update the details of the existing Balanced Scorecard perspective.' : 'Create a new Balanced Scorecard perspective for your organization.'">Manage BSC Perspective details</p>
+            <div class="form-wrap">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-title-section">
+                        <h2 class="form-title">
+                            <i class="fas fa-layer-group"></i>
+                            <span th:text="${perspective.id} ? 'Edit BSC Perspective' : 'Add BSC Perspective'">BSC Perspective Form</span>
+                        </h2>
+                        <p class="form-subtitle" th:text="${perspective.id} ? 'Update the details of the existing Balanced Scorecard perspective.' : 'Create a new Balanced Scorecard perspective for your organization.'">Manage BSC Perspective details</p>
+                    </div>
                 </div>
-            </div>
 
-            <!-- Global Messages -->
-            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-                <i class="fas fa-check-circle me-2"></i>
-                <strong>Success:</strong> <span th:text="${successMessage}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-
-            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                <i class="fas fa-exclamation-circle me-2"></i>
-                <strong>Error:</strong> <span th:text="${error}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-
-            <!-- Form Card -->
-            <div class="card form-card">
-                <div class="card-header form-card-header">
-                    <h5>
-                        <i class="fas fa-edit me-2"></i>
-                        Perspective Details
-                    </h5>
+                <!-- Global Messages -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Success:</strong> <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
-                <div class="card-body card-body-custom">
-                    <form th:action="@{/bsc-perspectives/save}" th:object="${perspective}" method="post">
-                        <input type="hidden" th:field="*{id}" />
 
-                        <div class="row g-4">
-                            <!-- Code -->
-                            <div class="col-md-6">
-                                <label for="perspectiveCode" class="form-label">
-                                    <i class="fas fa-barcode me-1 text-muted"></i> Perspective Code <span class="required">*</span>
-                                </label>
-                                <input type="text" id="perspectiveCode" th:field="*{perspectiveCode}" class="form-control" placeholder="e.g., FIN" required />
-                                <span th:if="${#fields.hasErrors('perspectiveCode')}" th:errors="*{perspectiveCode}" class="error-text"></span>
-                            </div>
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong>Error:</strong> <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
 
-                            <!-- Display Order -->
-                            <div class="col-md-6">
-                                <label for="displayOrder" class="form-label">
-                                    <i class="fas fa-sort-numeric-down me-1 text-muted"></i> Display Order
-                                </label>
-                                <input type="number" id="displayOrder" th:field="*{displayOrder}" class="form-control" placeholder="1" min="1" />
-                            </div>
+                <!-- Form Card -->
+                <div class="card form-card">
+                    <div class="card-header form-card-header">
+                        <h5>
+                            <i class="fas fa-edit me-2"></i>
+                            Perspective Details
+                        </h5>
+                    </div>
+                    <div class="card-body card-body-custom">
+                        <form th:action="@{/bsc-perspectives/save}" th:object="${perspective}" method="post">
+                            <input type="hidden" th:field="*{id}" />
 
-                            <!-- Name -->
-                            <div class="col-12">
-                                <label for="perspectiveName" class="form-label">
-                                    <i class="fas fa-tag me-1 text-muted"></i> Perspective Name <span class="required">*</span>
-                                </label>
-                                <input type="text" id="perspectiveName" th:field="*{perspectiveName}" class="form-control" placeholder="Enter perspective name" required />
-                                <span th:if="${#fields.hasErrors('perspectiveName')}" th:errors="*{perspectiveName}" class="error-text"></span>
-                            </div>
-
-                            <!-- Description -->
-                            <div class="col-12">
-                                <label for="description" class="form-label">
-                                    <i class="fas fa-align-left me-1 text-muted"></i> Description
-                                </label>
-                                <textarea id="description" th:field="*{description}" class="form-control" rows="4" placeholder="Optional description of the perspective..."></textarea>
-                            </div>
-
-                            <!-- Active Checkbox -->
-                            <div class="col-12">
-                                <div class="form-check form-switch mt-2">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="active" th:field="*{active}" />
-                                    <label class="form-check-label fw-semibold" for="active" style="color: var(--text-main); cursor: pointer;">
-                                        <i class="fas fa-toggle-on me-1" style="color: var(--primary-color);"></i> Active Status
+                            <div class="row g-4">
+                                <!-- Code -->
+                                <div class="col-md-6 col-lg-3">
+                                    <label for="perspectiveCode" class="form-label">
+                                        <i class="fas fa-barcode me-1 text-muted"></i> Perspective Code <span class="required">*</span>
                                     </label>
+                                    <input type="text" id="perspectiveCode" th:field="*{perspectiveCode}" class="form-control" placeholder="e.g., FIN" required />
+                                    <span th:if="${#fields.hasErrors('perspectiveCode')}" th:errors="*{perspectiveCode}" class="error-text"></span>
                                 </div>
-                                <small class="form-text d-block mt-1">Toggle to make this perspective available for use in the Balanced Scorecard.</small>
-                            </div>
-                        </div>
 
-                        <!-- Actions -->
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-save">
-                                <i class="fas fa-save me-2"></i>Save Perspective
-                            </button>
-                            <a th:href="@{/bsc-perspectives/all}" class="btn btn-cancel">
-                                <i class="fas fa-times me-2"></i>Cancel
-                            </a>
-                        </div>
-                    </form>
+                                <!-- Display Order -->
+                                <div class="col-md-6 col-lg-3">
+                                    <label for="displayOrder" class="form-label">
+                                        <i class="fas fa-sort-numeric-down me-1 text-muted"></i> Display Order
+                                    </label>
+                                    <input type="number" id="displayOrder" th:field="*{displayOrder}" class="form-control" placeholder="1" min="1" />
+                                </div>
+
+                                <!-- Name -->
+                                <div class="col-12 col-lg-6">
+                                    <label for="perspectiveName" class="form-label">
+                                        <i class="fas fa-tag me-1 text-muted"></i> Perspective Name <span class="required">*</span>
+                                    </label>
+                                    <input type="text" id="perspectiveName" th:field="*{perspectiveName}" class="form-control" placeholder="Enter perspective name" required />
+                                    <span th:if="${#fields.hasErrors('perspectiveName')}" th:errors="*{perspectiveName}" class="error-text"></span>
+                                </div>
+
+                                <!-- Description -->
+                                <div class="col-12">
+                                    <label for="description" class="form-label">
+                                        <i class="fas fa-align-left me-1 text-muted"></i> Description
+                                    </label>
+                                    <textarea id="description" th:field="*{description}" class="form-control" rows="3" placeholder="Optional description of the perspective..."></textarea>
+                                </div>
+
+                                <!-- Active Checkbox -->
+                                <div class="col-12">
+                                    <div class="form-check form-switch mt-2">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="active" th:field="*{active}" />
+                                        <label class="form-check-label fw-semibold" for="active" style="color: var(--text-main); cursor: pointer;">
+                                            Active Status
+                                        </label>
+                                    </div>
+                                    <small class="form-text d-block mt-1">Toggle to make this perspective available for use in the Balanced Scorecard.</small>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="form-actions">
+                                <a th:href="@{/bsc-perspectives/all}" class="btn btn-cancel">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-save">
+                                    <i class="fas fa-save me-2"></i>Save Perspective
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
         </div>

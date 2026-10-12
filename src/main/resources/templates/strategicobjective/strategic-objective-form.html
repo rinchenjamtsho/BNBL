@@ -35,7 +35,7 @@
 
         #content {
             width: 100%;
-            padding: 30px;
+            padding: 30px 44px;
             transition: all 0.3s;
         }
 
@@ -80,6 +80,8 @@
             display: flex;
             align-items: center;
             margin: 0;
+            font-size: 2rem;
+            line-height: 1.2;
             font-weight: 700;
             color: var(--primary-color);
         }
@@ -190,6 +192,7 @@
             width: 3em;
             height: 1.5em;
             margin-top: 0.25em;
+            margin-right: 0.75rem;
             cursor: pointer;
         }
         
@@ -219,7 +222,7 @@
                 align-items: flex-start;
             }
             .action-buttons {
-                flex-direction: column;
+                flex-direction: column-reverse;
             }
             .action-buttons .btn {
                 width: 100%;
@@ -290,7 +293,7 @@
                             </div>
 
                             <!-- Row 2: Name -->
-                            <div class="col-12">
+                            <div class="col-md-6">
                                 <label for="objectiveName" class="form-label">
                                     <i class="fas fa-heading me-1 text-muted"></i> Objective Name <span class="required">*</span>
                                 </label>
@@ -402,12 +405,12 @@
 
                         <!-- Actions -->
                         <div class="action-buttons">
-                            <button type="submit" class="btn btn-save">
-                                <i class="fas fa-save me-2"></i>Save Objective
-                            </button>
                             <a th:href="@{/strategic-objectives/all}" class="btn btn-cancel">
                                 <i class="fas fa-times me-2"></i>Cancel
                             </a>
+                            <button type="submit" class="btn btn-save">
+                                <i class="fas fa-save me-2"></i>Save Objective
+                            </button>
                         </div>
                     </form>
                 </div>

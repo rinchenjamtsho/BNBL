@@ -221,19 +221,212 @@
                 width: 100%;
             }
         }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        .container.form-container {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px 44px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--kr-line);
+        }
+
+        .page-title-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: var(--kr-navy);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .page-title-icon {
+            display: inline-flex;
+            width: 28px;
+            height: 28px;
+            align-items: center;
+            justify-content: center;
+            color: var(--kr-navy);
+        }
+
+        .page-subtitle {
+            margin: 5px 0 0;
+            color: var(--kr-muted);
+            font-size: 14px;
+        }
+
+        .form-card {
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+        }
+
+        .form-card-header {
+            padding: 15px 22px;
+            border-bottom: 3px solid var(--kr-red);
+        }
+
+        .form-card-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-card-header svg {
+            flex: 0 0 auto;
+        }
+
+        .form-card-body {
+            padding: 30px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0 16px;
+            padding: 0;
+            border: 0;
+            color: var(--kr-navy);
+            font-size: .9rem;
+            font-weight: 700;
+            letter-spacing: .02em;
+            text-transform: none;
+        }
+
+        .section-title::before {
+            width: 4px;
+            height: 19px;
+            flex: 0 0 4px;
+            border-radius: 2px;
+            background: var(--kr-red);
+            content: "";
+        }
+
+        .form-card .form-label {
+            margin-bottom: 8px;
+            color: var(--kr-text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-card .form-control,
+        .form-card .form-select {
+            padding: 12px 15px;
+            font-size: 14px;
+        }
+
+        .form-check.form-switch {
+            display: flex;
+            min-height: 1.5em;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-switch .form-check-input {
+            width: 3em;
+            height: 1.5em;
+            margin: 0;
+            flex: 0 0 auto;
+            cursor: pointer;
+        }
+
+        .form-switch .form-check-label {
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 30px !important;
+            padding-top: 20px !important;
+            border-top: 1px solid var(--kr-line) !important;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 24px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .btn-action svg {
+            flex: 0 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .container.form-container {
+                padding: 22px 16px;
+            }
+
+            .form-card-body {
+                padding: 20px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
 
     <div class="container form-container">
         <div class="page-header">
-            <h2 class="page-title" th:text="${template.id} ? 'Edit Appraisal Template' : 'Create Appraisal Template'">Appraisal Template Form</h2>
-            <p class="page-subtitle">Configure assessment requirements and availability for this template.</p>
+            <div class="page-title-section">
+                <h2 class="page-title">
+                    <svg class="page-title-icon" width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M5 3h14a2 2 0 0 1 2 2v16l-4-2-5 2-5-2-4 2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                    <span th:text="${template.id} ? 'Edit Appraisal Template' : 'Create Appraisal Template'">Appraisal Template Form</span>
+                </h2>
+                <p class="page-subtitle">Configure assessment requirements and availability for this template.</p>
+            </div>
         </div>
 
         <div class="card form-card">
             <div class="form-card-header">
-                <h3>Appraisal Template Details</h3>
+                <h3>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Appraisal Template Details
+                </h3>
             </div>
 
             <div class="card-body form-card-body">
@@ -256,11 +449,11 @@
                     <div class="section-title">Template Details</div>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
-                            <label for="templateCode" class="form-label">Template Code</label>
+                            <label for="templateCode" class="form-label">Template Code <span class="text-danger">*</span></label>
                             <input type="text" id="templateCode" th:field="*{templateCode}" class="form-control" placeholder="e.g., TPL-2026-STD" required />
                         </div>
                         <div class="col-md-6">
-                            <label for="templateName" class="form-label">Template Name</label>
+                            <label for="templateName" class="form-label">Template Name <span class="text-danger">*</span></label>
                             <input type="text" id="templateName" th:field="*{templateName}" class="form-control" placeholder="e.g., Standard Annual Review" required />
                         </div>
                         <div class="col-12">
@@ -309,8 +502,18 @@
 
                     <!-- Actions -->
                     <div class="form-actions mt-4 pt-3 border-top d-flex justify-content-end gap-2">
-                        <a th:href="@{/appraisal-templates/all}" class="btn btn-cancel btn-action">Cancel</a>
-                        <button type="submit" class="btn btn-save btn-action">Save Template</button>
+                        <a th:href="@{/appraisal-templates/all}" class="btn btn-cancel btn-action">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-save btn-action">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M5 4h12l3 3v13H4V4h1Zm2 0v6h10V4M7 20v-7h10v7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            </svg>
+                            Save Template
+                        </button>
                     </div>
                 </form>
             </div>

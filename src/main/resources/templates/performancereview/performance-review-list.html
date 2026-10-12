@@ -383,21 +383,481 @@
                 flex-direction: column;
             }
         }
+
+        :root {
+            --bsc-navy: #252d60;
+            --bsc-navy-dark: #1a2045;
+            --bsc-red: #f40000;
+            --bsc-page: #f6f7fb;
+            --bsc-text: #1b2040;
+            --bsc-muted: #5d6385;
+            --bsc-line: #d9dcea;
+            --bsc-table-head: #e9ebf5;
+        }
+
+        body {
+            padding: 0;
+            background: var(--bsc-page);
+            color: var(--bsc-text);
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px 44px;
+        }
+
+        .page-heading {
+            align-items: flex-start !important;
+            gap: 24px;
+            margin-bottom: 26px !important;
+        }
+
+        .page-heading-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .title-icon {
+            display: flex;
+            width: 46px;
+            height: 46px;
+            flex: 0 0 46px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            border-bottom: 3px solid var(--bsc-red);
+            background: var(--bsc-navy);
+            box-shadow: 0 5px 12px rgba(37, 45, 96, .18);
+            color: #fff;
+        }
+
+        .page-title {
+            margin: 0 0 8px;
+            color: var(--bsc-navy);
+            font-size: 1.8rem;
+            font-weight: 750;
+        }
+
+        .page-description {
+            margin: 0;
+            color: var(--bsc-muted);
+            font-size: .98rem;
+        }
+
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 20px 9px;
+            border: 0;
+            border-bottom: 4px solid var(--bsc-red);
+            border-radius: 9px;
+            background: linear-gradient(135deg, #3b4583, var(--bsc-navy-dark));
+            box-shadow: 0 7px 15px rgba(37, 45, 96, .2);
+            color: #fff;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, var(--bsc-navy), #111735);
+            box-shadow: 0 10px 18px rgba(37, 45, 96, .25);
+            color: #fff;
+        }
+
+        .table-card {
+            overflow: visible;
+            border: 0;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(37, 45, 96, .1);
+        }
+
+        .table-card-body {
+            padding: 0;
+        }
+
+        .table-card-header {
+            display: flex;
+            min-height: 65px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--bsc-line);
+        }
+
+        .table-card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: var(--bsc-navy);
+            font-size: 1.15rem;
+            font-weight: 750;
+        }
+
+        .table-card-title::before {
+            width: 4px;
+            height: 20px;
+            flex: 0 0 4px;
+            border-radius: 2px;
+            background: var(--bsc-red);
+            content: "";
+        }
+
+        .total-pill {
+            flex: 0 0 auto;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: .85rem;
+            font-weight: 700;
+        }
+
+        .review-alerts {
+            display: grid;
+            gap: 10px;
+            padding: 16px 24px 0;
+        }
+
+        .review-alerts .alert {
+            margin: 0;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            overflow-y: visible;
+        }
+
+        .table-custom {
+            width: 100%;
+            min-width: 980px;
+            margin: 0;
+            border-collapse: collapse;
+            color: var(--bsc-text);
+            font-size: .9rem;
+        }
+
+        .table-card .table-custom thead th {
+            padding: 14px 18px;
+            border: 0;
+            border-bottom: 2px solid var(--bsc-navy);
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .055em;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .table-card .table-custom tbody td {
+            padding: 14px 18px;
+            border: 0;
+            border-bottom: 1px solid var(--bsc-line);
+            color: var(--bsc-text);
+            vertical-align: middle;
+        }
+
+        .table-card .table-custom tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .table-card .table-custom tbody tr:hover td {
+            background: #fafaff;
+        }
+
+        .id-tag {
+            display: inline-block;
+            max-width: 220px;
+            overflow: hidden;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-family: inherit;
+            font-size: .8rem;
+            font-weight: 750;
+            text-overflow: ellipsis;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .score-highlight {
+            color: var(--bsc-navy);
+            font-family: inherit;
+            font-weight: 800;
+        }
+
+        .badge-minimal {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: .8rem;
+            font-weight: 750;
+            letter-spacing: 0;
+        }
+
+        .badge-minimal::before {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-width: 34px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: .83rem;
+            font-weight: 700;
+            transition: background .15s ease, color .15s ease;
+        }
+
+        .btn-edit {
+            border: 1px solid var(--bsc-navy);
+            background: #fff;
+            color: var(--bsc-navy);
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            border-color: var(--bsc-navy);
+            background: var(--bsc-navy);
+            color: #fff;
+        }
+
+        .btn-delete {
+            border: 1px solid #c40000;
+            background: #fff;
+            color: #c40000;
+        }
+
+        .btn-delete:hover,
+        .btn-delete:focus-visible {
+            border-color: #c40000;
+            background: #fff0f0;
+            color: #c40000;
+        }
+
+        .btn-submit-sm {
+            border: 0;
+            border-bottom: 3px solid var(--bsc-red);
+            border-radius: 5px;
+            background: var(--bsc-navy);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .btn-submit-sm:hover,
+        .btn-submit-sm:focus-visible {
+            background: var(--bsc-navy-dark);
+            color: #fff;
+        }
+
+        details.action-details {
+            z-index: 10;
+        }
+
+        details.action-details[open] {
+            z-index: 20;
+        }
+
+        .embedded-form {
+            z-index: 30;
+            border: 1px solid var(--bsc-line);
+            border-radius: 7px;
+            box-shadow: 0 8px 24px rgba(37, 45, 96, .18);
+        }
+
+        .embedded-form label {
+            color: var(--bsc-muted);
+        }
+
+        .embedded-form .form-control,
+        .embedded-form .form-select {
+            border: 1.5px solid #c9cde0;
+            border-radius: 6px;
+            color: var(--bsc-text);
+        }
+
+        .embedded-form .form-control:focus,
+        .embedded-form .form-select:focus {
+            border-color: var(--bsc-navy);
+            outline: 2px solid var(--bsc-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .empty-state {
+            padding: 44px 24px 48px;
+            color: var(--bsc-muted);
+            text-align: center;
+        }
+
+        .empty-icon {
+            display: flex;
+            width: 64px;
+            height: 64px;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: 1.5rem;
+        }
+
+        .empty-state i {
+            margin: 0;
+        }
+
+        .assignment-card {
+            margin-bottom: 16px;
+            overflow: hidden;
+            border: 0;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(37, 45, 96, .1);
+        }
+
+        .assignment-card-header {
+            padding: 13px 20px;
+            border-bottom: 3px solid var(--bsc-red);
+            background: var(--bsc-navy);
+            color: #fff;
+            font-weight: 750;
+        }
+
+        .assignment-card-body {
+            padding: 18px 22px;
+        }
+
+        .assignment-card-body p {
+            color: var(--bsc-muted);
+        }
+
+        .assignment-card .form-select {
+            min-height: 42px;
+            border: 1.5px solid #c9cde0;
+            border-radius: 6px;
+            color: var(--bsc-text);
+        }
+
+        .assignment-card .form-select:focus {
+            border-color: var(--bsc-navy);
+            outline: 2px solid var(--bsc-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        @media (max-width: 767.98px) {
+            .main-container {
+                padding: 22px 16px;
+            }
+
+            .page-heading {
+                align-items: flex-start !important;
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .page-heading-content {
+                gap: 12px;
+            }
+
+            .page-title {
+                font-size: 1.5rem;
+            }
+
+            .page-description {
+                font-size: .9rem;
+            }
+
+            .page-heading > .btn-add {
+                align-self: stretch;
+            }
+
+            .table-card-header {
+                padding: 14px 16px;
+            }
+
+            .review-alerts {
+                padding: 14px 16px 0;
+            }
+
+            .table-card .table-custom thead th,
+            .table-card .table-custom tbody td {
+                padding-right: 13px;
+                padding-left: 13px;
+            }
+
+            .assignment-card-body {
+                padding: 16px;
+            }
+
+            .embedded-form {
+                position: fixed;
+                right: 16px;
+                left: 16px;
+                width: auto;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .btn-add,
+            .btn-action {
+                transition: none;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <div class="container main-container">
-        <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
-            <h2 class="page-title">Performance Reviews</h2>
+    <main class="main-container">
+        <header class="d-flex justify-content-between align-items-center page-heading">
+            <div class="page-heading-content">
+                <span class="title-icon" aria-hidden="true">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M16 7h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1 class="page-title">Performance Reviews</h1>
+                    <p class="page-description">Review employee assessments, scores, and performance-cycle progress.</p>
+                </div>
+            </div>
             <a th:href="@{/performance-reviews/form}" class="btn btn-add">
-                <i class="bi bi-plus-lg me-1"></i> Add Review
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Add Review
             </a>
-        </div>
+        </header>
 
-        <div th:if="${canManage360}" class="card table-card mb-4">
-            <div class="card-body">
-                <h5 class="mb-2">Annual 360-degree assignments</h5>
+        <section th:if="${canManage360}" class="card assignment-card">
+            <div class="assignment-card-header">Annual 360-degree assignments</div>
+            <div class="assignment-card-body">
                 <p class="text-secondary mb-3">
                     Randomly assign Group A and B evaluators for the selected active performance cycle.
                     Group A requires 10 subordinates; Group B requires 3 peers, 3 subordinates, and 3 supervisors.
@@ -416,11 +876,15 @@
                     </button>
                 </form>
             </div>
-        </div>
+        </section>
 
-        <div class="card table-card">
-            <div class="card-body p-0">
-                <div class="p-4 pb-0">
+        <section class="card table-card" aria-labelledby="reviews-title">
+            <div class="table-card-header">
+                <h2 id="reviews-title" class="table-card-title">All Performance Reviews</h2>
+                <span class="total-pill" th:text="'Total: ' + ${#lists.size(reviews)} + ' records'"></span>
+            </div>
+            <div class="table-card-body">
+                <div class="review-alerts">
                     <div th:if="${error}" class="alert alert-danger alert-dismissible fade show alert-custom mb-3" role="alert">
                         <i class="bi bi-exclamation-triangle-fill me-2"></i>
                         <span th:text="${error}"></span>
@@ -433,7 +897,11 @@
                     </div>
                 </div>
 
-                <div class="table-responsive">
+                <div th:if="${#lists.isEmpty(reviews)}" class="empty-state">
+                    <div class="empty-icon" aria-hidden="true"><i class="bi bi-inbox"></i></div>
+                    <p class="mb-0">No performance reviews found. Get started by creating a new review.</p>
+                </div>
+                <div th:unless="${#lists.isEmpty(reviews)}" class="table-responsive">
                     <table class="table table-custom table-hover mb-0">
                     <thead>
                         <tr>
@@ -454,8 +922,8 @@
                             </td>
                             <td th:text="${review.reviewType}">Self Assessment</td>
                             <td class="text-secondary" th:text="${review.reviewDate}">2026-09-30</td>
-                            <td class="text-center font-monospace" th:text="${review.selfRating}">4.0</td>
-                            <td class="text-center font-monospace" th:text="${review.managerRating}">4.5</td>
+                            <td class="text-center text-secondary" th:text="${review.selfRating}">4.0</td>
+                            <td class="text-center text-secondary" th:text="${review.managerRating}">4.5</td>
                             <td class="text-center">
                                 <span th:if="${review.finalRatingReleasedAt != null}" class="score-highlight" th:text="${review.finalScore}">4.25</span>
                                 <span th:unless="${review.finalRatingReleasedAt != null}" class="text-muted small">Pending release</span>
@@ -584,22 +1052,12 @@
                             </td>
                         </tr>
                         
-                        <!-- Empty State -->
-                        <tr th:if="${#lists.isEmpty(reviews)}">
-                            <td colspan="8">
-                                <div class="empty-state">
-                                    <i class="bi bi-inbox"></i>
-                                    <h5 class="mt-2 mb-1">No performance reviews found</h5>
-                                    <p class="mb-0">Get started by creating a new review.</p>
-                                </div>
-                            </td>
-                        </tr>
                     </tbody>
                     </table>
                 </div>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

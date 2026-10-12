@@ -167,21 +167,325 @@
         .empty-state a:hover {
             text-decoration: underline;
         }
+
+        :root {
+            --bsc-navy: #252d60;
+            --bsc-navy-dark: #1a2045;
+            --bsc-red: #f40000;
+            --bsc-page: #f6f7fb;
+            --bsc-text: #1b2040;
+            --bsc-muted: #5d6385;
+            --bsc-line: #d9dcea;
+            --bsc-table-head: #e9ebf5;
+        }
+
+        body {
+            background: var(--bsc-page);
+            color: var(--bsc-text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px 44px;
+        }
+
+        .feedback-page-header {
+            gap: 24px;
+            margin-bottom: 26px;
+        }
+
+        .feedback-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .feedback-title-icon {
+            display: flex;
+            width: 46px;
+            height: 46px;
+            flex: 0 0 46px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            border-bottom: 3px solid var(--bsc-red);
+            background: var(--bsc-navy);
+            box-shadow: 0 5px 12px rgba(37, 45, 96, .18);
+            color: #fff;
+        }
+
+        .feedback-page-title {
+            margin: 0 0 8px;
+            color: var(--bsc-navy);
+            font-size: 1.8rem;
+            font-weight: 750;
+        }
+
+        .feedback-page-description {
+            margin: 0;
+            color: var(--bsc-muted);
+            font-size: .98rem;
+        }
+
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 11px 20px 9px;
+            border: 0;
+            border-bottom: 4px solid var(--bsc-red);
+            border-radius: 9px;
+            background: linear-gradient(135deg, #3b4583, var(--bsc-navy-dark));
+            box-shadow: 0 7px 15px rgba(37, 45, 96, .2);
+            color: #fff;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, var(--bsc-navy), #111735);
+            box-shadow: 0 10px 18px rgba(37, 45, 96, .25);
+            color: #fff;
+        }
+
+        .table-card {
+            overflow: hidden;
+            border: 0;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(37, 45, 96, .1);
+        }
+
+        .table-card-header {
+            display: flex;
+            min-height: 65px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--bsc-line);
+        }
+
+        .table-card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: var(--bsc-navy);
+            font-size: 1.15rem;
+            font-weight: 750;
+        }
+
+        .table-card-title::before {
+            width: 4px;
+            height: 20px;
+            flex: 0 0 4px;
+            border-radius: 2px;
+            background: var(--bsc-red);
+            content: "";
+        }
+
+        .total-pill {
+            flex: 0 0 auto;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: .85rem;
+            font-weight: 700;
+        }
+
+        .feedback-table {
+            width: 100%;
+            min-width: 1050px;
+            margin: 0;
+            border-collapse: collapse;
+        }
+
+        .feedback-table th {
+            padding: 14px 16px;
+            border-bottom: 2px solid var(--bsc-navy);
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .045em;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .feedback-table td {
+            padding: 15px 16px;
+            border-bottom: 1px solid var(--bsc-line);
+            color: var(--bsc-text);
+            vertical-align: middle;
+        }
+
+        .feedback-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .feedback-table tbody tr:hover td {
+            background: #fafaff;
+        }
+
+        .request-code-chip,
+        .feedback-type-chip,
+        .request-status-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: .8rem;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .request-code-chip {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+
+        .request-status-chip {
+            border-radius: 999px;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+        }
+
+        .feedback-table .secondary-text {
+            color: var(--bsc-muted);
+            font-size: .86rem;
+        }
+
+        .btn-outline-edit {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            border: 1px solid var(--bsc-navy);
+            border-radius: 6px;
+            background: #fff;
+            color: var(--bsc-navy);
+            font-size: .9rem;
+            font-weight: 700;
+            transition: background .15s ease, color .15s ease;
+        }
+
+        .btn-outline-edit:hover,
+        .btn-outline-edit:focus-visible {
+            background: var(--bsc-navy);
+            color: #fff;
+        }
+
+        .empty-state {
+            padding: 44px 24px 48px;
+            color: var(--bsc-muted);
+        }
+
+        .empty-state a {
+            color: var(--bsc-navy);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .empty-state a:hover {
+            text-decoration: underline;
+        }
+
+        .empty-icon {
+            display: flex;
+            width: 64px;
+            height: 64px;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+        }
+
+        @media (max-width: 767.98px) {
+            .main-container {
+                padding: 22px 16px;
+            }
+
+            .feedback-page-header {
+                align-items: flex-start !important;
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .feedback-page-title {
+                font-size: 1.5rem;
+            }
+
+            .feedback-page-description {
+                font-size: .9rem;
+            }
+
+            .btn-add {
+                align-self: stretch;
+                justify-content: center;
+            }
+
+            .table-card-header {
+                padding: 14px 16px;
+            }
+
+            .feedback-table th,
+            .feedback-table td {
+                padding-right: 12px;
+                padding-left: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .btn-add,
+            .btn-outline-edit {
+                transition: none;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <div class="container main-container">
-        <div class="card">
-            <!-- Header Section -->
-            <div class="card-header">
-                <h4 class="mb-0">Feedback Requests</h4>
-                <a th:href="@{/feedback-requests/form}" class="btn btn-primary-custom">
-                    + Add Feedback Request
-                </a>
+    <main class="container main-container">
+        <header class="feedback-page-header d-flex justify-content-between align-items-center">
+            <div class="feedback-heading">
+                <span class="feedback-title-icon" aria-hidden="true">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M4 18a2.5 2.5 0 0 1 2.5-2.5H20M8 7h8M8 10.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1 class="feedback-page-title">Feedback Requests</h1>
+                    <p class="feedback-page-description">Manage employee feedback requests, evaluator progress, and deadlines.</p>
+                </div>
+            </div>
+            <a th:href="@{/feedback-requests/form}" class="btn btn-add">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Add Feedback Request
+            </a>
+        </header>
+
+        <section class="card table-card" aria-labelledby="feedback-requests-title">
+            <div class="table-card-header">
+                <h2 id="feedback-requests-title" class="table-card-title">All Feedback Requests</h2>
+                <span class="total-pill" th:text="'Total: ' + ${#lists.size(requests)} + ' records'"></span>
             </div>
 
-            <div class="card-body p-0">
+            <div>
                 <!-- Alerts -->
                 <div class="p-4 pb-0">
                     <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
@@ -196,56 +500,62 @@
 
                 <!-- Table -->
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table feedback-table align-middle">
                         <thead>
                             <tr>
-                                <th>Code</th>
-                                <th>Employee ID</th>
-                                <th>Context Type</th>
-                                <th>Context</th>
-                                <th>Type</th>
-                                <th>Evaluator progress</th>
-                                <th>Deadline</th>
-                                <th>Status</th>
-                                <th class="text-end">Actions</th>
+                                <th scope="col">Code</th>
+                                <th scope="col">Employee ID</th>
+                                <th scope="col">Context Type</th>
+                                <th scope="col">Context</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Evaluator Progress</th>
+                                <th scope="col">Deadline</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="request : ${requests}">
-                                <td class="fw-bold" style="color: var(--text-main);" th:text="${request.requestCode}">FR-001</td>
+                                <td><span class="request-code-chip" th:text="${request.requestCode}">FR-001</span></td>
                                 <td th:text="${request.employeeId}">123</td>
                                 <td th:text="${request.contextType}">Project</td>
                                 <td th:text="${request.contextTitle != null ? request.contextTitle : request.contextId}">Context Title</td>
                                 <td>
-                                    <span class="badge-minimal" th:text="${request.feedbackType}">360</span>
+                                    <span class="feedback-type-chip" th:text="${request.feedbackType}">360</span>
                                 </td>
                                 <td>
                                     <span th:if="${request.feedbackType == '360'}">
                                         <span th:text="${request.responsesReceived + ' / ' + request.assignedReviewerCount + ' responses'}">0 / 10 responses</span>
-                                        <small class="d-block text-muted" th:if="${request.reviewerMixSummary != null and !request.reviewerMixSummary.isBlank()}"
+                                        <small class="d-block secondary-text" th:if="${request.reviewerMixSummary != null and !request.reviewerMixSummary.isBlank()}"
                                                th:text="${request.reviewerMixSummary}">SUBORDINATE: 10</small>
                                     </span>
-                                    <span th:unless="${request.feedbackType == '360'}" class="text-muted">—</span>
+                                    <span th:unless="${request.feedbackType == '360'}" class="secondary-text">—</span>
                                 </td>
                                 <td th:text="${request.deadline}">2026-10-15</td>
                                 <td>
-                                    <span class="badge-minimal" th:text="${request.status}">Pending</span>
+                                    <span class="request-status-chip" th:text="${request.status}">Pending</span>
                                 </td>
                                 <td class="text-end">
                                     <a th:if="${request.feedbackType != '360'}"
                                        th:href="@{/feedback-requests/edit/{id}(id=${request.id})}" class="btn btn-outline-edit">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                            <path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
                                         Edit
                                     </a>
-                                    <span th:if="${request.feedbackType == '360'}" class="text-muted small">HR annual assignment</span>
+                                    <span th:if="${request.feedbackType == '360'}" class="secondary-text">HR annual assignment</span>
                                 </td>
                             </tr>
                             <!-- Empty State -->
                             <tr th:if="${#lists.isEmpty(requests)}">
                                 <td colspan="9">
-                                    <div class="empty-state">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-inbox mb-3 d-block mx-auto opacity-50" viewBox="0 0 16 16">
-                                            <path d="M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4H4.98zm.17-1h5.7a1.5 1.5 0 0 1 1.17.563L15.46 8H15.5a.5.5 0 0 1 .5.5v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-5a.5.5 0 0 1 .5-.5h.04l3.43-4.312A1.5 1.5 0 0 1 5.15 3z"/>
-                                        </svg>
+                                    <div class="empty-state text-center">
+                                        <div class="empty-icon" aria-hidden="true">
+                                            <svg width="29" height="29" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M3 8.5h5l2 2h11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                                                <path d="M3 8V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                                            </svg>
+                                        </div>
                                         <p class="mb-1">No feedback requests found.</p>
                                         <small><a th:href="@{/feedback-requests/form}">Create one?</a></small>
                                     </div>
@@ -254,9 +564,8 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </div>
-    </div>
+            </section>
+        </main>
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

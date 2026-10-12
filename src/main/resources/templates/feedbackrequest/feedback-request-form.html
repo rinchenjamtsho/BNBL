@@ -177,31 +177,290 @@
             color: #991b1b;
             border-color: #fecaca;
         }
+
+        :root {
+            --bsc-navy: #252d60;
+            --bsc-navy-dark: #1a2045;
+            --bsc-red: #f40000;
+            --bsc-page: #f6f7fb;
+            --bsc-text: #1b2040;
+            --bsc-muted: #5d6385;
+            --bsc-line: #d9dcea;
+            --bsc-field: #c9cde0;
+            --bsc-placeholder: #8a90ae;
+        }
+
+        body {
+            overflow-x: hidden;
+            background: var(--bsc-page);
+            color: var(--bsc-text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px 44px;
+        }
+
+        .feedback-page-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--bsc-line);
+        }
+
+        .feedback-page-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: var(--bsc-navy);
+            font-size: 1.6rem;
+            font-weight: 750;
+        }
+
+        .feedback-page-title svg {
+            flex: 0 0 auto;
+        }
+
+        .feedback-page-subtitle {
+            margin: 6px 0 0;
+            color: var(--bsc-muted);
+            font-size: 14px;
+        }
+
+        .feedback-card {
+            overflow: hidden;
+            margin-bottom: 25px;
+            border: 0;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+        }
+
+        .feedback-card-header {
+            padding: 15px 22px;
+            border: 0;
+            border-bottom: 3px solid var(--bsc-red);
+            border-radius: 0;
+            background: var(--bsc-navy);
+            color: #fff;
+        }
+
+        .feedback-card-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .feedback-card-body {
+            padding: 30px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 18px;
+            padding: 0;
+            border: 0;
+            color: var(--bsc-navy);
+            font-size: .95rem;
+            font-weight: 750;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        .section-title::before {
+            width: 4px;
+            height: 19px;
+            flex: 0 0 4px;
+            margin: 0;
+            border-radius: 2px;
+            background: var(--bsc-red);
+            opacity: 1;
+            content: "";
+        }
+
+        .feedback-form .form-label {
+            margin-bottom: 8px;
+            color: var(--bsc-text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .feedback-form .form-control,
+        .feedback-form .form-select {
+            padding: 12px 15px;
+            border: 1.5px solid var(--bsc-field);
+            border-radius: 6px;
+            background-color: #fff;
+            color: var(--bsc-text);
+            font-size: 14px;
+            transition: border-color .2s ease, outline .2s ease;
+        }
+
+        .feedback-form .form-control::placeholder {
+            color: var(--bsc-placeholder);
+            opacity: 1;
+        }
+
+        .feedback-form .form-control:focus,
+        .feedback-form .form-select:focus {
+            border-color: var(--bsc-navy);
+            outline: 3px solid var(--bsc-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .feedback-form select[multiple].form-select {
+            min-height: 150px;
+            padding: 8px;
+        }
+
+        .feedback-form select[multiple].form-select option {
+            padding: 8px 12px;
+            border-radius: 5px;
+        }
+
+        .feedback-form select[multiple].form-select option:checked {
+            background: var(--bsc-navy) linear-gradient(var(--bsc-navy), var(--bsc-navy)) !important;
+            color: #fff !important;
+        }
+
+        .feedback-form .form-text {
+            margin-top: 7px;
+            color: var(--bsc-muted);
+            font-size: .82rem;
+            line-height: 1.5;
+        }
+
+        .feedback-alert {
+            border-radius: 7px;
+            font-size: .9rem;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--bsc-line);
+        }
+
+        .btn-save-request,
+        .btn-cancel-request {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: background .2s ease, color .2s ease;
+        }
+
+        .btn-save-request {
+            border: 0;
+            border-bottom: 4px solid var(--bsc-red);
+            background: var(--bsc-navy);
+            color: #fff;
+        }
+
+        .btn-save-request:hover,
+        .btn-save-request:focus-visible {
+            background: var(--bsc-navy-dark);
+            color: #fff;
+        }
+
+        .btn-cancel-request {
+            border: 1.5px solid var(--bsc-field);
+            background: #fff;
+            color: var(--bsc-navy);
+        }
+
+        .btn-cancel-request:hover,
+        .btn-cancel-request:focus-visible {
+            background: #e9ebf5;
+            color: var(--bsc-navy);
+        }
+
+        @media (max-width: 768px) {
+            .form-container {
+                padding: 22px 16px;
+            }
+
+            .feedback-page-title {
+                font-size: 1.4rem;
+            }
+
+            .feedback-card-body {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .feedback-form .form-control,
+            .feedback-form .form-select,
+            .btn-save-request,
+            .btn-cancel-request {
+                transition: none;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <div class="container form-container">
-        <div class="card">
-            <!-- Header -->
-            <div class="card-header">
-                <h4 class="mb-0" th:text="${request.id} ? 'Edit Feedback Request' : 'New Feedback Request'">Feedback Request Form</h4>
+    <main class="container form-container">
+        <header class="feedback-page-header">
+            <h1 class="feedback-page-title">
+                <svg width="27" height="27" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    <path d="M4 18a2.5 2.5 0 0 1 2.5-2.5H20M8 7h8M8 10.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span th:text="${request.id} ? 'Edit Feedback Request' : 'New Feedback Request'">New Feedback Request</span>
+            </h1>
+            <p class="feedback-page-subtitle" th:text="${request.id} ? 'Update the details and reviewer assignments for this request.' : 'Create a request and assign the employees who will provide feedback.'">Create a request and assign the employees who will provide feedback.</p>
+        </header>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show feedback-alert mb-4" role="alert">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show feedback-alert mb-4" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <section class="card feedback-card" aria-labelledby="feedback-details-title">
+            <div class="card-header feedback-card-header">
+                <h2 id="feedback-details-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M12 3 3 8l9 5 9-5-9-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="m3 12 9 5 9-5M3 16l9 5 9-5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    </svg>
+                    Feedback Request Details
+                </h2>
             </div>
 
-            <div class="card-body">
-                <!-- Alerts -->
-                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
-                    <span th:text="${successMessage}"></span>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-
-                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                    <span th:text="${error}"></span>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-
-                <!-- Form -->
-                <form th:action="@{/feedback-requests/save}" th:object="${request}" method="post">
+            <div class="card-body feedback-card-body">
+                <form class="feedback-form" th:action="@{/feedback-requests/save}" th:object="${request}" method="post">
                     <input type="hidden" th:field="*{id}" />
 
                     <!-- Section: Basic Info -->
@@ -288,14 +547,24 @@
                     </div>
 
                     <!-- Actions -->
-                    <div class="mt-5 pt-4 border-top d-flex justify-content-end gap-3">
-                        <a th:href="@{/feedback-requests/all}" class="btn btn-light btn-action">Cancel</a>
-                        <button type="submit" class="btn btn-primary btn-action">Save Request</button>
+                    <div class="form-actions">
+                        <a th:href="@{/feedback-requests/all}" class="btn btn-cancel-request">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            Cancel
+                        </a>
+                        <button type="submit" class="btn btn-save-request">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M5 4h12l3 3v13H4V4h1Zm2 0v6h10V4M7 20v-7h10v7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            </svg>
+                            Save Request
+                        </button>
                     </div>
                 </form>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

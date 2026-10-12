@@ -346,21 +346,367 @@
                 flex-direction: column;
             }
         }
+
+        :root {
+            --bsc-navy: #252d60;
+            --bsc-navy-dark: #1a2045;
+            --bsc-red: #f40000;
+            --bsc-page: #f6f7fb;
+            --bsc-text: #1b2040;
+            --bsc-muted: #5d6385;
+            --bsc-line: #d9dcea;
+            --bsc-table-head: #e9ebf5;
+        }
+
+        body {
+            padding: 0;
+            background: var(--bsc-page);
+            color: var(--bsc-text);
+        }
+
+        .container.main-container {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px 44px;
+        }
+
+        .header-section {
+            align-items: flex-start;
+            gap: 24px;
+            margin-bottom: 26px;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .title-icon {
+            display: flex;
+            width: 46px;
+            height: 46px;
+            flex: 0 0 46px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            border-bottom: 3px solid var(--bsc-red);
+            background: var(--bsc-navy);
+            box-shadow: 0 5px 12px rgba(37, 45, 96, .18);
+            color: #fff;
+        }
+
+        h2.page-title {
+            margin: 0 0 8px;
+            color: var(--bsc-navy);
+            font-size: 1.8rem;
+            font-weight: 750;
+        }
+
+        .page-description {
+            margin: 0;
+            color: var(--bsc-muted);
+            font-size: .98rem;
+        }
+
+        .btn-add {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            padding: 11px 20px 9px;
+            border: 0;
+            border-bottom: 4px solid var(--bsc-red);
+            border-radius: 9px;
+            background: linear-gradient(135deg, #3b4583, var(--bsc-navy-dark));
+            box-shadow: 0 7px 15px rgba(37, 45, 96, .2);
+            color: #fff;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg, var(--bsc-navy), #111735);
+            box-shadow: 0 10px 18px rgba(37, 45, 96, .25);
+            color: #fff;
+        }
+
+        .table-card {
+            border: 0;
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(37, 45, 96, .1);
+            overflow: hidden;
+        }
+
+        .table-card-header {
+            display: flex;
+            min-height: 65px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 24px;
+            border-bottom: 1px solid var(--bsc-line);
+        }
+
+        .table-card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: var(--bsc-navy);
+            font-size: 1.15rem;
+            font-weight: 750;
+        }
+
+        .table-card-title::before {
+            width: 4px;
+            height: 20px;
+            flex: 0 0 4px;
+            border-radius: 2px;
+            background: var(--bsc-red);
+            content: "";
+        }
+
+        .total-pill {
+            flex: 0 0 auto;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: .85rem;
+            font-weight: 700;
+        }
+
+        .alert-container {
+            padding: 16px 24px 0;
+        }
+
+        .alert-container .alert {
+            margin-bottom: 0;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .table-card table {
+            width: 100%;
+            min-width: 860px;
+            margin: 0;
+            border-collapse: collapse;
+        }
+
+        .table-card thead th {
+            padding: 14px 18px;
+            border: 0;
+            border-bottom: 2px solid var(--bsc-navy);
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: .8rem;
+            font-weight: 800;
+            letter-spacing: .055em;
+            text-align: left;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .table-card tbody td {
+            padding: 14px 18px;
+            border: 0;
+            border-bottom: 1px solid var(--bsc-line);
+            color: var(--bsc-text);
+            font-size: .93rem;
+            vertical-align: middle;
+        }
+
+        .table-card tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .table-card tbody tr:hover td {
+            background: #fafaff;
+        }
+
+        .code-chip {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: .78rem;
+            font-weight: 800;
+        }
+
+        .text-truncate-custom {
+            display: block;
+            max-width: 220px;
+            overflow: hidden;
+            color: var(--bsc-muted);
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .indicator {
+            width: 30px;
+            height: 30px;
+            font-size: .95rem;
+        }
+
+        .indicator-yes {
+            background: #eafaf3;
+            color: #08734f;
+        }
+
+        .indicator-no {
+            background: #f0f1f6;
+            color: #747b98;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: .8rem;
+            font-weight: 750;
+        }
+
+        .status-badge::before {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .status-active {
+            background: #eafaf3;
+            color: #08734f;
+        }
+
+        .status-inactive {
+            background: #fff0f0;
+            color: #c40000;
+        }
+
+        .btn-edit {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 13px;
+            border: 1px solid var(--bsc-navy);
+            border-radius: 6px;
+            background: #fff;
+            color: var(--bsc-navy);
+            font-size: .9rem;
+            font-weight: 700;
+            transition: background .15s ease, color .15s ease;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            border-color: var(--bsc-navy);
+            background: var(--bsc-navy);
+            color: #fff;
+        }
+
+        .empty-state {
+            padding: 44px 24px 48px;
+            color: var(--bsc-muted);
+            text-align: center;
+        }
+
+        .empty-icon {
+            display: flex;
+            width: 64px;
+            height: 64px;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            background: var(--bsc-table-head);
+            color: var(--bsc-navy);
+            font-size: 1.5rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .container.main-container {
+                padding: 22px 16px;
+            }
+
+            .header-section {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            h2.page-title {
+                font-size: 1.5rem;
+            }
+
+            .page-description {
+                font-size: .9rem;
+            }
+
+            .btn-add {
+                align-self: stretch;
+                justify-content: center;
+            }
+
+            .table-card-header {
+                padding: 14px 16px;
+            }
+
+            .table-card thead th,
+            .table-card tbody td {
+                padding-right: 14px;
+                padding-left: 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .btn-add,
+            .btn-edit {
+                transition: none;
+            }
+        }
     </style>
 </head>
 <body>
 
-    <div class="container main-container">
-        
-        <!-- Header Section -->
-        <div class="header-section">
-            <h2 class="page-title">Appraisal Templates</h2>
+    <main class="container main-container">
+        <header class="header-section">
+            <div class="page-heading">
+                <span class="title-icon" aria-hidden="true">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 3h14a2 2 0 0 1 2 2v16l-4-2-5 2-5-2-4 2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1 class="page-title">Appraisal Templates</h1>
+                    <p class="page-description">Manage appraisal templates and assessment requirements for your organization.</p>
+                </div>
+            </div>
             <a th:if="${canManageTemplates}" th:href="@{/appraisal-templates/form}" class="btn btn-add">
-                + Add New Template
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Add New Template
             </a>
-        </div>
+        </header>
 
-        <div class="card table-card">
+        <section class="card table-card" aria-labelledby="templates-title">
+            <div class="table-card-header">
+                <h2 id="templates-title" class="table-card-title">All Appraisal Templates</h2>
+                <span class="total-pill" th:text="'Total: ' + ${#lists.size(templates)} + ' records'"></span>
+            </div>
             
             <!-- Alerts -->
             <div class="alert-container">
@@ -388,7 +734,7 @@
                     </thead>
                     <tbody>
                         <tr th:each="template : ${templates}">
-                            <td class="col-code" th:text="${template.templateCode}">TPL-001</td>
+                            <td><span class="code-chip" th:text="${template.templateCode}">TPL-001</span></td>
                             <td style="font-weight: 500;" th:text="${template.templateName}">Standard Review</td>
                             <td>
                                 <span class="text-truncate-custom" th:title="${template.description}" th:text="${template.description}">Description...</span>
@@ -416,6 +762,7 @@
                             
                             <td th:if="${canManageTemplates}" class="text-end">
                                 <a th:href="@{/appraisal-templates/edit/{id}(id=${template.id})}" class="btn btn-edit">
+                                    <i class="bi bi-pencil" aria-hidden="true"></i>
                                     Edit
                                 </a>
                             </td>
@@ -424,13 +771,14 @@
                         <!-- Empty State -->
                         <tr th:if="${#lists.isEmpty(templates)}">
                             <td th:colspan="${canManageTemplates ? 9 : 8}" class="empty-state">
-                                <p style="margin: 0; font-size: 1.1rem; font-weight: 500;">No templates found</p>
-                                <p style="margin: 5px 0 0 0; font-size: 0.9rem;">Get started by creating a new appraisal template.</p>
+                                <div class="empty-icon" aria-hidden="true"><i class="bi bi-inbox"></i></div>
+                                <p class="mb-1 fw-semibold">No templates found</p>
+                                <p class="mb-0">Get started by creating a new appraisal template.</p>
                             </td>
                         </tr>
                     </tbody>
                 </table>
-            </div>
+            </main>
         </div>
     </div>
 

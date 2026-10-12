@@ -308,19 +308,251 @@
                 width: 100%;
             }
         }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        .container.form-container {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px 44px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--kr-line);
+        }
+
+        .page-title-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            color: var(--kr-navy);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .page-title-icon {
+            display: inline-flex;
+            width: 28px;
+            height: 28px;
+            align-items: center;
+            justify-content: center;
+            color: var(--kr-navy);
+        }
+
+        .page-subtitle {
+            margin: 5px 0 0;
+            color: var(--kr-muted);
+            font-size: 14px;
+        }
+
+        .form-card {
+            margin-bottom: 25px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+        }
+
+        .form-card-header {
+            padding: 15px 22px;
+            border-bottom: 3px solid var(--kr-red);
+        }
+
+        .form-card-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-card-body {
+            padding: 30px;
+        }
+
+        .form-section {
+            margin-bottom: 28px;
+        }
+
+        .section-header {
+            gap: 10px;
+            margin-bottom: 16px;
+            padding-bottom: 0;
+            border: 0;
+        }
+
+        .section-header::before {
+            width: 4px;
+            height: 19px;
+            flex: 0 0 4px;
+            border-radius: 2px;
+            background: var(--kr-red);
+            content: "";
+        }
+
+        .section-header i {
+            display: none;
+        }
+
+        .section-title {
+            margin: 0;
+            color: var(--kr-navy);
+            font-size: .9rem;
+            font-weight: 700;
+            letter-spacing: .02em;
+            text-transform: none;
+        }
+
+        .form-card .form-label {
+            margin-bottom: 8px;
+            color: var(--kr-text);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-card .form-control,
+        .form-card .form-select {
+            padding: 12px 15px;
+            border: 1.5px solid var(--kr-field);
+            border-radius: 6px;
+            background: #fff;
+            color: var(--kr-text);
+            font-size: 14px;
+        }
+
+        .form-card .form-control:focus,
+        .form-card .form-select:focus {
+            border-color: var(--kr-navy);
+            outline: 3px solid var(--kr-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .form-check.form-switch {
+            display: flex;
+            min-height: 1.5em;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-switch .form-check-input {
+            width: 3em;
+            height: 1.5em;
+            margin: 0;
+            flex: 0 0 auto;
+            cursor: pointer;
+        }
+
+        .form-switch .form-check-label {
+            color: var(--kr-text);
+            font-weight: 600;
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--kr-navy);
+            border-color: var(--kr-navy);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--kr-navy);
+            box-shadow: 0 0 0 3px rgba(244, 0, 0, .16);
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 30px !important;
+            padding-top: 20px !important;
+            border-top: 1px solid var(--kr-line) !important;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-save {
+            border: 0;
+            border-bottom: 4px solid var(--kr-red);
+            background: var(--kr-navy);
+            color: #fff;
+        }
+
+        .btn-save:hover,
+        .btn-save:focus-visible {
+            background: var(--kr-navy-dark);
+            color: #fff;
+        }
+
+        .btn-cancel {
+            border: 1.5px solid var(--kr-field);
+            background: #fff;
+            color: var(--kr-navy);
+        }
+
+        .btn-cancel:hover,
+        .btn-cancel:focus-visible {
+            background: #e9ebf5;
+            color: var(--kr-navy);
+        }
+
+        @media (max-width: 768px) {
+            .container.form-container {
+                padding: 22px 16px;
+            }
+
+            .form-card-body {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
     </style>
 </head>
 <body>
 
     <div class="container form-container">
         <div class="page-header">
-            <h2 class="page-title" th:text="${review.id != null ? 'Edit Performance Review' : 'Create Performance Review'}">Create Performance Review</h2>
-            <p class="page-subtitle" th:text="${review.id != null ? 'Update this review configuration.' : 'Set up a review for a performance plan.'}">Set up a review for a performance plan.</p>
+            <div class="page-title-section">
+                <h2 class="page-title">
+                    <svg class="page-title-icon" width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M16 7h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span th:text="${review.id != null ? 'Edit Performance Review' : 'Create Performance Review'}">Create Performance Review</span>
+                </h2>
+                <p class="page-subtitle" th:text="${review.id != null ? 'Update this review configuration.' : 'Set up a review for a performance plan.'}">Set up a review for a performance plan.</p>
+            </div>
         </div>
 
         <div class="card form-card">
             <div class="form-card-header">
-                <h3>Performance Review Details</h3>
+                <h3><i class="bi bi-pencil-square" aria-hidden="true"></i>Performance Review Details</h3>
             </div>
 
             <div class="card-body form-card-body">
@@ -412,9 +644,17 @@
 
                     <!-- Actions -->
                     <div class="form-actions mt-4 pt-3 border-top d-flex justify-content-end gap-2">
-                        <a th:href="@{/performance-reviews/all}" class="btn btn-cancel btn-action">Cancel</a>
+                        <a th:href="@{/performance-reviews/all}" class="btn btn-cancel btn-action">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            Cancel
+                        </a>
                         <button type="submit" class="btn btn-save btn-action">
-                            <i class="bi bi-save me-1"></i> Save
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M5 4h12l3 3v13H4V4h1Zm2 0v6h10V4M7 20v-7h10v7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            </svg>
+                            Save Performance Review
                         </button>
                     </div>
                 </form>

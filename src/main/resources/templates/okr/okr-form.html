@@ -211,24 +211,36 @@
         }
 
         .page-header {
-            margin-bottom: 24px;
-            padding-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
             border-bottom: 1px solid var(--border-color);
         }
 
         .page-title {
+            display: flex;
+            align-items: center;
             margin: 0;
-            padding-bottom: 0;
+            padding: 0;
             color: var(--primary-btn);
-            font-size: 1.5rem;
+            font-size: 2rem;
+            line-height: 1.2;
             font-weight: 700;
             border-bottom: 0;
+        }
+
+        .page-title-icon {
+            flex: 0 0 auto;
+            margin-right: 10px;
+            color: var(--primary-btn);
         }
 
         .page-subtitle {
             margin: 5px 0 0;
             color: var(--text-secondary);
-            font-size: 0.9rem;
+            font-size: 14px;
         }
 
         .form-card {
@@ -379,6 +391,10 @@
                 padding: 18px 12px;
             }
 
+            .page-title {
+                font-size: 1.6rem;
+            }
+
             .form-card-body {
                 padding: 20px;
             }
@@ -402,8 +418,18 @@
 <body>
     <div class="container">
         <div class="page-header">
-            <h2 class="page-title" th:text="${okr.id} ? 'Edit Objectives and Key Results' : 'Add Objectives and Key Results'">Objectives and Key Results Form</h2>
-            <p class="page-subtitle" th:text="${okr.id} ? 'Update the objective and measurable key results.' : 'Define an objective and the measurable results that support it.'">Define objectives and measurable results.</p>
+            <div class="page-title-section">
+                <div>
+                    <h2 class="page-title">
+                        <svg class="page-title-icon" width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="m12 3 9 5-9 5-9-5 9-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="m3 12 9 5 9-5M3 16l9 5 9-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span th:text="${okr.id} ? 'Edit Objectives and Key Results' : 'Add Objectives and Key Results'">Objectives and Key Results Form</span>
+                    </h2>
+                    <p class="page-subtitle" th:text="${okr.id} ? 'Update the objective and measurable key results.' : 'Define an objective and the measurable results that support it.'">Define objectives and measurable results.</p>
+                </div>
+            </div>
         </div>
 
         <div th:if="${successMessage}" class="alert alert-success">
