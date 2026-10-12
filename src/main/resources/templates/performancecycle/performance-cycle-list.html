@@ -6,136 +6,32 @@
     <title>Performance Cycles</title>
     <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        :root {
-            --cycle-navy: #252d60;
-            --cycle-navy-dark: #1a2045;
-            --cycle-red: #f40000;
-            --cycle-page: #f6f7fb;
-            --cycle-text: #1b2040;
-            --cycle-muted: #5d6385;
-            --cycle-line: #d9dcea;
-            --cycle-table-head: #e9ebf5;
-        }
-
-        body {
-            background-color: var(--cycle-page);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        }
-
-        .page-title {
-            color: var(--cycle-navy);
-            font-weight: 700;
-        }
-
-        .content-area {
-            background: var(--cycle-page);
-        }
-
-        .btn-add {
-            background: var(--cycle-navy);
-            color: #fff;
-            border: 0;
-            border-bottom: 4px solid var(--cycle-red);
-            border-radius: 6px;
-            padding: 11px 20px;
-            font-weight: 600;
-        }
-
-        .btn-add:hover,
-        .btn-add:focus-visible {
-            background: var(--cycle-navy-dark);
-            color: #fff;
-        }
-
-        .table-card {
-            border: none;
-            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
-            border-radius: 8px;
-            overflow: hidden;
-        }
-
-        .table-card table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .table-card th {
-            background: var(--cycle-table-head);
-            color: var(--cycle-navy);
-            font-weight: 700;
-            padding: 14px 20px;
-            border-bottom: 2px solid var(--cycle-navy);
-            text-align: left;
-        }
-
-        .table-card td {
-            padding: 14px 20px;
-            color: var(--cycle-text);
-            border-bottom: 1px solid var(--cycle-line);
-        }
-
-        .table-card tbody tr:hover td {
-            background: var(--cycle-page);
-        }
-
-        .table-card td.cycle-date,
-        .table-card td.empty-state {
-            color: var(--cycle-muted);
-        }
-
-        .badge-cycle-status {
-            background: var(--cycle-table-head);
-            color: var(--cycle-navy);
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 6px;
-        }
-
-        .badge-active,
-        .badge-inactive {
-            font-weight: 700;
-            padding: 4px 12px;
-            border-radius: 6px;
-        }
-
-        .badge-active {
-            background: #ecfdf5;
-            color: #065f46;
-        }
-
-        .badge-inactive {
-            background: #fef2f2;
-            color: #c40000;
-        }
-
-        .btn-edit {
-            background: #fff;
-            color: var(--cycle-navy);
-            border: 1.5px solid var(--cycle-navy);
-            border-radius: 5px;
-            padding: 6px 16px;
-            font-weight: 600;
-        }
-
-        .btn-edit:hover,
-        .btn-edit:focus-visible {
-            background: var(--cycle-navy);
-            color: #fff;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
+<link rel="stylesheet" th:href="@{/css/bsc-pages/performancecycle/performance-cycle-list.css}" />
 </head>
 <body>
 
-    <div class="container content-area py-4">
-        
-        <!-- Header Section -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2 class="page-title h3 mb-0">Performance Cycles</h2>
+    <main class="container content-area">
+        <header class="page-header">
+            <div class="page-heading">
+                <span class="title-icon" aria-hidden="true">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M16 3v4M8 3v4M3 10h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1 class="page-title">Performance Cycles</h1>
+                    <p class="page-description">Manage performance periods, timelines, and cycle status.</p>
+                </div>
+            </div>
             <a th:href="@{/performance-cycles/form}" class="btn btn-add">
-                + Add New Cycle
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Add New Cycle
             </a>
-        </div>
+        </header>
 
         <!-- Success Message -->
         <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
@@ -144,59 +40,57 @@
         </div>
 
         <!-- Main Content Card -->
-        <div class="card table-card bg-white">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th class="ps-4">Cycle Code</th>
-                                <th>Cycle Name</th>
-                                <th>Cycle Type</th>
-                                <th>Year</th>
-                                <th>Start Date</th>
-                                <th>End Date</th>
-                                <th>Status</th>
-                                <th>Active</th>
-                                <th class="text-end pe-4">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr th:each="cycle : ${cycles}">
-                                <td class="ps-4 fw-medium" th:text="${cycle.cycleCode}"></td>
-                                <td th:text="${cycle.cycleName}"></td>
-                                <td th:text="${cycle.cycleType}"></td>
-                                <td th:text="${cycle.performanceYear}"></td>
-                                <td class="cycle-date" th:text="${cycle.startDate}"></td>
-                                <td class="cycle-date" th:text="${cycle.endDate}"></td>
-                                <td>
-                                    <!-- Simple badge logic based on text, keeping colors neutral/standard -->
-                                    <span class="badge badge-cycle-status" th:text="${cycle.status}"></span>
-                                </td>
-                                <td>
-                                    <span th:if="${cycle.active}" class="badge badge-active">Yes</span>
-                                    <span th:unless="${cycle.active}" class="badge badge-inactive">No</span>
-                                </td>
-                                <td class="text-end pe-4">
-                                    <a th:href="@{/performance-cycles/edit/{id}(id=${cycle.id})}" 
-                                       class="btn btn-edit">
-                                        Edit
-                                    </a>
-                                </td>
-                            </tr>
-                            
-                            <!-- Optional: Empty state if no cycles exist -->
-                            <tr th:if="${#lists.isEmpty(cycles)}">
-                                <td colspan="8" class="text-center py-4 empty-state">
-                                    No performance cycles found.
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+        <section class="card table-card bg-white" aria-labelledby="cycles-title">
+            <div class="table-card-header">
+                <h2 id="cycles-title" class="table-card-title">All Performance Cycles</h2>
+                <span class="total-pill" th:text="'Total: ' + ${#lists.size(cycles)} + ' records'"></span>
             </div>
-        </div>
-    </div>
+            <div th:if="${#lists.isEmpty(cycles)}" class="empty-state">
+                <div class="empty-icon" aria-hidden="true">
+                    <svg width="29" height="29" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 8.5h5l2 2h11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                        <path d="M3 8V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <p class="mb-0">No performance cycles found.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(cycles)}" class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Cycle Code</th>
+                            <th>Cycle Name</th>
+                            <th>Cycle Type</th>
+                            <th>Year</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th>Active</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cycle : ${cycles}">
+                            <td class="ps-4"><span class="code-chip" th:text="${cycle.cycleCode}"></span></td>
+                            <td class="fw-bold" th:text="${cycle.cycleName}"></td>
+                            <td th:text="${cycle.cycleType}"></td>
+                            <td th:text="${cycle.performanceYear}"></td>
+                            <td class="cycle-date" th:text="${cycle.startDate}"></td>
+                            <td class="cycle-date" th:text="${cycle.endDate}"></td>
+                            <td><span class="badge badge-cycle-status" th:text="${cycle.status}"></span></td>
+                            <td>
+                                <span th:if="${cycle.active}" class="badge badge-active">Yes</span>
+                                <span th:unless="${cycle.active}" class="badge badge-inactive">No</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a th:href="@{/performance-cycles/edit/{id}(id=${cycle.id})}" class="btn btn-edit">Edit</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
 
     <!-- Bootstrap JS (Optional, needed for dismissible alerts) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

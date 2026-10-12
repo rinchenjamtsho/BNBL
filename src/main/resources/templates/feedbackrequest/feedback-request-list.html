@@ -9,179 +9,40 @@
     <!-- Google Fonts: Inter for a clean, modern look -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     
-    <style>
-        :root {
-            --bg-body: #f3f4f6;
-            --text-main: #1f2937;
-            --text-muted: #6b7280;
-            --border-color: #e5e7eb;
-            --primary-color: #374151; /* Slate dark gray */
-            --primary-hover: #111827;
-            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-        }
-
-        body {
-            background-color: var(--bg-body);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: var(--text-main);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .main-container {
-            max-width: 1280px;
-            margin-top: 40px;
-            margin-bottom: 40px;
-        }
-
-        .card {
-            border: none;
-            box-shadow: var(--card-shadow);
-            border-radius: 12px;
-            background-color: #fff;
-            overflow: hidden;
-        }
-
-        .card-header {
-            background-color: #fff;
-            border-bottom: 1px solid var(--border-color);
-            padding: 24px 32px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .card-header h4 {
-            font-weight: 600;
-            font-size: 1.25rem;
-            color: var(--text-main);
-            margin: 0;
-        }
-
-        /* Custom Button Styling */
-        .btn-primary-custom {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-            color: #fff;
-            padding: 8px 16px;
-            font-size: 0.875rem;
-            font-weight: 500;
-            border-radius: 6px;
-            transition: all 0.2s;
-        }
-
-        .btn-primary-custom:hover {
-            background-color: var(--primary-hover);
-            border-color: var(--primary-hover);
-            color: #fff;
-        }
-
-        .btn-outline-edit {
-            border: 1px solid transparent;
-            color: var(--text-muted);
-            background-color: transparent;
-            padding: 4px 12px;
-            font-size: 0.85rem;
-            border-radius: 4px;
-            transition: all 0.2s;
-        }
-
-        .btn-outline-edit:hover {
-            background-color: #f3f4f6;
-            color: var(--text-main);
-            border-color: var(--border-color);
-        }
-
-        /* Table Styling */
-        .table {
-            margin-bottom: 0;
-            width: 100%;
-        }
-
-        .table th {
-            font-weight: 600;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-muted);
-            background-color: #fff;
-            border-bottom: 1px solid var(--border-color);
-            padding: 16px 24px;
-            white-space: nowrap;
-        }
-
-        .table td {
-            vertical-align: middle;
-            color: var(--text-main);
-            border-bottom: 1px solid var(--border-color);
-            padding: 16px 24px;
-            font-size: 0.9rem;
-        }
-
-        .table-hover tbody tr:hover {
-            background-color: #f9fafb;
-        }
-
-        .table-hover tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        /* Minimal Badges */
-        .badge-minimal {
-            display: inline-block;
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 9999px;
-            background-color: #f3f4f6;
-            color: #4b5563;
-            border: 1px solid #e5e7eb;
-        }
-
-        /* Alert Styling */
-        .alert {
-            border-radius: 8px;
-            font-size: 0.9rem;
-            padding: 12px 16px;
-            border: 1px solid transparent;
-        }
-        
-        .alert-success {
-            background-color: #ecfdf5;
-            color: #065f46;
-            border-color: #a7f3d0;
-        }
-
-        /* Empty State */
-        .empty-state {
-            padding: 60px 20px;
-            text-align: center;
-            color: var(--text-muted);
-        }
-        
-        .empty-state a {
-            color: var(--primary-color);
-            text-decoration: none;
-            font-weight: 500;
-        }
-        
-        .empty-state a:hover {
-            text-decoration: underline;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
+<link rel="stylesheet" th:href="@{/css/bsc-pages/feedbackrequest/feedback-request-list.css}" />
 </head>
 <body>
 
-    <div class="container main-container">
-        <div class="card">
-            <!-- Header Section -->
-            <div class="card-header">
-                <h4 class="mb-0">Feedback Requests</h4>
-                <a th:href="@{/feedback-requests/form}" class="btn btn-primary-custom">
-                    + Add Feedback Request
-                </a>
+    <main class="container main-container">
+        <header class="feedback-page-header d-flex justify-content-between align-items-center">
+            <div class="feedback-heading">
+                <span class="feedback-title-icon" aria-hidden="true">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M4 18a2.5 2.5 0 0 1 2.5-2.5H20M8 7h8M8 10.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1 class="feedback-page-title">Feedback Requests</h1>
+                    <p class="feedback-page-description">Manage employee feedback requests, evaluator progress, and deadlines.</p>
+                </div>
+            </div>
+            <a th:href="@{/feedback-requests/form}" class="btn btn-add">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Add Feedback Request
+            </a>
+        </header>
+
+        <section class="card table-card" aria-labelledby="feedback-requests-title">
+            <div class="table-card-header">
+                <h2 id="feedback-requests-title" class="table-card-title">All Feedback Requests</h2>
+                <span class="total-pill" th:text="'Total: ' + ${#lists.size(requests)} + ' records'"></span>
             </div>
 
-            <div class="card-body p-0">
+            <div>
                 <!-- Alerts -->
                 <div class="p-4 pb-0">
                     <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
@@ -196,56 +57,62 @@
 
                 <!-- Table -->
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table feedback-table align-middle">
                         <thead>
                             <tr>
-                                <th>Code</th>
-                                <th>Employee ID</th>
-                                <th>Context Type</th>
-                                <th>Context</th>
-                                <th>Type</th>
-                                <th>Evaluator progress</th>
-                                <th>Deadline</th>
-                                <th>Status</th>
-                                <th class="text-end">Actions</th>
+                                <th scope="col">Code</th>
+                                <th scope="col">Employee ID</th>
+                                <th scope="col">Context Type</th>
+                                <th scope="col">Context</th>
+                                <th scope="col">Type</th>
+                                <th scope="col">Evaluator Progress</th>
+                                <th scope="col">Deadline</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="text-end">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="request : ${requests}">
-                                <td class="fw-bold" style="color: var(--text-main);" th:text="${request.requestCode}">FR-001</td>
+                                <td><span class="request-code-chip" th:text="${request.requestCode}">FR-001</span></td>
                                 <td th:text="${request.employeeId}">123</td>
                                 <td th:text="${request.contextType}">Project</td>
                                 <td th:text="${request.contextTitle != null ? request.contextTitle : request.contextId}">Context Title</td>
                                 <td>
-                                    <span class="badge-minimal" th:text="${request.feedbackType}">360</span>
+                                    <span class="feedback-type-chip" th:text="${request.feedbackType}">360</span>
                                 </td>
                                 <td>
                                     <span th:if="${request.feedbackType == '360'}">
                                         <span th:text="${request.responsesReceived + ' / ' + request.assignedReviewerCount + ' responses'}">0 / 10 responses</span>
-                                        <small class="d-block text-muted" th:if="${request.reviewerMixSummary != null and !request.reviewerMixSummary.isBlank()}"
+                                        <small class="d-block secondary-text" th:if="${request.reviewerMixSummary != null and !request.reviewerMixSummary.isBlank()}"
                                                th:text="${request.reviewerMixSummary}">SUBORDINATE: 10</small>
                                     </span>
-                                    <span th:unless="${request.feedbackType == '360'}" class="text-muted">—</span>
+                                    <span th:unless="${request.feedbackType == '360'}" class="secondary-text">—</span>
                                 </td>
                                 <td th:text="${request.deadline}">2026-10-15</td>
                                 <td>
-                                    <span class="badge-minimal" th:text="${request.status}">Pending</span>
+                                    <span class="request-status-chip" th:text="${request.status}">Pending</span>
                                 </td>
                                 <td class="text-end">
                                     <a th:if="${request.feedbackType != '360'}"
                                        th:href="@{/feedback-requests/edit/{id}(id=${request.id})}" class="btn btn-outline-edit">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                            <path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
                                         Edit
                                     </a>
-                                    <span th:if="${request.feedbackType == '360'}" class="text-muted small">HR annual assignment</span>
+                                    <span th:if="${request.feedbackType == '360'}" class="secondary-text">HR annual assignment</span>
                                 </td>
                             </tr>
                             <!-- Empty State -->
                             <tr th:if="${#lists.isEmpty(requests)}">
                                 <td colspan="9">
-                                    <div class="empty-state">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-inbox mb-3 d-block mx-auto opacity-50" viewBox="0 0 16 16">
-                                            <path d="M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4H4.98zm.17-1h5.7a1.5 1.5 0 0 1 1.17.563L15.46 8H15.5a.5.5 0 0 1 .5.5v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-5a.5.5 0 0 1 .5-.5h.04l3.43-4.312A1.5 1.5 0 0 1 5.15 3z"/>
-                                        </svg>
+                                    <div class="empty-state text-center">
+                                        <div class="empty-icon" aria-hidden="true">
+                                            <svg width="29" height="29" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                <path d="M3 8.5h5l2 2h11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                                                <path d="M3 8V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                                            </svg>
+                                        </div>
                                         <p class="mb-1">No feedback requests found.</p>
                                         <small><a th:href="@{/feedback-requests/form}">Create one?</a></small>
                                     </div>
@@ -254,9 +121,8 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
-        </div>
-    </div>
+            </section>
+        </main>
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

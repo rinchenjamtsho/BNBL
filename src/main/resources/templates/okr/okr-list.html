@@ -4,311 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OKRs Dashboard</title>
-    <style>
-        :root {
-            --bg-body: #f6f7fb;
-            --bg-card: #ffffff;
-            --bg-input: #ffffff;
-            --text-main: #1b2040;
-            --text-muted: #5d6385;
-            --border-light: #d9dcea;
-            --border-focus: #c9cde0;
-            --primary: #252d60;
-            --primary-hover: #1a2045;
-            --primary-text: #ffffff;
-            --success-bg: #ecfdf5;
-            --success-text: #065f46;
-            --danger-bg: #fef2f2;
-            --danger-text: #c40000;
-            --accent-red: #f40000;
-            --shadow-sm: 0 1px 4px rgba(37, 45, 96, 0.12);
-            --shadow-md: 0 4px 12px rgba(37, 45, 96, 0.12);
-        }
-
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            margin: 0;
-            padding: 24px 20px;
-            line-height: 1.5;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .container {
-            max-width: 1280px;
-            margin: 0 auto;
-        }
-
-        /* --- Header --- */
-        .header-section {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-        }
-
-        h2 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--primary);
-            margin: 0;
-            letter-spacing: 0;
-        }
-
-        /* --- Alerts --- */
-        .alert {
-            padding: 12px 16px;
-            border-radius: 8px;
-            margin-bottom: 24px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-        }
-
-        .alert-success {
-            background-color: var(--success-bg);
-            color: var(--success-text);
-            border: 1px solid #d9f2e6;
-        }
-
-        /* --- Cards --- */
-        .card {
-            background-color: var(--bg-card);
-            border-radius: 8px;
-            box-shadow: var(--shadow-sm);
-            border: 0;
-            margin-bottom: 30px;
-            overflow: hidden;
-        }
-
-        .card-header {
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border-light);
-            background-color: #fff;
-        }
-
-        .card-header h3 {
-            margin: 0;
-            font-size: 1.1rem;
-            font-weight: 600;
-        }
-
-        .card-body {
-            padding: 24px;
-        }
-
-        /* --- Form Styling --- */
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            align-items: end;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: var(--primary);
-        }
-
-        input[type="text"],
-        input[type="number"],
-        select {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1.5px solid var(--border-focus);
-            border-radius: 6px;
-            font-size: 0.9rem;
-            color: var(--text-main);
-            background-color: var(--bg-input);
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-            box-sizing: border-box; /* Fix padding issues */
-        }
-
-        input:focus, select:focus {
-            outline: 3px solid var(--accent-red);
-            outline-offset: 1px;
-            border-color: var(--primary);
-            box-shadow: none;
-        }
-
-        /* --- Buttons --- */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            padding: 10px 20px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            border-radius: 6px;
-            cursor: pointer;
-            text-decoration: none;
-            transition: all 0.2s;
-            border: 0;
-            line-height: 1.25;
-        }
-
-        .btn-primary {
-            background-color: var(--primary);
-            color: var(--primary-text);
-            border-bottom: 4px solid var(--accent-red);
-        }
-
-        .btn-primary:hover {
-            background-color: var(--primary-hover);
-            color: var(--primary-text);
-        }
-
-        .btn-action {
-            background-color: white;
-            color: var(--primary);
-            border: 1.5px solid var(--border-focus);
-            padding: 6px 12px;
-            font-size: 0.8rem;
-        }
-
-        .btn-action:hover {
-            border-color: var(--primary);
-            color: var(--primary-text);
-            background-color: var(--primary);
-        }
-
-        /* --- Table Styling --- */
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            border-spacing: 0;
-            font-size: 0.9rem;
-            background: var(--bg-card);
-        }
-
-        thead th {
-            background-color: #e9ebf5;
-            color: var(--primary);
-            font-weight: 700;
-            font-size: 0.875rem;
-            letter-spacing: 0;
-            padding: 14px 20px;
-            border-bottom: 2px solid var(--primary);
-            text-align: left;
-            white-space: nowrap;
-        }
-
-        tbody td {
-            padding: 14px 20px;
-            border-bottom: 1px solid var(--border-light);
-            color: var(--text-main);
-            vertical-align: middle;
-        }
-
-        tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        tbody tr:hover {
-            background-color: var(--bg-body);
-        }
-
-        /* --- Specific Column Styles --- */
-        .col-code { 
-            font-family: 'SF Mono', Monaco, Consolas, monospace; 
-            font-weight: 500; 
-            color: var(--text-main);
-            font-size: 0.85rem;
-        }
-
-        .text-truncate {
-            max-width: 250px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            display: block;
-        }
-
-        .dept-sub {
-            display: block;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        /* --- Badges --- */
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            padding: 4px 12px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            letter-spacing: 0;
-        }
-
-        .badge-active {
-            background-color: var(--success-bg);
-            color: var(--success-text);
-        }
-
-        .badge-inactive {
-            background-color: var(--danger-bg);
-            color: var(--danger-text);
-        }
-
-        .badge-status {
-            background-color: #e9ebf5;
-            color: var(--primary);
-        }
-        
-        .progress-val {
-            font-feature-settings: "tnum";
-            font-variant-numeric: tabular-nums;
-            font-weight: 600;
-        }
-
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: var(--text-muted);
-        }
-
-        @media (max-width: 700px) {
-            body {
-                padding: 16px 12px;
-            }
-
-            tbody td,
-            thead th {
-                padding: 12px 14px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
+<link rel="stylesheet" th:href="@{/css/bsc-pages/okr/okr-list.css}" />
 </head>
 <body>
-    <div class="container">
-        
-        <div class="header-section">
-            <h2>Objectives & Key Results</h2>
-            <a th:href="@{/okrs/form}" class="btn btn-primary">Add OKR</a>
-        </div>
+    <main class="container">
+        <header class="header-section">
+            <div class="page-heading">
+                <span class="title-icon" aria-hidden="true">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 3h14a2 2 0 0 1 2 2v16l-4-2-5 2-5-2-4 2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1 class="page-title">Objectives &amp; Key Results</h1>
+                    <p class="page-description">Track objectives, key results, and progress across your organization.</p>
+                </div>
+            </div>
+            <a th:href="@{/okrs/form}" class="btn btn-primary">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Add OKR
+            </a>
+        </header>
 
         <!-- Alert Message -->
         <div th:if="${successMessage}" class="alert alert-success">
-            <svg style="width:16px; height:16px; margin-right:8px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <svg class="success-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
             <span th:text="${successMessage}"></span>
         </div>
 
         <!-- Data Table Card -->
-        <div class="card">
-            <div class="table-responsive">
+        <section class="card" aria-labelledby="okrs-title">
+            <div class="table-card-header">
+                <h2 id="okrs-title" class="table-card-title">All Objectives &amp; Key Results</h2>
+                <span class="total-pill" th:text="'Total: ' + ${#lists.size(okrs)} + ' records'"></span>
+            </div>
+            <div th:if="${#lists.isEmpty(okrs)}" class="empty-state">
+                <div class="empty-icon" aria-hidden="true">
+                    <svg width="29" height="29" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 8.5h5l2 2h11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                        <path d="M3 8V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <p class="mb-0">No OKRs found.</p>
+                <p class="mt-1 mb-0">Create your first <a th:href="@{/okrs/form}">objective and key result</a>.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(okrs)}" class="table-responsive">
                 <table>
                     <thead>
                         <tr>
@@ -318,15 +62,15 @@
                             <th>Strategic Obj.</th>
                             <th>Performance Cycle</th>
                             <th>Department</th>
-                            <th style="text-align: center;">Progress</th>
+                            <th class="text-center">Progress</th>
                             <th>Status</th>
                             <th>Active</th>
-                            <th style="text-align: right;">Actions</th>
+                            <th class="text-end">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="okr : ${okrs}">
-                            <td class="col-code" th:text="${okr.okrCode}"></td>
+                            <td><span class="code-chip" th:text="${okr.okrCode}"></span></td>
                             
                             <td>
                                 <span class="text-truncate" th:text="${okr.objective}" title="Full Objective"></span>
@@ -336,17 +80,17 @@
                                 <span class="text-truncate" th:text="${okr.keyResult}" title="Full Key Result"></span>
                             </td>
                             
-                            <td th:text="${okr.strategicObjectiveName != null ? okr.strategicObjectiveName : '—'}" style="color: var(--text-muted);"></td>
+                            <td class="text-muted" th:text="${okr.strategicObjectiveName != null ? okr.strategicObjectiveName : '—'}"></td>
                             <td th:text="${okr.performanceCycleName != null ? okr.performanceCycleName : '—'}"></td>
                             
                             <!-- Department Info -->
                             <td>
-                                <span style="font-weight: 500;" th:text="${okr.departmentCode != null ? okr.departmentCode : '—'}"></span>
+                                <span class="department-code" th:text="${okr.departmentCode != null ? okr.departmentCode : '—'}"></span>
                                 <small class="dept-sub" th:text="${okr.departmentName != null ? okr.departmentName : ''}"></small>
                             </td>
                             
-                            <td style="text-align: center;">
-                                <span class="progress-val" th:text="${okr.progressPercentage}"></span><span style="color:var(--text-muted)">%</span>
+                            <td class="text-center">
+                                <span class="progress-val" th:text="${okr.progressPercentage}"></span><span class="text-muted">%</span>
                             </td>
                             
                             <td>
@@ -364,22 +108,15 @@
                                 <span th:unless="${okr.active}" class="badge badge-inactive">No</span>
                             </td>
                             
-                            <td style="text-align: right;">
+                            <td class="text-end">
                                 <a th:href="@{/okrs/edit/{id}(id=${okr.id})}" class="btn btn-action">Edit</a>
                             </td>
                         </tr>
                         
-                        <!-- Empty State -->
-                        <tr th:if="${#lists.isEmpty(okrs)}">
-                            <td colspan="10" class="empty-state">
-                                <p style="margin:0; font-size: 1rem;">No OKRs found.</p>
-                                <p style="margin:5px 0 0 0; font-size: 0.85rem;">Create your first <a th:href="@{/okrs/form}">objective and key result</a>.</p>
-                            </td>
-                        </tr>
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 </body>
 </html>
