@@ -520,13 +520,11 @@ public class GoalController {
 		Resource document = taskService.getSupportingDocument(task.getSupportingDocumentPath());
 		MediaType mediaType = MediaTypeFactory.getMediaType(task.getSupportingDocument())
 				.orElse(MediaType.APPLICATION_OCTET_STREAM);
-		boolean inline = !download && (MediaType.APPLICATION_PDF.equals(mediaType)
-				|| mediaType.getType().equals("image"));
 		HttpHeaders headers = new HttpHeaders();
 		headers.setContentType(mediaType);
-		ContentDisposition disposition = inline
-				? ContentDisposition.inline().filename(task.getSupportingDocument(), StandardCharsets.UTF_8).build()
-				: ContentDisposition.attachment().filename(task.getSupportingDocument(), StandardCharsets.UTF_8).build();
+		ContentDisposition disposition = download
+				? ContentDisposition.attachment().filename(task.getSupportingDocument(), StandardCharsets.UTF_8).build()
+				: ContentDisposition.inline().filename(task.getSupportingDocument(), StandardCharsets.UTF_8).build();
 		headers.setContentDisposition(disposition);
 		headers.set("X-Content-Type-Options", "nosniff");
 		return ResponseEntity.ok().headers(headers).body(document);

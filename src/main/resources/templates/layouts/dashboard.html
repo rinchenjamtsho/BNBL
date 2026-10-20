@@ -13,27 +13,198 @@
 
 <!-- THIS IS FOR THE IFRAME WHERE THE FORM ARE LOADED -->
 <style type="text/css">
-.content-frame {
+/* .content-frame {
 	flex: 1;
 	width: 100%;
 	height: calc(100vh - 5px);
 	border: none;
 	overflow: auto;
 	display: block;
+} */
+
+/* =====================================================
+   PMS RESPONSIVE LAYOUT
+   ===================================================== */
+html, body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* -----------------------------------------------------
+   HEADER
+   ----------------------------------------------------- */
+.app-header {
+	position: relative;
+	z-index: 1050;
+}
+
+.app-header-inner {
+	min-height: 65px;
+}
+
+.app-header-logo {
+	max-height: 45px;
+	width: auto;
+}
+
+.app-header-title {
+	margin-left: 12px;
+	font-size: 20px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* -----------------------------------------------------
+   HAMBURGER BUTTON
+   ----------------------------------------------------- */
+.sidebar-toggle {
+	display: none;
+	background: transparent;
+	border: 0;
+	color: inherit;
+	font-size: 28px;
+	line-height: 1;
+	padding: 5px 10px 5px 0;
+	cursor: pointer;
+}
+
+/* -----------------------------------------------------
+   MAIN LAYOUT
+   ----------------------------------------------------- */
+.app-layout {
+	display: flex;
+	width: 100%;
+	height: calc(100vh - 65px);
+	overflow: hidden;
+}
+
+/* -----------------------------------------------------
+   SIDEBAR
+   ----------------------------------------------------- */
+.app-sidebar-wrapper {
+	width: 300px;
+	min-width: 300px;
+	height: 100%;
+	overflow-y: auto;
+	overflow-x: hidden;
+	transition: transform 0.25s ease;
+}
+
+/* -----------------------------------------------------
+   MAIN CONTENT
+   ----------------------------------------------------- */
+.app-main {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	padding: 0;
+	display: flex;
+	overflow: hidden;
+}
+
+/* -----------------------------------------------------
+   IFRAME
+   ----------------------------------------------------- */
+.content-frame {
+	flex: 1;
+	width: 100%;
+	height: 100%;
+	border: none;
+	display: block;
+	background: #fff;
+}
+
+/* -----------------------------------------------------
+   OVERLAY
+   ----------------------------------------------------- */
+.sidebar-overlay {
+	display: none;
+	position: fixed;
+	inset: 65px 0 0 0;
+	z-index: 1035;
+	background: rgba(0, 0, 0, 0.35);
+}
+
+/* =====================================================
+   TABLET + MOBILE
+   ===================================================== */
+@media ( max-width : 991.98px) {
+	.sidebar-toggle {
+		display: inline-block;
+	}
+	.app-sidebar-wrapper {
+		position: fixed;
+		top: 65px;
+		left: 0;
+		bottom: 0;
+		z-index: 1040;
+		transform: translateX(-100%);
+		background: #fff;
+		box-shadow: 3px 0 10px rgba(0, 0, 0, 0.15);
+	}
+	.app-sidebar-wrapper.show {
+		transform: translateX(0);
+	}
+	.sidebar-overlay.show {
+		display: block;
+	}
+	.app-main {
+		width: 100%;
+	}
+}
+
+@media ( max-width : 575.98px) {
+	.app-header-inner {
+		min-height: 58px;
+	}
+	.app-layout {
+		height: calc(100vh - 58px);
+	}
+	.app-sidebar-wrapper {
+		top: 58px;
+		width: 280px;
+		max-width: 85vw;
+	}
+	.sidebar-overlay {
+		inset: 58px 0 0 0;
+	}
+	.app-header-logo {
+		max-height: 35px;
+	}
+	.app-header-title {
+		font-size: 15px;
+		margin-left: 7px;
+	}
+	.user-label {
+		display: none;
+	}
+	.logout-separator {
+		display: none;
+	}
+	.app-header-user {
+		font-size: 12px;
+	}
+	.app-header-logout {
+		font-size: 12px;
+		padding-left: 5px;
+		padding-right: 0;
+	}
 }
 </style>
 
 </head>
-<body>
+<!-- <body>
 
-	<!-- Header -->
+	Header
 	<div th:replace="~{fragments/header :: header}"></div>
 
 	<div style="display: flex; min-height: calc(100vh - 60px);">
 		<!-- Sidebar -->
 		<aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
 
-			<!-- 		Main Content -->
+					Main Content
 			<main id="section"
 			class="app-main"
 			style="flex: 1; padding: 0; display: flex;">
@@ -46,9 +217,127 @@
 
 	</div>
 
-	<!-- JS Fragment -->
+	JS Fragment
 	<th:block
 		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+
+</body> -->
+
+<body>
+
+	<!-- Header -->
+	<div th:replace="~{fragments/header :: header}"></div>
+
+	<div class="app-layout">
+
+		<!-- Sidebar -->
+		<aside class="app-sidebar-wrapper" id="sidebarWrapper">
+
+			<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+		</aside>
+
+		<!-- Overlay for mobile -->
+		<div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+		<!-- Main Content -->
+		<main id="section" class="app-main">
+
+			<iframe id="contentFrame" name="contentFrame" class="content-frame"
+				title="PMS Content"> </iframe>
+
+		</main>
+
+	</div>
+
+
+	<!-- JS Fragment -->
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}">
+	</th:block>
+
+
+	<script>
+		document.addEventListener("DOMContentLoaded", function() {
+
+			const toggle = document.getElementById("sidebarToggle");
+
+			const sidebar = document.getElementById("sidebarWrapper");
+
+			const overlay = document.getElementById("sidebarOverlay");
+
+			function openSidebar() {
+
+				sidebar.classList.add("show");
+				overlay.classList.add("show");
+
+			}
+
+			function closeSidebar() {
+
+				sidebar.classList.remove("show");
+				overlay.classList.remove("show");
+
+			}
+
+			if (toggle) {
+
+				toggle.addEventListener("click", function() {
+
+					if (sidebar.classList.contains("show")) {
+						closeSidebar();
+					} else {
+						openSidebar();
+					}
+
+				});
+
+			}
+
+			if (overlay) {
+
+				overlay.addEventListener("click", closeSidebar);
+
+			}
+
+			/*
+			 * Close sidebar after selecting menu
+			 * only on tablet/mobile.
+			 */
+			if (sidebar) {
+
+				sidebar.addEventListener("click", function(event) {
+
+					const link = event.target
+							.closest("a[target='contentFrame']");
+
+					if (link && window.innerWidth < 992) {
+
+						closeSidebar();
+
+					}
+
+				});
+
+			}
+
+			/*
+			 * Reset sidebar when returning
+			 * to desktop size.
+			 */
+			window.addEventListener("resize", function() {
+
+				if (window.innerWidth >= 992) {
+
+					sidebar.classList.remove("show");
+					overlay.classList.remove("show");
+
+				}
+
+			});
+
+		});
+	</script>
 
 </body>
 </html>

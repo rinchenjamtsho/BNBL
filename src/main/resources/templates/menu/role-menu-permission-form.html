@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Role Menu Permission Configuration Page</title>
+
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+
+</head>
+<body>
+
+
+	<div
+		class="container p-2 rounded
+            bg-primary text-white shadow-sm">
+
+		<h5 class="mb-0">
+			<i class="bi bi-file-earmark-text"></i> Role Menu Permission Config.
+			Page
+		</h5>
+
+	</div>
+
+	<div class="container mt-3">
+
+		<!-- this is for the message purpose -->
+		<div th:if="${successMessage}" class="alert alert-success">
+			<span th:text="${successMessage}"></span>
+		</div>
+
+		<div th:if="${error}" class="alert alert-danger">
+			<span th:text="${error}"></span>
+		</div>
+		<!-- html content here  -->
+
+		<div class="container-fluid mt-3">
+
+			<div class="card shadow-sm">
+
+				<div class="card-header bg-primary text-white">
+					<h5 class="mb-0">Role Menu Permission</h5>
+				</div>
+
+				<div class="card-body">
+
+					<!-- ROLE SELECTION -->
+					<div class="row mb-4">
+
+						<div class="col-md-5">
+
+							<label for="roleIdSelect" class="form-label fw-semibold">
+								Role <span class="text-danger">*</span>
+							</label> <select id="roleIdSelect" class="form-select">
+
+								<option value="">-- Select Role --</option>
+
+								<option th:each="role : ${roles}" th:value="${role.roleId}"
+									th:text="${role.roleName}"
+									th:selected="${permissionForm.roleId != null
+                                    and permissionForm.roleId == role.roleId}">
+								</option>
+
+							</select>
+
+						</div>
+
+					</div>
+
+
+					<!-- PERMISSION FORM -->
+					<form th:object="${permissionForm}" th:action="@{/rmp/save}"
+						method="post">
+
+						<!-- Selected Role -->
+						<input type="hidden" th:field="*{roleId}" />
+
+
+						<div class="table-responsive">
+
+							<table class="table table-bordered table-hover align-middle">
+
+								<thead class="table-light text-center">
+
+									<tr>
+										<th style="min-width: 200px;">Menu</th>
+										<th>View</th>
+										<th>Create</th>
+										<th>Edit</th>
+										<th>Delete</th>
+										<th>Submit</th>
+										<th>Approve</th>
+									</tr>
+
+								</thead>
+
+								<tbody>
+
+									<!-- PERMISSION ROWS -->
+									<tr th:each="permission, stat : *{permissions}">
+
+										<!-- MENU -->
+										<td><input type="hidden"
+											th:field="*{permissions[__${stat.index}__].id}" /> <input
+											type="hidden"
+											th:field="*{permissions[__${stat.index}__].menuId}" /> <span
+											class="fw-semibold" th:text="${permission.menuName}">
+										</span></td>
+
+
+										<!-- VIEW -->
+										<td class="text-center"><input type="checkbox"
+											class="form-check-input"
+											th:field="*{permissions[__${stat.index}__].canView}" /></td>
+
+
+										<!-- CREATE -->
+										<td class="text-center"><input type="checkbox"
+											class="form-check-input"
+											th:field="*{permissions[__${stat.index}__].canCreate}" /></td>
+
+
+										<!-- EDIT -->
+										<td class="text-center"><input type="checkbox"
+											class="form-check-input"
+											th:field="*{permissions[__${stat.index}__].canEdit}" /></td>
+
+
+										<!-- DELETE -->
+										<td class="text-center"><input type="checkbox"
+											class="form-check-input"
+											th:field="*{permissions[__${stat.index}__].canDelete}" /></td>
+
+
+										<!-- SUBMIT -->
+										<td class="text-center"><input type="checkbox"
+											class="form-check-input"
+											th:field="*{permissions[__${stat.index}__].canSubmit}" /></td>
+
+
+										<!-- APPROVE -->
+										<td class="text-center"><input type="checkbox"
+											class="form-check-input"
+											th:field="*{permissions[__${stat.index}__].canApprove}" /></td>
+
+									</tr>
+
+
+									<!-- NO ROLE / NO PERMISSIONS -->
+									<tr th:if="${#lists.isEmpty(permissionForm.permissions)}">
+
+										<td colspan="7" class="text-center text-muted">Select a
+											role to configure permissions.</td>
+
+									</tr>
+
+								</tbody>
+
+							</table>
+
+						</div>
+
+
+						<!-- BUTTONS -->
+						<div class="d-flex justify-content-end gap-2 mt-3">
+
+							<button type="reset" class="btn btn-secondary">Reset</button>
+
+							<button type="submit" class="btn btn-primary"
+								th:disabled="${permissionForm.roleId == null}">Save
+								Permissions</button>
+
+						</div>
+
+					</form>
+
+				</div>
+
+			</div>
+
+		</div>
+
+
+		<!-- JS Fragment -->
+		<th:block
+			th:replace="~{fragments/commonresource_js :: common_resource_js}">
+		</th:block>
+
+
+		<script>
+			document
+					.getElementById("roleIdSelect")
+					.addEventListener(
+							"change",
+							function() {
+
+								const roleId = this.value;
+
+								if (roleId) {
+
+									window.location.href = "/rmp/permission-config-form?roleId="
+											+ encodeURIComponent(roleId);
+
+								} else {
+
+									window.location.href = "/rmp/permission-config-form";
+								}
+
+							});
+		</script>
+</body>
+</html>

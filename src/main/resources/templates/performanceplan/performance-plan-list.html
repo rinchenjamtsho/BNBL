@@ -9,307 +9,44 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     
-    <style>
-        :root {
-            --bg-body: #f4f6f8;
-            --bg-card: #ffffff;
-            --text-primary: #212529;
-            --text-secondary: #6c757d;
-            --border-color: #e9ecef;
-            --hover-bg: #f8f9fa;
-        }
-
-        body {
-            background-color: var(--bg-body);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            color: var(--text-primary);
-            padding-top: 40px;
-            padding-bottom: 40px;
-        }
-
-        .main-container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .clean-card {
-            background-color: var(--bg-card);
-            border-radius: 12px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
-            border: 1px solid var(--border-color);
-            overflow: hidden;
-        }
-
-        .card-header-custom {
-            background-color: #fff;
-            border-bottom: 1px solid var(--border-color);
-            padding: 24px 32px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .card-header-custom h4 {
-            font-weight: 600;
-            font-size: 1.25rem;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .table-custom {
-            margin-bottom: 0;
-            font-size: 0.9rem;
-        }
-
-        .table-custom thead th {
-            font-weight: 600;
-            color: var(--text-secondary);
-            background-color: #fafbfc;
-            border-bottom: 2px solid var(--border-color);
-            text-transform: uppercase;
-            font-size: 0.75rem;
-            letter-spacing: 0.05em;
-            padding: 16px 24px;
-            white-space: nowrap;
-        }
-
-        .table-custom tbody td {
-            padding: 16px 24px;
-            vertical-align: middle;
-            border-bottom: 1px solid var(--border-color);
-            color: var(--text-primary);
-        }
-
-        .table-custom tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .table-custom tbody tr:hover {
-            background-color: var(--hover-bg);
-            transition: background-color 0.15s ease-in-out;
-        }
-
-        /* Minimal Badges */
-        .badge-minimal {
-            font-size: 0.75rem;
-            font-weight: 600;
-            padding: 6px 12px;
-            border-radius: 6px;
-            letter-spacing: 0.02em;
-            background-color: #f1f3f5;
-            color: #495057;
-        }
-
-        /* Subtle styling for IDs */
-        .id-tag {
-            font-family: 'SF Mono', 'Roboto Mono', monospace;
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-        }
-
-        /* Action Buttons */
-        .btn-action {
-            padding: 6px 16px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            border-radius: 6px;
-            transition: all 0.2s;
-        }
-
-        .btn-edit {
-            color: var(--text-primary);
-            background-color: transparent;
-            border: 1px solid var(--border-color);
-        }
-
-        .btn-edit:hover {
-            background-color: var(--text-primary);
-            color: #fff;
-            border-color: var(--text-primary);
-        }
-
-        .btn-delete {
-            color: #dc3545;
-            background-color: transparent;
-            border: 1px solid #f8d7da;
-        }
-
-        .btn-delete:hover {
-            background-color: #dc3545;
-            color: #fff;
-            border-color: #dc3545;
-        }
-
-        .btn-add {
-            background-color: var(--text-primary);
-            border-color: var(--text-primary);
-            color: #fff;
-            font-weight: 500;
-            padding: 8px 20px;
-            border-radius: 6px;
-        }
-
-        .btn-add:hover {
-            background-color: #000;
-            border-color: #000;
-            color: #fff;
-        }
-
-        /* Empty State */
-        .empty-state {
-            padding: 60px 20px;
-            text-align: center;
-            color: var(--text-secondary);
-        }
-        .empty-state i {
-            font-size: 2.5rem;
-            margin-bottom: 16px;
-            color: #dee2e6;
-        }
-
-        :root {
-            --goal-navy: #252d60;
-            --goal-navy-dark: #1a2045;
-            --goal-red: #f40000;
-            --goal-page: #f6f7fb;
-            --goal-text: #1b2040;
-            --goal-muted: #5d6385;
-            --goal-line: #d9dcea;
-            --goal-table-head: #e9ebf5;
-        }
-
-        body {
-            background: var(--goal-page);
-            color: var(--goal-text);
-            padding: 0;
-        }
-
-        .main-container {
-            max-width: 1200px;
-            margin: 24px auto;
-        }
-
-        .page-heading {
-            gap: 16px;
-        }
-
-        .page-title {
-            color: var(--goal-navy);
-            font-weight: 700;
-        }
-
-        .btn-add {
-            background: var(--goal-navy);
-            color: #fff;
-            border: 0;
-            border-bottom: 4px solid var(--goal-red);
-            border-radius: 6px;
-            padding: 11px 20px;
-            font-weight: 600;
-        }
-
-        .btn-add:hover,
-        .btn-add:focus-visible {
-            background: var(--goal-navy-dark);
-            color: #fff;
-        }
-
-        .table-card {
-            border: 0;
-            border-radius: 8px;
-            background: #fff;
-            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
-            overflow: hidden;
-        }
-
-        .table-card table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .table-card thead th {
-            color: var(--goal-navy);
-            background: var(--goal-table-head);
-            border-bottom: 2px solid var(--goal-navy);
-            padding: 14px 20px;
-            letter-spacing: 0;
-        }
-
-        .table-card tbody td {
-            color: var(--goal-text);
-            border-bottom: 1px solid var(--goal-line);
-            padding: 14px 20px;
-        }
-
-        .table-card tbody tr:hover {
-            background: var(--goal-page);
-        }
-
-        .badge-minimal {
-            background: var(--goal-table-head);
-            color: var(--goal-navy);
-            padding: 4px 10px;
-        }
-
-        .id-tag {
-            color: var(--goal-muted);
-        }
-
-        .btn-edit {
-            color: var(--goal-navy);
-            background: #fff;
-            border: 1.5px solid var(--goal-navy);
-            border-radius: 5px;
-        }
-
-        .btn-edit:hover,
-        .btn-edit:focus-visible {
-            color: #fff;
-            background: var(--goal-navy);
-            border-color: var(--goal-navy);
-        }
-
-        .btn-delete {
-            color: #c40000;
-            background: #fff;
-            border: 1px solid #c40000;
-        }
-
-        .btn-delete:hover,
-        .btn-delete:focus-visible {
-            color: #c40000;
-            background: #fef2f2;
-            border-color: #c40000;
-        }
-
-        .empty-state {
-            color: var(--goal-muted);
-        }
-
-        @media (max-width: 700px) {
-            .page-heading {
-                align-items: flex-start !important;
-                flex-direction: column;
-            }
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
+<link rel="stylesheet" th:href="@{/css/bsc-pages/performanceplan/performance-plan-list.css}" />
 </head>
 <body>
 
-    <div class="container main-container">
-        <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
-            <h2 class="page-title mb-0">Performance Plans Management</h2>
+    <main class="main-container">
+        <header class="d-flex justify-content-between align-items-center page-heading">
+            <div class="page-header-content">
+                <span class="title-icon" aria-hidden="true">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M16 7h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1 class="page-title">Performance Plans Management</h1>
+                    <p class="page-description">Manage employee performance plans and track progress across performance cycles.</p>
+                </div>
+            </div>
             <a th:href="@{/performance-plans/form}" class="btn btn-add">
-                <i class="bi bi-plus-lg me-1"></i> Add Performance Plan
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Add Performance Plan
             </a>
-        </div>
+        </header>
 
-        <div class="card table-card">
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+        <section class="card table-card" aria-labelledby="performance-plans-title">
+            <div class="table-card-header">
+                <h2 id="performance-plans-title" class="table-card-title">All Performance Plans</h2>
+                <span class="total-pill" th:text="'Total: ' + ${#lists.size(plans)} + ' records'"></span>
+            </div>
+            <div th:if="${#lists.isEmpty(plans)}" class="empty-state">
+                <div class="empty-icon" aria-hidden="true"><i class="bi bi-inbox"></i></div>
+                <p class="mb-0">No performance plans found. Get started by creating a new plan.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(plans)}" class="table-responsive">
+                <table class="table table-hover mb-0">
                     <thead>
                         <tr>
                             <th>Title</th>
@@ -321,7 +58,7 @@
                     </thead>
                     <tbody>
                         <tr th:each="plan : ${plans}">
-                            <td class="fw-semibold" th:text="${plan.planTitle}">Annual Review Plan</td>
+                            <td class="plan-title" th:text="${plan.planTitle}">Annual Review Plan</td>
                             <td>
                                 <span class="id-tag" th:text="${plan.employeeId}">12345</span>
                             </td>
@@ -331,35 +68,26 @@
                             </td>
                             <td class="text-end">
                                 <div class="d-flex justify-content-end gap-2">
-                                    <a th:href="@{/performance-plans/edit/{id}(id=${plan.id})}" class="btn btn-sm btn-action btn-edit" title="Edit Plan">
-                                        <i class="bi bi-pencil-square"></i>
+                                    <a th:href="@{/performance-plans/edit/{id}(id=${plan.id})}" class="btn btn-sm btn-action btn-edit" title="Edit Plan" aria-label="Edit plan">
+                                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                        Edit
                                     </a>
                                     <a th:href="@{/performance-plans/delete/{id}(id=${plan.id})}" 
                                        class="btn btn-sm btn-action btn-delete"
                                        onclick="return confirm('Are you sure you want to delete this performance plan?')"
-                                       title="Delete Plan">
-                                        <i class="bi bi-trash"></i>
+                                       title="Delete Plan" aria-label="Delete plan">
+                                        <i class="bi bi-trash" aria-hidden="true"></i>
+                                        Delete
                                     </a>
                                 </div>
                             </td>
                         </tr>
                         
-                        <!-- Empty State -->
-                        <tr th:if="${#lists.isEmpty(plans)}">
-                            <td colspan="5">
-                                <div class="empty-state">
-                                    <i class="bi bi-inbox"></i>
-                                    <h5 class="mt-2 mb-1">No performance plans found</h5>
-                                    <p class="mb-0">Get started by creating a new plan.</p>
-                                </div>
-                            </td>
-                        </tr>
                     </tbody>
                     </table>
                 </div>
-            </div>
-        </div>
-    </div>
+        </section>
+    </main>
 
     <!-- Bootstrap JS Bundle -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

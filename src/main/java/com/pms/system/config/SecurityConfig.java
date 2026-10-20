@@ -90,7 +90,7 @@ public class SecurityConfig {
 								"/feedback-requests/**", "/reports/**", "/analytics/**",
 								"/notifications/**", "/notifications/settings", "/integration-logs/**", "/integration/status/**",
 								"/audit-logs/**", "/audit/access-logs/**", "/audit/change-history/**",
-								"/system-config/**", "/rating-scales/**", "/competencies/**", "/calibration/**", "/workflow-config/**")			
+								"/system-config/**", "/rating-scales/**", "/competencies/**", "/calibration/**", "/workflow-config/**","/user/permission-config-form")			
 						.permitAll().anyRequest().authenticated())
 
 				.formLogin(form -> form.loginPage("/user/login").loginProcessingUrl("/validateUser")

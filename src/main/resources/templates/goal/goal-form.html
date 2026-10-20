@@ -9,452 +9,25 @@
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
 
-    <style>
-        :root {
-            --primary-color: #2c3e50;
-            --primary-hover: #1a252f;
-            --bg-color: #f4f6f9;
-            --text-primary: #333;
-            --text-secondary: #6c757d;
-            --border-color: #e9ecef;
-        }
-
-        body {
-            background-color: var(--bg-color);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            color: var(--text-primary);
-            line-height: 1.6;
-        }
-
-        .form-container {
-            max-width: 900px;
-            margin-top: 50px;
-            margin-bottom: 50px;
-        }
-
-        .card {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
-            background: #ffffff;
-            overflow: hidden;
-        }
-
-        .card-header {
-            background-color: #ffffff;
-            border-bottom: 1px solid #f0f0f0;
-            padding: 25px 35px;
-        }
-
-        .card-header h4 {
-            font-weight: 600;
-            color: var(--primary-color);
-            letter-spacing: -0.5px;
-            margin: 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .card-body {
-            padding: 40px 35px;
-        }
-
-        /* Alerts */
-        .alert {
-            border: none;
-            border-radius: 8px;
-            font-size: 0.9rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
-        }
-
-        /* Section Styling */
-        .section-group {
-            margin-bottom: 35px;
-        }
-
-        .section-title {
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1.2px;
-            color: #8898aa;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .section-title i {
-            font-size: 1rem;
-            color: #adb5bd;
-        }
-
-        /* Form Controls */
-        .form-label {
-            font-weight: 500;
-            font-size: 0.85rem;
-            color: #525f7f;
-            margin-bottom: 8px;
-        }
-
-        .form-control, .form-select {
-            border: 1px solid #e9ecef;
-            border-radius: 6px;
-            padding: 10px 15px;
-            font-size: 0.95rem;
-            transition: all 0.2s ease-in-out;
-            background-color: #fcfcfc;
-        }
-
-        .form-control:focus, .form-select:focus {
-            border-color: #cbd3da;
-            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.02);
-            background-color: #fff;
-        }
-
-        textarea.form-control {
-            resize: vertical;
-            min-height: 80px;
-        }
-        
-        .form-text {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            background-color: #f8f9fa;
-            padding: 8px 12px;
-            border-radius: 6px;
-            border: 1px dashed #dee2e6;
-        }
-
-        /* Buttons */
-        .btn-action {
-            padding-left: 24px;
-            padding-right: 24px;
-            font-weight: 500;
-            border-radius: 6px;
-            transition: transform 0.1s;
-        }
-
-        .btn-action:active {
-            transform: scale(0.98);
-        }
-
-        .btn-primary {
-            background-color: var(--primary-color);
-            border-color: var(--primary-color);
-        }
-        
-        .btn-primary:hover {
-            background-color: var(--primary-hover);
-            border-color: var(--primary-hover);
-        }
-
-        .btn-light {
-            color: #525f7f;
-            background-color: #f8f9fa;
-            border: 1px solid #e9ecef;
-        }
-
-        .btn-light:hover {
-            background-color: #e9ecef;
-            color: var(--primary-color);
-        }
-
-        :root {
-            --goal-navy: #252d60;
-            --goal-navy-dark: #1a2045;
-            --goal-red: #f40000;
-            --goal-page: #f6f7fb;
-            --goal-text: #1b2040;
-            --goal-muted: #5d6385;
-            --goal-line: #d9dcea;
-            --goal-field: #c9cde0;
-        }
-
-        body {
-            background: var(--goal-page);
-            color: var(--goal-text);
-        }
-
-        .form-container {
-            max-width: 1200px;
-            margin-top: 0;
-            margin-bottom: 0;
-            padding-top: 30px;
-            padding-bottom: 30px;
-        }
-
-        .page-header {
-            margin-bottom: 24px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--goal-line);
-        }
-
-        .page-title {
-            margin: 0;
-            color: var(--goal-navy);
-            font-size: 1.5rem;
-            font-weight: 700;
-        }
-
-        .page-subtitle {
-            margin: 5px 0 0;
-            color: var(--goal-muted);
-            font-size: 0.9rem;
-        }
-
-        .form-card {
-            overflow: hidden;
-            background: #fff;
-            border: 0;
-            border-radius: 8px;
-            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
-        }
-
-        .form-card-header {
-            padding: 15px 22px;
-            color: #fff;
-            background: var(--goal-navy);
-            border-bottom: 3px solid var(--goal-red);
-        }
-
-        .form-card-header h3 {
-            margin: 0;
-            font-size: 1.1rem;
-            font-weight: 700;
-        }
-
-        .form-card-body {
-            padding: 30px;
-        }
-
-        .form-card .form-label {
-            color: var(--goal-text);
-            font-weight: 600;
-        }
-
-        .required {
-            color: var(--goal-red);
-        }
-
-        .form-card .form-control,
-        .form-card .form-select {
-            color: var(--goal-text);
-            background-color: #fff;
-            border: 1.5px solid var(--goal-field);
-            border-radius: 6px;
-        }
-
-        .form-card .form-control::placeholder {
-            color: #8a90ae;
-            opacity: 1;
-        }
-
-        .form-card .form-select {
-            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
-        }
-
-        /* Tab Styles */
-        .nav-tabs {
-            border-bottom: 2px solid var(--goal-line);
-        }
-
-        .nav-tabs .nav-link {
-            color: var(--goal-muted);
-            border: none;
-            padding: 12px 20px;
-            font-weight: 600;
-            border-bottom: 3px solid transparent;
-            transition: all 0.2s ease;
-        }
-
-        .nav-tabs .nav-link:hover {
-            color: var(--goal-navy);
-            border-bottom-color: var(--goal-line);
-        }
-
-        .nav-tabs .nav-link.active {
-            color: var(--goal-navy);
-            background-color: transparent;
-            border-bottom: 3px solid var(--goal-red);
-        }
-
-        .tab-content {
-            padding-top: 25px;
-        }
-
-        .tab-pane {
-            display: none;
-        }
-
-        .tab-pane.active {
-            display: block;
-        }
-
-        .tasks-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 30px;
-        }
-
-        .tasks-table th {
-            background-color: var(--goal-navy);
-            color: white;
-            padding: 10px;
-            text-align: left;
-            border: 1px solid var(--goal-text);
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .tasks-table td {
-            border: 1px solid var(--goal-text);
-            padding: 8px;
-            font-size: 11px;
-            vertical-align: top;
-        }
-
-        .tasks-table input,
-        .tasks-table select,
-        .tasks-table textarea {
-            box-sizing: border-box;
-            width: 100%;
-            min-width: 100px;
-            padding: 6px;
-            border: 1px solid #9ca3af;
-            border-radius: 4px;
-            font: inherit;
-        }
-
-        .tasks-table textarea {
-            min-width: 150px;
-            resize: vertical;
-        }
-
-        .task-table-scroll {
-            overflow-x: auto;
-        }
-
-        .task-save-button,
-        .task-add-button {
-            padding: 7px 12px;
-            border: 0;
-            border-radius: 4px;
-            background: var(--goal-navy);
-            color: white;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .total-row td {
-            background-color: #f0f0f0;
-            font-weight: bold;
-        }
-
-        .form-card .form-control:focus,
-        .form-card .form-select:focus {
-            border-color: var(--goal-navy);
-            outline: 3px solid var(--goal-red);
-            outline-offset: 1px;
-            box-shadow: none;
-        }
-
-        .form-actions {
-            border-color: var(--goal-line) !important;
-        }
-
-        .btn-save {
-            color: #fff;
-            background: var(--goal-navy);
-            border: 0;
-            border-bottom: 4px solid var(--goal-red);
-            border-radius: 6px;
-            font-weight: 600;
-        }
-
-        .btn-save:hover,
-        .btn-save:focus-visible {
-            color: #fff;
-            background: var(--goal-navy-dark);
-        }
-
-        .btn-cancel {
-            color: var(--goal-navy);
-            background: #fff;
-            border: 1.5px solid var(--goal-field);
-            border-radius: 6px;
-            font-weight: 600;
-        }
-
-        .btn-cancel:hover,
-        .btn-cancel:focus-visible {
-            color: var(--goal-navy);
-            background: #e9ebf5;
-        }
-
-        .employee-confirmation {
-            width: 100%;
-            margin-top: 24px;
-            padding: clamp(20px, 3vw, 30px);
-            border: 1px solid var(--goal-line) !important;
-            border-radius: 8px;
-            background: #fff;
-        }
-
-        .employee-confirmation h5 {
-            margin-bottom: 12px;
-            color: var(--goal-text);
-            font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-            font-weight: 600;
-        }
-
-        .employee-confirmation > p {
-            margin-bottom: 24px;
-            color: var(--goal-text);
-            font-size: clamp(1rem, 1.8vw, 1.35rem);
-            line-height: 1.7;
-        }
-
-        .employee-confirmation .btn-action {
-            min-height: 56px;
-            padding: 12px 28px;
-            font-size: clamp(1rem, 1.6vw, 1.2rem);
-            font-weight: 600;
-        }
-
-        .employee-confirmation .form-label {
-            margin-top: 8px;
-            font-size: clamp(1rem, 1.5vw, 1.15rem);
-        }
-
-        .employee-confirmation textarea.form-control {
-            min-height: 150px;
-            font-size: 1rem;
-        }
-
-        @media (max-width: 700px) {
-            .form-container {
-                padding: 18px 12px;
-            }
-
-            .form-card-body {
-                padding: 20px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
+<link rel="stylesheet" th:href="@{/css/bsc-pages/goal/goal-form.css}" />
 </head>
 <body th:attr="data-cycle-id=${goalSheet != null ? goalSheet.performanceCycleId : ''}">
 
     <div class="container form-container">
         <div class="page-header" th:unless="${canAcceptGoalSheet}">
-            <h2 class="page-title" th:text="${goal.id} ? 'Edit Goal' : 'Add New Goal'">Goal Form</h2>
-            <p class="page-subtitle" th:text="${goal.id} ? 'Update the goal details and success criteria.' : 'Define a goal and the criteria used to measure its success.'">Define a goal and its success criteria.</p>
+            <div class="page-title-section">
+                <h2 class="page-title">
+                    <i class="bi bi-bullseye" aria-hidden="true"></i>
+                    <span th:text="${goal.id} ? 'Edit Goal' : 'Add New Goal'">Goal Form</span>
+                </h2>
+                <p class="page-subtitle" th:text="${goal.id} ? 'Update the goal details and success criteria.' : 'Define a goal and the criteria used to measure its success.'">Define a goal and its success criteria.</p>
+            </div>
         </div>
 
         <div class="card form-card">
             <div class="form-card-header" th:unless="${canAcceptGoalSheet}">
-                <h3>Goal Details</h3>
+                <h3><i class="bi bi-pencil-square" aria-hidden="true"></i>Goal Details</h3>
             </div>
 
             <div class="card-body form-card-body">
@@ -506,14 +79,14 @@
 
                             <div class="row g-3">
                                 <!-- Full Width Fields -->
-                                <div class="col-12">
+                                <div class="col-12 col-md-6">
                                     <label for="goalCode" class="form-label">Goal Code</label>
                                     <input th:if="${goal.id == null}" type="text" id="goalCode" class="form-control"
                                            th:value="${goalCodePreview}" readonly />
                                     <p th:if="${goal.id != null}" class="form-control-plaintext mb-0" th:text="${goal.goalCode}">Goal code</p>
                                 </div>
 
-                                <div class="col-12">
+                                <div class="col-12 col-md-6">
                                     <label for="goalTitle" class="form-label">Goal Title (Objective) <span class="required">*</span></label>
                                     <input th:if="${goal.id == null}" type="text" id="goalTitle" th:field="*{goalTitle}" class="form-control" placeholder="Enter goal title" required />
                                     <p th:if="${goal.id != null}" class="form-control-plaintext mb-0" th:text="${goal.goalTitle}">Goal objective</p>
@@ -522,7 +95,7 @@
                             </div>
 
                             <!-- Section: Goal sheet -->
-                            <div class="section-group">
+                            <div class="section-group goal-sheet-section">
                                 <div class="section-title">
                                     <i class="bi bi-diagram-3"></i> Goal Sheet
                                 </div>
@@ -609,7 +182,7 @@
                             Save the goal header first to add tasks.
                         </div>
                         <div th:if="${goal.id != null}">
-                            <div th:if="${!canTrackGoal}" class="alert alert-info">
+                            <div th:if="${!canTrackGoal}" class="alert alert-info goal-task-status">
                                 <span th:if="${goal.status != null and goal.status.name() == 'COMPLETION_SUBMITTED'}">
                                     This goal's achievement has been submitted to the supervisor for approval.
                                 </span>
@@ -625,15 +198,19 @@
                                 <strong>Supervisor feedback:</strong>
                                 <span th:text="${goal.supervisorComments}"></span>
                             </div>
+                            <div class="goal-tasks-heading">
+                                <h4 class="goal-tasks-title">Goal Tasks</h4>
+                                <span class="goal-task-count" th:text="'Total: ' + ${#lists.size(tasks)} + ' tasks'">Total: 0 tasks</span>
+                            </div>
                             <div class="task-table-scroll">
                                 <table class="tasks-table">
                                     <thead>
                                         <tr>
-                                            <th style="width: 25%;">Task Title</th>
-                                            <th style="width: 30%;">Task Detail</th>
-                                            <th style="width: 20%;">Supporting Document</th>
-                                            <th style="width: 15%;">Completion (%)</th>
-                                            <th style="width: 10%;">Actions</th>
+                                            <th>Task Title</th>
+                                            <th>Task Detail</th>
+                                            <th>Supporting Document</th>
+                                            <th>Completion (%)</th>
+                                            <th th:if="${canTrackGoal}">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -656,10 +233,9 @@
                                                        th:attr="form=|task-form-${task.id}|"
                                                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg">
                                                 <div th:if="${task.supportingDocumentPath != null}" class="task-document-links">
-                                                    <span th:text="${task.supportingDocument}">Supporting document</span>
+                                                    <span><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span th:text="${task.supportingDocument}">Supporting document</span></span>
                                                     <a th:href="@{/goals/{goalId}/tasks/{taskId}/document(goalId=${goal.id},taskId=${task.id})}"
-                                                       target="_blank" rel="noopener">View</a>
-                                                    <a th:href="@{/goals/{goalId}/tasks/{taskId}/document(goalId=${goal.id},taskId=${task.id},download=true)}">Download</a>
+                                                       target="_blank" rel="noopener"><i class="bi bi-eye" aria-hidden="true"></i>View</a>
                                                 </div>
                                                 <span th:if="${task.supportingDocumentPath == null and task.supportingDocument != null}"
                                                       th:text="${task.supportingDocument}">Document</span>
@@ -667,7 +243,12 @@
                                             <td>
                                                 <input th:if="${canTrackGoal}" type="number" name="completionPercentage" th:attr="form=|task-form-${task.id}|"
                                                        th:value="${task.completionPercentage}" min="0" max="100" step="0.01" placeholder="%" required>
-                                                <span th:unless="${canTrackGoal}" th:text="|${task.completionPercentage}%|">0%</span>
+                                                <div th:unless="${canTrackGoal}" class="task-completion-display">
+                                                    <span th:text="|${task.completionPercentage}%|">0%</span>
+                                                    <div class="task-completion-bar" aria-hidden="true">
+                                                        <span th:style="|width: ${task.completionPercentage}%;|"></span>
+                                                    </div>
+                                                </div>
                                             </td>
                                             <td th:if="${canTrackGoal}">
                                                 <button type="submit" class="task-save-button" th:attr="form=|task-form-${task.id}|">Save</button>
@@ -736,7 +317,7 @@
                             <div th:if="${goal.status != null and goal.status.name() == 'COMPLETION_SUBMITTED'}" class="alert alert-info mt-4">
                                 This goal has been submitted to the supervisor for approval.
                             </div>
-                            <div th:if="${goal.status != null and goal.status.name() == 'COMPLETED'}" class="alert alert-success mt-4">
+                            <div th:if="${goal.status != null and goal.status.name() == 'COMPLETED'}" class="alert alert-success goal-task-status mt-4">
                                 The supervisor approved this goal's achievement.
                             </div>
                         </div>
