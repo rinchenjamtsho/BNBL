@@ -2,23 +2,30 @@ package com.pms.system.feedbackrequest.service.impl;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.security.SecureRandom;
 import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.pms.system.enums.EmploymentStatus;
+import com.pms.system.enums.PerformanceGroup;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
+import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.notification.service.NotificationService;
 import com.pms.system.pms.dto.FeedbackRequestDTO;
+import com.pms.system.pms.dto.Feedback360NominationDTO;
+import com.pms.system.pms.dto.Feedback360NominationOptionsDTO;
+import com.pms.system.pms.dto.FeedbackCycleDTO;
 import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.entity.Employee;
+import com.pms.system.pms.entity.FeedbackCycle;
 import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.FeedbackRequestReviewer;
 import com.pms.system.pms.entity.GoalSheet;
@@ -30,10 +37,12 @@ import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
 import com.pms.system.pms.repository.FeedbackRepository;
+import com.pms.system.pms.repository.FeedbackQuestionRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.PerformancePlanRepository;
 import com.pms.system.pms.repository.PerformanceReviewRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
+import com.pms.system.pms.repository.FeedbackCycleRepository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,9 +53,14 @@ import lombok.extern.slf4j.Slf4j;
 @Transactional
 public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 
+	private static final int EXECUTIVE_EXTERNAL_RATER_COUNT = 10;
+	private final SecureRandom reviewerRandom = new SecureRandom();
+
 	private final FeedbackRequestRepository feedbackRequestRepository;
 	private final FeedbackRequestReviewerRepository reviewerRepository;
 	private final FeedbackRepository feedbackRepository;
+	private final FeedbackQuestionRepository feedbackQuestionRepository;
+	private final FeedbackQuestionService feedbackQuestionService;
 	private final NotificationService notificationService;
 
 	private final EmployeeRepository employeeRepository;
@@ -59,9 +73,9 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 
 	private final PerformanceCycleRepository performanceCycleRepository;
 
-	private final FeedbackRequestMapper feedbackRequestMapper;
+	private final FeedbackCycleRepository feedbackCycleRepository;
 
-	private final SecureRandom secureRandom = new SecureRandom();
+	private final FeedbackRequestMapper feedbackRequestMapper;
 
 	private static final DateTimeFormatter DATE_FORMATTER_WITH_SECONDS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 	private static final DateTimeFormatter DATE_FORMATTER_WITHOUT_SECONDS = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
@@ -122,6 +136,16 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 			FeedbackRequestDTO dto = toDTO(request);
 			if (request.getContextType() != null && request.getContextId() != null) {
 				switch (request.getContextType()) {
+					case "FEEDBACK_CYCLE":
+						feedbackCycleRepository.findById(request.getContextId()).ifPresent(cycle -> {
+							dto.setContextTitle(cycle.getCycleName());
+						});
+						break;
+					case "PERFORMANCE_CYCLE":
+						performanceCycleRepository.findById(request.getContextId()).ifPresent(cycle -> {
+							dto.setContextTitle(cycle.getCycleName());
+						});
+						break;
 					case "GOAL_SHEET":
 						goalSheetRepository.findById(request.getContextId()).ifPresent(goalSheet -> {
 							dto.setContextTitle(goalSheet.getSheetTitle());
@@ -256,188 +280,578 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 	}
 
 	@Override
-	public String assignAnnual360ForCycle(Long performanceCycleId, String assignedBy) {
-		PerformanceCycle cycle = performanceCycleRepository.findById(performanceCycleId)
-				.filter(item -> Boolean.TRUE.equals(item.getActive()))
-				.orElseThrow(() -> new IllegalArgumentException("Select an active performance cycle."));
-		List<PerformancePlan> plans = performancePlanRepository
-				.findByPerformanceCycleIdOrderByCreatedAtDesc(cycle.getId());
+	public FeedbackCycleDTO createAnnual360Cycle(FeedbackCycleDTO dto, String createdBy) {
+		if (dto.getCycleName() == null || dto.getCycleName().isBlank()
+				|| dto.getCycleYear() == null || dto.getStartDate() == null
+				|| dto.getSubmissionDeadline() == null) {
+			throw new IllegalArgumentException("Enter the cycle name, year, start date, and submission deadline.");
+		}
+		if (dto.getCycleName().length() > 150 || dto.getCycleYear() < 2000 || dto.getCycleYear() > 9999) {
+			throw new IllegalArgumentException("Enter a valid cycle name and year.");
+		}
+		if (dto.getSubmissionDeadline().isBefore(dto.getStartDate())) {
+			throw new IllegalArgumentException("The submission deadline cannot be before the cycle start date.");
+		}
+		if (feedbackCycleRepository.existsByCycleNameIgnoreCase(dto.getCycleName().trim())) {
+			throw new IllegalArgumentException("A feedback cycle with that name already exists.");
+		}
+		FeedbackCycle cycle = new FeedbackCycle();
+		cycle.setCycleName(dto.getCycleName().trim());
+		cycle.setCycleYear(dto.getCycleYear());
+		cycle.setStartDate(dto.getStartDate());
+		cycle.setSubmissionDeadline(dto.getSubmissionDeadline());
+		cycle.setStatus("DRAFT");
+		cycle.setCreatedBy(createdBy);
+		return toCycleDTO(feedbackCycleRepository.save(cycle));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<FeedbackCycleDTO> getAnnual360Cycles() {
+		return feedbackCycleRepository.findAllByOrderByCycleYearDescStartDateDesc().stream()
+				.map(this::toCycleDTO).toList();
+	}
+
+	@Override
+	public String assignAnnual360ForCycle(Long feedbackCycleId, String assignedBy) {
+		FeedbackCycle cycle = getFeedbackCycle(feedbackCycleId);
+		if (!"DRAFT".equals(cycle.getStatus()) && !"NOMINATIONS".equals(cycle.getStatus())) {
+			throw new IllegalStateException("Evaluator assignments can only be prepared while the cycle is in Draft or Nominations.");
+		}
+		List<FeedbackRequest> cycleRequests = new ArrayList<>(feedbackRequestRepository
+				.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", cycle.getId(), "360"));
+		List<Employee> eligibleEmployees = activeEmployees(employeeRepository.findAll()).stream()
+				.filter(employee -> {
+					String group = performanceGroup(employee);
+					return "A".equals(group) || "B".equals(group);
+				}).toList();
+		if (eligibleEmployees.isEmpty()) {
+			throw new IllegalStateException("No active employees are classified as eligible for annual 360 feedback.");
+		}
 		int created = 0;
 		int alreadyAssigned = 0;
-		int missingYearEndReview = 0;
+		int serial = 1;
 
-		for (PerformancePlan plan : plans) {
-			Employee subject = employeeRepository.findById(plan.getEmployeeId())
-					.orElseThrow(() -> new IllegalStateException(
-							"Performance plan " + plan.getId() + " refers to a missing employee."));
+		for (Employee subject : eligibleEmployees) {
 			String group = performanceGroup(subject);
-			if (!"A".equals(group) && !"B".equals(group)) {
-				continue;
-			}
-			if (subject.getEmploymentStatus() != null
-					&& subject.getEmploymentStatus() != com.pms.system.enums.EmploymentStatus.ACTIVE) {
-				continue;
-			}
-			PerformanceReview review = performanceReviewRepository
-					.findByPerformancePlanIdAndReviewType(plan.getId(), com.pms.system.enums.ReviewType.YEAR_END)
-					.orElse(null);
-			if (review == null) {
-				missingYearEndReview++;
-				continue;
-			}
-			if (review.getFinalRatingReleasedAt() != null) {
-				throw new IllegalStateException("360 reviewers cannot be reassigned after a final rating is released for "
-						+ subject.getEmployeeCode() + ".");
-			}
-			List<ReviewerPick> selectedReviewers = selectReviewers(subject, group);
-			List<FeedbackRequest> matchingRequests = feedbackRequestRepository
-					.findByContextTypeAndContextIdAndFeedbackType("PERFORMANCE_REVIEW", review.getId(), "360");
+			List<FeedbackRequest> matchingRequests = cycleRequests.stream()
+					.filter(candidate -> candidate.getEmployeeId().equals(subject.getId())).toList();
 			if (matchingRequests.size() > 1) {
 				throw new IllegalStateException("Multiple 360 requests already exist for " + subject.getEmployeeCode()
 						+ " in cycle " + cycle.getCycleName() + ".");
 			}
 			FeedbackRequest request = matchingRequests.isEmpty() ? null : matchingRequests.get(0);
 			if (request != null && feedbackRepository.existsByFeedbackRequestId(request.getId())) {
-				if (!hasRequiredAssignments(request.getId(), group)) {
-					throw new IllegalStateException("360 feedback has already been submitted for "
-							+ subject.getEmployeeCode() + ", but its reviewer assignment does not match Group "
-							+ group + " requirements. Preserve the submitted responses and resolve this assignment manually.");
-				}
 				alreadyAssigned++;
 				continue;
 			}
 			if (request == null) {
 				request = new FeedbackRequest();
-				request.setRequestCode("360-" + UUID.randomUUID().toString().replace("-", "").substring(0, 24));
+				String requestCode;
+				do {
+					requestCode = cycle.getCycleYear() + "-"
+							+ String.format(java.util.Locale.ROOT, "%03d", serial++);
+				} while (feedbackRequestRepository.existsByRequestCode(requestCode));
+				request.setRequestCode(requestCode);
 				request.setEmployeeId(subject.getId());
-				request.setContextType("PERFORMANCE_REVIEW");
-				request.setContextId(review.getId());
+				request.setContextType("FEEDBACK_CYCLE");
+				request.setContextId(cycle.getId());
 				request.setFeedbackType("360");
-				request.setStatus("PENDING");
+				request.setStatus("NOMINATIONS");
 				request.setCreatedBy(assignedBy);
-				LocalDateTime deadline = cycle.getAppraisalEndDate() == null
-						? cycle.getEndDate().atTime(23, 59, 59)
-						: cycle.getAppraisalEndDate().atTime(23, 59, 59);
-				request.setDeadline(deadline);
+				request.setDeadline(cycle.getSubmissionDeadline().atTime(23, 59, 59));
 				request = feedbackRequestRepository.save(request);
+				cycleRequests.add(request);
+				if ("A".equals(group)) {
+					saveCategorizedReviewers(request, groupAReviewers(subject));
+				} else {
+					saveCategorizedReviewers(request, List.of(new ReviewerPick(subject.getId(), "SELF")));
+				}
 			} else {
-				reviewerRepository.deleteByFeedbackRequestId(request.getId());
-				request.setStatus("PENDING");
+				request.setStatus("NOMINATIONS");
 				feedbackRequestRepository.save(request);
-			}
-			saveCategorizedReviewers(request, selectedReviewers);
-			for (ReviewerPick reviewer : selectedReviewers) {
-				notifyReviewer(reviewer.employeeId(), reviewer.role(), request);
+				if ("A".equals(group)) {
+					saveCategorizedReviewers(request, groupAReviewers(subject));
+				} else {
+					ensureSelfAssignment(request, subject);
+				}
 			}
 			created++;
 		}
 
-		return "Annual 360 assignment completed for " + cycle.getCycleName() + ": " + created
-				+ " new assignments, " + alreadyAssigned + " already assigned, " + missingYearEndReview
-				+ " Group A/B employees skipped because no year-end appraisal exists.";
+		cycle.setStatus("NOMINATIONS");
+		cycle.setUpdatedBy(assignedBy);
+		feedbackCycleRepository.save(cycle);
+		return "Annual 360 appraisee lists prepared for " + cycle.getCycleName() + ": " + created
+				+ " created/refreshed, " + alreadyAssigned
+				+ " with existing responses preserved. Review each Group B appraisee below and assign their evaluators before opening the cycle.";
 	}
 
-	private List<ReviewerPick> selectReviewers(Employee subject, String group) {
-		if (subject.getDepartment() == null || subject.getEmployeeGroup() == null) {
-			throw new IllegalStateException("Employee " + subject.getEmployeeCode()
-					+ " must have a department and employee group before 360 reviewers can be assigned.");
+	@Override
+	public void openAnnual360Cycle(Long feedbackCycleId, String openedBy) {
+		FeedbackCycle cycle = getFeedbackCycle(feedbackCycleId);
+		if (!"NOMINATIONS".equals(cycle.getStatus())) {
+			throw new IllegalStateException("Review and prepare evaluator nominations before opening the cycle.");
 		}
-		List<Employee> cohort = employeeRepository.findByDepartmentId(subject.getDepartment().getId()).stream()
-				.filter(candidate -> !candidate.getId().equals(subject.getId()))
-				.filter(candidate -> candidate.getEmploymentStatus() == null
-						|| candidate.getEmploymentStatus() == com.pms.system.enums.EmploymentStatus.ACTIVE)
-				.filter(candidate -> candidate.getEmployeeGroup() != null
-						&& subject.getEmployeeGroup().getId().equals(candidate.getEmployeeGroup().getId()))
-				.toList();
-		List<Employee> directReports = employeeRepository.findByManagerId(subject.getId()).stream()
-				.filter(candidate -> candidate.getEmploymentStatus() == null
-						|| candidate.getEmploymentStatus() == com.pms.system.enums.EmploymentStatus.ACTIVE)
-				.toList();
-		List<ReviewerPick> result = new ArrayList<>();
-		if ("A".equals(group)) {
-			pick(directReports, 10, subject, "SUBORDINATE", result);
-			return result;
+		validateCycleDates(cycle);
+		List<FeedbackRequest> cycleRequests = feedbackRequestRepository
+				.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", cycle.getId(), "360");
+		if (cycleRequests.isEmpty()) {
+			throw new IllegalStateException("Generate evaluator nominations before opening the cycle.");
 		}
+		List<FeedbackRequest> incompleteAssignments = cycleRequests.stream()
+				.filter(request -> !hasRequiredAssignments(request)).toList();
+		if (!incompleteAssignments.isEmpty()) {
+			throw incompleteAssignmentsException(incompleteAssignments);
+		}
+		feedbackQuestionService.snapshotQuestionsForRequests(cycleRequests);
+		for (FeedbackRequest request : cycleRequests) {
+			inviteAnnual360Reviewers(request, openedBy);
+		}
+		cycle.setStatus("OPEN");
+		cycle.setUpdatedBy(openedBy);
+		feedbackCycleRepository.save(cycle);
+	}
 
-		List<Employee> peers = cohort.stream()
-				.filter(candidate -> directReports.stream().noneMatch(report -> report.getId().equals(candidate.getId())))
-				.toList();
-		pick(peers, 3, subject, "PEER", result);
-		pick(directReports, 3, subject, "SUBORDINATE", result);
-		Set<Long> alreadyPicked = result.stream().map(ReviewerPick::employeeId)
-				.collect(java.util.stream.Collectors.toSet());
-		List<Employee> supervisors = cohort.stream()
-				.filter(candidate -> !alreadyPicked.contains(candidate.getId()))
-				.filter(candidate -> employeeRepository.countByManagerId(candidate.getId()) > 0)
-				.toList();
-		pick(supervisors, 3, subject, "SUPERVISOR", result);
+	@Override
+	public void openAnnual360Assignment(Long requestId, String openedBy) {
+		FeedbackRequest request = getAnnual360Request(requestId);
+		FeedbackCycle cycle = getFeedbackCycle(request.getContextId());
+		if (!"NOMINATIONS".equalsIgnoreCase(cycle.getStatus())
+				&& !"OPEN".equalsIgnoreCase(cycle.getStatus())) {
+			throw new IllegalStateException("Prepare evaluator nominations before opening this appraisee's assignment.");
+		}
+		if (!"NOMINATIONS".equalsIgnoreCase(request.getStatus())) {
+			throw new IllegalStateException("This appraisee's assignment has already been opened or completed.");
+		}
+		validateCycleDates(cycle);
+		if (!hasRequiredAssignments(request)) {
+			throw incompleteAssignmentsException(List.of(request));
+		}
+		feedbackQuestionService.snapshotQuestionsForRequests(List.of(request));
+		inviteAnnual360Reviewers(request, openedBy);
+		cycle.setStatus("OPEN");
+		cycle.setUpdatedBy(openedBy);
+		feedbackCycleRepository.save(cycle);
+	}
+
+	@Override
+	public void closeAnnual360Cycle(Long feedbackCycleId, String closedBy) {
+		FeedbackCycle cycle = getFeedbackCycle(feedbackCycleId);
+		if (!"OPEN".equals(cycle.getStatus())) {
+			throw new IllegalStateException("Only an open feedback cycle can be closed.");
+		}
+		List<FeedbackRequest> cycleRequests = feedbackRequestRepository.findByContextTypeAndContextIdAndFeedbackType(
+				"FEEDBACK_CYCLE", cycle.getId(), "360");
+		if (cycleRequests.stream().anyMatch(request -> "NOMINATIONS".equalsIgnoreCase(request.getStatus()))) {
+			throw new IllegalStateException("Open and send invitations for every appraisee before closing the cycle.");
+		}
+		cycleRequests.stream()
+				.filter(request -> "PENDING".equalsIgnoreCase(request.getStatus()))
+				.forEach(request -> {
+					request.setStatus("EXPIRED");
+					request.setUpdatedBy(closedBy);
+					feedbackRequestRepository.save(request);
+				});
+		cycle.setStatus("CLOSED");
+		cycle.setUpdatedBy(closedBy);
+		feedbackCycleRepository.save(cycle);
+	}
+
+	@Override
+	public void approveAnnual360Results(Long feedbackCycleId, String approvedBy) {
+		FeedbackCycle cycle = getFeedbackCycle(feedbackCycleId);
+		if (!"CLOSED".equals(cycle.getStatus())) {
+			throw new IllegalStateException("Close the feedback cycle before approving its results.");
+		}
+		cycle.setStatus("RESULTS_APPROVED");
+		cycle.setUpdatedBy(approvedBy);
+		feedbackCycleRepository.save(cycle);
+	}
+
+	@Override
+	public void archiveAnnual360Cycle(Long feedbackCycleId, String archivedBy) {
+		FeedbackCycle cycle = getFeedbackCycle(feedbackCycleId);
+		if (!"RESULTS_APPROVED".equals(cycle.getStatus())) {
+			throw new IllegalStateException("Approve cycle results before archiving the cycle.");
+		}
+		cycle.setStatus("ARCHIVED");
+		cycle.setUpdatedBy(archivedBy);
+		feedbackCycleRepository.save(cycle);
+	}
+
+	private List<ReviewerPick> groupAReviewers(Employee subject) {
+		List<Employee> candidates = new ArrayList<>(getExecutiveRaterCandidates(subject));
+		Collections.shuffle(candidates, reviewerRandom);
+		List<ReviewerPick> result = new ArrayList<>();
+		candidates.stream().limit(EXECUTIVE_EXTERNAL_RATER_COUNT)
+				.map(employee -> new ReviewerPick(employee.getId(), "SUBORDINATE"))
+				.forEach(result::add);
+		result.add(new ReviewerPick(subject.getId(), "SELF"));
 		return result;
 	}
 
-	private void pick(List<Employee> candidates, int count, Employee subject, String role,
-			List<ReviewerPick> selected) {
-		Set<Long> alreadyPicked = selected.stream().map(ReviewerPick::employeeId)
-				.collect(java.util.stream.Collectors.toSet());
-		List<Employee> available = candidates.stream()
-				.filter(candidate -> !candidate.getId().equals(subject.getId()))
-				.filter(candidate -> !alreadyPicked.contains(candidate.getId()))
-				.collect(java.util.stream.Collectors.toCollection(ArrayList::new));
-		if (available.size() < count) {
-			throw new IllegalStateException("Cannot assign Group " + performanceGroup(subject) + " 360 reviewers for "
-					+ subject.getEmployeeCode() + ": requires " + count + " " + role.toLowerCase()
-					+ " reviewers but only " + available.size() + " eligible employees are available.");
+	@Override
+	@Transactional(readOnly = true)
+	public Feedback360NominationDTO getAnnual360Nominations(Long requestId) {
+		FeedbackRequest request = getAnnual360Request(requestId);
+		Feedback360NominationDTO nominations = new Feedback360NominationDTO();
+		for (FeedbackRequestReviewer assignment : reviewerRepository.findByFeedbackRequestId(request.getId())) {
+			switch (assignment.getReviewerType() == null ? "" : assignment.getReviewerType()) {
+				case "PEER" -> nominations.getPeerIds().add(assignment.getReviewerId());
+				case "SUBORDINATE" -> nominations.getSubordinateIds().add(assignment.getReviewerId());
+				case "SUPERVISOR" -> nominations.getSupervisorIds().add(assignment.getReviewerId());
+				case "SELF" -> {
+				}
+				default -> throw new IllegalStateException("The 360 assignment contains an unrecognized evaluator category.");
+			}
 		}
-		Collections.shuffle(available, secureRandom);
-		available.stream().limit(count)
-				.map(candidate -> new ReviewerPick(candidate.getId(), role))
-				.forEach(selected::add);
+		return nominations;
 	}
 
-	private boolean hasRequiredAssignments(Long requestId, String group) {
+	@Override
+	@Transactional(readOnly = true)
+	public Feedback360NominationOptionsDTO getAnnual360NominationCandidates(Long requestId) {
+		FeedbackRequest request = getAnnual360Request(requestId);
+		Employee subject = employeeRepository.findById(request.getEmployeeId())
+				.orElseThrow(() -> new IllegalStateException("The 360 appraisee no longer exists."));
+		Feedback360NominationOptionsDTO options = new Feedback360NominationOptionsDTO();
+		String group = performanceGroup(subject);
+		options.setSubordinateOnly("A".equals(group));
 		if ("A".equals(group)) {
-			return reviewerRepository.countByFeedbackRequestIdAndReviewerType(requestId, "SUBORDINATE") == 10
-					&& reviewerRepository.findByFeedbackRequestId(requestId).size() == 10;
+			options.setSubordinates(getExecutiveRaterCandidates(subject));
+			prepareNominationCandidates(options.getSubordinates());
+			return options;
 		}
-		return reviewerRepository.countByFeedbackRequestIdAndReviewerType(requestId, "PEER") == 3
-				&& reviewerRepository.countByFeedbackRequestIdAndReviewerType(requestId, "SUBORDINATE") == 3
-				&& reviewerRepository.countByFeedbackRequestIdAndReviewerType(requestId, "SUPERVISOR") == 3
-				&& reviewerRepository.findByFeedbackRequestId(requestId).size() == 9;
+		List<Employee> reportingLine = getSubordinateCandidates(subject);
+		options.setSubordinates("B".equals(group)
+				? getGroupBSubordinateCandidates(subject, reportingLine) : reportingLine);
+		if (!options.isSubordinateOnly()) {
+			options.setPeers(getPeerCandidates(subject, options.getSubordinates()));
+			options.setSupervisors(getAdditionalRaterCandidates(subject, reportingLine.stream()
+					.map(Employee::getId).collect(java.util.stream.Collectors.toSet())));
+		}
+		prepareNominationCandidates(options.getPeers());
+		prepareNominationCandidates(options.getSubordinates());
+		prepareNominationCandidates(options.getSupervisors());
+		return options;
+	}
+
+	@Override
+	public void updateAnnual360Nominations(Long requestId, Feedback360NominationDTO nominations) {
+		FeedbackRequest request = getAnnual360Request(requestId);
+		if (feedbackRepository.existsByFeedbackRequestId(requestId)) {
+			throw new IllegalStateException("Evaluator nominations cannot be changed after any 360 response is received.");
+		}
+		FeedbackCycle cycle = getFeedbackCycle(request.getContextId());
+		if (!("NOMINATIONS".equalsIgnoreCase(cycle.getStatus())
+				|| "OPEN".equalsIgnoreCase(cycle.getStatus()))
+				|| !"NOMINATIONS".equalsIgnoreCase(request.getStatus())) {
+			throw new IllegalStateException("Evaluator nominations can only be edited before the cycle is opened.");
+		}
+		Employee subject = employeeRepository.findById(request.getEmployeeId())
+				.orElseThrow(() -> new IllegalStateException("The 360 appraisee no longer exists."));
+		String group = performanceGroup(subject);
+		if (!"A".equals(group) && !"B".equals(group)) {
+			throw new IllegalStateException("Only Group A and Group B annual 360 assignments can be edited.");
+		}
+		List<Long> peers = uniqueIds(nominations.getPeerIds());
+		List<Long> subordinates = uniqueIds(nominations.getSubordinateIds());
+		List<Long> supervisors = uniqueIds(nominations.getSupervisorIds());
+		if ("A".equals(group) && (!peers.isEmpty() || !supervisors.isEmpty())) {
+			throw new IllegalArgumentException("Group A nominations must contain subordinate evaluators only.");
+		}
+		if (("A".equals(group) && subordinates.size() != EXECUTIVE_EXTERNAL_RATER_COUNT)
+				|| (!"A".equals(group) && subordinates.size() != 3)
+				|| peers.size() != ("A".equals(group) ? 0 : 3)
+				|| supervisors.size() != ("A".equals(group) ? 0 : 3)) {
+			throw new IllegalArgumentException("Select exactly " + ("A".equals(group)
+					? "10 eligible active employees." : "3 peers, 3 subordinates, and 3 additional evaluators."));
+		}
+		Set<Long> selectedIds = new HashSet<>();
+		for (Long id : peers) {
+			if (!selectedIds.add(id)) {
+				throw new IllegalArgumentException("An employee cannot be assigned to more than one evaluator category.");
+			}
+		}
+		for (Long id : subordinates) {
+			if (!selectedIds.add(id)) {
+				throw new IllegalArgumentException("An employee cannot be assigned to more than one evaluator category.");
+			}
+		}
+		for (Long id : supervisors) {
+			if (!selectedIds.add(id)) {
+				throw new IllegalArgumentException("An employee cannot be assigned to more than one evaluator category.");
+			}
+		}
+		Feedback360NominationOptionsDTO eligible = getAnnual360NominationCandidates(requestId);
+		validateEligibleIds(peers, eligible.getPeers(), "same-group peers");
+		validateEligibleIds(subordinates, eligible.getSubordinates(),
+				"A".equals(group) ? "active employees" : "relevant active subordinates");
+		validateEligibleIds(supervisors, eligible.getSupervisors(), "additional active evaluators");
+		if ("A".equals(group) && eligible.getSubordinates().size() < EXECUTIVE_EXTERNAL_RATER_COUNT) {
+			throw new IllegalArgumentException("At least 10 eligible active employees must be available for this CEO/Director appraisee.");
+		}
+
+		List<ReviewerPick> updated = new ArrayList<>();
+		peers.forEach(id -> updated.add(new ReviewerPick(id, "PEER")));
+		subordinates.forEach(id -> updated.add(new ReviewerPick(id, "SUBORDINATE")));
+		supervisors.forEach(id -> updated.add(new ReviewerPick(id, "SUPERVISOR")));
+		updated.add(new ReviewerPick(request.getEmployeeId(), "SELF"));
+		saveCategorizedReviewers(request, updated);
+	}
+
+	private boolean hasRequiredAssignments(FeedbackRequest request) {
+		Employee subject = employeeRepository.findById(request.getEmployeeId())
+				.orElseThrow(() -> new IllegalStateException("An assigned appraisee no longer exists."));
+		return hasRequiredAssignments(request, subject, performanceGroup(subject));
+	}
+
+	private IllegalStateException incompleteAssignmentsException(List<FeedbackRequest> requests) {
+		List<String> incompleteAssignments = new ArrayList<>();
+		for (FeedbackRequest request : requests) {
+			Employee subject = employeeRepository.findById(request.getEmployeeId())
+					.orElseThrow(() -> new IllegalStateException("An assigned appraisee no longer exists."));
+			incompleteAssignments.add(describeIncompleteAssignments(request, subject, performanceGroup(subject)));
+		}
+		return new IllegalStateException("The appraisee must have the required evaluator mix before invitations are sent. "
+				+ "CEO/Directors need exactly 10 selected active employees plus self; "
+				+ "Chiefs/Branch Managers need 3 peers, 3 subordinates, 3 additional evaluators, plus self. "
+				+ "Review nominees for: " + String.join("; ", incompleteAssignments));
+	}
+
+	private void validateCycleDates(FeedbackCycle cycle) {
+		if (cycle.getStartDate().isAfter(java.time.LocalDate.now())
+				|| cycle.getSubmissionDeadline().isBefore(java.time.LocalDate.now())) {
+			throw new IllegalStateException("The cycle can only be opened on or after its start date and before its deadline.");
+		}
+		if (feedbackQuestionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc().isEmpty()) {
+			throw new IllegalStateException("Configure and activate questionnaire questions before opening the cycle.");
+		}
+	}
+
+	private void inviteAnnual360Reviewers(FeedbackRequest request, String openedBy) {
+		request.setStatus("PENDING");
+		request.setUpdatedBy(openedBy);
+		feedbackRequestRepository.save(request);
+		List<FeedbackRequestReviewer> assignments = reviewerRepository.findByFeedbackRequestId(request.getId());
+		assignments.forEach(assignment -> notifyReviewer(assignment.getReviewerId(),
+				assignment.getReviewerType() == null ? "reviewer" : assignment.getReviewerType(), request));
+	}
+
+	private FeedbackRequest getAnnual360Request(Long requestId) {
+		return feedbackRequestRepository.findById(requestId)
+				.filter(request -> "360".equalsIgnoreCase(request.getFeedbackType())
+						&& "FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType()))
+				.orElseThrow(() -> new IllegalArgumentException("Annual 360 assignment not found."));
+	}
+
+	private FeedbackCycle getFeedbackCycle(Long feedbackCycleId) {
+		return feedbackCycleRepository.findById(feedbackCycleId)
+				.orElseThrow(() -> new IllegalArgumentException("Annual 360 feedback cycle not found."));
+	}
+
+	private FeedbackCycleDTO toCycleDTO(FeedbackCycle cycle) {
+		FeedbackCycleDTO dto = new FeedbackCycleDTO();
+		dto.setId(cycle.getId());
+		dto.setCycleName(cycle.getCycleName());
+		dto.setCycleYear(cycle.getCycleYear());
+		dto.setStartDate(cycle.getStartDate());
+		dto.setSubmissionDeadline(cycle.getSubmissionDeadline());
+		dto.setStatus(cycle.getStatus());
+		return dto;
+	}
+
+	private List<Long> uniqueIds(List<Long> ids) {
+		List<Long> cleanIds = ids == null ? List.of() : ids.stream().filter(Objects::nonNull).toList();
+		if (cleanIds.size() != new HashSet<>(cleanIds).size()) {
+			throw new IllegalArgumentException("An evaluator cannot be selected more than once in a category.");
+		}
+		return cleanIds;
+	}
+
+	private void validateEligibleIds(List<Long> selectedIds, List<Employee> eligible, String category) {
+		Set<Long> eligibleIds = eligible.stream().map(Employee::getId).collect(java.util.stream.Collectors.toSet());
+		if (!eligibleIds.containsAll(selectedIds)) {
+			throw new IllegalArgumentException("Select only eligible " + category + ".");
+		}
+	}
+
+	private List<Employee> activeEmployees(List<Employee> employees) {
+		return employees.stream().filter(this::isActiveEmployee).toList();
+	}
+
+	private List<Employee> getExecutiveRaterCandidates(Employee subject) {
+		return activeEmployees(employeeRepository.findAll()).stream()
+				.filter(candidate -> !Objects.equals(candidate.getId(), subject.getId()))
+				.toList();
+	}
+
+	private void prepareNominationCandidates(List<Employee> candidates) {
+		candidates.forEach(candidate -> {
+			if (candidate.getDepartment() != null) {
+				candidate.getDepartment().getDepartmentName();
+			}
+			if (candidate.getDesignation() != null) {
+				candidate.getDesignation().getDesignationName();
+			}
+		});
+	}
+
+	private List<Employee> getSubordinateCandidates(Employee subject) {
+		Set<Long> visited = new HashSet<>();
+		visited.add(subject.getId());
+		List<Employee> pending = new ArrayList<>(employeeRepository.findByManagerId(subject.getId()));
+		List<Employee> subordinates = new ArrayList<>();
+		for (int index = 0; index < pending.size(); index++) {
+			Employee candidate = pending.get(index);
+			if (candidate.getId() == null || !visited.add(candidate.getId())) {
+				continue;
+			}
+			if (isActiveEmployee(candidate)) {
+				subordinates.add(candidate);
+			}
+			pending.addAll(employeeRepository.findByManagerId(candidate.getId()));
+		}
+		return subordinates;
+	}
+
+	private boolean isActiveEmployee(Employee employee) {
+		return employee.getEmploymentStatus() == null || employee.getEmploymentStatus() == EmploymentStatus.ACTIVE;
+	}
+
+	private List<Employee> getGroupBSubordinateCandidates(Employee subject, List<Employee> reportingLine) {
+		java.util.LinkedHashMap<Long, Employee> candidates = new java.util.LinkedHashMap<>();
+		reportingLine.forEach(employee -> candidates.put(employee.getId(), employee));
+		activeEmployees(employeeRepository.findAll()).stream()
+				.filter(employee -> !Objects.equals(employee.getId(), subject.getId()))
+				.filter(employee -> "C".equals(performanceGroup(employee))
+						|| "D".equals(performanceGroup(employee)))
+				.forEach(employee -> candidates.putIfAbsent(employee.getId(), employee));
+		return List.copyOf(candidates.values());
+	}
+
+	private List<Employee> getPeerCandidates(Employee subject, List<Employee> subordinates) {
+		String subjectGroup = performanceGroup(subject);
+		if (subjectGroup.isEmpty()) {
+			throw new IllegalStateException("Set the appraisee performance group before assigning same-group peers.");
+		}
+		Set<Long> subordinateIds = subordinates.stream().map(Employee::getId)
+				.collect(java.util.stream.Collectors.toSet());
+		return activeEmployees(employeeRepository.findAll()).stream()
+				.filter(candidate -> subjectGroup.equals(performanceGroup(candidate)))
+				.filter(candidate -> !Objects.equals(candidate.getId(), subject.getId()))
+				.filter(candidate -> !subordinateIds.contains(candidate.getId()))
+				.filter(candidate -> !isExecutive(candidate))
+				.toList();
+	}
+
+	private List<Employee> getAdditionalRaterCandidates(Employee subject, Set<Long> excludedIds) {
+		return activeEmployees(employeeRepository.findAll()).stream()
+				.filter(candidate -> !Objects.equals(candidate.getId(), subject.getId()))
+				.filter(candidate -> !excludedIds.contains(candidate.getId()))
+				.toList();
+	}
+
+	private boolean isExecutive(Employee employee) {
+		if (employee.getDesignation() == null) {
+			return false;
+		}
+		String designation = ((employee.getDesignation().getDesignationCode() == null ? ""
+				: employee.getDesignation().getDesignationCode()) + " "
+				+ (employee.getDesignation().getDesignationName() == null ? ""
+						: employee.getDesignation().getDesignationName()))
+				.toUpperCase(java.util.Locale.ROOT);
+		return designation.contains("CEO") || designation.contains("DIRECTOR");
+	}
+
+	private boolean hasRequiredAssignments(FeedbackRequest request, Employee subject, String group) {
+		List<FeedbackRequestReviewer> assignments = reviewerRepository.findByFeedbackRequestId(request.getId());
+		boolean hasSelfAssignment = assignments.stream().anyMatch(assignment ->
+				"SELF".equalsIgnoreCase(assignment.getReviewerType())
+						&& Objects.equals(assignment.getReviewerId(), subject.getId()));
+		if ("A".equals(group)) {
+			Set<Long> assignedSubordinates = assignments.stream()
+					.filter(assignment -> "SUBORDINATE".equalsIgnoreCase(assignment.getReviewerType()))
+					.map(FeedbackRequestReviewer::getReviewerId).collect(java.util.stream.Collectors.toSet());
+			Set<Long> eligibleSubordinates = getExecutiveRaterCandidates(subject).stream()
+					.map(Employee::getId).collect(java.util.stream.Collectors.toSet());
+			return eligibleSubordinates.size() >= EXECUTIVE_EXTERNAL_RATER_COUNT
+					&& assignedSubordinates.size() == EXECUTIVE_EXTERNAL_RATER_COUNT
+					&& eligibleSubordinates.containsAll(assignedSubordinates)
+					&& hasSelfAssignment && assignments.size() == EXECUTIVE_EXTERNAL_RATER_COUNT + 1;
+		}
+		return reviewerRepository.countByFeedbackRequestIdAndReviewerType(request.getId(), "PEER") == 3
+				&& reviewerRepository.countByFeedbackRequestIdAndReviewerType(request.getId(), "SUBORDINATE") == 3
+				&& reviewerRepository.countByFeedbackRequestIdAndReviewerType(request.getId(), "SUPERVISOR") == 3
+				&& hasSelfAssignment && assignments.size() == 10;
+	}
+
+	private String describeIncompleteAssignments(FeedbackRequest request, Employee subject, String group) {
+		List<FeedbackRequestReviewer> assignments = reviewerRepository.findByFeedbackRequestId(request.getId());
+		long peers = countAssignments(assignments, "PEER");
+		long subordinates = countAssignments(assignments, "SUBORDINATE");
+		long additionalRaters = countAssignments(assignments, "SUPERVISOR");
+		long selfAssessments = countAssignments(assignments, "SELF");
+		String appraisee = subject.getEmployeeCode() == null || subject.getEmployeeCode().isBlank()
+				? "appraisee " + subject.getId() : subject.getEmployeeCode();
+		if ("A".equals(group)) {
+			return appraisee + " (CEO/Director): " + subordinates + "/10 selected active external raters and "
+					+ (selfAssessments == 1 ? "self-assessment assigned" : "self-assessment missing");
+		}
+		return appraisee + " (Chief/Branch Manager): peers " + peers + "/3, subordinates " + subordinates
+				+ "/3, additional raters " + additionalRaters + "/3, self-assessment "
+				+ (selfAssessments == 1 ? "assigned" : "missing");
+	}
+
+	private long countAssignments(List<FeedbackRequestReviewer> assignments, String reviewerType) {
+		return assignments.stream()
+				.filter(assignment -> reviewerType.equalsIgnoreCase(assignment.getReviewerType()))
+				.count();
 	}
 
 	private String performanceGroup(Employee employee) {
-		if (employee.getEmployeeGroup() == null) {
-			return "";
-		}
-		String identity = ((employee.getEmployeeGroup().getGroupCode() == null ? "" : employee.getEmployeeGroup().getGroupCode())
-				+ " " + (employee.getEmployeeGroup().getGroupName() == null ? "" : employee.getEmployeeGroup().getGroupName()))
-				.toUpperCase(java.util.Locale.ROOT).replaceAll("[^A-Z0-9]+", " ").trim();
-		if (identity.matches("(^|.* )A( .*|$)") || identity.contains("GROUP A")) {
-			return "A";
-		}
-		if (identity.matches("(^|.* )B( .*|$)") || identity.contains("GROUP B")) {
-			return "B";
-		}
-		return "";
+		return PerformanceGroup.from(employee.getEmployeeGroup())
+				.map(PerformanceGroup::name)
+				.orElse("");
 	}
 
 	private void saveCategorizedReviewers(FeedbackRequest request, List<ReviewerPick> reviewers) {
 		reviewerRepository.deleteByFeedbackRequestId(request.getId());
 		for (ReviewerPick reviewer : reviewers) {
-			FeedbackRequestReviewer assignment = new FeedbackRequestReviewer();
-			assignment.setFeedbackRequest(request);
-			assignment.setReviewerId(reviewer.employeeId());
-			assignment.setReviewerType(reviewer.role());
-			reviewerRepository.save(assignment);
+			saveReviewer(request, reviewer);
 		}
+	}
+
+	private void ensureSelfAssignment(FeedbackRequest request, Employee subject) {
+		List<FeedbackRequestReviewer> assignments = reviewerRepository.findByFeedbackRequestId(request.getId());
+		boolean hasSelfAssignment = assignments.stream().anyMatch(assignment ->
+				"SELF".equalsIgnoreCase(assignment.getReviewerType())
+						&& Objects.equals(assignment.getReviewerId(), subject.getId()));
+		if (hasSelfAssignment) {
+			return;
+		}
+		boolean appraiseeAlreadyAssignedInAnotherRole = assignments.stream()
+				.anyMatch(assignment -> Objects.equals(assignment.getReviewerId(), subject.getId()));
+		if (appraiseeAlreadyAssignedInAnotherRole) {
+			saveCategorizedReviewers(request, List.of(new ReviewerPick(subject.getId(), "SELF")));
+			return;
+		}
+		saveReviewer(request, new ReviewerPick(subject.getId(), "SELF"));
+	}
+
+	private void saveReviewer(FeedbackRequest request, ReviewerPick reviewer) {
+		FeedbackRequestReviewer assignment = new FeedbackRequestReviewer();
+		assignment.setFeedbackRequest(request);
+		assignment.setReviewerId(reviewer.employeeId());
+		assignment.setReviewerType(reviewer.role());
+		reviewerRepository.save(assignment);
 	}
 
 	private void saveReviewers(FeedbackRequest request, List<Long> reviewerIds) {
 		reviewerRepository.deleteByFeedbackRequestId(request.getId());
 		for (Long reviewerId : reviewerIds) {
-			FeedbackRequestReviewer assignment = new FeedbackRequestReviewer();
-			assignment.setFeedbackRequest(request);
-			assignment.setReviewerId(reviewerId);
-			reviewerRepository.save(assignment);
+			saveReviewer(request, new ReviewerPick(reviewerId, null));
 		}
 	}
 
@@ -466,13 +880,27 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 
 	private FeedbackRequestDTO toDTO(FeedbackRequest request) {
 		FeedbackRequestDTO dto = feedbackRequestMapper.toDTO(request);
+		employeeRepository.findById(request.getEmployeeId())
+				.ifPresent(employee -> dto.setEmployeeName(employee.getEmployeeName()));
 		List<FeedbackRequestReviewer> assignments = reviewerRepository.findByFeedbackRequestId(request.getId());
-		dto.setReviewerIds(assignments.stream().map(FeedbackRequestReviewer::getReviewerId).toList());
-		dto.setAssignedReviewerCount(assignments.size());
+		dto.setReviewerIds(assignments.stream().filter(assignment -> !"SELF".equalsIgnoreCase(assignment.getReviewerType()))
+				.map(FeedbackRequestReviewer::getReviewerId).toList());
+		dto.setAssignedReviewerCount((int) assignments.stream()
+				.filter(assignment -> !"SELF".equalsIgnoreCase(assignment.getReviewerType())).count());
 		dto.setResponsesReceived((int) feedbackRepository.findByFeedbackRequestId(request.getId()).stream()
+				.filter(feedback -> !Objects.equals(feedback.getReviewerId(), request.getEmployeeId()))
 				.map(com.pms.system.pms.entity.Feedback::getReviewerId).filter(Objects::nonNull).distinct().count());
+		boolean selfSubmitted = feedbackRepository.existsByFeedbackRequestIdAndReviewerId(request.getId(),
+				request.getEmployeeId());
+		dto.setSelfAssessmentSubmitted(selfSubmitted);
+		boolean hasSubmittedResponses = dto.getResponsesReceived() > 0 || selfSubmitted;
+		dto.setCompletionStatus("COMPLETED".equalsIgnoreCase(request.getStatus()) ? "COMPLETED"
+				: request.getDeadline() != null && request.getDeadline().isBefore(LocalDateTime.now()) ? "OVERDUE"
+						: hasSubmittedResponses ? "IN_PROGRESS"
+								: "PENDING".equalsIgnoreCase(request.getStatus()) ? "PENDING" : "NOT_STARTED");
 		dto.setReviewerMixSummary(assignments.stream().map(FeedbackRequestReviewer::getReviewerType)
 				.filter(Objects::nonNull)
+				.filter(type -> !"SELF".equalsIgnoreCase(type))
 				.collect(java.util.stream.Collectors.groupingBy(type -> type, java.util.TreeMap::new,
 						java.util.stream.Collectors.counting()))
 				.entrySet().stream().map(entry -> entry.getKey() + ": " + entry.getValue())
@@ -486,9 +914,12 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 		notification.setEmployeeId(reviewerId);
 		notification.setNotificationType("FEEDBACK_REQUEST");
 		notification.setSubject("Feedback requested");
+		String appraiseeName = employeeRepository.findById(request.getEmployeeId())
+				.map(Employee::getEmployeeName).orElse("the assigned appraisee");
 		notification.setMessage("You have been selected as a " + reviewerRole.toLowerCase()
-				+ " to provide " + request.getFeedbackType()
-				+ " feedback. Deadline: " + (request.getDeadline() == null ? "not specified" : request.getDeadline()) + ".");
+				+ " to provide " + request.getFeedbackType() + " feedback for " + appraiseeName
+				+ ". Feedback code: " + request.getRequestCode()
+				+ ". Deadline: " + (request.getDeadline() == null ? "not specified" : request.getDeadline()) + ".");
 		notification.setLink("/feedback/my");
 		notification.setPriority("HIGH");
 		notificationService.createNotification(notification);

@@ -22,11 +22,7 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
 
 		Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
 
-		if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
-
-			response.sendRedirect("/admin/dashboard");
-
-		} else if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_STUDENT"))) {
+		if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_STUDENT"))) {
 
 			response.sendRedirect("/dashboard");
 

@@ -15,6 +15,7 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 
 import com.pms.system.menu.dto.MenuDTO;
@@ -50,6 +51,7 @@ public class MenuServiceImpl implements MenuService {
 
 	@Override
 	public Menu saveMenu(Menu menu) {
+		prepareMenu(menu);
 		return _menuRepository.save(menu);
 	}
 
@@ -87,6 +89,11 @@ public class MenuServiceImpl implements MenuService {
 	@Override
 	public ServiceResponse<Menu> saveMenus(Menu menu) {
 		logger.info("@@@Calling the menu service save proc----------------");
+		try {
+			prepareMenu(menu);
+		} catch (IllegalArgumentException e) {
+			return new ServiceResponse<Menu>(false, e.getMessage(), null);
+		}
 
 		try {
 			// set the value to ID
@@ -101,9 +108,22 @@ public class MenuServiceImpl implements MenuService {
 
 			return new ServiceResponse<Menu>(true, "New Mneu Saved", saveMenu);
 
-		} catch (Exception e) {
-			e.printStackTrace();
-			return new ServiceResponse<Menu>(false, "Failed to save information", null);
+		} catch (DataAccessException e) {
+			logger.error("Failed to save menu '{}'.", menu.getMenuName(), e);
+			return new ServiceResponse<Menu>(false,
+					"Could not save the menu. Confirm the menu name is unique and all required fields are valid.", null);
+		}
+	}
+
+	private void prepareMenu(Menu menu) {
+		if (menu == null || menu.getMenuName() == null || menu.getMenuName().isBlank()) {
+			throw new IllegalArgumentException("Enter a menu name.");
+		}
+		menu.setMenuName(menu.getMenuName().trim());
+		if (menu.getDisplayName() == null || menu.getDisplayName().isBlank()) {
+			menu.setDisplayName(menu.getMenuName());
+		} else {
+			menu.setDisplayName(menu.getDisplayName().trim());
 		}
 	}
 

@@ -1,0 +1,196 @@
+package com.pms.system.feedback.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.pms.dto.FeedbackQuestionDTO;
+import com.pms.system.pms.entity.FeedbackQuestion;
+import com.pms.system.pms.entity.FeedbackRequest;
+import com.pms.system.pms.entity.FeedbackRequestQuestion;
+import com.pms.system.enums.FeedbackAppraiseeRole;
+import com.pms.system.pms.repository.FeedbackAnswerRepository;
+import com.pms.system.pms.repository.FeedbackQuestionRepository;
+import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
+import com.pms.system.pms.repository.FeedbackRepository;
+import com.pms.system.pms.repository.FeedbackRequestRepository;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class FeedbackQuestionService {
+
+	private final FeedbackQuestionRepository questionRepository;
+	private final FeedbackAnswerRepository answerRepository;
+	private final FeedbackRequestQuestionRepository requestQuestionRepository;
+	private final FeedbackRequestRepository feedbackRequestRepository;
+	private final FeedbackRepository feedbackRepository;
+	private final EmployeeRepository employeeRepository;
+
+	@Transactional(readOnly = true)
+	public List<FeedbackQuestionDTO> getAllQuestions() {
+		return questionRepository.findAllByOrderByDisplayOrderAscIdAsc().stream()
+				.map(this::toDTO).toList();
+	}
+
+	@Transactional(readOnly = true)
+	public List<FeedbackQuestionDTO> getActiveQuestions() {
+		return questionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc().stream()
+				.map(this::toDTO).toList();
+	}
+
+	@Transactional
+	public List<FeedbackQuestionDTO> getQuestionsForRequest(Long requestId) {
+		List<FeedbackRequestQuestion> assignedQuestions = requestQuestionRepository
+				.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(requestId);
+		if (assignedQuestions.isEmpty()) {
+			FeedbackRequest request = feedbackRequestRepository.findById(requestId)
+					.orElseThrow(() -> new IllegalArgumentException("Feedback request not found."));
+			assignedQuestions = snapshotQuestions(request);
+		}
+		if (assignedQuestions.isEmpty()) {
+			throw new IllegalStateException("The assigned 360 questionnaire has no questions. Contact HR.");
+		}
+		return assignedQuestions.stream().map(this::toDTO).toList();
+	}
+
+	public void snapshotQuestionsForRequests(List<FeedbackRequest> requests) {
+		List<FeedbackQuestion> activeQuestions = questionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc();
+		List<RequestQuestionSet> pendingSnapshots = new java.util.ArrayList<>();
+		for (FeedbackRequest request : requests) {
+			if (!requestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(request.getId()).isEmpty()) {
+				continue;
+			}
+			FeedbackAppraiseeRole role = getAppraiseeRole(request);
+			List<FeedbackQuestion> questions = questionsForRole(activeQuestions, role);
+			if (questions.isEmpty()) {
+				throw new IllegalStateException("Configure and activate questionnaire questions for "
+						+ role.getDisplayName() + " appraisees before opening the cycle.");
+			}
+			pendingSnapshots.add(new RequestQuestionSet(request, questions));
+		}
+		for (RequestQuestionSet pending : pendingSnapshots) {
+			saveQuestionSnapshots(pending.request(), pending.questions());
+		}
+	}
+
+	private List<FeedbackRequestQuestion> snapshotQuestions(FeedbackRequest request) {
+		List<FeedbackQuestion> questions = questionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc();
+		FeedbackAppraiseeRole role = getAppraiseeRole(request);
+		List<FeedbackQuestion> roleQuestions = questionsForRole(questions, role);
+		if (roleQuestions.isEmpty()) {
+			throw new IllegalStateException("Configure and activate questionnaire questions for "
+					+ role.getDisplayName() + " appraisees before collecting 360 feedback.");
+		}
+		return saveQuestionSnapshots(request, roleQuestions);
+	}
+
+	private List<FeedbackQuestion> questionsForRole(List<FeedbackQuestion> questions, FeedbackAppraiseeRole role) {
+		return questions.stream()
+				.filter(question -> question.getAppraiseeRole() == null
+						|| FeedbackAppraiseeRole.SHARED.name().equals(question.getAppraiseeRole())
+						|| role.name().equals(question.getAppraiseeRole()))
+				.toList();
+	}
+
+	private FeedbackAppraiseeRole getAppraiseeRole(FeedbackRequest request) {
+		return employeeRepository.findById(request.getEmployeeId())
+				.flatMap(employee -> FeedbackAppraiseeRole.fromDesignation(employee.getDesignation()))
+				.orElseThrow(() -> new IllegalStateException("Set the appraisee designation to CEO, Director, Chief, "
+						+ "or Branch Manager before assigning questionnaire questions."));
+	}
+
+	private List<FeedbackRequestQuestion> saveQuestionSnapshots(FeedbackRequest request, List<FeedbackQuestion> questions) {
+		List<FeedbackRequestQuestion> snapshots = questions.stream().map(question -> {
+			FeedbackRequestQuestion snapshot = new FeedbackRequestQuestion();
+			snapshot.setFeedbackRequestId(request.getId());
+			snapshot.setQuestionId(question.getId());
+			snapshot.setQuestionText(question.getQuestionText());
+			snapshot.setCategory(question.getCategory());
+			snapshot.setDisplayOrder(question.getDisplayOrder());
+			return snapshot;
+		}).toList();
+		return requestQuestionRepository.saveAll(snapshots);
+	}
+
+	@Transactional(readOnly = true)
+	public FeedbackQuestionDTO getQuestion(Long id) {
+		return toDTO(questionRepository.findById(id)
+				.orElseThrow(() -> new IllegalArgumentException("Feedback question not found.")));
+	}
+
+	public void saveQuestion(FeedbackQuestionDTO dto) {
+		ensureNoInProgressResponses();
+		if (dto.getQuestionText() == null || dto.getQuestionText().isBlank()) {
+			throw new IllegalArgumentException("Enter a feedback question.");
+		}
+		if (dto.getQuestionText().length() > 1000) {
+			throw new IllegalArgumentException("Feedback questions cannot exceed 1000 characters.");
+		}
+		FeedbackQuestion question = dto.getId() == null ? new FeedbackQuestion()
+				: questionRepository.findById(dto.getId())
+						.orElseThrow(() -> new IllegalArgumentException("Feedback question not found."));
+		if (dto.getId() != null && answerRepository.existsByQuestionId(dto.getId())) {
+			throw new IllegalStateException("A question with submitted answers cannot be edited.");
+		}
+		question.setQuestionText(dto.getQuestionText().trim());
+		question.setCategory(dto.getCategory() == null || dto.getCategory().isBlank()
+				? null : dto.getCategory().trim());
+		if (!FeedbackAppraiseeRole.contains(dto.getAppraiseeRole())) {
+			throw new IllegalArgumentException("Select a questionnaire role: CEO, Director, Chief, or Branch Manager.");
+		}
+		question.setAppraiseeRole(dto.getAppraiseeRole());
+		question.setDisplayOrder(dto.getDisplayOrder() == null ? 0 : dto.getDisplayOrder());
+		question.setActive(dto.getActive() == null || dto.getActive());
+		questionRepository.save(question);
+	}
+
+	public void setActive(Long id, boolean active) {
+		ensureNoInProgressResponses();
+		FeedbackQuestion question = questionRepository.findById(id)
+				.orElseThrow(() -> new IllegalArgumentException("Feedback question not found."));
+		question.setActive(active);
+		questionRepository.save(question);
+	}
+
+	private void ensureNoInProgressResponses() {
+		boolean responseInProgress = feedbackRequestRepository
+				.findByFeedbackTypeOrderByCreatedAtDesc("360").stream()
+				.filter(request -> "PENDING".equalsIgnoreCase(request.getStatus()))
+				.anyMatch(request -> feedbackRepository.existsByFeedbackRequestId(request.getId()));
+		if (responseInProgress) {
+			throw new IllegalStateException(
+					"The 360 questionnaire is locked while an assignment with submitted responses is still open.");
+		}
+	}
+
+	private FeedbackQuestionDTO toDTO(FeedbackRequestQuestion snapshot) {
+		FeedbackQuestionDTO dto = new FeedbackQuestionDTO();
+		dto.setId(snapshot.getQuestionId());
+		dto.setQuestionText(snapshot.getQuestionText());
+		dto.setCategory(snapshot.getCategory());
+		dto.setAppraiseeRole(null);
+		dto.setDisplayOrder(snapshot.getDisplayOrder());
+		dto.setActive(true);
+		return dto;
+	}
+
+	private FeedbackQuestionDTO toDTO(FeedbackQuestion question) {
+		FeedbackQuestionDTO dto = new FeedbackQuestionDTO();
+		dto.setId(question.getId());
+		dto.setQuestionText(question.getQuestionText());
+		dto.setCategory(question.getCategory());
+		dto.setAppraiseeRole(question.getAppraiseeRole() == null
+				? FeedbackAppraiseeRole.SHARED.name() : question.getAppraiseeRole());
+		dto.setDisplayOrder(question.getDisplayOrder());
+		dto.setActive(question.getActive());
+		return dto;
+	}
+
+	private record RequestQuestionSet(FeedbackRequest request, List<FeedbackQuestion> questions) {
+	}
+}

@@ -1,5 +1,7 @@
 package com.pms.system.pms.dto;
 
+import java.math.BigDecimal;
+
 import com.pms.system.enums.ApplicationStatus;
 
 import lombok.AllArgsConstructor;
@@ -22,6 +24,8 @@ public class GoalSheetDTO {
 	private String sheetCode;
 
 	private String sheetTitle;
+
+	private String templateCode;
 
 	private Long employeeId;
 
@@ -60,6 +64,8 @@ public class GoalSheetDTO {
 	private String extendedDeadline;
 
 	private Double totalWeightage;
+
+	private BigDecimal totalManualScore;
 
 	private Boolean active;
 

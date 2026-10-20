@@ -390,31 +390,14 @@
     <div class="container main-container">
         <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
             <h2 class="page-title">Performance Reviews</h2>
-            <a th:href="@{/performance-reviews/form}" class="btn btn-add">
-                <i class="bi bi-plus-lg me-1"></i> Add Review
-            </a>
-        </div>
-
-        <div th:if="${canManage360}" class="card table-card mb-4">
-            <div class="card-body">
-                <h5 class="mb-2">Annual 360-degree assignments</h5>
-                <p class="text-secondary mb-3">
-                    Randomly assign Group A and B evaluators for the selected active performance cycle.
-                    Group A requires 10 subordinates; Group B requires 3 peers, 3 subordinates, and 3 supervisors.
-                </p>
-                <form th:action="@{/performance-reviews/360/assign}" method="post"
-                      class="d-flex flex-wrap gap-2 align-items-center">
-                    <label for="performanceCycleId" class="visually-hidden">Performance cycle</label>
-                    <select id="performanceCycleId" name="performanceCycleId" class="form-select"
-                            style="max-width: 420px" required>
-                        <option value="">Select a performance cycle</option>
-                        <option th:each="cycle : ${activePerformanceCycles}" th:value="${cycle.id}"
-                                th:text="${cycle.cycleName + ' (' + cycle.performanceYear + ')'}"></option>
-                    </select>
-                    <button type="submit" class="btn btn-add">
-                        <i class="bi bi-shuffle me-1"></i> Assign evaluators
-                    </button>
-                </form>
+            <div class="d-flex gap-2">
+                <a th:if="${canViewExecutiveFinalRating}" th:href="@{/performance-reviews/my-final-rating}"
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-calculator me-1"></i> My Final Rating
+                </a>
+                <a th:href="@{/performance-reviews/form}" class="btn btn-add">
+                    <i class="bi bi-plus-lg me-1"></i> Add Review
+                </a>
             </div>
         </div>
 
@@ -539,17 +522,8 @@
                                         </div>
                                     </details>
 
-                                    <form th:if="${review.supervisorId == currentEmployeeId and review.status.name() == 'FEEDBACK_360_PENDING'}"
-                                          th:action="@{/performance-reviews/{id}/complete-360(id=${review.id})}"
-                                          method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-action btn-edit"
-                                                title="Verify all assigned 360 responses and continue">
-                                            <i class="bi bi-people-check"></i>
-                                        </button>
-                                    </form>
-
                                     <!-- Employee Sign-off -->
-                                    <form th:if="${review.employeeId == currentEmployeeId and review.status.name() == 'MANAGER_ASSESSMENT_COMPLETED' and review.employeeSignedOffAt == null}"
+                                    <form th:if="${review.employeeId == currentEmployeeId and (review.status.name() == 'MANAGER_ASSESSMENT_COMPLETED' or review.status.name() == 'FEEDBACK_360_PENDING') and review.employeeSignedOffAt == null}"
                                           th:action="@{/performance-reviews/{id}/employee-sign-off(id=${review.id})}" method="post" class="d-inline">
                                         <button type="submit" class="btn btn-sm btn-action btn-edit" title="Employee sign-off">
                                             <i class="bi bi-check-lg"></i>

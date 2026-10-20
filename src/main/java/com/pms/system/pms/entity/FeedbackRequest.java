@@ -32,7 +32,7 @@ public class FeedbackRequest {
 	@Column(name = "employee_id", nullable = false)
 	private Long employeeId;
 
-	// Context (goal sheet, performance plan, etc.)
+	// Internal annual-cycle link; regular feedback requests do not require a context.
 	@Column(name = "context_type", length = 30)
 	private String contextType;
 
@@ -47,7 +47,7 @@ public class FeedbackRequest {
 	@Column(name = "deadline")
 	private LocalDateTime deadline;
 
-	// Request status: PENDING, COMPLETED, EXPIRED
+	// Request status: NOMINATIONS, PENDING, COMPLETED, EXPIRED
 	@Column(name = "status", length = 30)
 	private String status = "PENDING";
 

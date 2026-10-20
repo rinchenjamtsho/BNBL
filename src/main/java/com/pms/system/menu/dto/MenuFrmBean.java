@@ -7,6 +7,7 @@ public class MenuFrmBean {
     @Id
     private Long id;
     private String menuName;
+    private String displayName;
     private String menuUrl;
     private Integer displayOrder;
 
@@ -26,6 +27,12 @@ public class MenuFrmBean {
 		this.menuName = menuName;
 	}
 
+	public String getDisplayName() {
+		return displayName;
+	}
+	public void setDisplayName(String displayName) {
+		this.displayName = displayName;
+	}
 
 	public String getMenuUrl() {
 		return menuUrl;

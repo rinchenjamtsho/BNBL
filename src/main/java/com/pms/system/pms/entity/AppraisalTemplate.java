@@ -47,9 +47,6 @@ public class AppraisalTemplate {
     @Column(name = "supervisor_assessment_required")
     private Boolean supervisorAssessmentRequired = true;
 
-    @Column(name = "feedback_360_required")
-    private Boolean feedback360Required = false;
-
     @Column(name = "active", nullable = false)
     private Boolean active = true;
 }

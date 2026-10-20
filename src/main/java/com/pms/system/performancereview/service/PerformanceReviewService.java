@@ -27,8 +27,6 @@ public interface PerformanceReviewService {
 	void submitSupervisorAssessment(Long id, Long supervisorId, Double rating, Double corporateScore,
 			String comments, String username);
 
-	void complete360FeedbackStage(Long id, Long supervisorId, String username);
-
 	void signOffByEmployee(Long id, Long employeeId, String username);
 
 	void signOffBySupervisor(Long id, Long supervisorId, String username);

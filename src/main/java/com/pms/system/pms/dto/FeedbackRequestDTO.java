@@ -39,6 +39,12 @@ public class FeedbackRequestDTO {
 
 	private String reviewerMixSummary;
 
+	private Boolean selfAssessmentSubmitted;
+
+	private String completionStatus;
+
+	private Double pmsRating;
+
 	private String deadline;
 
 	private String status;

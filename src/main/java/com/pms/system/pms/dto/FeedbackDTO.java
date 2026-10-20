@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.util.List;
 
 @Getter
 @Setter
@@ -56,4 +57,6 @@ public class FeedbackDTO {
 	private String createdAt;
 
 	private String createdBy;
+
+	private List<FeedbackAnswerDTO> questionnaireAnswers;
 }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.apache.poi.ss.usermodel.CellType;
@@ -23,7 +24,7 @@ class GoalSheetExportServiceTest {
 
 	private static final List<String> SCORECARD_HEADERS = List.of(
 			"Objectives", "Measures", "Target", "Weightage", "Actual", "Rating", "Score",
-			"Rating Guideline", "Rationale Details", "Remarks");
+			"Rating Guideline", "Rationale", "Rationale Details", "Remarks");
 
 	private final GoalSheetExportService exportService = new GoalSheetExportService();
 
@@ -48,13 +49,15 @@ class GoalSheetExportServiceTest {
 			assertEquals("4", goal.getCell(5).getStringCellValue());
 			assertEquals(100.0, goal.getCell(6).getNumericCellValue());
 			assertTrue(goal.getCell(7).getStringCellValue().contains("5 - Outstanding"));
-			assertTrue(goal.getCell(8).getStringCellValue().contains("Self-feedback: On target."));
-			assertEquals("Review quarterly.", goal.getCell(9).getStringCellValue());
+			assertEquals("Delivery rationale.", goal.getCell(8).getStringCellValue());
+			assertTrue(goal.getCell(9).getStringCellValue().contains("Self-feedback: On target."));
+			assertEquals("Review quarterly.", goal.getCell(10).getStringCellValue());
 
 			var totalRow = sheet.getRow(8);
 			assertEquals("TOTAL", totalRow.getCell(0).getStringCellValue());
 			assertEquals(25.0, totalRow.getCell(3).getNumericCellValue());
 			assertEquals(CellType.NUMERIC, totalRow.getCell(3).getCellType());
+			assertEquals(100.0, totalRow.getCell(6).getNumericCellValue());
 			assertTrue(sheet.getRow(10).getCell(0).getStringCellValue().contains("Scorecard owned by:"));
 			assertTrue(sheet.getRow(11).getCell(0).getStringCellValue().contains("Alice Employee"));
 			assertTrue(sheet.getRow(11).getCell(5).getStringCellValue().contains("Manager Supervisor"));
@@ -92,7 +95,67 @@ class GoalSheetExportServiceTest {
 		assertTrue(pdfText.contains("Objectives"));
 		assertTrue(pdfText.contains("Loan portfolio growth"));
 		assertTrue(pdfText.contains("Scorecard owned by"));
+		assertTrue(pdfText.contains("Rationale"));
 		assertFalse(pdfText.contains("GOAL-2026001"));
+	}
+
+	@Test
+	void corporateScorecardExportUsesManualObjectiveScoresAndWorkbookColumns() throws Exception {
+		GoalSheetDTO corporateSheet = corporateSheet();
+		byte[] export = exportService.createExcel(corporateSheet, false);
+
+		try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(export))) {
+			var sheet = workbook.getSheet("Goal Sheet");
+			List<String> headers = List.of(
+					"Objectives", "Measures", "Target", "Weightage", "Actual", "Rating", "Score",
+					"Rating Guideline", "Rationale", "Remarks");
+			for (int column = 0; column < headers.size(); column++) {
+				assertEquals(headers.get(column), sheet.getRow(2).getCell(column).getStringCellValue());
+			}
+
+			var goal = sheet.getRow(3);
+			assertEquals("Portfolio growth", goal.getCell(0).getStringCellValue());
+			assertEquals("FY delivery", goal.getCell(1).getStringCellValue());
+			assertEquals("Grow 8%", goal.getCell(2).getStringCellValue());
+			assertEquals(30.0, goal.getCell(3).getNumericCellValue());
+			assertEquals("7.5%", goal.getCell(4).getStringCellValue());
+			assertEquals("4", goal.getCell(5).getStringCellValue());
+			assertEquals(1.2, goal.getCell(6).getNumericCellValue(), 0.001);
+			assertTrue(goal.getCell(7).getStringCellValue().contains("5 - Outstanding"));
+			assertEquals("Exceeded target", goal.getCell(8).getStringCellValue());
+			assertEquals("Audited", goal.getCell(9).getStringCellValue());
+			assertEquals(1.2, sheet.getRow(8).getCell(6).getNumericCellValue(), 0.001);
+		}
+
+		byte[] pdf = exportService.createPdf(corporateSheet, false);
+		PdfReader reader = new PdfReader(pdf);
+		String pdfText = new PdfTextExtractor(reader).getTextFromPage(1, true);
+		reader.close();
+		assertTrue(pdfText.contains("Corporate Scorecard Assessment"));
+		assertTrue(pdfText.contains("Actual"));
+		assertTrue(pdfText.contains("Rating Guideline"));
+		assertTrue(pdfText.contains("Rationale"));
+		assertTrue(pdfText.contains("Exceeded target"));
+	}
+
+	@Test
+	void authorizedCorporateExportsIncludeAssignedAppraiserColumn() throws Exception {
+		GoalSheetDTO corporateSheet = corporateSheet();
+		corporateSheet.getGoals().get(0).setAssignedEmployeeName("Assigned Reviewer");
+
+		byte[] excel = exportService.createExcel(corporateSheet, true);
+		try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(excel))) {
+			var sheet = workbook.getSheet("Goal Sheet");
+			assertEquals("Assigned To", sheet.getRow(2).getCell(10).getStringCellValue());
+			assertEquals("Assigned Reviewer", sheet.getRow(3).getCell(10).getStringCellValue());
+		}
+
+		byte[] pdf = exportService.createPdf(corporateSheet, true);
+		PdfReader reader = new PdfReader(pdf);
+		String pdfText = new PdfTextExtractor(reader).getTextFromPage(1, true);
+		reader.close();
+		assertTrue(pdfText.contains("Assigned To"));
+		assertTrue(pdfText.contains("Assigned Reviewer"));
 	}
 
 	private static String sheetText(org.apache.poi.ss.usermodel.Sheet sheet) {
@@ -124,6 +187,7 @@ class GoalSheetExportServiceTest {
 		goal.setStrategicObjectiveName("Grow lending");
 		goal.setOkrName("Increase quality loans");
 		goal.setRatingGuideline("4 - Exceeds expectations");
+		goal.setRationale("Delivery rationale.");
 		goal.setRating1Description("Unsatisfactory");
 		goal.setRating2Description("Needs improvement");
 		goal.setRating3Description("Meets expectations");
@@ -151,6 +215,34 @@ class GoalSheetExportServiceTest {
 		sheet.setPerformanceYear(2026);
 		sheet.setSupervisorName("Manager Supervisor");
 		sheet.setStatus(ApplicationStatus.ACCEPTED);
+		sheet.setGoals(List.of(goal));
+		return sheet;
+	}
+
+	private static GoalSheetDTO corporateSheet() {
+		GoalDTO goal = new GoalDTO();
+		goal.setGoalTitle("Portfolio growth");
+		goal.setMeasures("FY delivery");
+		goal.setTarget("Grow 8%");
+		goal.setWeightage(30.0);
+		goal.setActualValue("7.5%");
+		goal.setManualScore(new BigDecimal("4.25"));
+		goal.setRatingDone("4 - Exceeds expectations");
+		goal.setWeightedScore(1.2);
+		goal.setRating1Description("Below expectations");
+		goal.setRating2Description("Partially meets expectations");
+		goal.setRating3Description("Meets expectations");
+		goal.setRating4Description("Exceeds expectations");
+		goal.setRating5Description("Outstanding");
+		goal.setRationale("Exceeded target");
+		goal.setRemarks("Audited");
+
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setTemplateCode("CorporateScorecard_Assessment");
+		sheet.setSheetTitle("Corporate scorecard");
+		sheet.setEmployeeName("Alice Employee");
+		sheet.setEmployeeDesignation("Manager");
+		sheet.setPerformanceYear(2026);
 		sheet.setGoals(List.of(goal));
 		return sheet;
 	}

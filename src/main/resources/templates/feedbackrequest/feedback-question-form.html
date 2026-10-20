@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>360 Questionnaire Question</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<main class="container py-4" style="max-width: 800px">
+    <h1 class="h3 mb-3" th:text="${question.id == null ? 'Add questionnaire question' : 'Edit questionnaire question'}">Question</h1>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <form th:action="@{/feedback-requests/questions/save}" th:object="${question}" method="post" class="card card-body shadow-sm">
+        <input type="hidden" th:field="*{id}">
+        <div class="mb-3">
+            <label for="appraiseeRole" class="form-label">Questionnaire set</label>
+            <select id="appraiseeRole" th:field="*{appraiseeRole}" class="form-select" required>
+                <option value="">Select the appraisee role</option>
+                <option th:each="role : ${appraiseeRoles}" th:value="${role.name()}"
+                        th:text="${role.displayName}"></option>
+            </select>
+            <div class="form-text">Choose Shared across all roles for a question used by every appraisee, or select one role for a role-specific question.</div>
+        </div>
+        <div class="mb-3">
+            <label for="questionText" class="form-label">Question</label>
+            <textarea id="questionText" th:field="*{questionText}" maxlength="1000" rows="3"
+                      class="form-control" required></textarea>
+        </div>
+        <div class="row">
+            <div class="col-md-8 mb-3">
+                <label for="category" class="form-label">Category (optional)</label>
+                <input id="category" th:field="*{category}" maxlength="100" class="form-control">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label for="displayOrder" class="form-label">Display order</label>
+                <input id="displayOrder" type="number" th:field="*{displayOrder}" min="0" class="form-control">
+            </div>
+        </div>
+        <input type="hidden" th:field="*{active}">
+        <div class="d-flex justify-content-end gap-2">
+            <a th:href="@{/feedback-requests/questions}" class="btn btn-outline-secondary">Cancel</a>
+            <button class="btn btn-primary" type="submit">Save question</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

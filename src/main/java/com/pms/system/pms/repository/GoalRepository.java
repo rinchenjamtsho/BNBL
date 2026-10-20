@@ -2,6 +2,7 @@ package com.pms.system.pms.repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Collection;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -22,6 +23,10 @@ public interface GoalRepository extends JpaRepository<Goal, Long> {
 	List<Goal> findByActiveTrueOrderByGoalTitleAsc();
 
 	List<Goal> findByGoalSheetIdOrderByGoalTitleAsc(Long goalSheetId);
+
+	List<Goal> findByGoalSheetIdIn(Collection<Long> goalSheetIds);
+
+	List<Goal> findByAssignedEmployeeId(Long assignedEmployeeId);
 
 	@Query("select goal from Goal goal where goal.goalSheetId = :goalSheetId order by goal.createdAt asc, goal.id asc")
 	List<Goal> findAllForGoalSheet(@Param("goalSheetId") Long goalSheetId);

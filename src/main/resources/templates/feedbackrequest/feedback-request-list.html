@@ -176,9 +176,15 @@
             <!-- Header Section -->
             <div class="card-header">
                 <h4 class="mb-0">Feedback Requests</h4>
-                <a th:href="@{/feedback-requests/form}" class="btn btn-primary-custom">
-                    + Add Feedback Request
-                </a>
+                <div class="d-flex gap-2">
+                    <a th:if="${canManage360}" th:href="@{/feedback-requests/questions}"
+                       class="btn btn-outline-secondary">Manage 360 questions</a>
+                    <a th:if="${canManage360}" th:href="@{/feedback-requests/annual-360}"
+                       class="btn btn-outline-primary">Annual 360</a>
+                    <a th:href="@{/feedback-requests/form}" class="btn btn-primary-custom">
+                        + Add Feedback Request
+                    </a>
+                </div>
             </div>
 
             <div class="card-body p-0">
@@ -200,9 +206,7 @@
                         <thead>
                             <tr>
                                 <th>Code</th>
-                                <th>Employee ID</th>
-                                <th>Context Type</th>
-                                <th>Context</th>
+                                <th>Appraisee</th>
                                 <th>Type</th>
                                 <th>Evaluator progress</th>
                                 <th>Deadline</th>
@@ -213,9 +217,7 @@
                         <tbody>
                             <tr th:each="request : ${requests}">
                                 <td class="fw-bold" style="color: var(--text-main);" th:text="${request.requestCode}">FR-001</td>
-                                <td th:text="${request.employeeId}">123</td>
-                                <td th:text="${request.contextType}">Project</td>
-                                <td th:text="${request.contextTitle != null ? request.contextTitle : request.contextId}">Context Title</td>
+                                <td th:text="${request.employeeName != null ? request.employeeName : request.employeeId}">Appraisee</td>
                                 <td>
                                     <span class="badge-minimal" th:text="${request.feedbackType}">360</span>
                                 </td>
@@ -236,12 +238,17 @@
                                        th:href="@{/feedback-requests/edit/{id}(id=${request.id})}" class="btn btn-outline-edit">
                                         Edit
                                     </a>
-                                    <span th:if="${request.feedbackType == '360'}" class="text-muted small">HR annual assignment</span>
+                                    <a th:if="${request.feedbackType == '360' and canManage360}"
+                                       th:href="@{/feedback-requests/360-results/{id}(id=${request.id})}"
+                                       class="btn btn-outline-edit">Results</a>
+                                    <a th:if="${request.feedbackType == '360' and canManage360 and request.responsesReceived == 0 and request.status == 'PENDING'}"
+                                       th:href="@{/feedback-requests/360-nominations/{id}(id=${request.id})}"
+                                       class="btn btn-outline-edit">Edit nominees</a>
                                 </td>
                             </tr>
                             <!-- Empty State -->
                             <tr th:if="${#lists.isEmpty(requests)}">
-                                <td colspan="9">
+                                <td colspan="7">
                                     <div class="empty-state">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-inbox mb-3 d-block mx-auto opacity-50" viewBox="0 0 16 16">
                                             <path d="M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4H4.98zm.17-1h5.7a1.5 1.5 0 0 1 1.17.563L15.46 8H15.5a.5.5 0 0 1 .5.5v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-5a.5.5 0 0 1 .5-.5h.04l3.43-4.312A1.5 1.5 0 0 1 5.15 3z"/>

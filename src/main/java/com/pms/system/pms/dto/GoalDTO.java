@@ -1,5 +1,7 @@
 package com.pms.system.pms.dto;
 
+import java.math.BigDecimal;
+
 import com.pms.system.enums.KpiStatus;
 import com.pms.system.enums.GoalReviewStatus;
 
@@ -42,7 +44,15 @@ public class GoalDTO {
 
 	private Double weightage;
 
+	private String weightageBreakdown;
+
 	private String target;
+
+	private String actualValue;
+
+	private BigDecimal manualScore;
+
+	private String rationale;
 
 	private String measures;
 
