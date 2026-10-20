@@ -21,9 +21,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.pms.system.feedback.service.FeedbackService;
+import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.pms.dto.FeedbackDTO;
+import com.pms.system.pms.dto.FeedbackAnswerDTO;
+import com.pms.system.pms.dto.FeedbackQuestionDTO;
 import com.pms.system.pms.dto.FeedbackRequestDTO;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.repository.FeedbackRepository;
@@ -43,6 +46,7 @@ import lombok.extern.slf4j.Slf4j;
 public class FeedbackController {
 
 	private final FeedbackService feedbackService;
+	private final FeedbackQuestionService feedbackQuestionService;
 	private final UserRepository userRepository;
 	private final EmployeeRepository employeeRepository;
 	private final FeedbackRequestService feedbackRequestService;
@@ -66,34 +70,58 @@ public class FeedbackController {
 		}
 
 		User user = userRepository.findByUsername(principal.getName()).orElse(null);
-		if (user == null || user.getEmailAddress() == null || user.getEmailAddress().isBlank()) {
+		if (user == null) {
 			model.addAttribute("feedbackList", List.of());
-			model.addAttribute("privacyError", "Your user account is not linked to an employee email address.");
+			model.addAttribute("assignedRequests", List.of());
+			model.addAttribute("privacyError", "Your signed-in account could not be matched to a user profile.");
 			return "feedback/my-feedback";
 		}
 
-		var employee = employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim()).orElse(null);
+		var employee = user.getEmailAddress() == null || user.getEmailAddress().isBlank()
+				? null : employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim()).orElse(null);
+		if (employee == null) {
+			employee = employeeRepository.findByEmployeeCodeIgnoreCase(principal.getName().trim()).orElse(null);
+		}
 		if (employee == null) {
 			model.addAttribute("feedbackList", List.of());
-			model.addAttribute("privacyError", "No employee profile matches your account email address.");
+			model.addAttribute("assignedRequests", List.of());
+			model.addAttribute("privacyError",
+					"No employee profile matches your account email or login ID. Link the account email or use the employee code as the login ID.");
 			return "feedback/my-feedback";
 		}
 
-		List<FeedbackDTO> feedbackList = feedbackService.getByEmployeeId(employee.getId());
+		Long employeeId = employee.getId();
+		List<FeedbackDTO> feedbackList = feedbackService.getByEmployeeId(employee.getId()).stream()
+				.filter(feedback -> !is360Feedback(feedback))
+				.toList();
 		feedbackList.stream().filter(feedback -> Boolean.TRUE.equals(feedback.getIsAnonymous())).forEach(feedback -> {
 			feedback.setReviewerId(null);
 			feedback.setReviewerName(null);
 		});
 		model.addAttribute("feedbackList", feedbackList);
-		List<FeedbackRequestDTO> assignedRequests = reviewerRepository.findByReviewerId(employee.getId()).stream()
+		List<FeedbackRequestDTO> assignedRequests = reviewerRepository
+				.findByReviewerIdWithFeedbackRequest(employeeId).stream()
+				.filter(assignment -> assignment.getFeedbackRequest() != null)
 				.map(assignment -> feedbackRequestService.getFeedbackRequestById(assignment.getFeedbackRequest().getId()))
 				.filter(request -> "PENDING".equalsIgnoreCase(request.getStatus()))
 				.filter(request -> request.getDeadline() == null || !java.time.LocalDateTime.parse(request.getDeadline())
 						.isBefore(java.time.LocalDateTime.now()))
-				.filter(request -> !feedbackRepository.existsByFeedbackRequestIdAndReviewerId(request.getId(), employee.getId()))
+				.filter(request -> !feedbackRepository.existsByFeedbackRequestIdAndReviewerId(request.getId(), employeeId))
 				.toList();
 		model.addAttribute("assignedRequests", assignedRequests);
+		model.addAttribute("hasAssignedRequests", !assignedRequests.isEmpty());
 		return "feedback/my-feedback";
+	}
+
+	private boolean is360Feedback(FeedbackDTO feedback) {
+		if ("360".equalsIgnoreCase(feedback.getFeedbackSource())
+				|| "360".equalsIgnoreCase(feedback.getFeedbackType())) {
+			return true;
+		}
+		return feedback.getFeedbackRequestId() != null
+				&& feedbackRequestRepository.findById(feedback.getFeedbackRequestId())
+						.map(request -> "360".equalsIgnoreCase(request.getFeedbackType()))
+						.orElse(false);
 	}
 
 	@GetMapping("/request/{requestId}")
@@ -112,6 +140,14 @@ public class FeedbackController {
 			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
 					"This feedback request is closed or already completed.");
 		}
+		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
+			try {
+				feedbackQuestionService.getQuestionsForRequest(requestId);
+			} catch (IllegalStateException e) {
+				throw new org.springframework.web.server.ResponseStatusException(
+						org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+			}
+		}
 		FeedbackDTO feedback = new FeedbackDTO();
 		feedback.setFeedbackCode("FB" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
 		feedback.setEmployeeId(request.getEmployeeId());
@@ -119,10 +155,19 @@ public class FeedbackController {
 		feedback.setFeedbackRequestId(requestId);
 		feedback.setFeedbackSource("360".equalsIgnoreCase(request.getFeedbackType()) ? "360" : request.getFeedbackType());
 		feedback.setIsAnonymous("360".equalsIgnoreCase(request.getFeedbackType()));
+		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
+			initializeQuestionnaireAnswers(feedback, requestId);
+		}
 		model.addAttribute("feedback", feedback);
 		model.addAttribute("isAssignedResponse", true);
 		model.addAttribute("canSelectReviewer", false);
 		model.addAttribute("currentReviewerName", employee.getEmployeeName());
+		model.addAttribute("is360Questionnaire", "360".equalsIgnoreCase(request.getFeedbackType()));
+		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
+			model.addAttribute("appraiseeName", employeeRepository.findById(request.getEmployeeId())
+					.map(Employee::getEmployeeName).orElse("Appraisee"));
+			model.addAttribute("appraiseeCode", request.getRequestCode());
+		}
 		return DISPLAY_FEEDBACK_FORM;
 	}
 
@@ -186,6 +231,9 @@ public class FeedbackController {
 	public String showAllFeedback(Model model, Authentication authentication) {
 		log.info("Show all feedback");
 		List<FeedbackDTO> feedbackList = feedbackService.getAllFeedback();
+		if (!isHrAdministrator(authentication)) {
+			feedbackList = feedbackList.stream().filter(feedback -> !is360Feedback(feedback)).toList();
+		}
 		model.addAttribute("feedbackList", feedbackList);
 		model.addAttribute("canManageFeedback", authentication.getAuthorities().stream()
 				.anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority())));
@@ -195,67 +243,80 @@ public class FeedbackController {
 	@GetMapping("/edit/{id}")
 	public String editFeedback(@PathVariable Long id, Model model, Principal principal) {
 		FeedbackDTO feedback = feedbackService.getFeedbackById(id);
+		requireHrAdministratorFor360(feedback, principal);
 		model.addAttribute("feedback", feedback);
 		prepareFeedbackFormModel(model, principal, feedback);
 		return DISPLAY_FEEDBACK_FORM;
 	}
 
 	@GetMapping("/code/{feedbackCode}")
-	public ResponseEntity<FeedbackDTO> getFeedbackByCode(@PathVariable String feedbackCode) {
-		return ResponseEntity.ok(feedbackService.getFeedbackByCode(feedbackCode));
+	public ResponseEntity<FeedbackDTO> getFeedbackByCode(@PathVariable String feedbackCode, Principal principal) {
+		FeedbackDTO feedback = feedbackService.getFeedbackByCode(feedbackCode);
+		requireHrAdministratorFor360(feedback, principal);
+		return ResponseEntity.ok(feedback);
 	}
 
 	@GetMapping("/employee/{employeeId}")
-	public ResponseEntity<List<FeedbackDTO>> getByEmployeeId(@PathVariable Long employeeId) {
-		return ResponseEntity.ok(feedbackService.getByEmployeeId(employeeId));
+	public ResponseEntity<List<FeedbackDTO>> getByEmployeeId(@PathVariable Long employeeId, Principal principal) {
+		return ResponseEntity.ok(filter360ForNonHr(feedbackService.getByEmployeeId(employeeId), principal));
 	}
 
 	@GetMapping("/reviewer/{reviewerId}")
-	public ResponseEntity<List<FeedbackDTO>> getByReviewerId(@PathVariable Long reviewerId) {
-		return ResponseEntity.ok(feedbackService.getByReviewerId(reviewerId));
+	public ResponseEntity<List<FeedbackDTO>> getByReviewerId(@PathVariable Long reviewerId, Principal principal) {
+		return ResponseEntity.ok(filter360ForNonHr(feedbackService.getByReviewerId(reviewerId), principal));
 	}
 
 	@GetMapping("/goal-sheet/{goalSheetId}")
-	public ResponseEntity<List<FeedbackDTO>> getByGoalSheetId(@PathVariable Long goalSheetId) {
-		return ResponseEntity.ok(feedbackService.getByGoalSheetId(goalSheetId));
+	public ResponseEntity<List<FeedbackDTO>> getByGoalSheetId(@PathVariable Long goalSheetId, Principal principal) {
+		return ResponseEntity.ok(filter360ForNonHr(feedbackService.getByGoalSheetId(goalSheetId), principal));
 	}
 
 	@GetMapping("/goal/{goalId}")
-	public ResponseEntity<List<FeedbackDTO>> getByGoalId(@PathVariable Long goalId) {
-		return ResponseEntity.ok(feedbackService.getByGoalId(goalId));
+	public ResponseEntity<List<FeedbackDTO>> getByGoalId(@PathVariable Long goalId, Principal principal) {
+		return ResponseEntity.ok(filter360ForNonHr(feedbackService.getByGoalId(goalId), principal));
 	}
 
 	@GetMapping("/type/{feedbackType}")
-	public ResponseEntity<List<FeedbackDTO>> getByFeedbackType(@PathVariable String feedbackType) {
-		return ResponseEntity.ok(feedbackService.getByFeedbackType(feedbackType));
+	public ResponseEntity<List<FeedbackDTO>> getByFeedbackType(@PathVariable String feedbackType, Principal principal) {
+		if ("360".equalsIgnoreCase(feedbackType)) {
+			requireHrAdministrator(principal);
+		}
+		return ResponseEntity.ok(filter360ForNonHr(feedbackService.getByFeedbackType(feedbackType), principal));
 	}
 
 	@GetMapping("/source/{feedbackSource}")
-	public ResponseEntity<List<FeedbackDTO>> getByFeedbackSource(@PathVariable String feedbackSource) {
-		return ResponseEntity.ok(feedbackService.getByFeedbackSource(feedbackSource));
+	public ResponseEntity<List<FeedbackDTO>> getByFeedbackSource(@PathVariable String feedbackSource, Principal principal) {
+		if ("360".equalsIgnoreCase(feedbackSource)) {
+			requireHrAdministrator(principal);
+		}
+		return ResponseEntity.ok(filter360ForNonHr(feedbackService.getByFeedbackSource(feedbackSource), principal));
 	}
 
 	@GetMapping("/unacknowledged/{employeeId}")
-	public ResponseEntity<List<FeedbackDTO>> getUnacknowledgedFeedback(@PathVariable Long employeeId) {
-		return ResponseEntity.ok(feedbackService.getUnacknowledgedFeedback(employeeId));
+	public ResponseEntity<List<FeedbackDTO>> getUnacknowledgedFeedback(@PathVariable Long employeeId, Principal principal) {
+		return ResponseEntity.ok(filter360ForNonHr(feedbackService.getUnacknowledgedFeedback(employeeId), principal));
 	}
 
 	@PutMapping("/{id}")
-	public ResponseEntity<FeedbackDTO> updateFeedback(@PathVariable Long id, @RequestBody FeedbackDTO dto) {
+	public ResponseEntity<FeedbackDTO> updateFeedback(@PathVariable Long id, @RequestBody FeedbackDTO dto,
+			Principal principal) {
 		log.info("Request to update feedback ID: {}", id);
+		requireHrAdministratorFor360(feedbackService.getFeedbackById(id), principal);
 		return ResponseEntity.ok(feedbackService.updateFeedback(id, dto));
 	}
 
 	@PatchMapping("/{id}/acknowledge")
-	public ResponseEntity<Void> acknowledgeFeedback(@PathVariable Long id) {
+	public ResponseEntity<Void> acknowledgeFeedback(@PathVariable Long id, Principal principal) {
 		log.info("Request to acknowledge feedback ID: {}", id);
+		requireHrAdministratorFor360(feedbackService.getFeedbackById(id), principal);
 		feedbackService.acknowledgeFeedback(id);
 		return ResponseEntity.noContent().build();
 	}
 
 	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteFeedback(@PathVariable Long id) {
+	public ResponseEntity<Void> deleteFeedback(@PathVariable Long id, Principal principal) {
 		log.info("Request to delete feedback ID: {}", id);
+		requireHrAdministratorFor360(feedbackService.getFeedbackById(id), principal);
 		feedbackService.deleteFeedback(id);
 		return ResponseEntity.noContent().build();
 	}
@@ -281,6 +342,15 @@ public class FeedbackController {
 			Employee employee = getCurrentEmployee(principal);
 			model.addAttribute("canSelectReviewer", false);
 			model.addAttribute("currentReviewerName", employee.getEmployeeName());
+			feedbackRequestRepository.findById(feedback.getFeedbackRequestId())
+					.filter(request -> "360".equalsIgnoreCase(request.getFeedbackType()))
+					.ifPresent(request -> {
+						model.addAttribute("is360Questionnaire", true);
+						model.addAttribute("appraiseeName", employeeRepository.findById(request.getEmployeeId())
+								.map(Employee::getEmployeeName).orElse("Appraisee"));
+						model.addAttribute("appraiseeCode", request.getRequestCode());
+						initializeQuestionnaireAnswers(feedback, request.getId());
+					});
 			return;
 		}
 		if (isAdmin(principal)) {
@@ -294,11 +364,64 @@ public class FeedbackController {
 		model.addAttribute("currentReviewerName", employee.getEmployeeName());
 	}
 
+	private void initializeQuestionnaireAnswers(FeedbackDTO feedback, Long requestId) {
+		List<FeedbackQuestionDTO> questions = feedbackQuestionService.getQuestionsForRequest(requestId);
+		java.util.Map<Long, FeedbackAnswerDTO> existingAnswers = feedback.getQuestionnaireAnswers() == null
+				? java.util.Map.of()
+				: feedback.getQuestionnaireAnswers().stream()
+						.filter(answer -> answer.getQuestionId() != null)
+						.collect(java.util.stream.Collectors.toMap(
+								FeedbackAnswerDTO::getQuestionId, answer -> answer, (first, ignored) -> first));
+		List<FeedbackAnswerDTO> answers = questions.stream().map(question -> {
+			FeedbackAnswerDTO answer = existingAnswers.getOrDefault(question.getId(), new FeedbackAnswerDTO());
+			answer.setQuestionId(question.getId());
+			answer.setQuestionText(question.getQuestionText());
+			answer.setCategory(question.getCategory());
+			return answer;
+		}).toList();
+		feedback.setQuestionnaireAnswers(answers);
+	}
+
 	private boolean isAdmin(Principal principal) {
 		return principal != null && userRepository.findByUsername(principal.getName()).stream()
 				.flatMap(user -> user.getUserRoles().stream())
 				.map(userRole -> userRole.getRole().getRoleName())
 				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
 						|| "APPROVER".equalsIgnoreCase(role) || "ROLE_APPROVER".equalsIgnoreCase(role));
+	}
+
+	private boolean isHrAdministrator(Principal principal) {
+		boolean authorityMatch = principal instanceof Authentication authentication
+				&& authentication.getAuthorities().stream().anyMatch(authority ->
+						"ROLE_ADMIN".equals(authority.getAuthority())
+								|| "ROLE_HR_ADMIN".equals(authority.getAuthority())
+								|| "ROLE_HR_ADMINISTRATOR".equals(authority.getAuthority()));
+		boolean accountRoleMatch = principal != null && userRepository.findByUsername(principal.getName()).stream()
+				.flatMap(user -> user.getUserRoles().stream())
+				.map(userRole -> userRole.getRole().getRoleName())
+				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
+						|| "HR_ADMIN".equalsIgnoreCase(role) || "ROLE_HR_ADMIN".equalsIgnoreCase(role)
+						|| "HR_ADMINISTRATOR".equalsIgnoreCase(role)
+						|| "ROLE_HR_ADMINISTRATOR".equalsIgnoreCase(role));
+		return authorityMatch || accountRoleMatch;
+	}
+
+	private void requireHrAdministrator(Principal principal) {
+		if (!isHrAdministrator(principal)) {
+			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,
+					"Only the HR Administrator can view confidential 360-degree feedback.");
+		}
+	}
+
+	private List<FeedbackDTO> filter360ForNonHr(List<FeedbackDTO> feedbackList, Principal principal) {
+		return isHrAdministrator(principal) ? feedbackList
+				: feedbackList.stream().filter(feedback -> !is360Feedback(feedback)).toList();
+	}
+
+	private void requireHrAdministratorFor360(FeedbackDTO feedback, Principal principal) {
+		if (is360Feedback(feedback) && !isHrAdministrator(principal)) {
+			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,
+					"Only the HR Administrator can manage confidential 360-degree feedback.");
+		}
 	}
 }

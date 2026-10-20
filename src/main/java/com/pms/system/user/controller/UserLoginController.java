@@ -1,7 +1,5 @@
 package com.pms.system.user.controller;
 
-import java.security.Principal;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -16,7 +14,6 @@ import com.pms.system.user.dto.PasswordResetTokenDTO;
 import com.pms.system.user.service.PasswordResetServices;
 import com.pms.system.user.service.UserService;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -29,7 +26,6 @@ public class UserLoginController {
 
 	// setting the static variable for the form call
 	private static String DISPLAY_LOGIN_FORM = "login/login-form";
-	private static String DISPLAY_USER_DASHBOARD_PAGE = "layouts/dashboard";
 	private static String DISPLAY_PASSWORD_RESET_PAGE = "password/password-reset-form";
 	private static String DISPLAY_PASSWORD_RESET_REQUEST_PAGE = "password/password-reset-request-form";
 	private static String DISPLAY_PASSWORD_RESET_NOTICE_PAGE = "password/password-reset-notice-form";
@@ -50,14 +46,11 @@ public class UserLoginController {
 
 	// calling the dashboard after validating the user credential
 	@GetMapping("/dashboard")
-	public String getDashboard(Model model, Principal principal, HttpServletRequest request) {
+	public String getDashboard() {
 
 		log.info("@@@@Calling the getDashboard proc...................");
 
-		String username = principal.getName();
-		model.addAttribute("username", username);
-
-		return DISPLAY_USER_DASHBOARD_PAGE;
+		return "redirect:/dashboard";
 	}
 
 	/*------USER PASSWORD RESET SECTION --------*/

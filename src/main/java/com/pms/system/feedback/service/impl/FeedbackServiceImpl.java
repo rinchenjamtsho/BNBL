@@ -14,8 +14,14 @@ import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Feedback;
 import com.pms.system.pms.entity.FeedbackRequest;
+import com.pms.system.pms.entity.FeedbackAnswer;
+import com.pms.system.pms.entity.FeedbackQuestion;
+import com.pms.system.pms.entity.FeedbackRequestQuestion;
 import com.pms.system.pms.mapper.FeedbackMapper;
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.pms.repository.FeedbackAnswerRepository;
+import com.pms.system.pms.repository.FeedbackQuestionRepository;
+import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
@@ -32,6 +38,9 @@ public class FeedbackServiceImpl implements FeedbackService {
 	private final FeedbackRepository feedbackRepository;
 	private final FeedbackRequestRepository feedbackRequestRepository;
 	private final FeedbackRequestReviewerRepository feedbackRequestReviewerRepository;
+	private final FeedbackAnswerRepository feedbackAnswerRepository;
+	private final FeedbackQuestionRepository feedbackQuestionRepository;
+	private final FeedbackRequestQuestionRepository feedbackRequestQuestionRepository;
 	private final NotificationService notificationService;
 
 	private final EmployeeRepository employeeRepository;
@@ -69,12 +78,12 @@ public class FeedbackServiceImpl implements FeedbackService {
 				throw new IllegalStateException("You have already submitted feedback for this request.");
 			}
 			if ("360".equalsIgnoreCase(request.getFeedbackType())) {
-				if (dto.getRating() == null || dto.getRating() < 1 || dto.getRating() > 5) {
-					throw new IllegalArgumentException("360 feedback requires a rating between 1 and 5.");
-				}
+				validateQuestionnaireAnswers(dto, request.getId());
 				feedback.setFeedbackType("360");
 				feedback.setFeedbackSource("360");
 				feedback.setIsAnonymous(true);
+				feedback.setRating(null);
+				feedback.setFeedbackContent("Confidential 360 questionnaire response.");
 			}
 			feedback.setFeedbackRequestId(request.getId());
 		}
@@ -103,7 +112,12 @@ public class FeedbackServiceImpl implements FeedbackService {
 		}
 
 		Feedback savedFeedback = feedbackRepository.save(feedback);
-		notifyFeedbackRecipient(savedFeedback);
+		if (request != null && "360".equalsIgnoreCase(request.getFeedbackType())) {
+			saveQuestionnaireAnswers(savedFeedback, request.getId(), dto.getQuestionnaireAnswers());
+		}
+		if (request == null || !"360".equalsIgnoreCase(request.getFeedbackType())) {
+			notifyFeedbackRecipient(savedFeedback);
+		}
 		if (request != null) {
 			long assignedReviewerCount = feedbackRequestReviewerRepository.findByFeedbackRequestId(request.getId()).size();
 			long submittedReviewerCount = feedbackRepository.findByFeedbackRequestId(request.getId()).stream()
@@ -260,6 +274,74 @@ public class FeedbackServiceImpl implements FeedbackService {
 			dto.setReviewerName(null);
 		}
 		return dto;
+	}
+
+	private void validateQuestionnaireAnswers(FeedbackDTO dto, Long requestId) {
+		List<FeedbackRequestQuestion> assignedQuestions = feedbackRequestQuestionRepository
+				.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(requestId);
+		if (assignedQuestions.isEmpty()) {
+			throw new IllegalStateException("The assigned 360 questionnaire has no questions. Contact HR.");
+		}
+		List<com.pms.system.pms.dto.FeedbackAnswerDTO> answers = dto.getQuestionnaireAnswers() == null
+				? List.of() : dto.getQuestionnaireAnswers();
+		if (answers.stream().anyMatch(java.util.Objects::isNull)) {
+			throw new IllegalArgumentException("Answer every assigned questionnaire question before submitting.");
+		}
+		java.util.Map<Long, com.pms.system.pms.dto.FeedbackAnswerDTO> answersByQuestion = answers.stream()
+				.filter(answer -> answer.getQuestionId() != null)
+				.collect(java.util.stream.Collectors.toMap(
+						com.pms.system.pms.dto.FeedbackAnswerDTO::getQuestionId,
+						answer -> answer,
+						(existing, duplicate) -> {
+							throw new IllegalArgumentException("Each questionnaire question must have one answer.");
+						}));
+		if (answersByQuestion.size() != assignedQuestions.size()
+				|| !answersByQuestion.keySet().equals(assignedQuestions.stream()
+						.map(FeedbackRequestQuestion::getQuestionId).collect(java.util.stream.Collectors.toSet()))) {
+			throw new IllegalArgumentException("Answer every assigned questionnaire question before submitting.");
+		}
+		for (var answer : answersByQuestion.values()) {
+			if (scoreForChoice(answer.getAnswerChoice()) == null) {
+				throw new IllegalArgumentException("Select a valid response for every question.");
+			}
+		}
+	}
+
+	private void saveQuestionnaireAnswers(Feedback feedback, Long requestId,
+			List<com.pms.system.pms.dto.FeedbackAnswerDTO> answers) {
+		java.util.Map<Long, FeedbackRequestQuestion> assignedQuestionsById = feedbackRequestQuestionRepository
+				.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(requestId).stream()
+				.collect(java.util.stream.Collectors.toMap(
+						FeedbackRequestQuestion::getQuestionId, question -> question));
+		List<FeedbackAnswer> entities = answers.stream().map(answer -> {
+			FeedbackRequestQuestion assignedQuestion = assignedQuestionsById.get(answer.getQuestionId());
+			if (assignedQuestion == null) {
+				throw new IllegalArgumentException("This question is not part of the assigned questionnaire.");
+			}
+			FeedbackQuestion question = feedbackQuestionRepository.findById(assignedQuestion.getQuestionId())
+					.orElseThrow(() -> new IllegalStateException(
+							"A question from the assigned questionnaire is missing from the question bank."));
+			FeedbackAnswer entity = new FeedbackAnswer();
+			entity.setFeedback(feedback);
+			entity.setQuestion(question);
+			entity.setAnswerChoice(answer.getAnswerChoice());
+			entity.setScore(scoreForChoice(answer.getAnswerChoice()));
+			return entity;
+		}).toList();
+		feedbackAnswerRepository.saveAll(entities);
+	}
+
+	private Integer scoreForChoice(String choice) {
+		if (choice == null) {
+			return null;
+		}
+		return switch (choice) {
+			case "STRONGLY_AGREE" -> 12;
+			case "AGREE" -> 7;
+			case "DISAGREE" -> 4;
+			case "STRONGLY_DISAGREE" -> 2;
+			default -> null;
+		};
 	}
 
 	private void notifyFeedbackRecipient(Feedback feedback) {

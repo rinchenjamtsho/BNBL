@@ -20,10 +20,15 @@
 
 	<div class="container-fluid mt-3">
 		<div class="border rounded p-4 bg-white shadow-sm">
+			<div class="alert alert-info">
+				To let a user create or edit the 360 questionnaire, select their account and assign
+				<code>360_QUESTIONNAIRE_EDITOR</code>. HR Administrators can continue managing questions and user roles.
+			</div>
 			<!-- Success message -->
 
 			<div th:if="${message}" class="alert alert-success"
 				th:text="${message}"></div>
+			<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
 
 			<!-- Registration Form -->
 			<form th:action="@{/user/userrolemap}" th:object="${userrolemap}"
@@ -40,8 +45,8 @@
 					<label for="users" class="col-sm-2 col-form-label text-end">User
 						Name/ID: </label>
 					<div class="col-sm-4">
-						<select id="userSelect" name="id" class="form-select">
-							<option value="" selected>Select User</option>
+						<select id="userSelect" name="id" class="form-select" required>
+							<option value="" selected disabled>Select User</option>
 							<option th:each="user : ${users}" th:value="${user.id}"
 								th:text="${user.username}"></option>
 						</select>

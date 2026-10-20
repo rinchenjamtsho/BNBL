@@ -38,6 +38,9 @@ public class GoalSheet {
 	@Column(name = "sheet_title", nullable = false, length = 200)
 	private String sheetTitle;
 
+	@Column(name = "template_code", length = 50)
+	private String templateCode;
+
 	// Employee whose goal sheet this is
 	@Column(name = "employee_id", nullable = false)
 	private Long employeeId;

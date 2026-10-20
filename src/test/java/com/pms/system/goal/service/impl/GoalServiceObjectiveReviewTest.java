@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 import java.util.Optional;
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,6 +25,7 @@ import com.pms.system.notification.service.NotificationService;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
+import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.mapper.GoalMapper;
 import com.pms.system.pms.repository.BscPerspectiveRepository;
 import com.pms.system.pms.repository.GoalRepository;
@@ -116,7 +118,7 @@ class GoalServiceObjectiveReviewTest {
 
 	@Test
 	void acceptedObjectiveCannotBeEdited() {
-		GoalSheet sheet = sheet(ApplicationStatus.APPROVED);
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
 		Goal goal = goal(GoalReviewStatus.ACCEPTED);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
@@ -134,7 +136,6 @@ class GoalServiceObjectiveReviewTest {
 		goal.setEmployeeReviewedAt(LocalDateTime.now());
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
-		when(employeeRepository.findById(3L)).thenReturn(Optional.empty());
 		when(goalRepository.save(any(Goal.class))).thenAnswer(invocation -> invocation.getArgument(0));
 		when(goalMapper.toDTO(goal)).thenReturn(new GoalDTO());
 
@@ -148,6 +149,190 @@ class GoalServiceObjectiveReviewTest {
 		assertEquals(GoalReviewStatus.PENDING, goal.getEmployeeReviewStatus());
 		assertEquals("Old feedback", goal.getEmployeeReviewComments());
 		org.junit.jupiter.api.Assertions.assertNotNull(goal.getEmployeeReviewedAt());
+	}
+
+	@Test
+	void weightedScoreUsesRatingAndNormalizesPercentageWeightage() {
+		Goal percentageGoal = goal(GoalReviewStatus.ACCEPTED);
+		percentageGoal.setGoalSheetId(1L);
+		percentageGoal.setWeightage(30.0);
+		percentageGoal.setRatingScaleId(4L);
+		Goal fractionGoal = goal(GoalReviewStatus.ACCEPTED);
+		fractionGoal.setId(3L);
+		fractionGoal.setGoalSheetId(1L);
+		fractionGoal.setWeightage(0.3);
+		fractionGoal.setRatingScaleId(4L);
+		RatingScale rating = new RatingScale();
+		rating.setId(4L);
+		rating.setRatingValue(4.0);
+
+		when(goalRepository.findAllForGoalSheet(1L)).thenReturn(List.of(percentageGoal, fractionGoal));
+		when(goalMapper.toDTO(percentageGoal)).thenReturn(new GoalDTO());
+		when(goalMapper.toDTO(fractionGoal)).thenReturn(new GoalDTO());
+		when(ratingScaleRepository.findById(4L)).thenReturn(Optional.of(rating));
+
+		List<GoalDTO> goals = goalService.getByGoalSheetId(1L);
+
+		assertEquals(1.2, goals.get(0).getWeightedScore(), 0.0001);
+		assertEquals(1.2, goals.get(1).getWeightedScore(), 0.0001);
+	}
+
+	@Test
+	void savingCorporateAssessmentPersistsManualActualScoreAndRationale() {
+		GoalSheet sheet = sheet(ApplicationStatus.DRAFT);
+		Goal goal = goal(GoalReviewStatus.PENDING);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(goalRepository.save(any(Goal.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		when(goalMapper.toDTO(goal)).thenReturn(new GoalDTO());
+
+		GoalDTO update = new GoalDTO();
+		update.setId(2L);
+		update.setGoalTitle("Portfolio growth");
+		update.setMeasures("FY delivery");
+		update.setTarget("Grow 8%");
+		update.setActualValue("7.5%");
+		update.setManualScore(new BigDecimal("4.25"));
+		update.setRationale("Exceeded target.");
+		goalService.saveGoalSheetGoal(1L, update);
+
+		assertEquals("7.5%", goal.getActualValue());
+		assertEquals(new BigDecimal("4.25"), goal.getManualScore());
+		assertEquals("Exceeded target.", goal.getRationale());
+	}
+
+	@Test
+	void savingObjectiveStoresMultipleMeasuresTargetsAndWeightagesAsOneObjective() {
+		GoalSheet sheet = sheet(ApplicationStatus.DRAFT);
+		Goal goal = goal(GoalReviewStatus.PENDING);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(goalRepository.save(any(Goal.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		when(goalMapper.toDTO(goal)).thenReturn(new GoalDTO());
+
+		GoalDTO update = new GoalDTO();
+		update.setId(2L);
+		update.setGoalTitle("Improve service delivery");
+		update.setMeasures("Resolve cases\nImprove satisfaction");
+		update.setTarget("90% resolved on time\nRaise satisfaction to 4.5");
+		update.setWeightageBreakdown("30%\n70%");
+
+		goalService.saveGoalSheetGoal(1L, update);
+
+		assertEquals("Resolve cases\nImprove satisfaction", goal.getMeasures());
+		assertEquals("90% resolved on time\nRaise satisfaction to 4.5", goal.getTarget());
+		assertEquals("30%\n70%", goal.getWeightageBreakdown());
+		assertEquals(100.0, goal.getWeightage());
+	}
+
+	@Test
+	void savingObjectiveRejectsUnmatchedMeasureAndTargetLines() {
+		GoalSheet sheet = sheet(ApplicationStatus.DRAFT);
+		Goal goal = goal(GoalReviewStatus.PENDING);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+
+		GoalDTO update = new GoalDTO();
+		update.setId(2L);
+		update.setGoalTitle("Improve service delivery");
+		update.setMeasures("Resolve cases\nImprove satisfaction");
+		update.setTarget("90% resolved on time");
+		update.setWeightageBreakdown("30%\n70%");
+
+		assertThrows(IllegalArgumentException.class, () -> goalService.saveGoalSheetGoal(1L, update));
+	}
+
+	@Test
+	void acceptedObjectiveCanBeSelfAssessedBeforeOtherObjectivesAreAccepted() {
+		GoalSheet sheet = sheet(ApplicationStatus.APPROVED);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		RatingScale scale = ratingScale();
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(ratingScaleRepository.findById(10L)).thenReturn(Optional.of(scale));
+
+		goalService.updateGoalSelfAssessment(1L, 2L, 10L, "On track.");
+
+		assertEquals(10L, goal.getSelfRatingScaleId());
+		assertEquals("On track.", goal.getSelfFeedback());
+		verify(goalRepository).save(goal);
+	}
+
+	@Test
+	void acceptedObjectiveCanUpdateCompletionBeforeOtherObjectivesAreAccepted() {
+		GoalSheet sheet = sheet(ApplicationStatus.APPROVED);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setProgressPercentage(20.0);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+
+		goalService.updateGoalCompletion(1L, 2L, 80.0);
+
+		assertEquals(80.0, goal.getProgressPercentage());
+		verify(goalRepository).save(goal);
+	}
+
+	@Test
+	void corporateScorecardAppraiserCanRateWithoutEmployeeSelfAssessment() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		sheet.setTemplateCode("CorporateScorecard_Assessment");
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		RatingScale scale = ratingScale();
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(ratingScaleRepository.findById(10L)).thenReturn(Optional.of(scale));
+
+		goalService.updateGoalRating(1L, 2L, 10L);
+
+		assertEquals(10L, goal.getRatingScaleId());
+		verify(goalRepository).save(goal);
+	}
+
+	@Test
+	void corporateScorecardObjectiveRequiresAssignedAppraiser() {
+		GoalSheet sheet = sheet(ApplicationStatus.DRAFT);
+		sheet.setTemplateCode("CorporateScorecard_Assessment");
+		Goal goal = goal(GoalReviewStatus.PENDING);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+
+		GoalDTO update = new GoalDTO();
+		update.setId(2L);
+		update.setGoalTitle("Portfolio growth");
+		update.setMeasures("FY delivery");
+		update.setTarget("Grow 8%");
+
+		assertThrows(IllegalArgumentException.class, () -> goalService.saveGoalSheetGoal(1L, update));
+	}
+
+	@Test
+	void corporateScorecardRejectsAppraiserOutsideAllowedDesignationGroups() {
+		GoalSheet sheet = sheet(ApplicationStatus.DRAFT);
+		sheet.setTemplateCode("CorporateScorecard_Assessment");
+		Goal goal = goal(GoalReviewStatus.PENDING);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(employeeRepository.findDesignationNameByEmployeeId(3L)).thenReturn(Optional.of("CEO"));
+		when(employeeRepository.findDesignationNameByEmployeeId(99L)).thenReturn(Optional.of("Branch Manager"));
+		when(employeeRepository.existsById(99L)).thenReturn(true);
+
+		GoalDTO update = new GoalDTO();
+		update.setId(2L);
+		update.setGoalTitle("Portfolio growth");
+		update.setMeasures("FY delivery");
+		update.setTarget("Grow 8%");
+		update.setAssignedEmployeeId(99L);
+
+		assertThrows(IllegalArgumentException.class, () -> goalService.saveGoalSheetGoal(1L, update));
+	}
+
+	private static RatingScale ratingScale() {
+		RatingScale scale = new RatingScale();
+		scale.setId(10L);
+		scale.setRatingValue(4.0);
+		scale.setRatingName("Exceeds expectations");
+		scale.setActive(true);
+		return scale;
 	}
 
 	private static GoalSheet sheet(ApplicationStatus status) {

@@ -25,8 +25,8 @@ import com.pms.system.performanceplan.service.PerformancePlanService;
 import com.pms.system.pms.dto.PerformancePlanDTO;
 import com.pms.system.pms.dto.PerformanceReviewDTO;
 import com.pms.system.pms.entity.Employee;
-import com.pms.system.pms.repository.PerformanceCycleRepository;
-import com.pms.system.feedbackrequest.service.FeedbackRequestService;
+import com.pms.system.goalsheet.GoalAppraiserEligibility;
+import com.pms.system.performancereview.service.ExecutiveFinalRatingService;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
 
@@ -43,8 +43,7 @@ public class PerformanceReviewController {
 	private final PerformancePlanService performancePlanService;
 	private final UserRepository userRepository;
 	private final EmployeeRepository employeeRepository;
-	private final PerformanceCycleRepository performanceCycleRepository;
-	private final FeedbackRequestService feedbackRequestService;
+	private final ExecutiveFinalRatingService executiveFinalRatingService;
 
 	private static String DISPLAY_REVIEW_LIST = "performancereview/performance-review-list";
 	private static String DISPLAY_REVIEW_FORM = "performancereview/performance-review-form";
@@ -69,12 +68,29 @@ public class PerformanceReviewController {
 		model.addAttribute("reviews", reviews);
 		model.addAttribute("currentEmployeeId", currentEmployeeId);
 		model.addAttribute("currentUserIsAdmin", administrator);
-		model.addAttribute("canManage360", isHrAdministrator(principal));
-		if (isHrAdministrator(principal)) {
-			model.addAttribute("activePerformanceCycles",
-					performanceCycleRepository.findByActiveTrueOrderByPerformanceYearDescStartDateDesc());
-		}
+		model.addAttribute("canViewExecutiveFinalRating", isExecutive(principal));
 		return DISPLAY_REVIEW_LIST;
+	}
+
+	@GetMapping("/my-final-rating")
+	public String showMyExecutiveFinalRating(Model model, Principal principal) {
+		Employee employee = getExecutiveEmployee(principal);
+		model.addAttribute("finalRatings", executiveFinalRatingService.getFinalRatings(employee.getId()));
+		model.addAttribute("weights", executiveFinalRatingService.getWeightConfiguration());
+		return "performancereview/executive-final-rating";
+	}
+
+	@PostMapping("/my-final-rating/{id}/calculate")
+	public String calculateMyExecutiveFinalRating(@PathVariable Long id, Principal principal,
+			RedirectAttributes redirectAttributes) {
+		try {
+			Employee employee = getExecutiveEmployee(principal);
+			executiveFinalRatingService.calculateAndSave(id, employee.getId());
+			redirectAttributes.addFlashAttribute("successMessage", "Your final rating was calculated and saved.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/performance-reviews/my-final-rating";
 	}
 
 	@GetMapping("/form")
@@ -170,34 +186,6 @@ public class PerformanceReviewController {
 		return "redirect:/performance-reviews/all";
 	}
 
-	@PostMapping("/{id}/complete-360")
-	public String complete360(@PathVariable Long id, Principal principal, RedirectAttributes redirectAttributes) {
-		try {
-			Employee employee = getCurrentEmployee(principal);
-			performanceReviewService.complete360FeedbackStage(id, employee.getId(), principal.getName());
-			redirectAttributes.addFlashAttribute("successMessage", "360 feedback is complete; appraisal sign-off is now available.");
-		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
-		}
-		return "redirect:/performance-reviews/all";
-	}
-
-	@PostMapping("/360/assign")
-	public String assignAnnual360(@RequestParam Long performanceCycleId, Principal principal,
-			RedirectAttributes redirectAttributes) {
-		if (!isHrAdministrator(principal)) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-					"Only the HR Administrator can manage annual 360-degree assignments.");
-		}
-		try {
-			redirectAttributes.addFlashAttribute("successMessage",
-					feedbackRequestService.assignAnnual360ForCycle(performanceCycleId, principal.getName()));
-		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
-		}
-		return "redirect:/performance-reviews/all";
-	}
-
 	@PostMapping("/{id}/osm-review")
 	public String submitOsmReview(@PathVariable Long id, @RequestParam(required = false) String comments,
 			Principal principal, RedirectAttributes redirectAttributes) {
@@ -287,6 +275,34 @@ public class PerformanceReviewController {
 						"No employee profile matches your account email address."));
 	}
 
+	private Employee getExecutiveEmployee(Principal principal) {
+		Employee employee = getCurrentEmployee(principal);
+		if (!isExecutive(employee.getId())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"This page is available only to the CEO and Directors.");
+		}
+		return employee;
+	}
+
+	private boolean isExecutive(Principal principal) {
+		if (principal == null) {
+			return false;
+		}
+		return userRepository.findByUsername(principal.getName())
+				.map(User::getEmailAddress)
+				.filter(email -> email != null && !email.isBlank())
+				.flatMap(email -> employeeRepository.findByEmailIgnoreCase(email.trim()))
+				.map(Employee::getId)
+				.map(this::isExecutive)
+				.orElse(false);
+	}
+
+	private boolean isExecutive(Long employeeId) {
+		return employeeRepository.findDesignationNameByEmployeeId(employeeId)
+				.map(GoalAppraiserEligibility::isExecutive)
+				.orElse(false);
+	}
+
 	private boolean isAdmin(Principal principal) {
 		if (principal == null) {
 			return false;
@@ -296,19 +312,6 @@ public class PerformanceReviewController {
 				.map(userRole -> userRole.getRole().getRoleName())
 				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
 						|| "APPROVER".equalsIgnoreCase(role) || "ROLE_APPROVER".equalsIgnoreCase(role));
-	}
-
-	private boolean isHrAdministrator(Principal principal) {
-		if (principal == null) {
-			return false;
-		}
-		return userRepository.findByUsername(principal.getName()).stream()
-				.flatMap(user -> user.getUserRoles().stream())
-				.map(userRole -> userRole.getRole().getRoleName())
-				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
-						|| "HR_ADMIN".equalsIgnoreCase(role) || "ROLE_HR_ADMIN".equalsIgnoreCase(role)
-						|| "HR_ADMINISTRATOR".equalsIgnoreCase(role)
-						|| "ROLE_HR_ADMINISTRATOR".equalsIgnoreCase(role));
 	}
 
 	private Set<Long> getVisibleEmployeeIds(Principal principal) {

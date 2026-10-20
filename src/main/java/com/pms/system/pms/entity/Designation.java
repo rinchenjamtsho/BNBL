@@ -14,17 +14,18 @@ import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
 @Table(name = "tbl_designation")
 @Getter
 @Setter
-@NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class Designation {
+
+    public Designation() {
+    }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

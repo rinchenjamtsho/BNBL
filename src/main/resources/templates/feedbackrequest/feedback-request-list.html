@@ -14,6 +14,22 @@
 </head>
 <body>
 
+<<<<<<< HEAD
+    <div class="container main-container">
+        <div class="card">
+            <!-- Header Section -->
+            <div class="card-header">
+                <h4 class="mb-0">Feedback Requests</h4>
+                <div class="d-flex gap-2">
+                    <a th:if="${canManage360}" th:href="@{/feedback-requests/questions}"
+                       class="btn btn-outline-secondary">Manage 360 questions</a>
+                    <a th:if="${canManage360}" th:href="@{/feedback-requests/annual-360}"
+                       class="btn btn-outline-primary">Annual 360</a>
+                    <a th:href="@{/feedback-requests/form}" class="btn btn-primary-custom">
+                        + Add Feedback Request
+                    </a>
+                </div>
+=======
     <main class="container main-container">
         <header class="feedback-page-header d-flex justify-content-between align-items-center">
             <div class="feedback-heading">
@@ -40,6 +56,7 @@
             <div class="table-card-header">
                 <h2 id="feedback-requests-title" class="table-card-title">All Feedback Requests</h2>
                 <span class="total-pill" th:text="'Total: ' + ${#lists.size(requests)} + ' records'"></span>
+>>>>>>> 80dbcc6ee942b71530ce87eb778a5d8a18eba86f
             </div>
 
             <div>
@@ -60,6 +77,15 @@
                     <table class="table feedback-table align-middle">
                         <thead>
                             <tr>
+<<<<<<< HEAD
+                                <th>Code</th>
+                                <th>Appraisee</th>
+                                <th>Type</th>
+                                <th>Evaluator progress</th>
+                                <th>Deadline</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+=======
                                 <th scope="col">Code</th>
                                 <th scope="col">Employee ID</th>
                                 <th scope="col">Context Type</th>
@@ -69,14 +95,20 @@
                                 <th scope="col">Deadline</th>
                                 <th scope="col">Status</th>
                                 <th scope="col" class="text-end">Actions</th>
+>>>>>>> 80dbcc6ee942b71530ce87eb778a5d8a18eba86f
                             </tr>
                         </thead>
                         <tbody>
                             <tr th:each="request : ${requests}">
+<<<<<<< HEAD
+                                <td class="fw-bold" style="color: var(--text-main);" th:text="${request.requestCode}">FR-001</td>
+                                <td th:text="${request.employeeName != null ? request.employeeName : request.employeeId}">Appraisee</td>
+=======
                                 <td><span class="request-code-chip" th:text="${request.requestCode}">FR-001</span></td>
                                 <td th:text="${request.employeeId}">123</td>
                                 <td th:text="${request.contextType}">Project</td>
                                 <td th:text="${request.contextTitle != null ? request.contextTitle : request.contextId}">Context Title</td>
+>>>>>>> 80dbcc6ee942b71530ce87eb778a5d8a18eba86f
                                 <td>
                                     <span class="feedback-type-chip" th:text="${request.feedbackType}">360</span>
                                 </td>
@@ -100,11 +132,27 @@
                                         </svg>
                                         Edit
                                     </a>
+<<<<<<< HEAD
+                                    <a th:if="${request.feedbackType == '360' and canManage360}"
+                                       th:href="@{/feedback-requests/360-results/{id}(id=${request.id})}"
+                                       class="btn btn-outline-edit">Results</a>
+                                    <a th:if="${request.feedbackType == '360' and canManage360 and request.responsesReceived == 0 and request.status == 'PENDING'}"
+                                       th:href="@{/feedback-requests/360-nominations/{id}(id=${request.id})}"
+                                       class="btn btn-outline-edit">Edit nominees</a>
+=======
                                     <span th:if="${request.feedbackType == '360'}" class="secondary-text">HR annual assignment</span>
+>>>>>>> 80dbcc6ee942b71530ce87eb778a5d8a18eba86f
                                 </td>
                             </tr>
                             <!-- Empty State -->
                             <tr th:if="${#lists.isEmpty(requests)}">
+<<<<<<< HEAD
+                                <td colspan="7">
+                                    <div class="empty-state">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-inbox mb-3 d-block mx-auto opacity-50" viewBox="0 0 16 16">
+                                            <path d="M4.98 4a.5.5 0 0 0-.39.188L1.54 8H6a.5.5 0 0 1 .5.5 1.5 1.5 0 1 0 3 0A.5.5 0 0 1 10 8h4.46l-3.05-3.812A.5.5 0 0 0 11.02 4H4.98zm.17-1h5.7a1.5 1.5 0 0 1 1.17.563L15.46 8H15.5a.5.5 0 0 1 .5.5v5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 0 13.5v-5a.5.5 0 0 1 .5-.5h.04l3.43-4.312A1.5 1.5 0 0 1 5.15 3z"/>
+                                        </svg>
+=======
                                 <td colspan="9">
                                     <div class="empty-state text-center">
                                         <div class="empty-icon" aria-hidden="true">
@@ -113,6 +161,7 @@
                                                 <path d="M3 8V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
                                             </svg>
                                         </div>
+>>>>>>> 80dbcc6ee942b71530ce87eb778a5d8a18eba86f
                                         <p class="mb-1">No feedback requests found.</p>
                                         <small><a th:href="@{/feedback-requests/form}">Create one?</a></small>
                                     </div>

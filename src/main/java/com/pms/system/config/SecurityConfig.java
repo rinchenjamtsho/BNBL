@@ -58,12 +58,17 @@ public class SecurityConfig {
 						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers(HttpMethod.PATCH, "/feedback-requests/**")
 						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
-						.requestMatchers("/feedback/all").hasAnyRole("ADMIN", "APPROVER")
+						.requestMatchers("/feedback-requests/questions/**", "/feedback-requests/360-results/**",
+								"/feedback-requests/360-nominations/**", "/feedback-requests/annual-360/**")
+						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
+						.requestMatchers("/feedback/all").hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers("/feedback/edit/**", "/feedback/code/**", "/feedback/employee/**",
 								"/feedback/reviewer/**", "/feedback/goal-sheet/**", "/feedback/goal/**", "/feedback/type/**",
 								"/feedback/source/**", "/feedback/unacknowledged/**", "/feedback-requests/all",
 								"/feedback-requests/edit/**", "/feedback-requests/code/**", "/feedback-requests/employee/**",
 								"/feedback-requests/type/**", "/feedback-requests/status/**")
+						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
+						.requestMatchers("/appraisal-templates", "/appraisal-templates/**")
 						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers("/admin/**", "/appraisal-templates", "/appraisal-templates/**",
 								"/calibration/**", "/workflow-config/**",
@@ -75,13 +80,14 @@ public class SecurityConfig {
 						.requestMatchers("/feedback/my", "/feedback/request/**", "/performance-reviews/**",
 								"/notifications/my", "/notifications/my/**", "/notifications/employee/**",
 								"/notifications/unread/**").authenticated()
+						.requestMatchers("/dashboard", "/dashboard/**").authenticated()
 						.requestMatchers("/", "/user/login", "/validateUser", "/css/**", "/images/**", "/js/**",
 								"/webfonts/**", "/user/openregistrationfrm", "/user/saveuser", "/api/activate",
 								"/user/request-password-reset", "/user/reset-password", "/user/forgot-password", "/error-page",
 								"/bsc-perspectives/**", "/strategic-objectives/**", "/okrs/**", "/performance-cycles/**",
 								"/goal-sheets/**", "/goals/**", "/key-results/**", "/performance-check-ins/**",
 								"/feedback/**", "/appraisal-templates/**", "/performance-plans/**", "/performance-reviews/**",
-								"/feedback-requests/**", "/dashboard/**", "/reports/**", "/analytics/**",
+								"/feedback-requests/**", "/reports/**", "/analytics/**",
 								"/notifications/**", "/notifications/settings", "/integration-logs/**", "/integration/status/**",
 								"/audit-logs/**", "/audit/access-logs/**", "/audit/change-history/**",
 								"/system-config/**", "/rating-scales/**", "/competencies/**", "/calibration/**", "/workflow-config/**","/user/permission-config-form")			
@@ -90,7 +96,7 @@ public class SecurityConfig {
 				.formLogin(form -> form.loginPage("/user/login").loginProcessingUrl("/validateUser")
 						// VERY IMPORTANT
 						.usernameParameter("username").passwordParameter("password").failureHandler(failureHandler)
-						.defaultSuccessUrl("/user/dashboard", true).permitAll())
+						.defaultSuccessUrl("/dashboard", true).permitAll())
 
 				.logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/user/login?logout")
 						.invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID"))

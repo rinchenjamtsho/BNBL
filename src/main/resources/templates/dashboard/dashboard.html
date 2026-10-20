@@ -1,15 +1,644 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Performance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: light;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff; 
+            --ink: #0f172a;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --line-light: #f1f5f9;
+            
+            --blue: #3b82f6;
+            --blue-glow: rgba(59, 130, 246, 0.15);
+            --teal: #14b8a6;
+            --teal-glow: rgba(20, 184, 166, 0.15);
+            --amber: #f59e0b;
+            --amber-glow: rgba(245, 158, 11, 0.15);
+            --purple: #8b5cf6;
+            --purple-glow: rgba(139, 92, 246, 0.15);
+            --red: #ef4444;
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            margin: 0; 
+            background: var(--bg-body); 
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.03) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(20, 184, 166, 0.03) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--ink); 
+            font-family: "DM Sans", system-ui, -apple-system, sans-serif; 
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .app-shell { max-width: 1440px; margin: 0 auto; padding: 32px 40px 48px; }
+
+        /* Topbar */
+        .topbar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 40px; }
+        .date-chip, .role-chip { 
+            display: inline-flex; align-items: center; gap: 8px; 
+            border: 1px solid var(--line); background: var(--bg-card); 
+            border-radius: 999px; padding: 8px 16px; 
+            color: var(--muted); font-size: 12px; font-weight: 600;
+            box-shadow: var(--shadow-sm); transition: var(--transition);
+        }
+        .role-chip { background: var(--ink); color: white; border-color: var(--ink); }
+
+        /* Intro Section */
+        .intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 28px; }
+        .eyebrow { color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+        h1 { margin: 0; font: 800 clamp(28px, 3vw, 36px) "Manrope", sans-serif; letter-spacing: -0.02em; color: var(--ink); }
+        .subtitle { color: var(--muted); margin: 8px 0 0; font-size: 15px; max-width: 600px; }
+        
+        .filters { display: flex; gap: 10px; align-items: center; }
+        .filters label { color: var(--muted); font-size: 12px; font-weight: 700; }
+        select { 
+            border: 1px solid var(--line); border-radius: var(--radius-md); 
+            background: var(--bg-card); color: var(--ink); font: inherit; 
+            padding: 10px 36px 10px 14px; min-width: 190px;
+            box-shadow: var(--shadow-sm); cursor: pointer; appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 12px center;
+            transition: var(--transition);
+        }
+        select:hover { border-color: var(--blue); }
+        select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-glow); }
+
+        /* Scope Note */
+        .scope-note { 
+            display: flex; gap: 12px; align-items: center; 
+            padding: 14px 18px; margin: 0 0 28px; 
+            color: #1e3a8a; background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%); 
+            border: 1px solid #bfdbfe; border-radius: var(--radius-md); 
+            font-size: 13px; font-weight: 500;
+        }
+        .scope-dot { width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 4px var(--blue-glow); }
+
+        /* KPIs */
+        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .card { background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+        .kpi { 
+            padding: 24px; min-height: 150px; position: relative; overflow: hidden; 
+            transition: var(--transition); animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0;
+        }
+        .kpi:nth-child(1) { animation-delay: 0.05s; }
+        .kpi:nth-child(2) { animation-delay: 0.1s; }
+        .kpi:nth-child(3) { animation-delay: 0.15s; }
+        .kpi:nth-child(4) { animation-delay: 0.2s; }
+        
+        .kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: rgba(59, 130, 246, 0.2); }
+        .kpi:after { content: ""; position: absolute; right: -20px; top: -20px; width: 100px; height: 100px; border-radius: 50%; opacity: 0.08; background: var(--accent); filter: blur(20px); }
+        
+        .kpi-head { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 700; margin-bottom: 16px; }
+        .kpi-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-sm); color: var(--accent); background: color-mix(in srgb, var(--accent), white 92%); }
+        .kpi-icon svg { width: 18px; height: 18px; }
+        .kpi-value { margin: 0; font: 800 32px "Manrope", sans-serif; letter-spacing: -0.02em; color: var(--ink); font-feature-settings: "tnum" on, "lnum" on; }
+        .kpi-caption { color: var(--muted); font-size: 12px; margin-top: 6px; font-weight: 500; }
+
+        /* Two Column Layout */
+        .two-col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 20px; margin-bottom: 24px; }
+        .panel { padding: 24px; animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards; opacity: 0; }
+        .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 24px; }
+        h2 { font: 800 16px "Manrope", sans-serif; letter-spacing: -0.01em; margin: 0; color: var(--ink); }
+        .panel-subtitle { color: var(--muted); font-size: 12px; margin-top: 4px; font-weight: 500; }
+
+        /* Status List */
+        .status-list { display: grid; gap: 18px; }
+        .status-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+        .status-head strong { color: var(--ink); font-weight: 700; }
+        .bar-track { height: 6px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
+        .bar-fill { 
+            height: 100%; min-width: 0; border-radius: inherit; 
+            background: linear-gradient(90deg, var(--blue), var(--teal)); 
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+        .bar-fill::after {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+        .chart-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 20px; margin-bottom: 24px; }
+        .chart-list { display: grid; gap: 15px; }
+        .chart-row, .trend-row { display: grid; grid-template-columns: minmax(90px, 0.8fr) minmax(80px, 2fr) 58px; gap: 12px; align-items: center; }
+        .chart-label, .chart-value { color: var(--muted); font-size: 12px; font-weight: 600; }
+        .chart-value { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+        .chart-track, .trend-track { height: 10px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
+        .chart-fill, .trend-fill { height: 100%; min-width: 0; border-radius: inherit; transition: width 0.5s ease; }
+        .chart-fill { background: linear-gradient(90deg, #3b82f6, #14b8a6); }
+        .rating-row:nth-child(2) .chart-fill { background: #60a5fa; }
+        .rating-row:nth-child(3) .chart-fill { background: #14b8a6; }
+        .rating-row:nth-child(4) .chart-fill { background: #f59e0b; }
+        .rating-row:nth-child(5) .chart-fill { background: #8b5cf6; }
+        .trend-fill { background: linear-gradient(90deg, #3b82f6, #14b8a6); }
+        .chart-filter { min-width: 125px; padding: 7px 30px 7px 10px; font-size: 12px; }
+        .chart-empty { padding: 28px 10px; color: var(--muted); text-align: center; font-size: 12px; }
+
+        /* Workflow Grid */
+        .workflow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .workflow-tile { 
+            border: 1px solid var(--line); border-radius: var(--radius-md); padding: 24px 16px; 
+            background: linear-gradient(180deg, var(--bg-card) 0%, var(--line-light) 100%);
+            transition: var(--transition); text-align: center;
+        }
+        .workflow-tile:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+        .workflow-number { font: 800 32px "Manrope", sans-serif; letter-spacing: -0.02em; background: linear-gradient(135deg, var(--ink) 0%, var(--muted) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-feature-settings: "tnum" on, "lnum" on; }
+        .workflow-label { color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 6px; font-weight: 600; }
+
+        /* Table */
+        .table-panel { padding: 0; overflow: hidden; animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
+        .table-panel .panel-head { padding: 24px 24px 0; }
+        .table-wrap { overflow-x: auto; }
+        table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 790px; }
+        th { 
+            padding: 12px 20px; text-align: left; color: var(--muted); background: var(--bg-body); 
+            border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 700; 
+            letter-spacing: 0.05em; text-transform: uppercase; position: sticky; top: 0; z-index: 10;
+        }
+        td { 
+            padding: 16px 20px; border-bottom: 1px solid var(--line-light); vertical-align: middle; 
+            color: var(--ink); font-size: 13px; transition: background 0.15s ease;
+        }
+        tbody tr { transition: background 0.15s ease; }
+        tbody tr:hover td { background: rgba(59, 130, 246, 0.02); }
+        tbody tr:last-child td { border-bottom: 0; }
+        
+        .sheet-title { color: var(--ink); font-weight: 700; display: block; }
+        .sheet-code { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; font-family: monospace; }
+        .employee-name { color: var(--ink); font-weight: 600; display: block; }
+        .employee-detail { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+        
+        .status-badge { 
+            display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; 
+            background: var(--line-light); color: var(--muted); font-size: 11px; font-weight: 700; 
+            white-space: nowrap; border: 1px solid var(--line); transition: var(--transition);
+        }
+        .status-badge.completed, .status-badge.finalized { color: #059669; background: #ecfdf5; border-color: #a7f3d0; }
+        .status-badge.in-progress, .status-badge.accepted { color: #2563eb; background: #eff6ff; border-color: #bfdbfe; }
+        .status-badge.revision-requested, .status-badge.rejected { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+        
+        .completion-cell { min-width: 140px; }
+        .completion-caption { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-bottom: 6px; font-weight: 600; }
+        .table-progress { height: 5px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
+        .table-progress span { display: block; height: 100%; border-radius: inherit; background: var(--teal); transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        
+        .open-link { 
+            color: var(--blue); font-weight: 600; text-decoration: none; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px;
+            border-radius: var(--radius-sm); transition: var(--transition);
+        }
+        .open-link:hover { background: var(--blue-glow); }
+        .open-link::after { content: '→'; transition: transform 0.2s ease; }
+        .open-link:hover::after { transform: translateX(3px); }
+
+        /* States */
+        .empty, .loading, .error { 
+            padding: 48px 20px; color: var(--muted); text-align: center; font-size: 13px;
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+        }
+        .loading::before {
+            content: ''; width: 24px; height: 24px; border: 2px solid var(--line);
+            border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error { color: var(--red); }
+        .retry { 
+            margin-top: 8px; border: 1px solid var(--line); background: var(--bg-card); 
+            color: var(--ink); font: inherit; font-weight: 600; padding: 8px 16px;
+            border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition);
+        }
+        .retry:hover { background: var(--line-light); border-color: var(--muted); }
+        
+        .footer-note { color: var(--muted); text-align: center; font-size: 12px; margin-top: 32px; opacity: 0.8; }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .two-col { grid-template-columns: 1fr; }
+            .chart-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .app-shell { padding: 20px 16px 32px; }
+            .topbar { margin-bottom: 24px; }
+            .date-chip { display: none; }
+            .intro { align-items: stretch; flex-direction: column; gap: 16px; }
+            .filters { justify-content: space-between; width: 100%; }
+            .filters select { flex: 1; }
+            .kpis { gap: 12px; }
+            .kpi { min-height: 130px; padding: 20px; }
+            .kpi-value { font-size: 26px; }
+            .panel { padding: 20px; }
+            .workflow-grid { gap: 12px; }
+            .workflow-tile { padding: 16px 12px; }
+            .workflow-number { font-size: 24px; }
+        }
+    </style>
 </head>
 <body>
-    <div class="container mt-4">
-        <h2>Performance Dashboard</h2>
-        <p>Dashboard content coming soon...</p>
+<main class="app-shell">
+    <header class="topbar">
+        <div class="top-actions">
+            <span class="date-chip" id="as-of-date">Loading date</span>
+            <span class="role-chip" id="role-chip">Loading profile</span>
+        </div>
+    </header>
+
+    <section class="intro">
+        <div>
+            <div class="eyebrow" id="scope-label">Performance overview</div>
+            <h1 id="greeting">Good day</h1>
+            <p class="subtitle" id="intro-copy">A clear view of goals, progress and appraisal activity.</p>
+        </div>
+        <div class="filters">
+            <label for="cycle-filter">Performance cycle</label>
+            <select id="cycle-filter" aria-label="Filter by performance cycle">
+                <option value="">All cycles</option>
+            </select>
+        </div>
+    </section>
+
+    <div class="scope-note" role="note">
+        <span class="scope-dot"></span>
+        <span id="scope-description">Dashboard visibility follows your role and reporting scope.</span>
     </div>
+
+    <section class="kpis" aria-label="Performance summary">
+        <article class="card kpi" style="--accent:#3b82f6">
+            <div class="kpi-head"><span>Employees in scope</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.7m1 3.8h1.5a3.5 3.5 0 0 1 3.5 3.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></div>
+            <div class="kpi-value" id="employee-count">—</div><div class="kpi-caption">People covered by this view</div>
+        </article>
+        <article class="card kpi" style="--accent:#14b8a6">
+            <div class="kpi-head"><span>Goalsheets</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M9 13h6m-6 4h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></div>
+            <div class="kpi-value" id="sheet-count">—</div><div class="kpi-caption">Active goalsheets in scope</div>
+        </article>
+        <article class="card kpi" style="--accent:#f59e0b">
+            <div class="kpi-head"><span>Average completion</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7h4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+            <div class="kpi-value" id="completion-rate">—</div><div class="kpi-caption" id="rated-caption">Across objectives with progress updates</div>
+        </article>
+        <article class="card kpi" style="--accent:#8b5cf6">
+            <div class="kpi-head"><span>Objectives rated</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span></div>
+            <div class="kpi-value" id="rated-count">—</div><div class="kpi-caption" id="goal-count-caption">of — objectives</div>
+        </article>
+    </section>
+
+    <section class="chart-grid" aria-label="Performance analytics">
+        <article class="card panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Performance distribution</h2>
+                    <div class="panel-subtitle">Objectives by appraiser rating for the selected cycle</div>
+                </div>
+            </div>
+            <div class="chart-list" id="rating-distribution" aria-live="polite">
+                <div class="loading">Loading rating distribution…</div>
+            </div>
+        </article>
+        <article class="card panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Performance trends</h2>
+                    <div class="panel-subtitle">Historical results across cycles in your scope</div>
+                </div>
+                <label class="visually-hidden" for="trend-metric">Trend metric</label>
+                <select id="trend-metric" class="chart-filter" aria-label="Select performance trend metric">
+                    <option value="completion">Avg. completion</option>
+                    <option value="rating">Avg. rating</option>
+                </select>
+            </div>
+            <div class="chart-list" id="cycle-trends" aria-live="polite">
+                <div class="loading">Loading performance trends…</div>
+            </div>
+        </article>
+    </section>
+
+    <section class="two-col">
+        <article class="card panel">
+            <div class="panel-head"><div><h2>Goalsheet status</h2><div class="panel-subtitle">Workflow distribution for your current view</div></div></div>
+            <div class="status-list" id="status-list"><div class="loading">Loading status summary…</div></div>
+        </article>
+        <article class="card panel">
+            <div class="panel-head"><div><h2>Workflow snapshot</h2><div class="panel-subtitle">Where the appraisal work currently stands</div></div></div>
+            <div class="workflow-grid">
+                <div class="workflow-tile"><div class="workflow-number" id="completed-count">—</div><div class="workflow-label">Completed goalsheets</div></div>
+                <div class="workflow-tile"><div class="workflow-number" id="in-progress-count">—</div><div class="workflow-label">In progress</div></div>
+                <div class="workflow-tile"><div class="workflow-number" id="awaiting-count">—</div><div class="workflow-label">Awaiting action</div></div>
+            </div>
+        </article>
+    </section>
+
+    <section class="card table-panel">
+        <div class="panel-head">
+            <div><h2 id="table-title">Goalsheets</h2><div class="panel-subtitle" id="table-subtitle">Recent active goalsheets visible to you</div></div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr>
+                    <th>Goalsheet</th><th>Employee</th><th>Cycle</th><th>Status</th><th>Progress</th><th>Objectives</th><th></th>
+                </tr></thead>
+                <tbody id="sheet-rows"><tr><td colspan="7" class="loading">Loading goalsheets…</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+    <div class="footer-note">Dashboard data is filtered by your access scope and selected performance cycle.</div>
+</main>
+<script>
+    const cycleFilter = document.getElementById('cycle-filter');
+    const scopeDescriptions = {
+        organization: 'Organization-wide view: all employees and active goalsheets.',
+        department: 'Department view: employees assigned to your department.',
+        team: 'Leadership view: your reporting line and all employee reports below it.',
+        individual: 'Personal view: only your own goalsheets and performance.'
+    };
+
+    function makeCell(text, className) {
+        const cell = document.createElement('td');
+        if (className) cell.className = className;
+        cell.textContent = text == null || text === '' ? '—' : text;
+        return cell;
+    }
+
+    function renderStatuses(statuses, total) {
+        const root = document.getElementById('status-list');
+        root.replaceChildren();
+        if (!statuses.length) {
+            root.append(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No goalsheet activity for this cycle yet.' }));
+            return;
+        }
+        statuses.forEach(item => {
+            const row = document.createElement('div');
+            const head = document.createElement('div');
+            head.className = 'status-head';
+            const name = document.createElement('span');
+            name.textContent = item.status;
+            const count = document.createElement('strong');
+            count.textContent = String(item.count);
+            head.append(name, count);
+            const track = document.createElement('div');
+            track.className = 'bar-track';
+            const fill = document.createElement('div');
+            fill.className = 'bar-fill';
+            fill.style.width = (total ? Math.min(100, item.count * 100 / total) : 0) + '%';
+            track.append(fill);
+            row.append(head, track);
+            root.append(row);
+        });
+    }
+
+    function renderRatingDistribution(distribution) {
+        const root = document.getElementById('rating-distribution');
+        root.replaceChildren();
+        const ratedTotal = distribution.reduce((total, item) => total + item.count, 0);
+        if (!ratedTotal) {
+            root.append(Object.assign(document.createElement('div'), {
+                className: 'chart-empty',
+                textContent: 'No rated objectives are available for this cycle.'
+            }));
+            return;
+        }
+        distribution.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'chart-row rating-row';
+            const label = document.createElement('span');
+            label.className = 'chart-label';
+            label.textContent = item.ratingName || 'Rating ' + item.ratingValue;
+            const track = document.createElement('div');
+            track.className = 'chart-track';
+            const fill = document.createElement('div');
+            fill.className = 'chart-fill';
+            fill.style.width = Math.max(0, item.count * 100 / ratedTotal) + '%';
+            track.append(fill);
+            const count = document.createElement('span');
+            count.className = 'chart-value';
+            count.textContent = String(item.count);
+            row.append(label, track, count);
+            root.append(row);
+        });
+    }
+
+    function renderCycleTrends(trends) {
+        const root = document.getElementById('cycle-trends');
+        root.replaceChildren();
+        if (!trends.length) {
+            root.append(Object.assign(document.createElement('div'), {
+                className: 'chart-empty',
+                textContent: 'No historical cycle data is available in this scope yet.'
+            }));
+            return;
+        }
+        const isRating = document.getElementById('trend-metric').value === 'rating';
+        const maximum = isRating ? 5 : 100;
+        trends.forEach(item => {
+            const value = Number(isRating ? item.averageRating : item.averageCompletion) || 0;
+            const row = document.createElement('div');
+            row.className = 'trend-row';
+            const label = document.createElement('span');
+            label.className = 'chart-label';
+            label.textContent = item.cycleName;
+            label.title = item.goalSheetCount + ' goalsheets';
+            const track = document.createElement('div');
+            track.className = 'trend-track';
+            const fill = document.createElement('div');
+            fill.className = 'trend-fill';
+            fill.style.width = Math.max(0, Math.min(100, value * 100 / maximum)) + '%';
+            track.append(fill);
+            const valueLabel = document.createElement('span');
+            valueLabel.className = 'chart-value';
+            valueLabel.textContent = value.toFixed(1) + (isRating ? ' / 5' : '%');
+            row.append(label, track, valueLabel);
+            root.append(row);
+        });
+    }
+
+    function renderSheets(sheets) {
+        const body = document.getElementById('sheet-rows');
+        body.replaceChildren();
+        if (!sheets.length) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 7;
+            cell.className = 'empty';
+            cell.textContent = 'No goalsheets found for this view and cycle.';
+            row.append(cell);
+            body.append(row);
+            return;
+        }
+        sheets.forEach(sheet => {
+            const row = document.createElement('tr');
+            const title = document.createElement('td');
+            const titleText = document.createElement('span');
+            titleText.className = 'sheet-title';
+            titleText.textContent = sheet.title || 'Untitled goalsheet';
+            const code = document.createElement('span');
+            code.className = 'sheet-code';
+            code.textContent = sheet.sheetCode || '';
+            title.append(titleText, code);
+            row.append(title);
+
+            const employee = document.createElement('td');
+            const employeeName = document.createElement('span');
+            employeeName.className = 'employee-name';
+            employeeName.textContent = sheet.employeeName || 'Employee';
+            const employeeDetail = document.createElement('span');
+            employeeDetail.className = 'employee-detail';
+            employeeDetail.textContent = [sheet.designation, sheet.department].filter(Boolean).join(' · ') || '—';
+            employee.append(employeeName, employeeDetail);
+            row.append(employee);
+            row.append(makeCell(sheet.cycleName));
+
+            const status = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'status-badge ' + String(sheet.status || '').toLowerCase().replaceAll(' ', '-');
+            badge.textContent = sheet.status || 'Unknown';
+            status.append(badge);
+            row.append(status);
+
+            const progress = document.createElement('td');
+            progress.className = 'completion-cell';
+            const caption = document.createElement('div');
+            caption.className = 'completion-caption';
+            const percentage = Math.max(0, Math.min(100, Number(sheet.completionRate) || 0));
+            caption.append(Object.assign(document.createElement('span'), { textContent: percentage.toFixed(1) + '%' }));
+            const goalProgress = document.createElement('span');
+            goalProgress.textContent = sheet.goalCount ? sheet.completedGoals + '/' + sheet.goalCount + ' complete' : 'No objectives';
+            caption.append(goalProgress);
+            const track = document.createElement('div');
+            track.className = 'table-progress';
+            const fill = document.createElement('span');
+            fill.style.width = percentage + '%';
+            track.append(fill);
+            progress.append(caption, track);
+            row.append(progress);
+            row.append(makeCell(String(sheet.goalCount || 0)));
+
+            const action = document.createElement('td');
+            const link = document.createElement('a');
+            link.className = 'open-link';
+            link.href = '/goal-sheets/view/' + encodeURIComponent(sheet.id);
+            link.textContent = 'Open';
+            action.append(link);
+            row.append(action);
+            body.append(row);
+        });
+    }
+
+    function updateCycleOptions(cycles, selectedCycleId) {
+        const selected = selectedCycleId == null ? '' : String(selectedCycleId);
+        if (cycleFilter.dataset.loaded === 'true') {
+            cycleFilter.value = selected;
+            return;
+        }
+        cycles.forEach(cycle => {
+            const option = document.createElement('option');
+            option.value = cycle.id;
+            option.textContent = cycle.name + (cycle.year ? ' · ' + cycle.year : '');
+            cycleFilter.append(option);
+        });
+        cycleFilter.value = selected;
+        cycleFilter.dataset.loaded = 'true';
+    }
+
+    async function loadDashboard() {
+        const body = document.getElementById('sheet-rows');
+        body.innerHTML = '<tr><td colspan="7" class="loading">Loading goalsheets…</td></tr>';
+        const params = new URLSearchParams();
+        if (cycleFilter.value) params.set('cycleId', cycleFilter.value);
+        try {
+            const response = await fetch('/dashboard/api' + (params.size ? '?' + params.toString() : ''), {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            });
+            if (!response.ok) throw new Error(response.status === 401 || response.status === 403
+                ? 'You are not authorized to view dashboard data.'
+                : 'Dashboard data could not be loaded. Please try again.');
+            const data = await response.json();
+            const summary = data.summary;
+            document.getElementById('greeting').textContent = 'Good day' + (data.viewerName ? ', ' + data.viewerName : '');
+            document.getElementById('role-chip').textContent = data.roleTitle || 'Employee';
+            document.getElementById('as-of-date').textContent = data.asOfDate ? 'As of ' + data.asOfDate : '';
+            document.getElementById('scope-label').textContent = data.scopeLabel || 'Performance overview';
+            document.getElementById('scope-description').textContent =
+                scopeDescriptions[data.scope] || 'Dashboard visibility follows your role and reporting scope.';
+            document.getElementById('intro-copy').textContent = data.scope === 'individual'
+                ? 'Your goals, appraisal progress and next steps at a glance.'
+                : 'A clear view of goals, progress and appraisal activity across your scope.';
+            document.getElementById('table-title').textContent =
+                data.scope === 'individual' ? 'My goalsheets' : 'Goalsheets in scope';
+            document.getElementById('table-subtitle').textContent =
+                data.scope === 'individual' ? 'Your recent active goalsheets' : 'Recent active goalsheets visible to you';
+
+            document.getElementById('employee-count').textContent = summary.employeeCount;
+            document.getElementById('sheet-count').textContent = summary.goalSheetCount;
+            document.getElementById('completion-rate').textContent = Number(summary.completionRate).toFixed(1) + '%';
+            document.getElementById('rated-count').textContent = summary.ratedGoalCount;
+            document.getElementById('goal-count-caption').textContent = 'of ' + summary.goalCount + ' objectives';
+            document.getElementById('completed-count').textContent = summary.completedSheets;
+            document.getElementById('in-progress-count').textContent = summary.inProgressSheets;
+            document.getElementById('awaiting-count').textContent = summary.awaitingActionSheets;
+            renderStatuses(data.statuses || [], summary.goalSheetCount);
+            renderRatingDistribution(data.ratingDistribution || []);
+            const trendRoot = document.getElementById('cycle-trends');
+            trendRoot.dataset.trends = JSON.stringify(data.trends || []);
+            renderCycleTrends(data.trends || []);
+            renderSheets(data.goalSheets || []);
+            updateCycleOptions(data.cycles || [], data.selectedCycleId);
+        } catch (error) {
+            body.replaceChildren();
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 7;
+            cell.className = 'error';
+            cell.textContent = error.message;
+            const retry = document.createElement('button');
+            retry.className = 'retry';
+            retry.type = 'button';
+            retry.textContent = 'Retry';
+            retry.addEventListener('click', loadDashboard);
+            cell.append(retry);
+            row.append(cell);
+            body.append(row);
+        }
+    }
+
+    cycleFilter.addEventListener('change', loadDashboard);
+    document.getElementById('trend-metric').addEventListener('change', () => {
+        const trends = document.getElementById('cycle-trends').dataset.trends;
+        if (trends) renderCycleTrends(JSON.parse(trends));
+    });
+    loadDashboard();
+</script>
 </body>
 </html>

@@ -16,12 +16,18 @@ public interface FeedbackRequestMapper {
 	@Mapping(target = "assignedReviewerCount", ignore = true)
 	@Mapping(target = "responsesReceived", ignore = true)
 	@Mapping(target = "reviewerMixSummary", ignore = true)
+	@Mapping(target = "selfAssessmentSubmitted", ignore = true)
+	@Mapping(target = "completionStatus", ignore = true)
 	FeedbackRequestDTO toDTO(FeedbackRequest entity);
 
+	@Mapping(target = "contextType", ignore = true)
+	@Mapping(target = "contextId", ignore = true)
 	@Mapping(target = "id", ignore = true)
 	FeedbackRequest toEntity(FeedbackRequestDTO dto);
 
 	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+	@Mapping(target = "contextType", ignore = true)
+	@Mapping(target = "contextId", ignore = true)
 	@Mapping(target = "id", ignore = true)
 	void updateEntity(FeedbackRequestDTO dto, @MappingTarget FeedbackRequest entity);
 }
