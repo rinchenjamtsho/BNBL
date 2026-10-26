@@ -8,7 +8,7 @@
 	align-items: center;
 	gap: 8px;
 	padding: 12px 18px;
-	background: var(--field);
+	background: var(--bg-body);
 	border-bottom: 1px solid var(--line-soft);
 	font-family: Arial, sans-serif;
 	font-size: 15px; /* recommended size */
@@ -46,7 +46,7 @@
 	height: auto;
 	overflow-y: auto;
 	overflow-x: hidden;
-	background: var(--field);
+	background: var(--bg-body);
 	padding: 5px 0;
 	margin: 0;
 	list-style: none;
@@ -69,7 +69,7 @@
 }
 
 .tree-menu::-webkit-scrollbar-track {
-	background: var(--field);
+	background: var(--bg-body);
 }
 
 /* =========================================
@@ -115,7 +115,7 @@
 	left: 22px;
 	width: 2px;
 	height: 100%;
-	background: var(--field);
+	background: var(--bg-body);
 	z-index: 1;
 }
 
@@ -199,7 +199,7 @@
 	margin: 0 0 0 25px; /* move the submenu left and right */
 	padding: 0 0 0 12px; /* Maintain the padding between the each */
 	position: relative;
-	background: var(--field);
+	background: var(--bg-body);
 }
 
 /* SUBMENU VERTICAL LINE */
@@ -238,7 +238,7 @@
 	top: 17px;
 	width: 1px;
 	height: 100%;
-	background: var(--field);
+	background: var(--bg-body);
 }
 
 /* =========================================

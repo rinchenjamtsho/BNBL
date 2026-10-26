@@ -1,35 +1,23 @@
 @charset "ISO-8859-1";
 
 :root {
-    /* Brand */
-    --bnb-navy: #252d60;
-    --bnb-navy-dark: #1a2045;
-    --bnb-navy-light: #3b4285;
-    --bnb-red: #f40000;
+    --bnb-navy: var(--navy);
+    --bnb-navy-dark: var(--navy-dark);
+    --bnb-navy-light: var(--navy-light);
+    --bnb-red: var(--red);
 
-    /* Text and surfaces */
-    --text: #1b2040;
-    --muted: #5d6385;
+    --text: var(--ink);
     --placeholder: #8a90ae;
-    --bg: #ffffff;
-    --page-bg: #f6f7fb;
-    --hover: #e9ebf5;
-    --border: #c9cde0;
-    --border-soft: #d9dcea;
+    --bg: var(--bg-card);
+    --page-bg: var(--bg-body);
+    --hover: var(--line-light);
+    --border: var(--field);
+    --border-soft: var(--line);
 
     /* Legacy aliases used across existing pages */
-    --line: var(--border);
-    --line-soft: var(--border-soft);
-    --field: var(--page-bg);
+    --line-soft: var(--line);
 
     /* Messages and badges */
-    --err: #c40000;
-    --err-bg: #fef2f2;
-    --ok: #065f46;
-    --ok-bg: #ecfdf5;
-    --warn: #92400e;
-    --warn-bg: #fffbeb;
-
     --success: var(--ok);
     --success-bg: var(--ok-bg);
     --warning: var(--warn);
@@ -123,7 +111,7 @@ main {
 /* Sidebar */
 aside {
     width: 200px;
-	background-color: var(--field);
+	background-color: var(--bg-body);
     padding: 5px;
     overflow-y: auto; /* scroll sidebar if too tall */
 }
@@ -136,7 +124,7 @@ aside {
 	min-height: calc(100vh - 60px);
 	padding: 0;
 	overflow-y: auto;
-	background: var(--field);
+	background: var(--bg-body);
 	border-right: 1px solid var(--line);
 }
 
@@ -166,8 +154,8 @@ body:not(.login-page) h6 {
 body:not(.login-page) .form-control,
 body:not(.login-page) .form-select {
 	color: var(--text);
-	background-color: var(--field);
-	border-color: var(--line);
+	background-color: var(--bg-card);
+	border-color: var(--field);
 }
 
 body:not(.login-page) .form-control::placeholder {
@@ -235,7 +223,7 @@ section {
 }
 
 
-Example of overriding a conflicting style
+/* Example of overriding a conflicting style */
 fieldset {
 	border: 1px solid #666 !important;
 	Re-add the	border
@@ -275,7 +263,5 @@ legend {
 	:
 	20px;
 }
-
-
 
 
