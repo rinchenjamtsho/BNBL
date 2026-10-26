@@ -162,28 +162,31 @@ li.menu-item.expanded>span.toggle::before {
 
 <th:block
 	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+<link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
 </head>
 <body>
 	<section layout:fragment="content">
+		<main class="content-area admin-content">
+			<header class="admin-page-header">
+				<div class="admin-page-heading">
+					<span class="admin-page-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+					<div>
+						<h1 class="admin-page-title">Role Menu Management</h1>
+						<p class="admin-page-description">Choose a role and manage the menus available to it.</p>
+					</div>
+				</div>
+			</header>
 
-		<div
-			class="container-fluid p-2 rounded
-            bg-primary text-white shadow-sm">
-
-			<h5 class="mb-0">
-				<i class="bi bi-journals"></i> Role Menu Management Page
-			</h5>
-
-		</div>
-
-		<div class="container-fluid mt-3">
-			<div class="border rounded p-4 bg-white shadow-sm">
+			<div class="admin-form-card">
+				<div class="admin-card-header"><h2>Assign Menus to a Role</h2></div>
+				<div class="admin-card-body">
 
 				<!-- Role Dropdown -->
 				<div class="row mb-3">
-					<label class="col-sm-2 col-form-label text-end">Select
-						Role:</label>
-					<div class="col-sm-4">
+					<label for="roleSelect" class="col-sm-2 col-form-label">Select Role:</label>
+					<div class="col-sm-6 col-lg-4">
 						<select id="roleSelect" class="form-select">
 							<option value="">-- Select Role --</option>
 							<option th:each="role : ${roles}" th:value="${role.roleId}"
@@ -194,10 +197,9 @@ li.menu-item.expanded>span.toggle::before {
 
 				<!-- Menu Tree -->
 				<div class="row mb-3">
-					<label class="col-sm-2 col-form-label text-end">Assign
-						Menus:</label>
-					<div class="col-sm-4">
-						<div id="menuTree">--Menus not assign--</div>
+					<label class="col-sm-2 col-form-label">Assign Menus:</label>
+					<div class="col-sm-8">
+						<div id="menuTree" class="menu-assignment-panel">--Menus not assign--</div>
 					</div>
 				</div>
 
@@ -207,20 +209,16 @@ li.menu-item.expanded>span.toggle::before {
 					th:value="${_csrf.headerName}" />
 
 				<!-- BUTTON -->
-				<div class="row mb-3">
-					<div class="col-sm-4 mx-auto">
-						<button type="button" id="saveBtn" class="btn btn-primary">
-							Save User Roles</button>
-					</div>
+				<div class="admin-actions">
+					<button type="button" id="saveBtn" class="btn admin-btn-primary">Save User Roles</button>
 				</div>
 
 			</div>
 		</div>
-
+		</main>
 	</section>
 	<!-- JS Fragment -->
 	<th:block
 		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 </body>
 </html>
-

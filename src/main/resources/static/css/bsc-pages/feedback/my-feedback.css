@@ -1,0 +1,123 @@
+.assigned-requests-card,
+.feedback-records-card {
+    margin-bottom: 22px;
+}
+
+.section-description {
+    margin: 0;
+    padding: 16px 24px 0;
+    color: var(--bsc-muted);
+    font-size: .9rem;
+}
+
+.request-code-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.badge-minimal {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.badge-neutral {
+    border-color: var(--bsc-line);
+    background: var(--bsc-table-head);
+    color: var(--bsc-navy);
+}
+
+.badge-success-minimal {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.badge-warning-minimal {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.btn-action {
+    cursor: pointer;
+}
+
+.privacy-alert,
+.assigned-empty-alert {
+    margin-bottom: 22px;
+    border-radius: 8px;
+}
+
+.privacy-alert {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.assigned-empty-alert {
+    border-color: var(--bsc-line);
+    background: var(--bsc-table-head);
+    color: var(--bsc-navy);
+}
+
+.modal-content {
+    overflow: hidden;
+    border: 1px solid var(--bsc-line);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgb(37 45 96 / 16%);
+}
+
+.modal-header {
+    border-bottom-color: var(--bsc-line);
+    background: var(--bsc-page);
+}
+
+.modal-title {
+    color: var(--bsc-navy);
+    font-weight: 700;
+}
+
+.detail-label {
+    margin-bottom: 4px;
+    color: var(--bsc-muted);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+.detail-value {
+    color: var(--bsc-text);
+    font-weight: 600;
+}
+
+.modal-body .bg-light {
+    background: var(--bsc-page) !important;
+}
+
+.modal-footer .btn-primary {
+    border-color: var(--bsc-navy);
+    border-bottom: 2px solid var(--bsc-red);
+    background: var(--bsc-navy);
+}
+
+.modal-footer .btn-primary:hover {
+    border-color: var(--bsc-navy-dark);
+    background: var(--bsc-navy-dark);
+}
+
+@media (max-width: 767.98px) {
+    .section-description {
+        padding: 14px 16px 0;
+    }
+
+    .assigned-requests-card,
+    .feedback-records-card {
+        margin-bottom: 16px;
+    }
+}

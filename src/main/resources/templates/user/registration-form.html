@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <th:block
 	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+<link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
 
 </head>
 <body>
@@ -11,18 +14,20 @@
 <!-- 	<div th:replace="~{fragments/HeaderOtherUse :: header}"></div> -->
 
 	<section layout:fragment="content">
-		<div
-			class="container-fluid p-2 rounded
-            bg-primary text-white shadow-sm">
+		<main class="content-area admin-content">
+			<header class="admin-page-header">
+				<div class="admin-page-heading">
+					<span class="admin-page-icon" aria-hidden="true"><i class="bi bi-person-plus"></i></span>
+					<div>
+						<h1 class="admin-page-title">Add User</h1>
+						<p class="admin-page-description">Create a user account and enter their contact and sign-in details.</p>
+					</div>
+				</div>
+			</header>
 
-			<h5 class="mb-0">
-				<i class="bi bi-people-fill"></i> Add User Page
-			</h5>
-
-		</div>
-
-		<div class="container-fluid mt-4 px-3">
-			<div class="border rounded p-4 bg-white shadow-sm">
+			<div class="admin-form-card">
+				<div class="admin-card-header"><h2>User Details</h2></div>
+				<div class="admin-card-body">
 				<!-- Success message -->
 
 				<div th:if="${message}" class="alert alert-success"
@@ -107,21 +112,18 @@
 					<!-- CSRF Token -->
 					<input type="hidden" th:name="${_csrf.parameterName}"
 						th:value="${_csrf.token}" />
-					<hr>
-					<div class="row mb-3">
-						<div class="col-sm-4 mx-auto">
-							<button type="submit" class="btn btn-primary">Register</button>
-							<button type="reset" class="btn btn-secondary">Reset</button>
-						</div>
+					<div class="admin-actions">
+						<button type="reset" class="btn admin-btn-secondary">Reset</button>
+						<button type="submit" class="btn admin-btn-primary">Register</button>
 					</div>
 				</form>
 
-				<p class="text-center mt-3">
-					Already have an account? <a th:href="@{/login}"
-						class="text-decoration-none">Login here</a>
-				</p>
+					<p class="text-center mt-3 mb-0">
+						Already have an account? <a th:href="@{/login}" class="text-decoration-none">Login here</a>
+					</p>
+				</div>
 			</div>
-		</div>
+		</main>
 	</section>
 	<th:block
 		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
