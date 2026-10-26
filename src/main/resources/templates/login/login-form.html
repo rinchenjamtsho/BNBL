@@ -3,10 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
 
 <title>Sign in | BNB-PMS</title>
-<link rel="icon" type="image/png" sizes="32x32" th:href="@{/images/logo_pry.svg}" />
+<link rel="icon" type="image/png" sizes="32x32"
+	th:href="@{/images/logo_pry.svg}" />
 
 <script type="text/javascript">
 	function togglePassword() {
@@ -262,9 +264,8 @@ body {
 	color: var(--bnb-navy);
 }
 
-.forgot-password a:focus-visible,
-.remember-section input:focus-visible,
-.btn-login:focus-visible {
+.forgot-password a:focus-visible, .remember-section input:focus-visible,
+	.btn-login:focus-visible {
 	outline: 3px solid var(--bnb-red);
 	outline-offset: 2px;
 }
@@ -336,27 +337,24 @@ body {
 /* =========================================
    RESPONSIVE
 ========================================= */
-@media (max-width: 760px) {
+@media ( max-width : 760px) {
 	.login-page {
 		grid-template-columns: 1fr;
 		min-height: auto;
 	}
-
 	.brand-panel {
 		display: none;
 	}
-
 	.mobile-logo {
 		display: block;
 	}
-
 	.login-container {
 		align-items: flex-start;
 		padding-top: 48px;
 	}
 }
 
-@media (max-width: 400px) {
+@media ( max-width : 400px) {
 	.form-options {
 		flex-direction: column;
 		align-items: flex-start;
@@ -372,10 +370,11 @@ body {
 		<!-- BRAND PANEL -->
 		<section class="brand-panel">
 			<img th:src="@{/images/logo_pry.svg}" class="brand-logo" alt="BNB">
-			<p class="brand-title">BNB-PMS
-				<span>Performance Management System</span>
+			<p class="brand-title">
+				BNB-PMS <span>Performance Management System</span>
 			</p>
-			<small>Keep your password private. Never share it with anyone.</small>
+			<small>Keep your password private. Never share it with
+				anyone.</small>
 		</section>
 
 		<!-- FORM -->
@@ -391,32 +390,34 @@ body {
 
 				<!-- ERROR MESSAGE -->
 				<div th:if="${param.error != null}" class="alert alert-danger">
-					<i class="bi bi-exclamation-circle-fill"></i>
-					<span>Invalid username or password.</span>
+					<i class="bi bi-exclamation-circle-fill"></i> <span>Invalid
+						username or password.</span>
 				</div>
 
 				<!-- LOGOUT MESSAGE -->
 				<div th:if="${param.logout}" class="alert alert-success">
-					<i class="bi bi-check-circle-fill"></i>
-					<span>You have been logged out successfully.</span>
+					<i class="bi bi-check-circle-fill"></i> <span>You have been
+						logged out successfully.</span>
 				</div>
 
 				<!-- CUSTOM ERROR -->
 				<div th:if="${error}" class="alert alert-danger">
-					<i class="bi bi-exclamation-circle-fill"></i>
-					<span th:text="${error}"></span>
+					<i class="bi bi-exclamation-circle-fill"></i> <span
+						th:text="${error}"></span>
 				</div>
 
 				<div th:if="${successMessage}" class="alert alert-success">
-					<i class="bi bi-check-circle-fill"></i>
-					<span th:text="${successMessage}"></span>
+					<i class="bi bi-check-circle-fill"></i> <span
+						th:text="${successMessage}"></span>
 				</div>
 
 				<div th:if="${param.locked}" class="alert alert-warning">
 					<i class="bi bi-shield-lock-fill"></i>
 					<div>
-						<strong>Too many failed login attempts.</strong><br>
-						<span style="font-weight: 400; font-size: 13px;">For your security, login has been temporarily restricted. Please try again after 15 minutes.</span>
+						<strong>Too many failed login attempts.</strong><br> <span
+							style="font-weight: 400; font-size: 13px;">For your
+							security, login has been temporarily restricted. Please try again
+							after 15 minutes.</span>
 					</div>
 				</div>
 
@@ -427,8 +428,9 @@ body {
 					<div class="form-group">
 						<label for="username">Username</label>
 						<div class="input-group">
-							<i class="bi bi-person input-icon"></i>
-							<input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" required autofocus>
+							<i class="bi bi-person input-icon"></i> <input type="text"
+								id="username" name="username" class="form-control"
+								placeholder="Enter your username" required autofocus>
 						</div>
 					</div>
 
@@ -436,9 +438,12 @@ body {
 					<div class="form-group">
 						<label for="password">Password</label>
 						<div class="input-group">
-							<i class="bi bi-lock input-icon"></i>
-							<input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required>
-							<button type="button" class="toggle-password" id="toggleBtn" onclick="togglePassword()" aria-label="Show or hide password" aria-pressed="false">
+							<i class="bi bi-lock input-icon"></i> <input type="password"
+								id="password" name="password" class="form-control"
+								placeholder="Enter your password" required>
+							<button type="button" class="toggle-password" id="toggleBtn"
+								onclick="togglePassword()" aria-label="Show or hide password"
+								aria-pressed="false">
 								<i class="bi bi-eye" id="toggleIcon"></i>
 							</button>
 						</div>
@@ -447,8 +452,7 @@ body {
 					<!-- OPTIONS -->
 					<div class="form-options">
 						<div class="remember-section">
-							<label>
-								<input type="checkbox" name="remember-me">
+							<label> <input type="checkbox" name="remember-me">
 								Remember this device
 							</label>
 						</div>
@@ -458,23 +462,23 @@ body {
 					</div>
 
 					<!-- CSRF -->
-					<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+					<input type="hidden" th:name="${_csrf.parameterName}"
+						th:value="${_csrf.token}" />
 
 					<!-- LOGIN BUTTON -->
 					<button type="submit" class="btn-login">
 						<span>Sign in</span>
 					</button>
 
-						<a th:href="@{/user/request-password-reset}"
-							class="small text-primary text-decoration-none fs-6"> <i
-							class="bi bi-key"></i> Forgot Password?
+					<a th:href="@{/user/request-password-reset}"
+						class="small text-primary text-decoration-none fs-6"> <i
+						class="bi bi-key"></i> Forgot Password?
 
-						</a>
+					</a>
 
-					</div>
 				</form>
-
 			</div>
+
 		</div>
 	</main>
 
