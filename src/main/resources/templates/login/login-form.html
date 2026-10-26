@@ -35,8 +35,8 @@ body {
 	margin: 0;
 	padding: 0;
 	font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
-	background: var(- -bg);
-	color: var(- -text);
+	background: var(--bg);
+	color: var(--text);
 	min-height: 100vh;
 }
 
@@ -51,13 +51,13 @@ body {
 
 /* ---------- Brand panel (left) ---------- */
 .brand-panel {
-	background: var(- -bnb-navy);
+	background: var(--bnb-navy);
 	color: #fff;
 	padding: 48px 56px;
 	display: flex;
 	flex-direction: column;
 	justify-content: space-between;
-	border-right: 6px solid var(- -bnb-red);
+	border-right: 6px solid var(--bnb-red);
 }
 
 .brand-panel .brand-logo {
@@ -97,7 +97,7 @@ body {
 	justify-content: center;
 	align-items: center;
 	padding: 40px 24px;
-	background: var(- -bg);
+	background: var(--bg);
 }
 
 .login-card {
@@ -121,7 +121,7 @@ body {
 
 .login-header h3 {
 	margin: 0 0 4px;
-	color: var(- -bnb-navy);
+	color: var(--bnb-navy);
 	font-size: 28px;
 	font-weight: 700;
 	line-height: 1.2;
@@ -129,7 +129,7 @@ body {
 
 .login-header p {
 	margin: 0;
-	color: var(- -muted);
+	color: var(--muted);
 	font-size: 15px;
 }
 
@@ -145,7 +145,7 @@ body {
 	margin-bottom: 6px;
 	font-size: 14px;
 	font-weight: 600;
-	color: var(- -text);
+	color: var(--text);
 }
 
 .input-group {
@@ -157,7 +157,7 @@ body {
 .input-icon {
 	position: absolute;
 	left: 14px;
-	color: var(- -muted);
+	color: var(--muted);
 	font-size: 16px;
 	pointer-events: none;
 	transition: color 0.2s ease;
@@ -166,34 +166,34 @@ body {
 .form-control {
 	width: 100%;
 	height: 48px;
-	border: 1.5px solid var(- -line);
+	border: 1.5px solid var(--line);
 	border-radius: 6px;
 	padding: 0 44px 0 40px;
 	font-size: 15px;
-	color: var(- -text);
-	background-color: var(- -field);
+	color: var(--text);
+	background-color: var(--field);
 	box-sizing: border-box;
 	transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .form-control:focus {
-	border-color: var(- -bnb-navy);
-	outline: 3px solid var(- -bnb-red);
+	border-color: var(--bnb-navy);
+	outline: 3px solid var(--bnb-red);
 	outline-offset: 2px;
-	background-color: var(- -bg);
+	background-color: var(--bg);
 }
 
 .input-group:focus-within .input-icon {
-	color: var(- -bnb-navy);
+	color: var(--bnb-navy);
 }
 
 .form-control::placeholder {
-	color: var(- -muted);
+	color: var(--muted);
 	opacity: 0.8;
 }
 
 .form-control[aria-invalid="true"] {
-	border-color: var(- -err);
+	border-color: var(--err);
 }
 
 /* =========================================
@@ -211,16 +211,16 @@ body {
 	border: 0;
 	border-radius: 4px;
 	cursor: pointer;
-	color: var(- -muted);
+	color: var(--muted);
 	font-size: 16px;
 }
 
 .toggle-password:hover {
-	color: var(- -bnb-navy);
+	color: var(--bnb-navy);
 }
 
 .toggle-password:focus-visible {
-	outline: 3px solid var(- -bnb-red);
+	outline: 3px solid var(--bnb-red);
 	outline-offset: 1px;
 }
 
@@ -240,7 +240,7 @@ body {
 	align-items: center;
 	gap: 8px;
 	cursor: pointer;
-	color: var(- -text);
+	color: var(--text);
 }
 
 .remember-section input[type="checkbox"] {
@@ -248,25 +248,25 @@ body {
 	height: 18px;
 	margin: 0;
 	cursor: pointer;
-	accent-color: var(- -bnb-red);
+	accent-color: var(--bnb-red);
 }
 
 .forgot-password a {
-	color: var(- -text);
+	color: var(--text);
 	font-weight: 600;
 	text-decoration: underline;
-	text-decoration-color: var(- -bnb-red);
+	text-decoration-color: var(--bnb-red);
 	text-decoration-thickness: 2px;
 	text-underline-offset: 3px;
 }
 
 .forgot-password a:hover {
-	color: var(- -bnb-navy);
+	color: var(--bnb-navy);
 }
 
 .forgot-password a:focus-visible, .remember-section input:focus-visible,
 	.btn-login:focus-visible {
-	outline: 3px solid var(- -bnb-red);
+	outline: 3px solid var(--bnb-red);
 	outline-offset: 2px;
 }
 
@@ -277,9 +277,9 @@ body {
 	width: 100%;
 	height: 50px;
 	border: 0;
-	border-bottom: 4px solid var(- -bnb-red);
+	border-bottom: 4px solid var(--bnb-red);
 	border-radius: 6px;
-	background: var(- -bnb-navy);
+	background: var(--bnb-navy);
 	color: #fff;
 	font-size: 16px;
 	font-weight: 600;
@@ -291,7 +291,7 @@ body {
 }
 
 .btn-login:hover {
-	background: var(- -bnb-navy-dark);
+	background: var(--bnb-navy-dark);
 }
 
 .btn-login:active {
@@ -318,8 +318,8 @@ body {
 
 .alert-danger {
 	background: #fef2f2;
-	color: var(- -err);
-	border-left-color: var(- -err);
+	color: var(--err);
+	border-left-color: var(--err);
 }
 
 .alert-success {
@@ -475,6 +475,8 @@ body {
 						class="bi bi-key"></i> Forgot Password?
 
 					</a>
+
+				</form>
 			</div>
 
 		</div>
