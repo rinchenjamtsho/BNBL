@@ -3,9 +3,7 @@ package com.pms.system.performancereview.service.impl;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,13 +19,8 @@ import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.dto.PerformanceReviewDTO;
 import com.pms.system.pms.entity.Employee;
-import com.pms.system.pms.entity.Feedback;
-import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.PerformanceReview;
 import com.pms.system.pms.mapper.PerformanceReviewMapper;
-import com.pms.system.pms.repository.FeedbackRepository;
-import com.pms.system.pms.repository.FeedbackRequestRepository;
-import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
 import com.pms.system.user.repository.UserRepository;
 import com.pms.system.pms.repository.PerformancePlanRepository;
 import com.pms.system.pms.repository.PerformanceReviewRepository;
@@ -45,9 +38,6 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 	private final PerformancePlanRepository performancePlanRepository;
 	private final PerformanceReviewMapper performanceReviewMapper;
 	private final EmployeeRepository employeeRepository;
-	private final FeedbackRequestRepository feedbackRequestRepository;
-	private final FeedbackRequestReviewerRepository feedbackRequestReviewerRepository;
-	private final FeedbackRepository feedbackRepository;
 	private final NotificationService notificationService;
 	private final AuditLogService auditLogService;
 	private final UserRepository userRepository;
@@ -205,32 +195,11 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 			review.setManagerRating(BigDecimal.valueOf(rating));
 		}
 		review.setManagerComments(comments);
-		ReviewStatus nextStatus = requires360(review, employee)
-				? ReviewStatus.FEEDBACK_360_PENDING : ReviewStatus.MANAGER_ASSESSMENT_COMPLETED;
-		if (nextStatus == ReviewStatus.FEEDBACK_360_PENDING) {
-			ensure360AssignmentsExist(review, employee);
-		}
+		ReviewStatus nextStatus = ReviewStatus.MANAGER_ASSESSMENT_COMPLETED;
 		review.setStatus(nextStatus);
 		performanceReviewRepository.save(review);
 		recordReviewTransition(review, username, requiredStatus.name(),
 				nextStatus.name());
-	}
-
-	@Override
-	public void complete360FeedbackStage(Long id, Long supervisorId, String username) {
-		PerformanceReview review = getReview(id);
-		Employee employee = getSubjectEmployee(review);
-		if (!isAssignedSupervisor(review, employee, supervisorId)) {
-			throw new IllegalStateException("Only the assigned supervisor can complete the 360 feedback stage.");
-		}
-		if (review.getStatus() != ReviewStatus.FEEDBACK_360_PENDING || !requires360(review, employee)) {
-			throw new IllegalStateException("This appraisal is not awaiting a 360 feedback stage.");
-		}
-		ensureMultiple360Responses(review, employee);
-		review.setStatus(ReviewStatus.MANAGER_ASSESSMENT_COMPLETED);
-		performanceReviewRepository.save(review);
-		recordReviewTransition(review, username, ReviewStatus.FEEDBACK_360_PENDING.name(),
-				ReviewStatus.MANAGER_ASSESSMENT_COMPLETED.name());
 	}
 
 	@Override
@@ -240,10 +209,12 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 		if (!employee.getId().equals(employeeId)) {
 			throw new IllegalStateException("Only the employee being reviewed can sign off as employee.");
 		}
-		if (review.getStatus() != ReviewStatus.MANAGER_ASSESSMENT_COMPLETED
+		if ((review.getStatus() != ReviewStatus.MANAGER_ASSESSMENT_COMPLETED
+				&& review.getStatus() != ReviewStatus.FEEDBACK_360_PENDING)
 				|| !hasManualAppraiserRating(review)) {
 			throw new IllegalStateException("The employee and appraiser assessments must be complete before final sign-off.");
 		}
+		review.setStatus(ReviewStatus.MANAGER_ASSESSMENT_COMPLETED);
 		if (review.getEmployeeSignedOffAt() == null) {
 			review.setEmployeeSignedOffAt(LocalDateTime.now());
 			review.setEmployeeSignedOffBy(username);
@@ -262,13 +233,12 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 		if (review.getEmployeeSignedOffAt() == null) {
 			throw new IllegalStateException("Employee sign-off is required before supervisor countersignature.");
 		}
-		if (review.getStatus() != ReviewStatus.MANAGER_ASSESSMENT_COMPLETED
+		if ((review.getStatus() != ReviewStatus.MANAGER_ASSESSMENT_COMPLETED
+				&& review.getStatus() != ReviewStatus.FEEDBACK_360_PENDING)
 				|| !hasManualAppraiserRating(review)) {
 			throw new IllegalStateException("The employee and appraiser assessments must be complete before final sign-off.");
 		}
-		if (requires360(review, employee)) {
-			ensureMultiple360Responses(review, employee);
-		}
+		review.setStatus(ReviewStatus.MANAGER_ASSESSMENT_COMPLETED);
 		if (review.getSupervisorSignedOffAt() == null) {
 			review.setSupervisorSignedOffAt(LocalDateTime.now());
 			review.setSupervisorSignedOffBy(username);
@@ -291,9 +261,6 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 		}
 		if (!hasManualAppraiserRating(review)) {
 			throw new IllegalStateException("The appraiser's rating is required before release.");
-		}
-		if (requires360(review, employee)) {
-			ensureMultiple360Responses(review, employee);
 		}
 		if (review.getFinalRatingReleasedAt() == null) {
 			review.setFinalRatingReleasedAt(LocalDateTime.now());
@@ -336,67 +303,6 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 				.orElseThrow(() -> new IllegalStateException("Performance plan not found for this review."));
 		return employeeRepository.findById(plan.getEmployeeId())
 				.orElseThrow(() -> new IllegalStateException("Employee not found for this review."));
-	}
-
-	private boolean requires360(PerformanceReview review, Employee employee) {
-		String group = getPerformanceGroup(employee);
-		return "A".equals(group) || "B".equals(group);
-	}
-
-	private void ensure360AssignmentsExist(PerformanceReview review, Employee employee) {
-		FeedbackRequest request = getAnnual360Request(review);
-		String group = getPerformanceGroup(employee);
-		boolean assignmentsMatch = "A".equals(group)
-				? feedbackRequestReviewerRepository.countByFeedbackRequestIdAndReviewerType(request.getId(), "SUBORDINATE") == 10
-						&& feedbackRequestReviewerRepository.findByFeedbackRequestId(request.getId()).size() == 10
-				: "B".equals(group)
-						&& feedbackRequestReviewerRepository.countByFeedbackRequestIdAndReviewerType(request.getId(), "PEER") == 3
-						&& feedbackRequestReviewerRepository.countByFeedbackRequestIdAndReviewerType(request.getId(), "SUBORDINATE") == 3
-						&& feedbackRequestReviewerRepository.countByFeedbackRequestIdAndReviewerType(request.getId(), "SUPERVISOR") == 3
-						&& feedbackRequestReviewerRepository.findByFeedbackRequestId(request.getId()).size() == 9;
-		if (!assignmentsMatch) {
-			throw new IllegalStateException("HR must assign the required annual Group " + group
-					+ " 360 evaluator mix before the supervisor submits this appraisal.");
-		}
-	}
-
-	private void ensureMultiple360Responses(PerformanceReview review, Employee employee) {
-		ensure360AssignmentsExist(review, employee);
-		FeedbackRequest request = getAnnual360Request(review);
-		List<Long> assignedReviewerIds = feedbackRequestReviewerRepository.findByFeedbackRequestId(request.getId())
-				.stream().map(com.pms.system.pms.entity.FeedbackRequestReviewer::getReviewerId).toList();
-		List<Feedback> responses = feedbackRepository.findByFeedbackRequestId(request.getId());
-		Set<Long> submittedReviewerIds = responses.stream().map(Feedback::getReviewerId)
-				.filter(java.util.Objects::nonNull).collect(Collectors.toSet());
-		if (responses.size() != assignedReviewerIds.size()
-				|| submittedReviewerIds.size() != assignedReviewerIds.size()
-				|| !submittedReviewerIds.containsAll(assignedReviewerIds)
-				|| responses.stream().anyMatch(response -> response.getRating() == null
-						|| response.getRating() < 1 || response.getRating() > 5)) {
-			throw new IllegalStateException("All assigned annual 360 evaluators must submit a valid 1–5 rating before final sign-off.");
-		}
-	}
-
-	private FeedbackRequest getAnnual360Request(PerformanceReview review) {
-		List<FeedbackRequest> requests = feedbackRequestRepository
-				.findByContextTypeAndContextIdAndFeedbackType("PERFORMANCE_REVIEW", review.getId(), "360");
-		if (requests.size() != 1) {
-			throw new IllegalStateException("Exactly one HR-managed annual 360 assignment is required for this appraisal.");
-		}
-		return requests.get(0);
-	}
-
-	private String getPerformanceGroup(Employee employee) {
-		if (employee.getEmployeeGroup() == null) {
-			return "";
-		}
-		String identity = ((employee.getEmployeeGroup().getGroupCode() == null ? "" : employee.getEmployeeGroup().getGroupCode())
-				+ " " + (employee.getEmployeeGroup().getGroupName() == null ? "" : employee.getEmployeeGroup().getGroupName()))
-				.toUpperCase(java.util.Locale.ROOT).replaceAll("[^A-Z0-9]+", " ").trim();
-		if (identity.matches("(^|.* )A( .*|$)") || identity.contains("GROUP A")) {
-			return "A";
-		}
-		return identity.matches("(^|.* )B( .*|$)") || identity.contains("GROUP B") ? "B" : "";
 	}
 
 	private boolean hasManualAppraiserRating(PerformanceReview review) {

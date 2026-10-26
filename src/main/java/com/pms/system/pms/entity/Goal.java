@@ -1,5 +1,6 @@
 package com.pms.system.pms.entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -65,9 +66,21 @@ public class Goal {
 	@Column(name = "weightage")
 	private Double weightage;
 
+	@Column(name = "weightage_breakdown", columnDefinition = "TEXT")
+	private String weightageBreakdown;
+
 	// Target description
 	@Column(name = "target", length = 500)
 	private String target;
+
+	@Column(name = "actual_value", length = 1000)
+	private String actualValue;
+
+	@Column(name = "manual_score", precision = 10, scale = 2)
+	private BigDecimal manualScore;
+
+	@Column(name = "rationale", length = 1000)
+	private String rationale;
 
 	// Measures to track the goal
 	@Column(name = "measures", length = 500)

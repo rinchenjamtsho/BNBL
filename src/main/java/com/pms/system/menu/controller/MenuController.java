@@ -91,6 +91,7 @@ public class MenuController {
 		menu = _menuFrmBeanMapper.toEntity(menuFrmBean);
 
 		menu.setMenuName(menuFrmBean.getMenuName());
+		menu.setDisplayName(menuFrmBean.getDisplayName());
 
 		if (menuFrmBean.getParentId() != null) {
 			Menu parentMenu = _menuServices.getMenuById(menuFrmBean.getParentId());
@@ -105,7 +106,7 @@ public class MenuController {
 		if (getResponse.isSuccess()) {
 			redirectAttributes.addFlashAttribute("message", getResponse.getMessage());
 		} else {
-			redirectAttributes.addFlashAttribute("message", getResponse.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", getResponse.getMessage());
 		}
 
 		return "redirect:/menus/menu-form";

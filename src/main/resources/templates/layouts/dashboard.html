@@ -200,8 +200,8 @@ html, body {
 	Header
 	<div th:replace="~{fragments/header :: header}"></div>
 
-	<div style="display: flex; min-height: 80vh;">
-		Sidebar
+	<div style="display: flex; min-height: calc(100vh - 60px);">
+		<!-- Sidebar -->
 		<aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
 
 					Main Content
@@ -209,7 +209,8 @@ html, body {
 			class="app-main"
 			style="flex: 1; padding: 0; display: flex;">
 
-			<iframe id="contentFrame" name="contentFrame" class="content-frame">
+			<iframe id="contentFrame" name="contentFrame" class="content-frame"
+				title="Application content">
 			</iframe>
 
 		</main>

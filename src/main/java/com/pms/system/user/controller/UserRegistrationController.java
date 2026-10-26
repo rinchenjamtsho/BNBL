@@ -6,6 +6,8 @@ import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.user.dto.AdminActionDTO;
@@ -124,8 +127,9 @@ public class UserRegistrationController {
 	// Author : TTobgay
 	// Home
 	// Display the role assigned to the selected user
-	@GetMapping("/userrolemap-form")
-	public String getUserRoleMappingFrm(Model model) {
+	@GetMapping({ "/userrolemap-form", "/userrolemapfrm" })
+	public String getUserRoleMappingFrm(Model model, Authentication authentication) {
+		requireHrAdministrator(authentication);
 
 		logger.info("@@@Calling the User and Role mapping Pro-------------");
 
@@ -148,9 +152,15 @@ public class UserRegistrationController {
 
 	// new code
 	@PostMapping("/userrolemap")
-	public String assignMultipleRoles(@RequestParam("id") Long userId,
+	public String assignMultipleRoles(@RequestParam(value = "id", required = false) Long userId,
 			@RequestParam(value = "roleIds", required = false) List<Long> roleIds,
-			RedirectAttributes redirectAttributes) {
+			RedirectAttributes redirectAttributes, Authentication authentication) {
+		requireHrAdministrator(authentication);
+
+		if (userId == null) {
+			redirectAttributes.addFlashAttribute("error", "Select a user before updating role assignments.");
+			return "redirect:/user/userrolemapfrm";
+		}
 
 		try {
 
@@ -172,6 +182,18 @@ public class UserRegistrationController {
 		}
 
 		return "redirect:/user/userrolemapfrm";
+	}
+
+	private void requireHrAdministrator(Authentication authentication) {
+		boolean authorized = authentication != null && authentication.isAuthenticated()
+				&& authentication.getAuthorities().stream()
+						.map(authority -> authority.getAuthority().toUpperCase(java.util.Locale.ROOT))
+						.anyMatch(role -> role.equals("ROLE_ADMIN") || role.equals("ROLE_APPROVER")
+								|| role.equals("ROLE_HR_ADMIN") || role.equals("ROLE_HR_ADMINISTRATOR"));
+		if (!authorized) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Only an HR Administrator can assign user roles.");
+		}
 	}
 
 	// USER PREVILAGES MANAGEMENT

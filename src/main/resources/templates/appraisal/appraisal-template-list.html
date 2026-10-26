@@ -58,7 +58,6 @@
                             <th>Group ID</th>
                             <th class="text-center" title="Self Assessment">Self</th>
                             <th class="text-center" title="Supervisor Assessment">Super.</th>
-                            <th class="text-center" title="360 Feedback">360</th>
                             <th class="text-center">Status</th>
                             <th th:if="${canManageTemplates}" class="text-end">Actions</th>
                         </tr>
@@ -81,11 +80,6 @@
                                 <span th:if="${template.supervisorAssessmentRequired}" class="indicator indicator-yes" title="Required"><i class="bi bi-check-lg"></i></span>
                                 <span th:unless="${template.supervisorAssessmentRequired}" class="indicator indicator-no" title="Not Required"><i class="bi bi-dash-lg"></i></span>
                             </td>
-                            <td class="text-center">
-                                <span th:if="${template.feedback360Required}" class="indicator indicator-yes" title="Required"><i class="bi bi-check-lg"></i></span>
-                                <span th:unless="${template.feedback360Required}" class="indicator indicator-no" title="Not Required"><i class="bi bi-dash-lg"></i></span>
-                            </td>
-                            
                             <td class="text-center">
                                 <span th:if="${template.active}" class="status-badge status-active">Active</span>
                                 <span th:unless="${template.active}" class="status-badge status-inactive">Inactive</span>

@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.audit.service.AuditLogService;
+import com.pms.system.goalsheet.GoalAppraiserEligibility;
 import com.pms.system.enums.AuditActionType;
 import com.pms.system.enums.AuditEntityType;
 import com.pms.system.enums.ApplicationStatus;
@@ -158,6 +159,7 @@ public class GoalServiceImpl implements GoalService {
 	public List<GoalDTO> getByGoalSheetId(Long goalSheetId) {
 		return goalRepository.findAllForGoalSheet(goalSheetId).stream().map(goal -> {
 			GoalDTO dto = goalMapper.toDTO(goal);
+			populateWeightageBreakdown(goal, dto);
 			populateDisplayNames(goal, dto);
 			return dto;
 		}).toList();
@@ -225,6 +227,12 @@ public class GoalServiceImpl implements GoalService {
 					.ifPresent(scale -> {
 						dto.setRatingGuideline(formatRatingGuideline(scale));
 						dto.setRatingDone(formatGoalRating(scale, goal));
+						if (goal.getWeightage() != null && scale.getRatingValue() != null) {
+							double weight = goal.getWeightage() > 1.0
+									? goal.getWeightage() / 100.0
+									: goal.getWeightage();
+							dto.setWeightedScore(weight * scale.getRatingValue());
+						}
 					});
 		}
 		if (goal.getSelfRatingScaleId() != null) {
@@ -325,10 +333,20 @@ public class GoalServiceImpl implements GoalService {
 			goal.setActive(true);
 		}
 
+		List<String> measures = nonBlankLines(dto.getMeasures());
+		List<String> targets = nonBlankLines(dto.getTarget());
+		List<BigDecimal> weightages = parseWeightages(dto);
 		goal.setGoalTitle(dto.getGoalTitle().trim());
-		goal.setMeasures(dto.getMeasures().trim());
-		goal.setTarget(dto.getTarget().trim());
-		goal.setWeightage(dto.getWeightage());
+		goal.setMeasures(String.join("\n", measures));
+		goal.setTarget(String.join("\n", targets));
+		goal.setWeightage(weightages.isEmpty() ? null
+				: weightages.stream().reduce(BigDecimal.ZERO, BigDecimal::add).doubleValue());
+		goal.setWeightageBreakdown(weightages.isEmpty() ? null
+				: weightages.stream().map(weightage -> weightage.stripTrailingZeros().toPlainString() + "%")
+						.collect(java.util.stream.Collectors.joining("\n")));
+		goal.setActualValue(dto.getActualValue());
+		goal.setManualScore(dto.getManualScore());
+		goal.setRationale(dto.getRationale());
 		goal.setRating1Description(dto.getRating1Description());
 		goal.setRating2Description(dto.getRating2Description());
 		goal.setRating3Description(dto.getRating3Description());
@@ -348,6 +366,7 @@ public class GoalServiceImpl implements GoalService {
 		Goal savedGoal = goalRepository.save(goal);
 
 		GoalDTO result = goalMapper.toDTO(savedGoal);
+		populateWeightageBreakdown(savedGoal, result);
 		populateDisplayNames(savedGoal, result);
 		return result;
 	}
@@ -431,26 +450,25 @@ public class GoalServiceImpl implements GoalService {
 	}
 
 	private void validateAppraiserAssignment(GoalSheet goalSheet, GoalDTO dto) {
-		boolean requiresAssignedAppraiser = employeeRepository.findById(goalSheet.getEmployeeId())
-				.map(GoalServiceImpl::isExecutiveDesignation)
+		boolean requiresAssignedAppraiser = "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())
+				|| employeeRepository.findDesignationNameByEmployeeId(goalSheet.getEmployeeId())
+				.map(GoalAppraiserEligibility::requiresAssignedAppraiser)
 				.orElse(false);
 		if (!requiresAssignedAppraiser) {
 			dto.setAssignedEmployeeId(null);
 			return;
 		}
+		String subjectDesignation = employeeRepository.findDesignationNameByEmployeeId(goalSheet.getEmployeeId())
+				.orElse(null);
+		String appraiserDesignation = dto.getAssignedEmployeeId() == null ? null
+				: employeeRepository.findDesignationNameByEmployeeId(dto.getAssignedEmployeeId()).orElse(null);
 		if (dto.getAssignedEmployeeId() == null
-				|| !employeeRepository.existsById(dto.getAssignedEmployeeId())) {
+				|| dto.getAssignedEmployeeId().equals(goalSheet.getEmployeeId())
+				|| !employeeRepository.existsById(dto.getAssignedEmployeeId())
+				|| !GoalAppraiserEligibility.isEligible(appraiserDesignation, subjectDesignation)) {
 			throw new IllegalArgumentException(
-					"Assign an appraiser for CEO, Chief, and Director goal sheets.");
+					"Assign an appraiser with a CEO, Chief, Director, or OSM designation, excluding the goal sheet owner's role.");
 		}
-	}
-
-	private static boolean isExecutiveDesignation(com.pms.system.pms.entity.Employee employee) {
-		if (employee.getDesignation() == null || employee.getDesignation().getDesignationName() == null) {
-			return false;
-		}
-		String designation = employee.getDesignation().getDesignationName().toLowerCase(Locale.ROOT);
-		return designation.contains("ceo") || designation.contains("chief") || designation.contains("director");
 	}
 
 	@Override
@@ -467,7 +485,8 @@ public class GoalServiceImpl implements GoalService {
 		if (!goalSheetId.equals(goal.getGoalSheetId())) {
 			throw new IllegalArgumentException("The selected goal does not belong to this goal sheet.");
 		}
-		if (goal.getSelfRatingScaleId() == null) {
+		if (goal.getSelfRatingScaleId() == null
+				&& !"CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())) {
 			throw new IllegalStateException("The employee must submit a self-rating before the appraiser rates this goal.");
 		}
 
@@ -481,14 +500,14 @@ public class GoalServiceImpl implements GoalService {
 	public void updateGoalSelfAssessment(Long goalSheetId, Long goalId, Long ratingScaleId, String feedback) {
 		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
-		if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
-				&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
-			throw new IllegalStateException("Self-assessment is available after the employee accepts the goal sheet.");
-		}
 		Goal goal = goalRepository.findById(goalId)
 				.orElseThrow(() -> new IllegalArgumentException("Goal not found."));
 		if (!goalSheetId.equals(goal.getGoalSheetId())) {
 			throw new IllegalArgumentException("The selected goal does not belong to this goal sheet.");
+		}
+		if (!isGoalOpenForTracking(goalSheet.getStatus())
+				|| goal.getEmployeeReviewStatus() != GoalReviewStatus.ACCEPTED) {
+			throw new IllegalStateException("Self-assessment is available after the employee accepts this objective.");
 		}
 		if (feedback != null && feedback.length() > 1000) {
 			throw new IllegalArgumentException("Self-feedback must be 1,000 characters or fewer.");
@@ -522,15 +541,15 @@ public class GoalServiceImpl implements GoalService {
 
 		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
-		if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
-				&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
-			throw new IllegalStateException("Completion can only be updated after the goal sheet is accepted.");
-		}
 
 		Goal goal = goalRepository.findById(goalId)
 				.orElseThrow(() -> new IllegalArgumentException("Goal not found."));
 		if (!goalSheetId.equals(goal.getGoalSheetId())) {
 			throw new IllegalArgumentException("The selected goal does not belong to this goal sheet.");
+		}
+		if (!isGoalOpenForTracking(goalSheet.getStatus())
+				|| goal.getEmployeeReviewStatus() != GoalReviewStatus.ACCEPTED) {
+			throw new IllegalStateException("Completion can be updated after the employee accepts this objective.");
 		}
 		if (goal.getStatus() == com.pms.system.enums.KpiStatus.COMPLETION_SUBMITTED
 				|| goal.getStatus() == com.pms.system.enums.KpiStatus.COMPLETED) {
@@ -541,22 +560,55 @@ public class GoalServiceImpl implements GoalService {
 		goalRepository.save(goal);
 	}
 
+	private boolean isGoalOpenForTracking(ApplicationStatus status) {
+		return status == ApplicationStatus.DRAFT
+				|| status == ApplicationStatus.SUBMITTED
+				|| status == ApplicationStatus.APPROVED
+				|| status == ApplicationStatus.ACCEPTED
+				|| status == ApplicationStatus.IN_PROGRESS;
+	}
+
 	private void validateGoalSheetEntry(GoalDTO dto) {
 		if (dto.getGoalTitle() == null || dto.getGoalTitle().isBlank()) {
 			throw new IllegalArgumentException("Enter an objective.");
 		}
-		if (dto.getMeasures() == null || dto.getMeasures().isBlank()) {
+		List<String> measures = nonBlankLines(dto.getMeasures());
+		List<String> targets = nonBlankLines(dto.getTarget());
+		if (measures.isEmpty()) {
 			throw new IllegalArgumentException("Enter the measures for this objective.");
 		}
-		if (dto.getTarget() == null || dto.getTarget().isBlank()) {
+		if (targets.isEmpty()) {
 			throw new IllegalArgumentException("Enter a target for this objective.");
 		}
+		if (measures.size() != targets.size()) {
+			throw new IllegalArgumentException("Enter the same number of measure and target lines, in matching order.");
+		}
+		List<BigDecimal> weightages = parseWeightages(dto);
+		if (!weightages.isEmpty() && weightages.size() != measures.size()) {
+			throw new IllegalArgumentException("Enter one weightage line for each measure and target line.");
+		}
 		if (dto.getGoalTitle().length() > 200 || dto.getMeasures().length() > 500
-				|| dto.getTarget().length() > 500 || (dto.getRemarks() != null && dto.getRemarks().length() > 1000)) {
+				|| dto.getTarget().length() > 500
+				|| (dto.getWeightageBreakdown() != null && dto.getWeightageBreakdown().length() > 500)
+				|| (dto.getRemarks() != null && dto.getRemarks().length() > 1000)) {
 			throw new IllegalArgumentException("One or more goal fields exceed the allowed length.");
 		}
-		if (dto.getWeightage() != null && (dto.getWeightage() < 0 || dto.getWeightage() > 100)) {
-			throw new IllegalArgumentException("Weightage must be between 0 and 100 when provided.");
+		BigDecimal totalWeightage = BigDecimal.ZERO;
+		for (BigDecimal weightage : weightages) {
+			if (weightage.signum() < 0 || weightage.compareTo(BigDecimal.valueOf(100)) > 0) {
+				throw new IllegalArgumentException("Each weightage must be between 0 and 100.");
+			}
+			totalWeightage = totalWeightage.add(weightage);
+		}
+		if (totalWeightage.compareTo(BigDecimal.valueOf(100)) > 0) {
+			throw new IllegalArgumentException("Weightages for one objective cannot total more than 100%.");
+		}
+		if (dto.getActualValue() != null && dto.getActualValue().length() > 1000
+				|| dto.getRationale() != null && dto.getRationale().length() > 1000) {
+			throw new IllegalArgumentException("Actual and rationale fields must be 1000 characters or fewer.");
+		}
+		if (dto.getManualScore() != null && dto.getManualScore().signum() < 0) {
+			throw new IllegalArgumentException("Score cannot be negative.");
 		}
 		if (dto.getProgressPercentage() != null
 				&& (dto.getProgressPercentage() < 0 || dto.getProgressPercentage() > 100)) {
@@ -564,6 +616,44 @@ public class GoalServiceImpl implements GoalService {
 		}
 		if (dto.getAssignedEmployeeId() != null && !employeeRepository.existsById(dto.getAssignedEmployeeId())) {
 			throw new IllegalArgumentException("Select a valid employee for this objective.");
+		}
+	}
+
+	private void populateWeightageBreakdown(Goal goal, GoalDTO dto) {
+		if (goal.getWeightageBreakdown() != null && !goal.getWeightageBreakdown().isBlank()) {
+			dto.setWeightageBreakdown(goal.getWeightageBreakdown());
+		} else if (goal.getWeightage() != null) {
+			dto.setWeightageBreakdown(
+					BigDecimal.valueOf(goal.getWeightage()).stripTrailingZeros().toPlainString() + "%");
+		} else {
+			dto.setWeightageBreakdown("");
+		}
+	}
+
+	private List<String> nonBlankLines(String value) {
+		if (value == null || value.isBlank()) {
+			return List.of();
+		}
+		return value.lines().map(String::trim).filter(line -> !line.isEmpty()).toList();
+	}
+
+	private List<BigDecimal> parseWeightages(GoalDTO dto) {
+		List<String> weightageLines = nonBlankLines(dto.getWeightageBreakdown());
+		if (weightageLines.isEmpty()) {
+			if (dto.getWeightage() == null) {
+				return List.of();
+			}
+			if (!Double.isFinite(dto.getWeightage())) {
+				throw new IllegalArgumentException("Weightage must be a valid number.");
+			}
+			return List.of(BigDecimal.valueOf(dto.getWeightage()));
+		}
+		try {
+			return weightageLines.stream()
+					.map(line -> line.endsWith("%") ? line.substring(0, line.length() - 1).trim() : line)
+					.map(BigDecimal::new).toList();
+		} catch (NumberFormatException exception) {
+			throw new IllegalArgumentException("Enter a valid number on each weightage line.", exception);
 		}
 	}
 

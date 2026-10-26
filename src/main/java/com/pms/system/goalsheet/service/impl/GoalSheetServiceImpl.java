@@ -2,6 +2,7 @@ package com.pms.system.goalsheet.service.impl;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
@@ -59,6 +60,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 	public GoalSheetDTO createGoalSheet(GoalSheetDTO dto) {
 
 		log.info("Creating goal sheet: {}", dto.getSheetCode());
+		validateTemplateCode(dto.getTemplateCode());
 
 		if (goalSheetRepository.existsBySheetCode(dto.getSheetCode())) {
 			throw new IllegalArgumentException("Goal sheet code already exists: " + dto.getSheetCode()
@@ -66,6 +68,9 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 
 		GoalSheet goalSheet = goalSheetMapper.toEntity(dto);
+		if (goalSheet.getTemplateCode() == null) {
+			goalSheet.setTemplateCode("STANDARD");
+		}
 		goalSheet.setTotalWeightage(null);
 		goalSheet.setCreatedBy(GetCurrentUserUtil.getCurrentUsername());
 
@@ -299,6 +304,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 	@Override
 	public GoalSheetDTO updateGoalSheet(Long id, GoalSheetDTO dto) {
 		log.info("Updating goal sheet ID: {}", id);
+		validateTemplateCode(dto.getTemplateCode());
 
 		GoalSheet goalSheet = goalSheetRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + id));
@@ -345,6 +351,14 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		return resultDto;
 	}
 
+	private static void validateTemplateCode(String templateCode) {
+		if (templateCode != null
+				&& !templateCode.equals("STANDARD")
+				&& !templateCode.equals("CorporateScorecard_Assessment")) {
+			throw new IllegalArgumentException("Select a valid goalsheet template.");
+		}
+	}
+
 	@Override
 	public void submitGoalSheet(Long id) {
 		log.info("Submitting goal sheet ID: {}", id);
@@ -360,8 +374,21 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		if (goals.isEmpty()) {
 			throw new IllegalStateException("Add at least one goal before submitting the goal sheet.");
 		}
+		BigDecimal totalWeightage = BigDecimal.ZERO;
+		for (Goal goal : goals) {
+			if (goal.getWeightage() == null || !Double.isFinite(goal.getWeightage())
+					|| goal.getWeightage() < 0 || goal.getWeightage() > 100) {
+				throw new IllegalStateException("Every goal must have a weightage between 0% and 100%.");
+			}
+			totalWeightage = totalWeightage.add(BigDecimal.valueOf(goal.getWeightage()));
+		}
+		if (totalWeightage.subtract(BigDecimal.valueOf(100)).abs()
+				.compareTo(new BigDecimal("0.01")) > 0) {
+			throw new IllegalStateException("Goal weightages must total 100% before the goal sheet can be submitted.");
+		}
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
+		goalSheet.setTotalWeightage(totalWeightage.doubleValue());
 		goalSheet.setStatus(ApplicationStatus.SUBMITTED);
 		goalSheet.setSubmittedAt(LocalDateTime.now());
 		goalSheetRepository.save(goalSheet);

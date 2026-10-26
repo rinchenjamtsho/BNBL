@@ -3,6 +3,9 @@ package com.pms.system.pms.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.pms.system.pms.entity.FeedbackRequestReviewer;
@@ -16,7 +19,13 @@ public interface FeedbackRequestReviewerRepository extends JpaRepository<Feedbac
 
 	List<FeedbackRequestReviewer> findByReviewerId(Long reviewerId);
 
+	@Query("select reviewer from FeedbackRequestReviewer reviewer join fetch reviewer.feedbackRequest "
+			+ "where reviewer.reviewerId = :reviewerId")
+	List<FeedbackRequestReviewer> findByReviewerIdWithFeedbackRequest(@Param("reviewerId") Long reviewerId);
+
 	boolean existsByFeedbackRequestIdAndReviewerId(Long feedbackRequestId, Long reviewerId);
 
-	void deleteByFeedbackRequestId(Long feedbackRequestId);
+	@Modifying(flushAutomatically = true)
+	@Query("delete from FeedbackRequestReviewer reviewer where reviewer.feedbackRequest.id = :feedbackRequestId")
+	void deleteByFeedbackRequestId(@Param("feedbackRequestId") Long feedbackRequestId);
 }

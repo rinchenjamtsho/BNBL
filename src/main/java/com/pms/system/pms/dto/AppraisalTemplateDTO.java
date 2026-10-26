@@ -29,7 +29,5 @@ public class AppraisalTemplateDTO {
 
 	private Boolean supervisorAssessmentRequired;
 
-	private Boolean feedback360Required;
-
 	private Boolean active;
 }
