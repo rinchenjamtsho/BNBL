@@ -5,54 +5,96 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>360 Questionnaire</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/goal/goal-form.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/feedbackrequest/feedback-question-list.css}">
 </head>
-<body class="bg-light">
-<main class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h1 class="h3 mb-1">360 Questionnaire</h1>
-            <p class="text-secondary mb-0">Maintain role-specific questions and shared questions used by CEO, Director, Chief, and Branch Manager appraisees.</p>
+<body>
+<main class="form-container questionnaire-container">
+    <header class="page-header questionnaire-header">
+        <div class="page-title-section">
+            <h1 class="page-title">
+                <i class="bi bi-ui-checks" aria-hidden="true"></i>
+                360 Questionnaire
+            </h1>
+            <p class="page-subtitle">Maintain shared and role-specific questions used for annual 360-degree feedback.</p>
         </div>
-        <div class="d-flex gap-2">
-            <a th:href="@{/feedback-requests/all}" class="btn btn-outline-secondary">Back to requests</a>
-            <a th:if="${canAssignEditors}" th:href="@{/user/userrolemap-form}" class="btn btn-outline-primary">Assign questionnaire editors</a>
-            <a th:href="@{/feedback-requests/questions/form}" class="btn btn-primary">Add question</a>
+        <nav class="questionnaire-header-actions" aria-label="Questionnaire actions">
+            <a th:href="@{/feedback-requests/all}" class="btn btn-cancel btn-action">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to requests
+            </a>
+            <a th:href="@{/feedback-requests/questions/form}" class="btn btn-save btn-action">
+                <i class="bi bi-plus-circle" aria-hidden="true"></i> Add question
+            </a>
+        </nav>
+    </header>
+
+    <section class="card form-card questionnaire-card" aria-labelledby="questionnaire-list-title">
+        <header class="form-card-header">
+            <h3 id="questionnaire-list-title"><i class="bi bi-list-check" aria-hidden="true"></i>Questionnaire questions</h3>
+        </header>
+        <div class="card-body form-card-body">
+            <div th:if="${error}" class="alert alert-danger questionnaire-alert" role="alert">
+                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                <span th:text="${error}"></span>
+            </div>
+            <div th:if="${successMessage}" class="alert alert-success questionnaire-alert" role="status">
+                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                <span th:text="${successMessage}"></span>
+            </div>
+            <div class="table-responsive questionnaire-table-wrap">
+                <table class="table align-middle questionnaire-table mb-0">
+                    <thead>
+                    <tr>
+                        <th scope="col">Questionnaire set</th>
+                        <th scope="col">Order</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Question</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="question : ${questions}">
+                        <td>
+                            <span class="questionnaire-set"
+                                  th:text="${question.appraiseeRole == null || question.appraiseeRole == 'SHARED' ? 'Shared across all roles' : (question.appraiseeRole == 'BRANCH_MANAGER' ? 'Branch Manager' : (question.appraiseeRole == 'DIRECTOR' ? 'Director' : (question.appraiseeRole == 'CHIEF' ? 'Chief' : 'CEO')))}">CEO</span>
+                        </td>
+                        <td th:text="${question.displayOrder}">1</td>
+                        <td th:text="${question.category != null ? question.category : '-'}">Leadership</td>
+                        <td class="questionnaire-question" th:text="${question.questionText}">Question text</td>
+                        <td>
+                            <span class="badge questionnaire-status"
+                                  th:classappend="${question.active} ? ' is-active' : ' is-inactive'"
+                                  th:text="${question.active} ? 'Active' : 'Inactive'">Active</span>
+                        </td>
+                        <td>
+                            <div class="questionnaire-row-actions">
+                                <a th:href="@{/feedback-requests/questions/edit/{id}(id=${question.id})}"
+                                   class="btn btn-sm btn-cancel" th:if="${question.active}">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit
+                                </a>
+                                <form th:action="@{/feedback-requests/questions/{id}/active(id=${question.id})}"
+                                      method="post" class="d-inline">
+                                    <input type="hidden" name="active" th:value="${!question.active}">
+                                    <button class="btn btn-sm btn-cancel" type="submit"
+                                            th:text="${question.active} ? 'Deactivate' : 'Activate'">Deactivate</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(questions)}">
+                        <td colspan="6" class="questionnaire-empty">
+                            <i class="bi bi-inbox" aria-hidden="true"></i>
+                            <span>Add shared or role-specific questions for CEO, Director, Chief, and Branch Manager appraisees before assigning 360 feedback.</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
-    </div>
-    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-    <div class="card shadow-sm">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                <tr><th>Questionnaire set</th><th>Order</th><th>Category</th><th>Question</th><th>Status</th><th>Actions</th></tr>
-                </thead>
-                <tbody>
-                <tr th:each="question : ${questions}">
-                    <td th:text="${question.appraiseeRole == null || question.appraiseeRole == 'SHARED' ? 'Shared across all roles' : (question.appraiseeRole == 'BRANCH_MANAGER' ? 'Branch Manager' : (question.appraiseeRole == 'DIRECTOR' ? 'Director' : (question.appraiseeRole == 'CHIEF' ? 'Chief' : 'CEO')))}">CEO</td>
-                    <td th:text="${question.displayOrder}">1</td>
-                    <td th:text="${question.category != null ? question.category : '-'}">Leadership</td>
-                    <td th:text="${question.questionText}">Question text</td>
-                    <td><span class="badge" th:classappend="${question.active} ? ' text-bg-success' : ' text-bg-secondary'"
-                              th:text="${question.active} ? 'Active' : 'Inactive'">Active</span></td>
-                    <td>
-                        <a th:href="@{/feedback-requests/questions/edit/{id}(id=${question.id})}"
-                           class="btn btn-sm btn-outline-primary" th:if="${question.active}">Edit</a>
-                        <form th:action="@{/feedback-requests/questions/{id}/active(id=${question.id})}"
-                              method="post" class="d-inline">
-                            <input type="hidden" name="active" th:value="${!question.active}">
-                            <button class="btn btn-sm btn-outline-secondary"
-                                    th:text="${question.active} ? 'Deactivate' : 'Activate'">Deactivate</button>
-                        </form>
-                    </td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(questions)}">
-                    <td colspan="6" class="text-center text-secondary py-5">Add shared or role-specific questions for CEO, Director, Chief, and Branch Manager appraisees before assigning 360 feedback.</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+    </section>
 </main>
 </body>
 </html>

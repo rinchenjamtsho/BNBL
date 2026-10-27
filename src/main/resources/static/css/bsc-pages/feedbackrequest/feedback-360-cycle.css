@@ -1,0 +1,228 @@
+.annual-360-container {
+    max-width: none;
+}
+
+.annual-360-header {
+    gap: 20px;
+}
+
+.annual-360-header .page-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.annual-360-header .page-title i {
+    color: var(--bsc-navy);
+}
+
+.annual-360-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.annual-360-header-actions .btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    white-space: nowrap;
+}
+
+.annual-360-card {
+    margin-bottom: 22px;
+}
+
+.annual-360-card .form-card-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.annual-360-card .form-card-body {
+    padding: 24px;
+}
+
+.annual-360-card .form-label {
+    font-weight: 600;
+}
+
+.annual-360-card .form-control,
+.annual-360-card .form-select {
+    min-height: 42px;
+}
+
+.annual-360-card .btn-action {
+    min-height: 42px;
+    white-space: nowrap;
+}
+
+.annual-360-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 13px 16px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+}
+
+.annual-360-alert > i {
+    margin-top: 2px;
+}
+
+.annual-360-alert.alert-danger {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #c40000;
+}
+
+.annual-360-alert.alert-warning {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.annual-360-alert.alert-success {
+    border-color: #a7f3d0;
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.cycle-dates {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border-left: 3px solid var(--bsc-navy);
+    border-radius: 6px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: .9rem;
+}
+
+.cycle-dates > i {
+    margin-right: 2px;
+}
+
+.assignment-rules {
+    padding: 16px 18px;
+    border: 1px solid var(--bsc-line);
+    border-left: 3px solid var(--bsc-navy);
+    border-radius: 7px;
+    background: #f6f7fb;
+    color: var(--bsc-text);
+}
+
+.assignment-rules h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    color: var(--bsc-navy);
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.assignment-rules ul {
+    margin-bottom: 0 !important;
+    padding-left: 21px;
+}
+
+.assignment-rules li + li {
+    margin-top: 8px;
+}
+
+.cycle-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--bsc-line);
+}
+
+.cycle-actions form {
+    margin: 0;
+}
+
+.cycle-actions .btn {
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.btn-cycle-close {
+    border: 1px solid #c40000;
+    background: #fff;
+    color: #c40000;
+}
+
+.btn-cycle-close:hover,
+.btn-cycle-close:focus-visible {
+    background: #c40000;
+    color: #fff;
+}
+
+.btn-cycle-approve {
+    border: 0;
+    border-bottom: 3px solid #10b981;
+    background: #065f46;
+    color: #fff;
+}
+
+.btn-cycle-approve:hover,
+.btn-cycle-approve:focus-visible {
+    background: #064e3b;
+    color: #fff;
+}
+
+.btn-cycle-archive {
+    border: 1.5px solid var(--bsc-field);
+    background: #fff;
+    color: var(--bsc-navy);
+}
+
+.btn-cycle-archive:hover,
+.btn-cycle-archive:focus-visible {
+    background: #e9ebf5;
+    color: var(--bsc-navy-dark);
+}
+
+@media (max-width: 767.98px) {
+    .annual-360-container {
+        padding: 18px 12px;
+    }
+
+    .annual-360-header {
+        align-items: flex-start;
+        flex-direction: column;
+        margin-bottom: 20px;
+    }
+
+    .annual-360-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .annual-360-header-actions .btn-cancel {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .annual-360-card .form-card-body {
+        padding: 18px;
+    }
+
+    .assignment-rules {
+        padding: 14px;
+    }
+}

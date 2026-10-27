@@ -1,0 +1,55 @@
+.questionnaire-form-container {
+    width: 100%;
+    max-width: none;
+    padding-right: 44px;
+    padding-left: 44px;
+}
+
+.questionnaire-form-card .form-card-header h3 {
+    gap: 10px;
+}
+
+.questionnaire-form-card .form-card-header h3 i,
+.questionnaire-form-section .section-title i {
+    color: var(--bsc-red);
+}
+
+.questionnaire-form-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.questionnaire-form-section {
+    margin-bottom: 24px;
+}
+
+.questionnaire-form-hint {
+    margin-top: 10px;
+    color: var(--bsc-muted);
+}
+
+.questionnaire-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 20px;
+    border-top: 1px solid var(--bsc-line);
+}
+
+@media (max-width: 767.98px) {
+    .questionnaire-form-container {
+        padding-right: 15px;
+        padding-left: 15px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .questionnaire-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .questionnaire-form-actions .btn {
+        width: 100%;
+    }
+}

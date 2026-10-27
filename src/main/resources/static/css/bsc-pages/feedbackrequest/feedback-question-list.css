@@ -1,0 +1,126 @@
+.questionnaire-container {
+    max-width: 1440px;
+}
+
+.questionnaire-header {
+    gap: 20px;
+}
+
+.questionnaire-header-actions,
+.questionnaire-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.questionnaire-card .form-card-header h3 {
+    gap: 10px;
+}
+
+.questionnaire-card .form-card-header h3 i {
+    color: var(--bsc-red);
+}
+
+.questionnaire-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.questionnaire-table-wrap {
+    border: 1px solid var(--bsc-line);
+    border-radius: 10px;
+}
+
+.questionnaire-table {
+    min-width: 850px;
+    color: var(--bsc-text);
+}
+
+.questionnaire-table thead th {
+    padding: 14px 12px;
+    color: var(--bsc-navy);
+    background: #e9ebf5;
+    border-bottom: 2px solid var(--bsc-navy);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.questionnaire-table tbody td {
+    padding: 14px 12px;
+    border-color: var(--bsc-line);
+    vertical-align: middle;
+}
+
+.questionnaire-table tbody tr:hover td {
+    background: #f6f7fb;
+}
+
+.questionnaire-set {
+    display: inline-block;
+    padding: 5px 9px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 999px;
+    color: var(--bsc-navy);
+    background: #f6f7fb;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.questionnaire-question {
+    min-width: 280px;
+    max-width: 520px;
+}
+
+.questionnaire-status {
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-weight: 600;
+}
+
+.questionnaire-status.is-active {
+    color: #065f46;
+    background: #ecfdf5;
+}
+
+.questionnaire-status.is-inactive {
+    color: var(--bsc-muted);
+    background: #e9ebf5;
+}
+
+.questionnaire-row-actions .btn {
+    white-space: nowrap;
+}
+
+.questionnaire-empty {
+    padding: 40px 24px !important;
+    color: var(--bsc-muted);
+    text-align: center;
+}
+
+.questionnaire-empty i {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--bsc-navy);
+    font-size: 1.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .questionnaire-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .questionnaire-header-actions {
+        width: 100%;
+    }
+
+    .questionnaire-header-actions .btn {
+        flex: 1 1 auto;
+    }
+}
