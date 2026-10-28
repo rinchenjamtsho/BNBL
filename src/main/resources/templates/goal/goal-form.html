@@ -1,45 +1,44 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Goal Form</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-
-    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/goal/goal-form.css}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${goal.id != null ? 'Edit Goal' : 'Add New Goal'}">Goal Form</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/goal/goal-form.css}">
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body th:attr="data-cycle-id=${goalSheet != null ? goalSheet.performanceCycleId : ''}">
-
-    <div class="container form-container">
-        <div class="page-header" th:unless="${canAcceptGoalSheet}">
-            <div class="page-title-section">
-                <h2 class="page-title">
-                    <i class="bi bi-bullseye" aria-hidden="true"></i>
-                    <span th:text="${goal.id} ? 'Edit Goal' : 'Add New Goal'">Goal Form</span>
-                </h2>
-                <p class="page-subtitle" th:text="${goal.id} ? 'Update the goal details and success criteria.' : 'Define a goal and the criteria used to measure its success.'">Define a goal and its success criteria.</p>
+<section layout:fragment="content">
+    <main class="uf-content goal-form-content">
+        <header class="uf-page-header" th:unless="${canAcceptGoalSheet}">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
+            <div>
+                <h1 class="uf-page-title"
+                    th:text="${goal.id != null ? 'Edit Goal' : 'Add New Goal'}">Add New Goal</h1>
+                <p class="uf-page-description"
+                   th:text="${goal.id != null ? 'Update the goal details and success criteria.' : 'Define a goal and the criteria used to measure its success.'}">
+                    Define a goal and the criteria used to measure its success.
+                </p>
             </div>
-        </div>
+        </header>
 
-        <div class="card form-card">
-            <div class="form-card-header" th:unless="${canAcceptGoalSheet}">
-                <h3><i class="bi bi-pencil-square" aria-hidden="true"></i>Goal Details</h3>
+        <div class="card uf-card form-card">
+            <div class="uf-card-header form-card-header" th:unless="${canAcceptGoalSheet}">
+                <h2><i class="bi bi-pencil-square" aria-hidden="true"></i>Goal Details</h2>
             </div>
 
-            <div class="card-body form-card-body">
+            <div class="card-body uf-card-body form-card-body">
                 <!-- Alerts -->
-                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show uf-message" role="alert">
                     <i class="bi bi-check-circle-fill me-2"></i>
                     <span th:text="${successMessage}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
 
-                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show uf-message" role="alert">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i>
                     <span th:text="${error}"></span>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
@@ -327,10 +326,9 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </main>
+</section>
+    <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
     <script>
         // Automatically switch to tasks tab if URL parameter is present
         document.addEventListener('DOMContentLoaded', function() {

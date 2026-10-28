@@ -1,114 +1,129 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Goal Sheets List</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    
-    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/goalsheet/goal-sheet-list.css}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Goal Sheets Management</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/goalsheet/goal-sheet-list.css}">
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
-
-    <main class="main-container">
-        <header class="page-header">
-            <div class="page-heading">
-                <span class="title-icon" aria-hidden="true">
-                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M5 3h14a2 2 0 0 1 2 2v16l-4-2-5 2-5-2-4 2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                </span>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page goal-sheet-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
                 <div>
-                    <h1 class="page-title">Goal Sheets Management</h1>
-                    <p class="page-description">Manage employee goal sheets and review objectives for each performance cycle.</p>
+                    <h1 class="users-page-title">Goal Sheets Management</h1>
+                    <p class="users-page-description">Manage employee goal sheets and review objectives for each performance cycle.</p>
                 </div>
             </div>
-            <div class="header-actions">
-                <a th:if="${canCreateGoalSheet}" th:href="@{/goal-sheets/form}" class="btn btn-add">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                    </svg>
-                    Add New Sheet
+            <nav class="goal-sheet-header-actions" aria-label="Goal sheet actions">
+                <a th:if="${canCreateGoalSheet}" th:href="@{/goal-sheets/form}" class="btn users-add-button">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Sheet
                 </a>
                 <a th:if="${canManageGoalSheetPermissions}" th:href="@{/goal-sheet-permissions}"
-                   class="btn btn-permissions">Goal Sheet Permissions</a>
-            </div>
+                   class="btn goal-sheet-permissions-button">
+                    <i class="bi bi-shield-lock" aria-hidden="true"></i> Goal Sheet Permissions
+                </a>
+            </nav>
         </header>
 
-        <div class="px-0">
-            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-3" role="alert">
-                <i class="bi bi-check-circle-fill me-2"></i>
-                <span th:text="${successMessage}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-            <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                <span th:text="${error}"></span>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
-        </div>
-
-        <section class="card table-card" aria-labelledby="goal-sheets-title">
+        <section class="card table-card admin-data-card users-table-card goal-sheet-table-card"
+                 aria-labelledby="goal-sheets-title">
             <div class="table-card-header">
                 <h2 id="goal-sheets-title" class="table-card-title">All Goal Sheets</h2>
-                <span class="total-pill" th:text="'Total: ' + ${#lists.size(goalSheets)} + ' records'"></span>
+                <span class="total-pill" th:text="${#lists.size(goalSheets)} + ' records'">0 records</span>
             </div>
-            <div th:if="${#lists.isEmpty(goalSheets)}" class="empty-state empty-content">
-                <div class="empty-icon" aria-hidden="true"><i class="bi bi-inbox"></i></div>
-                <p class="mb-0">
-                    No goal sheets found.
-                    <a th:if="${canCreateGoalSheet}" th:href="@{/goal-sheets/form}">Create one?</a>
-                </p>
-            </div>
-            <div th:unless="${#lists.isEmpty(goalSheets)}" class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th class="ps-4">Code</th>
-                            <th>Title</th>
-                            <th>Employee ID</th>
-                            <th>Performance Cycle</th>
-                            <th>Status</th>
-                            <th class="text-end pe-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="goalSheet : ${goalSheets}">
-                            <td class="ps-4">
-                                <span class="code-chip" th:text="${goalSheet.sheetCode}">CODE</span>
-                            </td>
-                            <td class="fw-bold" th:text="${goalSheet.sheetTitle}">Title</td>
-                            <td th:text="${goalSheet.employeeId != null ? goalSheet.employeeId : 'Organization-level'}">123</td>
-                            <td th:text="${goalSheet.performanceCycleName != null ? goalSheet.performanceCycleName : '—'}">Cycle Name</td>
-                            <td>
-                                <span class="status-badge" th:text="${goalSheet.status}">Status</span>
-                            </td>
-                            <td class="text-end pe-4">
-                                <a th:if="${editableGoalSheetIds.contains(goalSheet.id)}"
-                                   th:href="@{/goal-sheets/edit/{id}(id=${goalSheet.id})}" class="btn btn-sm btn-edit">
-                                    <i class="bi bi-pencil" aria-hidden="true"></i>
-                                    Manage
-                                </a>
-                                <a th:unless="${editableGoalSheetIds.contains(goalSheet.id)}"
-                                   th:href="@{/goal-sheets/view/{id}(id=${goalSheet.id})}" class="btn btn-sm btn-edit">
-                                    <i class="bi bi-eye" aria-hidden="true"></i>
-                                    Review objectives
-                                </a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div th:if="${#lists.isEmpty(goalSheets)}" class="goal-sheet-empty">
+                    <i class="bi bi-inbox" aria-hidden="true"></i>
+                    <p>
+                        No goal sheets found.
+                        <a th:if="${canCreateGoalSheet}" th:href="@{/goal-sheets/form}">Create one?</a>
+                    </p>
+                </div>
+                <div th:unless="${#lists.isEmpty(goalSheets)}" class="table-responsive">
+                    <table id="goalSheetTable" class="table users-table goal-sheet-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Code</th>
+                                <th scope="col">Title</th>
+                                <th scope="col">Employee ID</th>
+                                <th scope="col">Performance Cycle</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="goalSheet : ${goalSheets}">
+                                <td><span class="goal-sheet-code"
+                                          th:text="${goalSheet.sheetCode}">CODE</span></td>
+                                <td class="goal-sheet-title"
+                                    th:text="${goalSheet.sheetTitle}">Title</td>
+                                <td th:text="${goalSheet.employeeId != null ? goalSheet.employeeId : 'Organization-level'}">
+                                    123
+                                </td>
+                                <td th:text="${goalSheet.performanceCycleName != null ? goalSheet.performanceCycleName : '—'}">
+                                    Cycle Name
+                                </td>
+                                <td>
+                                    <span th:if="${goalSheet.status != null and (goalSheet.status.name() == 'APPROVED' or goalSheet.status.name() == 'ACCEPTED' or goalSheet.status.name() == 'COMPLETED' or goalSheet.status.name() == 'FINALIZED')}"
+                                          class="users-status users-status-active"
+                                          th:text="${goalSheet.status}"></span>
+                                    <span th:if="${goalSheet.status != null and (goalSheet.status.name() == 'DRAFT' or goalSheet.status.name() == 'PENDING' or goalSheet.status.name() == 'IN_PROGRESS')}"
+                                          class="users-status goal-sheet-status-pending"
+                                          th:text="${goalSheet.status}"></span>
+                                    <span th:if="${goalSheet.status != null and (goalSheet.status.name() == 'REJECTED' or goalSheet.status.name() == 'REVISION_REQUESTED' or goalSheet.status.name() == 'SENT_BACK_TO_APPLICANT' or goalSheet.status.name() == 'SENT_BACK_TO_VERIFIER')}"
+                                          class="users-status users-status-inactive"
+                                          th:text="${goalSheet.status}"></span>
+                                    <span th:if="${goalSheet.status == null or (goalSheet.status.name() != 'APPROVED' and goalSheet.status.name() != 'ACCEPTED' and goalSheet.status.name() != 'COMPLETED' and goalSheet.status.name() != 'FINALIZED' and goalSheet.status.name() != 'DRAFT' and goalSheet.status.name() != 'PENDING' and goalSheet.status.name() != 'IN_PROGRESS' and goalSheet.status.name() != 'REJECTED' and goalSheet.status.name() != 'REVISION_REQUESTED' and goalSheet.status.name() != 'SENT_BACK_TO_APPLICANT' and goalSheet.status.name() != 'SENT_BACK_TO_VERIFIER')}"
+                                          class="users-status users-status-other"
+                                          th:text="${goalSheet.status == null ? 'Unknown' : goalSheet.status}"></span>
+                                </td>
+                                <td>
+                                    <a th:if="${editableGoalSheetIds.contains(goalSheet.id)}"
+                                       th:href="@{/goal-sheets/edit/{id}(id=${goalSheet.id})}"
+                                       class="users-edit-button">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Manage
+                                    </a>
+                                    <a th:unless="${editableGoalSheetIds.contains(goalSheet.id)}"
+                                       th:href="@{/goal-sheets/view/{id}(id=${goalSheet.id})}"
+                                       class="users-edit-button">
+                                        <i class="bi bi-eye" aria-hidden="true"></i> Review objectives
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
     </main>
-
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#goalSheetTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: []
+        });
+    });
+</script>
 </body>
 </html>

@@ -1,43 +1,39 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Goal Sheet Form</title>
-<!-- Bootstrap 5 CSS -->
-<link
-	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-	rel="stylesheet">
-<!-- Bootstrap Icons (Optional but recommended for the design) -->
-<link rel="stylesheet"
-	href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-
-<link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/goalsheet/goal-sheet-form.css}" />
-    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<title th:text="${goalSheet.id != null ? 'Edit Goal Sheet' : 'Create New Goal Sheet'}">Goal Sheet Form</title>
+<th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+<link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/goalsheet/goal-sheet-form.css}">
+<link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
-
-    <div class="container form-container">
-        <div class="page-header">
+<section layout:fragment="content">
+    <main class="uf-content goal-sheet-form-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-layers"></i></span>
             <div>
-                <h2 class="page-title">
-                    <i class="bi bi-layers" aria-hidden="true"></i>
-                    <span th:text="${goalSheet.id} ? 'Edit Goal Sheet' : 'Create New Goal Sheet'">Goal Sheet Form</span>
-                </h2>
-                <p class="page-subtitle" th:text="${goalSheet.id} ? 'Update the details and timeline for this goal sheet.' : 'Create a goal sheet for an employee and performance cycle.'">Create a goal sheet for an employee and performance cycle.</p>
+                <h1 class="uf-page-title"
+                    th:text="${goalSheet.id != null ? 'Edit Goal Sheet' : 'Create New Goal Sheet'}">Create New Goal Sheet</h1>
+                <p class="uf-page-description"
+                   th:text="${goalSheet.id != null ? 'Update the details and timeline for this goal sheet.' : 'Create a goal sheet for an employee and performance cycle.'}">
+                    Create a goal sheet for an employee and performance cycle.
+                </p>
             </div>
-        </div>
+        </header>
 
-		<div class="card form-card">
-			<div class="form-card-header">
-				<h3>Goal Sheet Details</h3>
+		<div class="card uf-card form-card">
+			<div class="uf-card-header form-card-header">
+				<h2><i class="bi bi-journal-check" aria-hidden="true"></i>Goal Sheet Details</h2>
 			</div>
 
-			<div class="card-body form-card-body">
+			<div class="card-body uf-card-body form-card-body">
 				<!-- Alerts -->
 				<div th:if="${successMessage}"
-					class="alert alert-success alert-dismissible fade show shadow-sm border-0"
+					class="alert alert-success alert-dismissible fade show uf-message"
 					role="alert">
 					<i class="bi bi-check-circle-fill me-2"></i> <span
 						th:text="${successMessage}"></span>
@@ -46,7 +42,7 @@
 				</div>
 
 				<div th:if="${error}"
-					class="alert alert-danger alert-dismissible fade show shadow-sm border-0"
+					class="alert alert-danger alert-dismissible fade show uf-message"
 					role="alert">
 					<i class="bi bi-exclamation-triangle-fill me-2"></i> <span
 						th:text="${error}"></span>
@@ -458,10 +454,9 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
     <script>
         // Automatically switch to goals tab if URL parameter is present
         document.addEventListener('DOMContentLoaded', function() {
