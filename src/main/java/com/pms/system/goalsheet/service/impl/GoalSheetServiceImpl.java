@@ -74,8 +74,11 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		goalSheet.setTotalWeightage(null);
 		goalSheet.setCreatedBy(GetCurrentUserUtil.getCurrentUsername());
 
-		Employee employee;
-		if (dto.getEmployeeId() != null) {
+		boolean corporateScorecard = isCorporateScorecard(goalSheet.getTemplateCode());
+		Employee employee = null;
+		if (corporateScorecard) {
+			goalSheet.setEmployeeId(null);
+		} else if (dto.getEmployeeId() != null) {
 			employee = validateEmployeeDesignationGroup(dto.getEmployeeId());
 			goalSheet.setEmployeeId(employee.getId());
 		} else {
@@ -93,7 +96,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 			Employee supervisor = employeeRepository.findById(dto.getSupervisorId())
 					.orElseThrow(() -> new IllegalArgumentException("Select a valid supervisor."));
 			goalSheet.setSupervisorId(supervisor.getId());
-		} else if (employee.getManager() != null) {
+		} else if (employee != null && employee.getManager() != null) {
 			goalSheet.setSupervisorId(employee.getManager().getId());
 		}
 
@@ -316,9 +319,14 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 			}
 		}
 
-		if (dto.getEmployeeId() != null) {
+		boolean corporateScorecard = isCorporateScorecard(dto.getTemplateCode());
+		if (corporateScorecard) {
+			goalSheet.setEmployeeId(null);
+		} else if (dto.getEmployeeId() != null) {
 			Employee employee = validateEmployeeDesignationGroup(dto.getEmployeeId());
 			goalSheet.setEmployeeId(employee.getId());
+		} else {
+			throw new IllegalArgumentException("Select an employee for the goal sheet.");
 		}
 
 		if (dto.getPerformanceCycleId() != null) {
@@ -336,6 +344,9 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 
 		goalSheetMapper.updateEntity(dto, goalSheet);
+		if (corporateScorecard) {
+			goalSheet.setEmployeeId(null);
+		}
 		goalSheet.setTotalWeightage(null);
 
 		GoalSheet updatedGoalSheet = goalSheetRepository.save(goalSheet);
@@ -357,6 +368,10 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 				&& !templateCode.equals("CorporateScorecard_Assessment")) {
 			throw new IllegalArgumentException("Select a valid goalsheet template.");
 		}
+	}
+
+	private static boolean isCorporateScorecard(String templateCode) {
+		return "CorporateScorecard_Assessment".equals(templateCode);
 	}
 
 	@Override

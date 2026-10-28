@@ -110,7 +110,8 @@ class FeedbackRequestServiceIndependent360Test {
 		FeedbackRequest request = requestCaptor.getValue();
 		assertEquals("FEEDBACK_CYCLE", request.getContextType());
 		assertEquals(50L, request.getContextId());
-		assertEquals("2026-001", request.getRequestCode());
+		assertEquals("FB" + LocalDate.now().format(java.time.format.DateTimeFormatter.BASIC_ISO_DATE) + "001",
+				request.getRequestCode());
 
 		ArgumentCaptor<FeedbackRequestReviewer> assignmentCaptor =
 				ArgumentCaptor.forClass(FeedbackRequestReviewer.class);

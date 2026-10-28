@@ -1,5 +1,6 @@
 package com.pms.system.feedbackrequest.service.impl;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -349,7 +350,7 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 				request = new FeedbackRequest();
 				String requestCode;
 				do {
-					requestCode = cycle.getCycleYear() + "-"
+					requestCode = "FB" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
 							+ String.format(java.util.Locale.ROOT, "%03d", serial++);
 				} while (feedbackRequestRepository.existsByRequestCode(requestCode));
 				request.setRequestCode(requestCode);

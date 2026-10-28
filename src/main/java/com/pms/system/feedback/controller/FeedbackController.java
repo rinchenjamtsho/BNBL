@@ -20,10 +20,14 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.pms.system.goal.service.GoalService;
 import com.pms.system.feedback.service.FeedbackService;
 import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
+import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.pms.dto.GoalDTO;
+import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.dto.FeedbackDTO;
 import com.pms.system.pms.dto.FeedbackAnswerDTO;
 import com.pms.system.pms.dto.FeedbackQuestionDTO;
@@ -53,6 +57,8 @@ public class FeedbackController {
 	private final FeedbackRequestRepository feedbackRequestRepository;
 	private final FeedbackRequestReviewerRepository reviewerRepository;
 	private final FeedbackRepository feedbackRepository;
+	private final GoalSheetService goalSheetService;
+	private final GoalService goalService;
 
 	private static String DISPLAY_FEEDBACK_FORM = "feedback/feedback-form";
 	private static String DISPLAY_FEEDBACK_LIST = "feedback/feedback-list";
@@ -202,13 +208,22 @@ public class FeedbackController {
 					feedbackDTO.setFeedbackSource("360");
 					feedbackDTO.setIsAnonymous(true);
 				}
-			} else if (isAdmin(principal)) {
-				if (feedbackDTO.getReviewerId() == null
-						|| !employeeRepository.existsById(feedbackDTO.getReviewerId())) {
-					throw new IllegalArgumentException("Select a valid employee as the feedback reviewer.");
-				}
 			} else {
-				feedbackDTO.setReviewerId(getCurrentEmployee(principal).getId());
+				if (feedbackDTO.getId() == null) {
+					Employee employee = findCurrentEmployee(principal);
+					if (employee == null) {
+						throw new IllegalArgumentException(
+								"No employee profile matches your account. Link your account email or use your employee code as the login ID.");
+					}
+					feedbackDTO.setReviewerId(employee.getId());
+				}
+				applyGoalAssociation(feedbackDTO);
+				feedbackDTO.setFeedbackType("CONSTRUCTIVE");
+				feedbackDTO.setFeedbackSource("GOAL_SHEET");
+				feedbackDTO.setRating(null);
+				if (feedbackDTO.getNotificationPriority() == null) {
+					feedbackDTO.setNotificationPriority("MEDIUM");
+				}
 			}
 			if (feedbackDTO.getId() == null) {
 				feedbackService.createFeedback(feedbackDTO);
@@ -227,13 +242,31 @@ public class FeedbackController {
 		return feedbackDTO.getFeedbackRequestId() != null ? "redirect:/feedback/my" : "redirect:/feedback/all";
 	}
 
+	private void applyGoalAssociation(FeedbackDTO feedback) {
+		if (feedback.getGoalSheetId() == null || feedback.getGoalId() == null) {
+			throw new IllegalArgumentException("Select a goal sheet and goal for this feedback.");
+		}
+		GoalSheetDTO goalSheet;
+		try {
+			goalSheet = goalSheetService.getGoalSheetById(feedback.getGoalSheetId());
+		} catch (RuntimeException e) {
+			throw new IllegalArgumentException("Select a valid goal sheet.");
+		}
+		if (!Boolean.TRUE.equals(goalSheet.getActive()) || goalSheet.getEmployeeId() == null) {
+			throw new IllegalArgumentException("Select an active goal sheet assigned to an employee.");
+		}
+		GoalDTO goal = goalService.getByGoalSheetId(goalSheet.getId()).stream()
+				.filter(item -> feedback.getGoalId().equals(item.getId())).findFirst()
+				.orElseThrow(() -> new IllegalArgumentException("Select a goal belonging to the chosen goal sheet."));
+		feedback.setEmployeeId(goalSheet.getEmployeeId());
+		feedback.setGoalTitle(goal.getGoalTitle());
+	}
+
 	@GetMapping("/all")
 	public String showAllFeedback(Model model, Authentication authentication) {
 		log.info("Show all feedback");
-		List<FeedbackDTO> feedbackList = feedbackService.getAllFeedback();
-		if (!isHrAdministrator(authentication)) {
-			feedbackList = feedbackList.stream().filter(feedback -> !is360Feedback(feedback)).toList();
-		}
+		List<FeedbackDTO> feedbackList = feedbackService.getAllFeedback().stream()
+				.filter(feedback -> !is360Feedback(feedback)).toList();
 		model.addAttribute("feedbackList", feedbackList);
 		model.addAttribute("canManageFeedback", authentication.getAuthorities().stream()
 				.anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority())));
@@ -321,23 +354,33 @@ public class FeedbackController {
 		return ResponseEntity.noContent().build();
 	}
 	private Employee getCurrentEmployee(Principal principal) {
+		Employee employee = findCurrentEmployee(principal);
+		if (employee != null) {
+			return employee;
+		}
+		throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,
+				"No employee profile matches your account.");
+	}
+
+	private Employee findCurrentEmployee(Principal principal) {
 		if (principal == null) {
-			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED,
-					"Sign in to respond to feedback.");
+			return null;
 		}
-		User user = userRepository.findByUsername(principal.getName())
-				.orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-						org.springframework.http.HttpStatus.FORBIDDEN, "User account not found."));
-		if (user.getEmailAddress() == null || user.getEmailAddress().isBlank()) {
-			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,
-					"Your account is not linked to an employee profile.");
+		java.util.Optional<User> user = userRepository.findByUsername(principal.getName());
+		if (user.isPresent() && user.get().getEmailAddress() != null
+				&& !user.get().getEmailAddress().isBlank()) {
+			java.util.Optional<Employee> byEmail = employeeRepository
+					.findByEmailIgnoreCase(user.get().getEmailAddress().trim());
+			if (byEmail.isPresent()) {
+				return byEmail.get();
+			}
 		}
-		return employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim())
-				.orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
-						org.springframework.http.HttpStatus.FORBIDDEN, "No employee profile matches your account."));
+		return employeeRepository.findByEmployeeCodeIgnoreCase(principal.getName().trim()).orElse(null);
 	}
 
 	private void prepareFeedbackFormModel(Model model, Principal principal, FeedbackDTO feedback) {
+		model.addAttribute("is360Questionnaire", false);
+		model.addAttribute("isAssignedResponse", feedback.getFeedbackRequestId() != null);
 		if (feedback.getFeedbackRequestId() != null) {
 			Employee employee = getCurrentEmployee(principal);
 			model.addAttribute("canSelectReviewer", false);
@@ -353,15 +396,29 @@ public class FeedbackController {
 					});
 			return;
 		}
-		if (isAdmin(principal)) {
-			model.addAttribute("canSelectReviewer", true);
-			model.addAttribute("employees", employeeRepository.findAll());
-			return;
+		if (feedback.getId() == null) {
+			Employee employee = findCurrentEmployee(principal);
+			if (employee != null) {
+				feedback.setReviewerId(employee.getId());
+			} else {
+				model.addAttribute("profileError",
+						"No employee profile matches your account. Link your account email or use your employee code as the login ID.");
+			}
+			feedback.setFeedbackType("CONSTRUCTIVE");
+			feedback.setFeedbackSource("GOAL_SHEET");
+			feedback.setNotificationPriority("MEDIUM");
 		}
-		Employee employee = getCurrentEmployee(principal);
-		feedback.setReviewerId(employee.getId());
 		model.addAttribute("canSelectReviewer", false);
-		model.addAttribute("currentReviewerName", employee.getEmployeeName());
+		populateGoalSelectionOptions(model);
+	}
+
+	private void populateGoalSelectionOptions(Model model) {
+		List<GoalSheetDTO> goalSheets = goalSheetService.getActiveGoalSheets().stream()
+				.filter(sheet -> sheet.getEmployeeId() != null).toList();
+		List<GoalDTO> goals = goalSheets.stream()
+				.flatMap(sheet -> goalService.getByGoalSheetId(sheet.getId()).stream()).toList();
+		model.addAttribute("goalSheets", goalSheets);
+		model.addAttribute("feedbackGoals", goals);
 	}
 
 	private void initializeQuestionnaireAnswers(FeedbackDTO feedback, Long requestId) {

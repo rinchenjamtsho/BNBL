@@ -133,7 +133,9 @@ public class GoalSheetController {
 		}
 
 		if (goalSheetDTO.getId() == null) {
-			requireCanAssignToEmployee(goalSheetDTO.getEmployeeId(), principal);
+			if (!"CorporateScorecard_Assessment".equals(goalSheetDTO.getTemplateCode())) {
+				requireCanAssignToEmployee(goalSheetDTO.getEmployeeId(), principal);
+			}
 			if (!isAdmin(principal)) {
 				goalSheetDTO.setSupervisorId(getCurrentEmployee(principal).getId());
 			}
@@ -193,7 +195,9 @@ public class GoalSheetController {
 					.map(Goal::getGoalSheetId)
 					.collect(Collectors.toSet());
 			goalSheets = goalSheetService.getAllGoalSheets().stream()
-					.filter(sheet -> visibleEmployeeIds.contains(sheet.getEmployeeId())
+					.filter(sheet -> ("CorporateScorecard_Assessment".equals(sheet.getTemplateCode())
+								&& principal != null && principal.getName().equals(sheet.getCreatedBy()))
+							|| visibleEmployeeIds.contains(sheet.getEmployeeId())
 							|| actor.getId().equals(sheet.getSupervisorId())
 							|| assignedGoalSheetIds.contains(sheet.getId()))
 					.toList();
@@ -409,15 +413,17 @@ public class GoalSheetController {
 			performanceCycleRepository.findById(sheet.getPerformanceCycleId())
 					.ifPresent(cycle -> sheet.setPerformanceYear(cycle.getPerformanceYear()));
 		}
-		employeeRepository.findById(sheet.getEmployeeId()).ifPresent(employee -> {
-			sheet.setEmployeeName(employee.getEmployeeName());
-			if (employee.getDesignation() != null) {
-				sheet.setEmployeeDesignation(employee.getDesignation().getDesignationName());
-			}
-			if (employee.getDepartment() != null) {
-				sheet.setDepartmentName(employee.getDepartment().getDepartmentName());
-			}
-		});
+		if (sheet.getEmployeeId() != null) {
+			employeeRepository.findById(sheet.getEmployeeId()).ifPresent(employee -> {
+				sheet.setEmployeeName(employee.getEmployeeName());
+				if (employee.getDesignation() != null) {
+					sheet.setEmployeeDesignation(employee.getDesignation().getDesignationName());
+				}
+				if (employee.getDepartment() != null) {
+					sheet.setDepartmentName(employee.getDepartment().getDepartmentName());
+				}
+			});
+		}
 		if (sheet.getSupervisorId() != null) {
 			employeeRepository.findById(sheet.getSupervisorId()).ifPresent(supervisor -> {
 				sheet.setSupervisorName(supervisor.getEmployeeName());
@@ -764,6 +770,9 @@ public class GoalSheetController {
 		if (actor.getId().equals(goalSheet.getSupervisorId())) {
 			return true;
 		}
+		if (goalSheet.getEmployeeId() == null) {
+			return false;
+		}
 		return employeeRepository.findById(goalSheet.getEmployeeId())
 				.map(employee -> employee.getManager() != null
 						&& actor.getId().equals(employee.getManager().getId()))
@@ -810,6 +819,10 @@ public class GoalSheetController {
 		if (actor.getId().equals(goalSheet.getSupervisorId())) {
 			return;
 		}
+		if (goalSheet.getEmployeeId() == null) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Only the assigned supervisor can perform this action.");
+		}
 		Employee employee = employeeRepository.findById(goalSheet.getEmployeeId())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee profile not found."));
 		if (employee.getManager() == null || !actor.getId().equals(employee.getManager().getId())) {
@@ -822,6 +835,10 @@ public class GoalSheetController {
 		GoalSheetDTO goalSheet = getGoalSheet(id);
 		if (actor.getId().equals(goalSheet.getEmployeeId())) {
 			return;
+		}
+		if (goalSheet.getEmployeeId() == null) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Only the assigned supervisor can perform this action.");
 		}
 		Employee employee = employeeRepository.findById(goalSheet.getEmployeeId())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee profile not found."));
@@ -864,6 +881,9 @@ public class GoalSheetController {
 		if (goalService.getByGoalSheetId(id).stream()
 				.anyMatch(goal -> actor.getId().equals(goal.getAssignedEmployeeId()))) {
 			return;
+		}
+		if (goalSheet.getEmployeeId() == null) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not allowed to view this goal sheet.");
 		}
 		Employee employee = employeeRepository.findById(goalSheet.getEmployeeId())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee profile not found."));
@@ -937,6 +957,9 @@ public class GoalSheetController {
 		Employee actor = getCurrentEmployee(principal);
 		if (actor.getId().equals(sheet.getSupervisorId())) {
 			return true;
+		}
+		if (sheet.getEmployeeId() == null) {
+			return false;
 		}
 		return employeeRepository.findById(sheet.getEmployeeId())
 				.map(Employee::getManager)

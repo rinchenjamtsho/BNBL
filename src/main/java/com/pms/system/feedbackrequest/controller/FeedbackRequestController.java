@@ -350,7 +350,7 @@ public class FeedbackRequestController {
 	public ResponseEntity<byte[]> exportAnnual360Results(@PathVariable Long requestId, Principal principal) {
 		requireHrAdministrator(principal);
 		var report = feedback360ReportService.getReport(requestId);
-		StringBuilder csv = new StringBuilder("Cycle,Appraisee,General responses,Self responses,Self average score,PMS rating,Question,Category,External average score,Self question average,Question rating,P35,P50,P75,P100\r\n");
+		StringBuilder csv = new StringBuilder("Cycle,Appraisee,General responses,Self responses,Self average score,PMS rating,Question,Category,External average score,Self question average,Question rating,P35,P50,P75,P100,Individual evaluator scores\r\n");
 		for (var appraisee : report.getAppraisees()) {
 			for (int index = 0; index < report.getQuestions().size(); index++) {
 				var question = report.getQuestions().get(index);
@@ -369,7 +369,8 @@ public class FeedbackRequestController {
 						.append(csvValue(question.getPercentile35())).append(',')
 						.append(csvValue(question.getPercentile50())).append(',')
 						.append(csvValue(question.getPercentile75())).append(',')
-						.append(csvValue(question.getPercentile100())).append("\r\n");
+						.append(csvValue(question.getPercentile100())).append(',')
+						.append(csvValue(evaluatorScoreSummary(appraisee, index))).append("\r\n");
 			}
 		}
 		return ResponseEntity.ok()
@@ -384,7 +385,7 @@ public class FeedbackRequestController {
 		var report = feedback360ReportService.getReport(requestId);
 		String[] headers = { "Cycle", "Appraisee", "General responses", "Self responses", "Self average score",
 				"PMS rating", "Question", "Category", "External average score", "Self question average",
-				"Question rating", "P35", "P50", "P75", "P100" };
+				"Question rating", "P35", "P50", "P75", "P100", "Individual evaluator scores" };
 		try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
 			Sheet sheet = workbook.createSheet("360 Feedback");
 			Font headerFont = workbook.createFont();
@@ -409,7 +410,7 @@ public class FeedbackRequestController {
 							question.getQuestionText(), question.getCategory(), score.getAverageScore(),
 							appraisee.getSelfQuestionScores().get(index).getAverageScore(), score.getRating(),
 							question.getPercentile35(), question.getPercentile50(), question.getPercentile75(),
-							question.getPercentile100() };
+							question.getPercentile100(), evaluatorScoreSummary(appraisee, index) };
 					for (int column = 0; column < values.length; column++) {
 						setExcelCellValue(row.createCell(column), values[column]);
 					}
@@ -446,6 +447,18 @@ public class FeedbackRequestController {
 		} else {
 			cell.setCellValue(value.toString());
 		}
+	}
+
+	private String evaluatorScoreSummary(com.pms.system.pms.dto.Feedback360ReportDTO.AppraiseeResult appraisee,
+			int questionIndex) {
+		if (appraisee.getEvaluatorScores() == null) {
+			return "";
+		}
+		return appraisee.getEvaluatorScores().stream()
+				.map(evaluator -> evaluator.getLabel() + ": "
+						+ (evaluator.getQuestionScores().get(questionIndex).getScore() == null
+								? "—" : evaluator.getQuestionScores().get(questionIndex).getScore()))
+				.collect(java.util.stream.Collectors.joining("; "));
 	}
 
 	private String csvValue(Object value) {

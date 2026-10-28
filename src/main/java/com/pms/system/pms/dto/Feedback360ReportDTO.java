@@ -40,6 +40,7 @@ public class Feedback360ReportDTO {
 		private Double pmsRating;
 		private List<QuestionScore> questionScores;
 		private List<QuestionScore> selfQuestionScores;
+		private List<EvaluatorResult> evaluatorScores;
 	}
 
 	@Getter
@@ -49,5 +50,21 @@ public class Feedback360ReportDTO {
 		private Long questionId;
 		private Double averageScore;
 		private Integer rating;
+	}
+
+	@Getter
+	@Setter
+	@NoArgsConstructor
+	public static class EvaluatorResult {
+		private String label;
+		private List<EvaluatorQuestionScore> questionScores;
+	}
+
+	@Getter
+	@Setter
+	@NoArgsConstructor
+	public static class EvaluatorQuestionScore {
+		private Long questionId;
+		private Integer score;
 	}
 }

@@ -451,15 +451,15 @@ public class GoalServiceImpl implements GoalService {
 
 	private void validateAppraiserAssignment(GoalSheet goalSheet, GoalDTO dto) {
 		boolean requiresAssignedAppraiser = "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())
-				|| employeeRepository.findDesignationNameByEmployeeId(goalSheet.getEmployeeId())
-				.map(GoalAppraiserEligibility::requiresAssignedAppraiser)
-				.orElse(false);
+				|| goalSheet.getEmployeeId() != null && employeeRepository
+						.findDesignationNameByEmployeeId(goalSheet.getEmployeeId())
+						.map(GoalAppraiserEligibility::requiresAssignedAppraiser).orElse(false);
 		if (!requiresAssignedAppraiser) {
 			dto.setAssignedEmployeeId(null);
 			return;
 		}
-		String subjectDesignation = employeeRepository.findDesignationNameByEmployeeId(goalSheet.getEmployeeId())
-				.orElse(null);
+		String subjectDesignation = goalSheet.getEmployeeId() == null ? null
+				: employeeRepository.findDesignationNameByEmployeeId(goalSheet.getEmployeeId()).orElse(null);
 		String appraiserDesignation = dto.getAssignedEmployeeId() == null ? null
 				: employeeRepository.findDesignationNameByEmployeeId(dto.getAssignedEmployeeId()).orElse(null);
 		if (dto.getAssignedEmployeeId() == null

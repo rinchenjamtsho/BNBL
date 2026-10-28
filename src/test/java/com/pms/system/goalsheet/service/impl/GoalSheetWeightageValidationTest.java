@@ -1,7 +1,9 @@
 package com.pms.system.goalsheet.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -15,6 +17,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.pms.system.enums.ApplicationStatus;
+import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
 import com.pms.system.pms.repository.GoalRepository;
@@ -51,6 +54,38 @@ class GoalSheetWeightageValidationTest {
 
 	@InjectMocks
 	private GoalSheetServiceImpl service;
+
+	@Test
+	void corporateScorecardCanBeCreatedWithoutAnEmployee() {
+		GoalSheetDTO dto = new GoalSheetDTO();
+		dto.setSheetCode("CS-2026-01");
+		dto.setTemplateCode("CorporateScorecard_Assessment");
+		GoalSheet entity = new GoalSheet();
+		entity.setSheetCode(dto.getSheetCode());
+		entity.setTemplateCode(dto.getTemplateCode());
+		when(goalSheetMapper.toEntity(dto)).thenReturn(entity);
+		when(goalSheetRepository.save(any(GoalSheet.class)))
+				.thenAnswer(invocation -> invocation.getArgument(0));
+		when(goalSheetMapper.toDTO(entity)).thenReturn(dto);
+
+		GoalSheetDTO created = service.createGoalSheet(dto);
+
+		assertNotNull(created);
+		assertEquals(null, entity.getEmployeeId());
+		verify(goalSheetRepository).save(entity);
+	}
+
+	@Test
+	void standardGoalSheetStillRequiresAnEmployee() {
+		GoalSheetDTO dto = new GoalSheetDTO();
+		dto.setSheetCode("STD-2026-01");
+		dto.setTemplateCode("STANDARD");
+		GoalSheet entity = new GoalSheet();
+		entity.setTemplateCode("STANDARD");
+		when(goalSheetMapper.toEntity(dto)).thenReturn(entity);
+
+		assertThrows(IllegalArgumentException.class, () -> service.createGoalSheet(dto));
+	}
 
 	@Test
 	void submissionRejectsGoalWeightagesThatDoNotTotalOneHundredPercent() {
