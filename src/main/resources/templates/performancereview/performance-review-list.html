@@ -1,88 +1,207 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Performance Reviews List</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    
-    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/performancereview/performance-review-list.css}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Performance Reviews</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <style>
+        .performance-review-page-actions {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .performance-review-list-page .performance-review-table {
+            min-width: 1150px;
+        }
+
+        .performance-review-list-page .review-action-cell {
+            min-width: 250px;
+        }
+
+        .performance-review-list-page .review-action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .performance-review-list-page .btn-action {
+            display: inline-flex;
+            min-width: 30px;
+            min-height: 30px;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border: 1px solid var(--bsc-line);
+            border-radius: 5px;
+            background: #fff;
+            color: var(--bsc-navy);
+            font-size: .68rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .performance-review-list-page .btn-action:hover,
+        .performance-review-list-page .btn-action:focus-visible {
+            border-color: var(--bsc-navy);
+            background: var(--bsc-navy);
+            color: #fff;
+        }
+
+        .performance-review-list-page .btn-delete {
+            border-color: #fecaca;
+            color: #c40000;
+        }
+
+        .performance-review-list-page .btn-delete:hover,
+        .performance-review-list-page .btn-delete:focus-visible {
+            border-color: #c40000;
+            background: #c40000;
+            color: #fff;
+        }
+
+        .performance-review-list-page details.action-details {
+            position: relative;
+            display: inline-block;
+        }
+
+        .performance-review-list-page details.action-details > summary {
+            list-style: none;
+            cursor: pointer;
+        }
+
+        .performance-review-list-page details.action-details > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .performance-review-list-page .embedded-form {
+            position: absolute;
+            z-index: 20;
+            top: calc(100% + 6px);
+            right: 0;
+            width: 280px;
+            padding: 14px;
+            border: 1px solid var(--bsc-line);
+            border-radius: 7px;
+            background: #fff;
+            box-shadow: 0 6px 18px rgb(26 32 69 / 18%);
+            white-space: normal;
+        }
+
+        .performance-review-list-page .embedded-form .form-label {
+            margin-bottom: 4px;
+            color: var(--bsc-text);
+            font-size: .7rem;
+            font-weight: 700;
+        }
+
+        .performance-review-list-page .embedded-form .form-control {
+            border-color: var(--bsc-field);
+            font-size: .72rem;
+        }
+
+        .performance-review-list-page .btn-submit-sm {
+            border: 1px solid var(--bsc-navy);
+            background: var(--bsc-navy);
+            color: #fff;
+            font-size: .7rem;
+            font-weight: 700;
+        }
+
+        .performance-review-list-page .btn-submit-sm:hover,
+        .performance-review-list-page .btn-submit-sm:focus-visible {
+            background: var(--bsc-navy-dark);
+            color: #fff;
+        }
+
+        .performance-review-list-page .review-score {
+            color: var(--bsc-navy);
+            font-weight: 750;
+        }
+
+        @media (max-width: 575.98px) {
+            .performance-review-page-actions {
+                align-self: flex-end;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+
+            .performance-review-list-page .embedded-form {
+                right: auto;
+                left: 0;
+            }
+        }
+    </style>
 </head>
 <body>
-
-    <div class="container main-container">
-        <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
-            <h2 class="page-title">Performance Reviews</h2>
-            <div class="d-flex gap-2">
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page performance-review-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-clipboard2-check"></i></span>
+                <div>
+                    <h1 class="users-page-title">Performance Reviews</h1>
+                    <p class="users-page-description">Review assessment progress, ratings, and sign-off status.</p>
+                </div>
+            </div>
+            <div class="performance-review-page-actions">
                 <a th:if="${canViewExecutiveFinalRating}" th:href="@{/performance-reviews/my-final-rating}"
-                   class="btn btn-outline-primary">
-                    <i class="bi bi-calculator me-1"></i> My Final Rating
+                   class="btn users-edit-button">
+                    <i class="bi bi-calculator" aria-hidden="true"></i> My Final Rating
                 </a>
-                <a th:href="@{/performance-reviews/form}" class="btn btn-add">
-                    <i class="bi bi-plus-lg me-1"></i> Add Review
+                <a th:href="@{/performance-reviews/form}" class="btn users-add-button">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Review
                 </a>
             </div>
-        </section>
+        </header>
 
-        <section class="card table-card" aria-labelledby="reviews-title">
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="reviews-title">
             <div class="table-card-header">
                 <h2 id="reviews-title" class="table-card-title">All Performance Reviews</h2>
-                <span class="total-pill" th:text="'Total: ' + ${#lists.size(reviews)} + ' records'"></span>
+                <span class="total-pill" th:text="${#lists.size(reviews)} + ' records'">0 records</span>
             </div>
-            <div class="table-card-body">
-                <div class="review-alerts">
-                    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show alert-custom mb-3" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                        <span th:text="${error}"></span>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show alert-custom mb-3" role="alert">
-                        <i class="bi bi-check-circle-fill me-2"></i>
-                        <span th:text="${successMessage}"></span>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                </div>
-
-                <div th:if="${#lists.isEmpty(reviews)}" class="empty-state">
-                    <div class="empty-icon" aria-hidden="true"><i class="bi bi-inbox"></i></div>
-                    <p class="mb-0">No performance reviews found. Get started by creating a new review.</p>
-                </div>
-                <div th:unless="${#lists.isEmpty(reviews)}" class="table-responsive">
-                    <table class="table table-custom table-hover mb-0">
+            <div class="admin-card-body">
+                <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+                <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+                <div class="table-responsive">
+                    <table id="performanceReviewTable" class="table users-table performance-review-table align-middle">
                     <thead>
                         <tr>
-                            <th>Plan</th>
-                            <th>Type</th>
-                            <th>Date</th>
-                            <th class="text-center">Self</th>
-                            <th class="text-center">Manager</th>
-                            <th class="text-center">Final Score</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
+                            <th scope="col">Plan</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Self Rating</th>
+                            <th scope="col">Manager Rating</th>
+                            <th scope="col">Final Score</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr th:each="review : ${reviews}">
+                            <td th:text="${review.performancePlanTitle != null ? review.performancePlanTitle : review.performancePlanId}">PP-001</td>
+                            <td th:text="${review.reviewType == null ? '—' : review.reviewType}">Self Assessment</td>
+                            <td th:text="${review.reviewDate == null ? '—' : review.reviewDate}">2026-09-30</td>
+                            <td th:text="${review.selfRating == null ? '—' : review.selfRating}">4.0</td>
+                            <td th:text="${review.managerRating == null ? '—' : review.managerRating}">4.5</td>
                             <td>
-                                <span class="id-tag" th:text="${review.performancePlanTitle != null ? review.performancePlanTitle : review.performancePlanId}">PP-001</span>
-                            </td>
-                            <td th:text="${review.reviewType}">Self Assessment</td>
-                            <td class="text-secondary" th:text="${review.reviewDate}">2026-09-30</td>
-                            <td class="text-center text-secondary" th:text="${review.selfRating}">4.0</td>
-                            <td class="text-center text-secondary" th:text="${review.managerRating}">4.5</td>
-                            <td class="text-center">
-                                <span th:if="${review.finalRatingReleasedAt != null}" class="score-highlight" th:text="${review.finalScore}">4.25</span>
-                                <span th:unless="${review.finalRatingReleasedAt != null}" class="text-muted small">Pending release</span>
+                                <span th:if="${review.finalRatingReleasedAt != null}" class="review-score" th:text="${review.finalScore}">4.25</span>
+                                <span th:unless="${review.finalRatingReleasedAt != null}" class="users-status users-status-other">Pending release</span>
                             </td>
                             <td>
-                                <span class="badge-minimal" th:text="${review.status}">Completed</span>
+                                <span class="users-status users-status-other"
+                                      th:text="${review.status == null ? 'Unknown' : review.status}">Completed</span>
                             </td>
-                            <td class="text-end">
-                                <div class="d-flex justify-content-end gap-2 align-items-center">
+                            <td class="review-action-cell">
+                                <div class="review-action-buttons">
                                     
                                     <!-- Edit Button -->
                                     <a th:if="${currentUserIsAdmin or (review.status.name() == 'DRAFT' and (review.employeeId == currentEmployeeId or review.supervisorId == currentEmployeeId))}"
@@ -200,7 +319,25 @@
         </section>
     </main>
 
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </section>
+    <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+    <script>
+        $(document).ready(function() {
+            $('#performanceReviewTable').DataTable({
+                responsive: true,
+                autoWidth: false,
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50, 100],
+                searching: true,
+                paging: true,
+                ordering: true,
+                info: true,
+                order: [],
+                language: {
+                    emptyTable: 'No performance reviews found. Get started by creating a new review.'
+                }
+            });
+        });
+    </script>
 </body>
 </html>

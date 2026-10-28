@@ -80,7 +80,7 @@ public class UserRegistrationController {
 		// checking the password and passwordconfirmation
 		if (!dto.getPassword().equals(dto.getConfirmpwd())) {
 			redirectAttributes.addFlashAttribute("message", "Password does not match, try again");
-			return "redirect:/user/registrationfrm";
+			return "redirect:/user/registration-form";
 		}
 
 		try {
@@ -112,6 +112,11 @@ public class UserRegistrationController {
 
 		List<User> users = _userService.listUsers();
 		model.addAttribute("users", users);
+		model.addAttribute("totalUsers", users.size());
+		model.addAttribute("activeUsers",
+				users.stream().filter(user -> ApplicationStatus.ACTIVE.equals(user.getStatus())).count());
+		model.addAttribute("inactiveUsers",
+				users.stream().filter(user -> ApplicationStatus.INACTIVE.equals(user.getStatus())).count());
 
 		return DISPLAY_USERS_LST;
 	}

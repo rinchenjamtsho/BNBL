@@ -121,15 +121,13 @@ aside {
 	flex: 0 0 260px;
 	flex-direction: column;
 	width: 260px;
-	min-height: calc(100vh - 60px);
+	min-height: 100%;
 	padding: 0;
-	overflow-y: auto;
-	background: var(--bg-body);
-	border-right: 1px solid var(--line);
+	overflow: visible;
+	background: #252d60;
 }
 
 #section {
-	border-left: 1px solid var(--line);
 	background: var(--bg);
 }
 
@@ -263,5 +261,3 @@ legend {
 	:
 	20px;
 }
-
-

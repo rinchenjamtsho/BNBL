@@ -93,6 +93,11 @@ public class DepartmentController {
 		// list all the department
 		List<DepartmentDTO> departments = departmentService.getAllDepartments();
 		model.addAttribute("departments", departments);
+		model.addAttribute("totalDepartments", departments.size());
+		model.addAttribute("activeDepartments",
+				departments.stream().filter(department -> Boolean.TRUE.equals(department.getActive())).count());
+		model.addAttribute("inactiveDepartments",
+				departments.stream().filter(department -> Boolean.FALSE.equals(department.getActive())).count());
 
 		return DISPLAY_DEPARTMENT_LISTS_FROM;
 	}

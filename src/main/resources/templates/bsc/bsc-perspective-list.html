@@ -1,85 +1,110 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>BSC Perspectives</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}" />
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
-    <main class="content-area">
-        <header class="page-header d-flex justify-content-between align-items-center">
-            <div class="page-heading">
-                <span class="title-icon" aria-hidden="true">
-                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="m12 3 9 5-9 5-9-5 9-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="m3 12 9 5 9-5M3 16l9 5 9-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page bsc-perspective-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-layers"></i></span>
                 <div>
-                    <h1 class="page-title">BSC Perspectives</h1>
-                    <p class="page-description">Manage the Balanced Scorecard perspectives used across your organization.</p>
+                    <h1 class="users-page-title">BSC Perspectives</h1>
+                    <p class="users-page-description">Manage the Balanced Scorecard perspectives used across your organization.</p>
                 </div>
             </div>
-            <a th:href="@{/bsc-perspectives/form}" class="btn btn-add">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-                Add New Perspective
+            <a th:href="@{/bsc-perspectives/form}" class="btn users-add-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Perspective
             </a>
         </header>
 
-        <section class="card table-card" aria-labelledby="perspectives-title">
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="perspectives-title">
             <div class="table-card-header">
                 <h2 id="perspectives-title" class="table-card-title">All Perspectives</h2>
-                <span class="total-pill" th:text="'Total: ' + ${#lists.size(perspectives)} + ' records'"></span>
+                <span class="total-pill" th:text="${#lists.size(perspectives)} + ' records'">0 records</span>
             </div>
-            <div th:if="${#lists.isEmpty(perspectives)}" class="empty-state">
-                <div class="empty-icon" aria-hidden="true">
-                    <svg width="29" height="29" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3 8.5h5l2 2h11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                        <path d="M3 8V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                    </svg>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="perspectiveTable" class="table users-table perspective-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Perspective</th>
+                                <th scope="col">Code</th>
+                                <th scope="col">Description</th>
+                                <th scope="col">Display Order</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="perspective : ${perspectives}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(perspective.perspectiveName) ? '?' : #strings.substring(perspective.perspectiveName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${perspective.perspectiveName == null ? 'Unnamed perspective' : perspective.perspectiveName}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="perspective-code-chip"
+                                          th:text="${#strings.isEmpty(perspective.perspectiveCode) ? '—' : perspective.perspectiveCode}"></span>
+                                </td>
+                                <td th:text="${#strings.isEmpty(perspective.description) ? '—' : perspective.description}"></td>
+                                <td>
+                                    <span class="perspective-order-chip"
+                                          th:text="${perspective.displayOrder == null ? '—' : perspective.displayOrder}"></span>
+                                </td>
+                                <td>
+                                    <span th:if="${perspective.active == true}"
+                                          class="users-status users-status-active">Active</span>
+                                    <span th:if="${perspective.active == false}"
+                                          class="users-status users-status-inactive">Inactive</span>
+                                    <span th:if="${perspective.active == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/bsc-perspectives/edit/{id}(id=${perspective.id})}" class="users-edit-button">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <p class="mb-0">No perspectives found.</p>
-            </div>
-            <div th:unless="${#lists.isEmpty(perspectives)}" class="table-responsive">
-                <table class="table perspectives-table align-middle">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="ps-4">Code</th>
-                            <th scope="col">Name</th>
-                            <th scope="col">Description</th>
-                            <th scope="col" class="text-center">Display Order</th>
-                            <th scope="col" class="text-center">Active</th>
-                            <th scope="col" class="text-end pe-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="perspective : ${perspectives}">
-                            <td class="ps-4"><span class="code-chip" th:text="${perspective.perspectiveCode}"></span></td>
-                            <td class="fw-bold" th:text="${perspective.perspectiveName}"></td>
-                            <td class="description-cell" th:text="${perspective.description}"></td>
-                            <td class="text-center"><span class="order-chip" th:text="${perspective.displayOrder}"></span></td>
-                            <td class="text-center">
-                                <span th:if="${perspective.active}" class="status-badge badge-yes">Yes</span>
-                                <span th:unless="${perspective.active}" class="status-badge badge-no">No</span>
-                            </td>
-                            <td class="text-end pe-4">
-                                <a th:href="@{/bsc-perspectives/edit/{id}(id=${perspective.id})}" class="btn btn-sm btn-edit">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                        <path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                    </svg>
-                                    Edit
-                                </a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </section>
     </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#perspectiveTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: [],
+            language: {
+                emptyTable: 'No perspectives found.'
+            }
+        });
+    });
+</script>
 </body>
 </html>

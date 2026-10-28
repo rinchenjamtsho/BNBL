@@ -80,6 +80,11 @@ public class DesignationController {
 		List<DesignationDTO> designations = designationService.getAllDesignation();
 
 		model.addAttribute("designations", designations);
+		model.addAttribute("totalDesignations", designations.size());
+		model.addAttribute("activeDesignations",
+				designations.stream().filter(designation -> Boolean.TRUE.equals(designation.getActive())).count());
+		model.addAttribute("inactiveDesignations",
+				designations.stream().filter(designation -> Boolean.FALSE.equals(designation.getActive())).count());
 
 		return DISPLAY_DESIGNATION_LIST_FORM;
 	}

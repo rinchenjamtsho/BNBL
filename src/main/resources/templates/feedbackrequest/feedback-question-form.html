@@ -1,80 +1,76 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>360 Questionnaire Question</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <title th:text="${question.id == null ? 'Add questionnaire question' : 'Edit questionnaire question'}">360 Questionnaire Question</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
     <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
-    <link rel="stylesheet" th:href="@{/css/bsc-pages/goal/goal-form.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
     <link rel="stylesheet" th:href="@{/css/bsc-pages/feedbackrequest/feedback-question-form.css}">
 </head>
 <body>
-<main class="form-container questionnaire-form-container">
-    <header class="page-header questionnaire-form-header">
-        <div class="page-title-section">
-            <h1 class="page-title">
-                <i class="bi bi-ui-checks" aria-hidden="true"></i>
-                <span th:text="${question.id == null ? 'Add questionnaire question' : 'Edit questionnaire question'}">Add questionnaire question</span>
-            </h1>
-            <p class="page-subtitle">Configure a shared or role-specific question for annual 360-degree feedback.</p>
+<section layout:fragment="content">
+<main class="uf-content questionnaire-form-content">
+    <header class="uf-page-header">
+        <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-ui-checks"></i></span>
+        <div>
+            <h1 class="uf-page-title"
+                th:text="${question.id == null ? 'Add questionnaire question' : 'Edit questionnaire question'}">Add questionnaire question</h1>
+            <p class="uf-page-description">Configure a shared or role-specific question for annual 360-degree feedback.</p>
         </div>
     </header>
 
-    <section class="card form-card questionnaire-form-card" aria-labelledby="question-details-title">
-        <header class="form-card-header">
-            <h3 id="question-details-title"><i class="bi bi-pencil-square" aria-hidden="true"></i>Question details</h3>
-        </header>
-        <div class="card-body form-card-body">
-            <div th:if="${error}" class="alert alert-danger questionnaire-form-alert" role="alert">
-                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-                <span th:text="${error}"></span>
-            </div>
+    <div th:if="${error}" class="alert alert-danger uf-message questionnaire-form-alert" role="alert">
+        <span th:text="${error}"></span>
+    </div>
 
-            <form th:action="@{/feedback-requests/questions/save}" th:object="${question}" method="post">
-                <input type="hidden" th:field="*{id}">
-                <div class="section-group questionnaire-form-section">
-                    <div class="section-title"><i class="bi bi-people" aria-hidden="true"></i>Question setup</div>
-                    <div class="mb-4">
-                        <label for="appraiseeRole" class="form-label">Questionnaire set</label>
+    <form th:action="@{/feedback-requests/questions/save}" th:object="${question}" method="post"
+          autocomplete="off" class="uf-form">
+        <input type="hidden" th:field="*{id}">
+        <section class="uf-card" aria-labelledby="question-details-title">
+            <header class="uf-card-header">
+                <h2 id="question-details-title"><i class="bi bi-pencil-square" aria-hidden="true"></i>Question details</h2>
+            </header>
+            <div class="uf-card-body">
+                <div class="uf-grid questionnaire-question-fields">
+                    <div class="uf-field questionnaire-role-field">
+                        <label for="appraiseeRole" class="form-label">Questionnaire set <span class="uf-required">*</span></label>
                         <select id="appraiseeRole" th:field="*{appraiseeRole}" class="form-select" required>
                             <option value="">Select the appraisee role</option>
                             <option th:each="role : ${appraiseeRoles}" th:value="${role.name()}"
                                     th:text="${role.displayName}"></option>
                         </select>
-                        <div class="form-text questionnaire-form-hint">
+                        <small class="uf-field-help questionnaire-form-hint">
                             Choose Shared across all roles for a question used by every appraisee, or select one role for a role-specific question.
-                        </div>
+                        </small>
                     </div>
-                    <div class="mb-4">
-                        <label for="questionText" class="form-label">Question</label>
+                    <div class="uf-field questionnaire-question-text">
+                        <label for="questionText" class="form-label">Question <span class="uf-required">*</span></label>
                         <textarea id="questionText" th:field="*{questionText}" maxlength="1000" rows="3"
                                   class="form-control" required></textarea>
                     </div>
-                    <div class="row g-3">
-                        <div class="col-12 col-md-8">
-                            <label for="category" class="form-label">Category (optional)</label>
-                            <input id="category" th:field="*{category}" maxlength="100" class="form-control">
-                        </div>
-                        <div class="col-12 col-md-4">
-                            <label for="displayOrder" class="form-label">Display order</label>
-                            <input id="displayOrder" type="number" th:field="*{displayOrder}" min="0" class="form-control">
-                        </div>
+                    <div class="uf-field">
+                        <label for="category" class="form-label">Category (optional)</label>
+                        <input id="category" th:field="*{category}" maxlength="100" class="form-control">
+                    </div>
+                    <div class="uf-field">
+                        <label for="displayOrder" class="form-label">Display order</label>
+                        <input id="displayOrder" type="number" th:field="*{displayOrder}" min="0" class="form-control">
                     </div>
                 </div>
-                <input type="hidden" th:field="*{active}">
-                <div class="questionnaire-form-actions">
-                    <a th:href="@{/feedback-requests/questions}" class="btn btn-cancel btn-action">
-                        <i class="bi bi-x-circle" aria-hidden="true"></i> Cancel
-                    </a>
-                    <button class="btn btn-save btn-action" type="submit">
-                        <i class="bi bi-check2-circle" aria-hidden="true"></i> Save question
-                    </button>
-                </div>
-            </form>
+            </div>
+        </section>
+        <input type="hidden" th:field="*{active}">
+        <div class="uf-actions">
+            <a th:href="@{/feedback-requests/questions}" class="btn uf-btn-secondary">Cancel</a>
+            <button class="btn uf-btn-primary" type="submit">
+                <i class="bi bi-floppy" aria-hidden="true"></i> Save question
+            </button>
         </div>
-    </section>
+    </form>
 </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 </body>
 </html>

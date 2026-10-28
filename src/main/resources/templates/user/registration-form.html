@@ -1,179 +1,151 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
-<meta charset="UTF-8">
-<th:block
-	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
-<link rel="stylesheet" th:href="@{/css/bsc-design.css}">
-<link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
-<link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <title>Add User</title>
 </head>
 <body>
-	<!-- Header -->
-<!-- 	<div th:replace="~{fragments/HeaderOtherUse :: header}"></div> -->
+<section layout:fragment="content">
+    <main class="uf-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-person-plus"></i></span>
+            <div>
+                <h1 class="uf-page-title">Add User</h1>
+                <p class="uf-page-description">Create a user account and enter their contact and sign-in details.</p>
+            </div>
+        </header>
 
-	<section layout:fragment="content">
-		<main class="content-area admin-content">
-			<header class="admin-page-header">
-				<div class="admin-page-heading">
-					<span class="admin-page-icon" aria-hidden="true"><i class="bi bi-person-plus"></i></span>
-					<div>
-						<h1 class="admin-page-title">Add User</h1>
-						<p class="admin-page-description">Create a user account and enter their contact and sign-in details.</p>
-					</div>
-				</div>
-			</header>
+        <div th:if="${message}" class="alert alert-success uf-message" role="status" th:text="${message}"></div>
 
-			<div class="admin-form-card">
-				<div class="admin-card-header"><h2>User Details</h2></div>
-				<div class="admin-card-body">
-				<!-- Success message -->
+        <form th:action="@{/user/save}" th:object="${user}" method="post"
+              autocomplete="off" id="registrationForm" class="uf-form">
+            <section class="uf-card" aria-labelledby="personal-details-title">
+                <header class="uf-card-header">
+                    <h2 id="personal-details-title"><i class="bi bi-person-vcard" aria-hidden="true"></i>Personal Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid uf-grid-personal">
+                        <div class="uf-field">
+                            <label for="firstname" class="form-label">First Name <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{firstname}" id="firstname" class="form-control"
+                                   placeholder="Enter first name" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="lastname" class="form-label">Second Name <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{lastname}" id="lastname" class="form-control"
+                                   placeholder="Enter last name" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="user_cid_no" class="form-label">Citizen No. (CID) <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{cidno}" id="user_cid_no" class="form-control"
+                                   placeholder="11-digit CID" maxlength="11" pattern="\d{11}" inputmode="numeric"
+                                   aria-describedby="cid-help"
+                                   oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" required>
+                            <small id="cid-help" class="uf-field-help">11 digits</small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="user_contact_no" class="form-label">Contact No. <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{contactno}" id="user_contact_no" class="form-control"
+                                   placeholder="8-digit mobile number" maxlength="8" pattern="\d{8}" inputmode="numeric"
+                                   aria-describedby="contact-help"
+                                   oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)" required>
+                            <small id="contact-help" class="uf-field-help">8 digits</small>
+                        </div>
+                        <div class="uf-field uf-email-field">
+                            <label for="emailAddress" class="form-label">Email Address <span class="uf-required">*</span></label>
+                            <input type="email" th:field="*{emailAddress}" id="emailAddress" class="form-control"
+                                   placeholder="name@bnb.bt" required>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-				<div th:if="${message}" class="alert alert-success"
-					th:text="${message}"></div>
+            <section class="uf-card uf-signin-card" aria-labelledby="signin-details-title">
+                <header class="uf-card-header">
+                    <h2 id="signin-details-title"><i class="bi bi-lock" aria-hidden="true"></i>Sign-in Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid uf-grid-signin">
+                        <div class="uf-field">
+                            <label for="username" class="form-label">User Name <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{username}" id="username" class="form-control"
+                                   placeholder="Enter user name" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="password" class="form-label">Password <span class="uf-required">*</span></label>
+                            <input type="password" th:field="*{password}" id="password" autocomplete="new-password"
+                                   class="form-control" placeholder="Enter password" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="confirmPassword" class="form-label">Confirm Password <span class="uf-required">*</span></label>
+                            <input type="password" th:field="*{confirmpwd}" id="confirmPassword" autocomplete="new-password"
+                                   class="form-control" placeholder="Re-enter password" aria-describedby="passwordFeedback" required>
+                            <small id="passwordFeedback" class="uf-password-feedback" aria-live="polite"></small>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            </section>
+            <div class="uf-actions">
+                <button type="reset" class="btn uf-btn-secondary">Reset</button>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i> Register User
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
 
-				<!-- Registration Form -->
-				<form th:action="@{/user/save}" th:object="${user}" method="post"
-					autocomplete="off" id="registrationForm">
-					<div class="row mb-3">
-						<label for="firstname" class="col-sm-2 col-form-label">First
-							Name:</label>
-						<div class="col-sm-4">
-							<input type="text" th:field="*{firstname}" id="firstname"
-								class="form-control" placeholder="Enter First Name" required>
-						</div>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    const form = document.getElementById('registrationForm');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const feedback = document.getElementById('passwordFeedback');
 
-						<label for="secondname" class="col-sm-2 col-form-label">Second
-							Name:</label>
-						<div class="col-sm-4">
-							<input type="text" th:field="*{lastname}" id="lastname"
-								class="form-control" placeholder="Enter last Name" required>
-						</div>
-					</div>
-					<div class="row mb-3">
-						<label for="user_cid_no" class="col-sm-2 col-form-label">Citizen
-							No:</label>
-						<div class="col-sm-4">
-							<input type="text" th:field="*{cidno}" id="user_cid_no"
-								class="form-control" placeholder="Enter CID" maxlength="11"
-								pattern="\d{11}" inputmode="numeric"
-								oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)"
-								required>
-						</div>
+    function validatePassword() {
+        confirmPassword.classList.remove('is-invalid', 'is-valid');
+        feedback.classList.remove('is-invalid', 'is-valid');
 
-						<label for="user_contact_no" class="col-sm-2 col-form-label">Contact
-							No.:</label>
-						<div class="col-sm-4">
-							<input type="text" th:field="*{contactno}" id="user_contact_no"
-								class="form-control" placeholder="Enter Contact No"
-								maxlength="8" pattern="\d{8}" inputmode="numeric"
-								oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)"
-								required>
-						</div>
-					</div>
-					<div class="row mb-3">
-						<label for="emailAddress" class="col-sm-2 col-form-label">Email
-							address :</label>
-						<div class="col-sm-4">
-							<input type="email" th:field="*{emailAddress}" id="emailAddress"
-								class="form-control" placeholder="Enter Valid email Address"
-								required>
-						</div>
-					</div>
-					<div class="row mb-3">
-						<label for="username" class="col-sm-2 col-form-label">User
-							Name:</label>
-						<div class="col-sm-4">
-							<input type="text" th:field="*{username}" id="username"
-								class="form-control" placeholder="Enter User Name" required>
-						</div>
-					</div>
-					<div class="row mb-3">
-						<label for="password" class="col-sm-2 col-form-label">Password:</label>
-						<div class="col-sm-4">
-							<input type="password" th:field="*{password}" id="password"
-								autocomplete="new-password" class="form-control"
-								placeholder="Enter Password" required>
-						</div>
-					</div>
-					<div class="row mb-3">
-						<label for="confirmPassword" class="col-sm-2 col-form-label">Confirm
-							Password:</label>
-						<div class="col-sm-4">
-							<input type="password" th:field="*{confirmpwd}"
-								id="confirmPassword" class="form-control"
-								placeholder="Re-enter password" required>
-							<div id="passwordFeedback" class="invalid-feedback">Passwords
-								do not match.</div>
-						</div>
-					</div>
+        if (confirmPassword.value === '') {
+            feedback.textContent = '';
+            return false;
+        }
 
-					<!-- CSRF Token -->
-					<input type="hidden" th:name="${_csrf.parameterName}"
-						th:value="${_csrf.token}" />
-					<div class="admin-actions">
-						<button type="reset" class="btn admin-btn-secondary">Reset</button>
-						<button type="submit" class="btn admin-btn-primary">Register</button>
-					</div>
-				</form>
+        if (password.value !== confirmPassword.value) {
+            feedback.textContent = 'Passwords do not match.';
+            feedback.classList.add('is-invalid');
+            confirmPassword.classList.add('is-invalid');
+            return false;
+        }
 
-					<p class="text-center mt-3 mb-0">
-						Already have an account? <a th:href="@{/login}" class="text-decoration-none">Login here</a>
-					</p>
-				</div>
-			</div>
-		</main>
-	</section>
-	<th:block
-		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
-		
-	<script type="text/javascript">
-		const form = document.getElementById('registrationForm');
-		const password = document.getElementById('password');
-		const confirmPassword = document.getElementById('confirmPassword');
-		const feedback = document.getElementById('passwordFeedback');
+        feedback.textContent = '✓ Passwords match.';
+        feedback.classList.add('is-valid');
+        confirmPassword.classList.add('is-valid');
+        return true;
+    }
 
-		function validatePassword() {
+    password.addEventListener('input', validatePassword);
+    confirmPassword.addEventListener('input', validatePassword);
 
-			if (confirmPassword.value === '') {
-				feedback.textContent = '';
-				return false;
-			}
+    form.addEventListener('submit', function(event) {
+        if (!validatePassword()) {
+            event.preventDefault();
+            confirmPassword.focus();
+        }
+    });
 
-			if (password.value !== confirmPassword.value) {
-
-				feedback.textContent = 'Passwords do not match.';
-				feedback.style.color = 'red';
-
-				confirmPassword.classList.add('is-invalid');
-				confirmPassword.classList.remove('is-valid');
-
-				return false;
-			}
-
-			feedback.textContent = 'Passwords match.';
-			feedback.style.color = 'green';
-
-			confirmPassword.classList.remove('is-invalid');
-			confirmPassword.classList.add('is-valid');
-
-			return true;
-		}
-
-		// Lost focus
-		confirmPassword.addEventListener('blur', validatePassword);
-
-		// Final check before submit
-		form.addEventListener('submit', function(e) {
-
-			if (!validatePassword()) {
-				e.preventDefault();
-				confirmPassword.focus();
-			}
-
-		});
-	</script>
-
+    form.addEventListener('reset', function() {
+        window.setTimeout(function() {
+            confirmPassword.classList.remove('is-invalid', 'is-valid');
+            feedback.classList.remove('is-invalid', 'is-valid');
+            feedback.textContent = '';
+        });
+    });
+</script>
 </body>
 </html>

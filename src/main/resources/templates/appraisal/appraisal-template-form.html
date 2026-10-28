@@ -1,126 +1,106 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Appraisal Template Form</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/appraisal/appraisal-template-form.css}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${template.id == null ? 'Create Appraisal Template' : 'Edit Appraisal Template'}">Appraisal Template</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/appraisal/appraisal-template-form.css}">
 </head>
 <body>
-
-    <div class="container form-container">
-        <div class="page-header">
-            <div class="page-title-section">
-                <h2 class="page-title">
-                    <svg class="page-title-icon" width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M5 3h14a2 2 0 0 1 2 2v16l-4-2-5 2-5-2-4 2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                    <span th:text="${template.id} ? 'Edit Appraisal Template' : 'Create Appraisal Template'">Appraisal Template Form</span>
-                </h2>
-                <p class="page-subtitle">Configure assessment requirements and availability for this template.</p>
+<section layout:fragment="content">
+    <main class="uf-content appraisal-template-form-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
+            <div>
+                <h1 class="uf-page-title"
+                    th:text="${template.id == null ? 'Create Appraisal Template' : 'Edit Appraisal Template'}">Create Appraisal Template</h1>
+                <p class="uf-page-description">Configure assessment requirements and availability for this template.</p>
             </div>
-        </div>
+        </header>
 
-        <div class="card form-card">
-            <div class="form-card-header">
-                <h3>
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    Appraisal Template Details
-                </h3>
-            </div>
+        <div th:if="${successMessage}" class="alert alert-success uf-message" role="status"
+             th:text="${successMessage}"></div>
+        <div th:if="${error}" class="alert alert-danger uf-message" role="alert"
+             th:text="${error}"></div>
 
-            <div class="card-body form-card-body">
-                <!-- Alerts -->
-                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
-                    <span th:text="${successMessage}"></span>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
+        <form th:action="@{/appraisal-templates/save}" th:object="${template}" method="post"
+              autocomplete="off" class="uf-form">
+            <input type="hidden" th:field="*{id}">
 
-                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <span th:text="${error}"></span>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-
-                <!-- Form -->
-                <form th:action="@{/appraisal-templates/save}" th:object="${template}" method="post">
-                    <input type="hidden" th:field="*{id}" />
-
-                    <!-- Section: Basic Information -->
-                    <div class="section-title">Template Details</div>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
-                            <label for="templateCode" class="form-label">Template Code <span class="text-danger">*</span></label>
-                            <input type="text" id="templateCode" th:field="*{templateCode}" class="form-control" placeholder="e.g., TPL-2026-STD" required />
+            <section class="uf-card" aria-labelledby="template-details-title">
+                <header class="uf-card-header">
+                    <h2 id="template-details-title"><i class="bi bi-journal-text" aria-hidden="true"></i>Appraisal Template Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid appraisal-template-fields">
+                        <div class="uf-field">
+                            <label for="templateCode" class="form-label">Template Code <span class="uf-required">*</span></label>
+                            <input id="templateCode" type="text" th:field="*{templateCode}"
+                                   class="form-control" placeholder="e.g., TPL-2026-STD" required>
                         </div>
-                        <div class="col-md-6">
-                            <label for="templateName" class="form-label">Template Name <span class="text-danger">*</span></label>
-                            <input type="text" id="templateName" th:field="*{templateName}" class="form-control" placeholder="e.g., Standard Annual Review" required />
+                        <div class="uf-field">
+                            <label for="templateName" class="form-label">Template Name <span class="uf-required">*</span></label>
+                            <input id="templateName" type="text" th:field="*{templateName}"
+                                   class="form-control" placeholder="e.g., Standard Annual Review" required>
                         </div>
-                        <div class="col-12">
+                        <div class="uf-field appraisal-template-description">
                             <label for="description" class="form-label">Description</label>
-                            <textarea id="description" th:field="*{description}" class="form-control" rows="3" placeholder="Describe the purpose of this template..."></textarea>
+                            <textarea id="description" th:field="*{description}" class="form-control" rows="3"
+                                      placeholder="Describe the purpose of this template"></textarea>
                         </div>
-                    </div>
-
-                    <!-- Section: Configuration -->
-                    <div class="section-title">Configuration</div>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-6">
+                        <div class="uf-field">
                             <label for="employeeGroupId" class="form-label">Employee Group ID</label>
-                            <input type="number" id="employeeGroupId" th:field="*{employeeGroupId}" class="form-control" placeholder="Optional" />
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-check form-switch mt-4">
-                                <input class="form-check-input" type="checkbox" id="active" th:field="*{active}">
-                                <label class="form-check-label" for="active">Template Active</label>
-                            </div>
+                            <input id="employeeGroupId" type="number" th:field="*{employeeGroupId}"
+                                   class="form-control" placeholder="Optional">
                         </div>
                     </div>
+                </div>
+            </section>
 
-                    <!-- Section: Assessment Requirements -->
-                    <div class="section-title">Assessment Requirements</div>
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-4">
+            <section class="uf-card" aria-labelledby="template-configuration-title">
+                <header class="uf-card-header">
+                    <h2 id="template-configuration-title"><i class="bi bi-sliders" aria-hidden="true"></i>Configuration</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid appraisal-template-options">
+                        <div class="uf-field">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="selfAssessmentRequired" th:field="*{selfAssessmentRequired}">
-                                <label class="form-check-label" for="selfAssessmentRequired">Self Assessment</label>
+                                <input id="active" class="form-check-input" type="checkbox" role="switch"
+                                       th:field="*{active}">
+                                <label for="active" class="form-check-label">Template Active</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="uf-field">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" id="supervisorAssessmentRequired" th:field="*{supervisorAssessmentRequired}">
-                                <label class="form-check-label" for="supervisorAssessmentRequired">Supervisor Assessment</label>
+                                <input id="selfAssessmentRequired" class="form-check-input" type="checkbox" role="switch"
+                                       th:field="*{selfAssessmentRequired}">
+                                <label for="selfAssessmentRequired" class="form-check-label">Self Assessment Required</label>
+                            </div>
+                        </div>
+                        <div class="uf-field">
+                            <div class="form-check form-switch">
+                                <input id="supervisorAssessmentRequired" class="form-check-input" type="checkbox" role="switch"
+                                       th:field="*{supervisorAssessmentRequired}">
+                                <label for="supervisorAssessmentRequired" class="form-check-label">Supervisor Assessment Required</label>
                             </div>
                         </div>
                     </div>
+                </div>
+            </section>
 
-                    <!-- Actions -->
-                    <div class="form-actions mt-4 pt-3 border-top d-flex justify-content-end gap-2">
-                        <a th:href="@{/appraisal-templates/all}" class="btn btn-cancel btn-action">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                            </svg>
-                            Cancel
-                        </a>
-                        <button type="submit" class="btn btn-save btn-action">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                                <path d="M5 4h12l3 3v13H4V4h1Zm2 0v6h10V4M7 20v-7h10v7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                            </svg>
-                            Save Template
-                        </button>
-                    </div>
-                </form>
+            <div class="uf-actions">
+                <a th:href="@{/appraisal-templates/all}" class="btn uf-btn-secondary">Cancel</a>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i>
+                    <span th:text="${template.id == null ? 'Save Template' : 'Update Template'}">Save Template</span>
+                </button>
             </div>
-        </div>
-    </div>
-
-    <!-- Bootstrap JS (Optional, used for alert close buttons) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        </form>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 </body>
 </html>

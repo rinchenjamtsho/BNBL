@@ -1,259 +1,122 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Employee List</title>
-
-<th:block
-	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
-
-<style>
-	.page-title-bar {
-		background: #e9ebf5;
-		color: #252d60;
-		font-weight: 700;
-		padding: 14px 26px;
-		border-left: 5px solid #f40000;
-		border-bottom: 1px solid #d9dcea;
-	}
-
-	.dataTables_wrapper .dataTables_length select,
-	.dataTables_wrapper .dataTables_filter input {
-		border: 1.5px solid #c9cde0;
-		border-radius: 6px;
-		background: #fff;
-		color: #1b2040;
-		padding: 6px 12px;
-	}
-
-	.dataTables_wrapper .dataTables_length select:focus,
-	.dataTables_wrapper .dataTables_filter input:focus {
-		border-color: #252d60;
-		outline: 3px solid #f40000;
-		outline-offset: 1px;
-		box-shadow: none;
-	}
-
-	table.dataTable {
-		background: #fff;
-		border-collapse: collapse !important;
-		border-radius: 8px;
-		box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
-		overflow: hidden;
-	}
-
-	table.dataTable thead th {
-		background: #e9ebf5;
-		color: #252d60;
-		font-weight: 700;
-		border-top: 0 !important;
-		border-right: 0 !important;
-		border-bottom: 2px solid #252d60 !important;
-	}
-
-	table.dataTable tbody td {
-		color: #1b2040;
-		border-right: 0 !important;
-		border-left: 0 !important;
-		border-top: 1px solid #d9dcea !important;
-	}
-
-	.dataTables_wrapper table.dataTable tbody tr:hover td {
-		background: #f6f7fb;
-	}
-
-	.dataTables_wrapper table.dataTable thead th.sorting::before,
-	.dataTables_wrapper table.dataTable thead th.sorting::after,
-	.dataTables_wrapper table.dataTable thead th.sorting_asc::before,
-	.dataTables_wrapper table.dataTable thead th.sorting_desc::after {
-		color: #9aa0c4;
-	}
-
-	.dataTables_wrapper table.dataTable thead th.sorting_asc::before,
-	.dataTables_wrapper table.dataTable thead th.sorting_desc::after {
-		color: #252d60;
-		opacity: 1;
-	}
-
-	.dataTables_wrapper .dataTables_info {
-		color: #5d6385;
-	}
-
-	.dataTables_wrapper .dataTables_paginate .paginate_button {
-		border: 1.5px solid #c9cde0 !important;
-		border-radius: 5px;
-		background: #fff !important;
-		color: #252d60 !important;
-		font-weight: 600;
-	}
-
-	.dataTables_wrapper .dataTables_paginate .paginate_button.current {
-		background: #252d60 !important;
-		border-color: #252d60 !important;
-		color: #fff !important;
-	}
-
-	.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-		background: #e9ebf5 !important;
-		color: #252d60 !important;
-	}
-
-	.badge-active {
-		background: #ecfdf5;
-		color: #065f46;
-		font-weight: 700;
-		padding: 3px 11px;
-		border-radius: 6px;
-	}
-
-	.badge-inactive {
-		background: #fef2f2;
-		color: #c40000;
-		font-weight: 700;
-		padding: 3px 11px;
-		border-radius: 6px;
-	}
-
-	.btn-edit {
-		background: #252d60;
-		color: #fff;
-		border: 0;
-		border-bottom: 3px solid #f40000;
-		border-radius: 5px;
-		font-weight: 600;
-	}
-
-	.btn-edit:hover,
-	.btn-edit:focus-visible {
-		background: #1a2045;
-		color: #fff;
-	}
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Employees</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page employee-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
+                <div>
+                    <h1 class="users-page-title">Employees</h1>
+                    <p class="users-page-description">View employee details, organizational assignments, and employment status.</p>
+                </div>
+            </div>
+            <a th:href="@{/employees/employee-form}" class="btn users-add-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Employee
+            </a>
+        </header>
 
+        <section class="users-summary" aria-label="Employee account totals">
+            <div class="users-summary-card users-summary-total">
+                <span class="users-summary-label">Total employees</span>
+                <strong class="users-summary-value" th:text="${totalEmployees}">0</strong>
+            </div>
+            <div class="users-summary-card users-summary-active">
+                <span class="users-summary-label">Active</span>
+                <strong class="users-summary-value" th:text="${activeEmployees}">0</strong>
+            </div>
+            <div class="users-summary-card users-summary-inactive">
+                <span class="users-summary-label">Inactive</span>
+                <strong class="users-summary-value" th:text="${inactiveEmployees}">0</strong>
+            </div>
+        </section>
 
-	<div class="container-fluid page-title-bar">
-
-		<h5 class="mb-0">
-			<i class="bi bi-file-earmark-text"></i> Employee List Page
-		</h5>
-
-	</div>
-	<div class="container-fluid mt-4 px-3">
-		<div class="border rounded p-4 bg-white shadow-sm">
-			<!-- Success message -->
-			<div class="container-fluid mt-3">
-
-				<!-- html content here  -->
-
-				<table id="employeeTable" class="table table-bordered table-hover">
-
-					<thead>
-						<tr>
-							<th>#</th>
-							<th>Employee Code</th>
-							<th>Employee Name</th>
-							<th>Department</th>
-							<th>Designation</th>
-							<th>Employee Group</th>
-							<th>Reporting Manager</th>
-							<th>Status</th>
-							<th>Action</th>
-						</tr>
-					</thead>
-
-					<tbody>
-
-						<tr th:each="emp, stat : ${employees}">
-
-							<td th:text="${stat.count}"></td>
-
-							<td th:text="${emp.employeeCode}"></td>
-
-							<td th:text="${emp.employeeName}"></td>
-
-							<td th:text="${emp.departmentName}"></td>
-
-							<td th:text="${emp.designationName}"></td>
-
-							<td th:text="${emp.employeeGroupName}"></td>
-
-							<td
-								th:text="${emp.managerName != null 
-                    ? emp.managerName 
-                    : '-'}">
-							</td>
-
-					<td><span th:if="${emp.employmentStatus.name() == 'ACTIVE'}"
-						class="badge badge-active"> Active </span> <span
-						th:if="${emp.employmentStatus.name() == 'INACTIVE'}"
-						class="badge badge-inactive"> Inactive </span> <span
-						th:if="${emp.employmentStatus.name() == 'RESIGNED'}"
-						class="badge bg-warning text-dark"> Resigned </span> <span
-						th:if="${emp.employmentStatus.name() == 'TERMINATED'}"
-						class="badge bg-danger"> Terminated </span></td>
-
-					<td class="text-center"><a
-						th:href="@{/employees/edit/{id}(id=${emp.id})}"
-						class="btn btn-sm btn-edit"> <i class="bi bi-pencil-square"></i>
-							Edit
-
-							</a></td>
-
-						</tr>
-
-					</tbody>
-
-				</table>
-
-			</div>
-		</div>
-	</div>
-
-	<!-- JS Fragment -->
-	<th:block
-		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
-
-	<script>
-		$(document).ready(function() {
-
-			$('#employeeTable').DataTable({
-			    responsive: true,
-			    autoWidth: false,
-				searching : true,
-				paging : true,
-				ordering : true,
-				info : true,
-
-				pageLength : 10,
-
-				lengthMenu : [ 5, 10, 25, 50, 100 ],
-
-				columnDefs : [ {
-					
-				    {
-				        responsivePriority: 1,
-				        targets: 0       // Sl. No
-				    },
-				    {
-				        responsivePriority: 2,
-				        targets: 1       // employee Code
-				    },
-				    {
-				        responsivePriority: 3,
-				        targets: 2      // employee Name
-				    },
-				    {
-				        responsivePriority: 4,
-				        targets: -1      // Action
-				    }
-				} ]
-			});
-
-		});
-	</script>
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="employees-title">
+            <div class="table-card-header">
+                <h2 id="employees-title" class="table-card-title">Registered Employees</h2>
+                <span class="total-pill" th:text="${#lists.size(employees)} + ' records'"></span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="employeeTable" class="table users-table employee-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Employee</th>
+                                <th scope="col">Employee Code</th>
+                                <th scope="col">Department</th>
+                                <th scope="col">Designation</th>
+                                <th scope="col">Employee Group</th>
+                                <th scope="col">Reporting Manager</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="emp : ${employees}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(emp.employeeName) ? '?' : #strings.substring(emp.employeeName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${emp.employeeName == null ? 'Unnamed employee' : emp.employeeName}"></span>
+                                    </div>
+                                </td>
+                                <td th:text="${#strings.isEmpty(emp.employeeCode) ? '—' : emp.employeeCode}"></td>
+                                <td th:text="${#strings.isEmpty(emp.departmentName) ? '—' : emp.departmentName}"></td>
+                                <td th:text="${#strings.isEmpty(emp.designationName) ? '—' : emp.designationName}"></td>
+                                <td th:text="${#strings.isEmpty(emp.employeeGroupName) ? '—' : emp.employeeGroupName}"></td>
+                                <td th:text="${#strings.isEmpty(emp.managerName) ? '—' : emp.managerName}"></td>
+                                <td>
+                                    <span th:if="${emp.employmentStatus != null and emp.employmentStatus.name() == 'ACTIVE'}"
+                                          class="users-status users-status-active">Active</span>
+                                    <span th:if="${emp.employmentStatus != null and emp.employmentStatus.name() == 'INACTIVE'}"
+                                          class="users-status users-status-inactive">Inactive</span>
+                                    <span th:if="${emp.employmentStatus == null or (emp.employmentStatus.name() != 'ACTIVE' and emp.employmentStatus.name() != 'INACTIVE')}"
+                                          class="users-status users-status-other"
+                                          th:text="${emp.employmentStatus == null ? 'Unknown' : emp.employmentStatus}"></span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/employees/edit/{id}(id=${emp.id})}" class="users-edit-button">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#employeeTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: []
+        });
+    });
+</script>
 </body>
 </html>

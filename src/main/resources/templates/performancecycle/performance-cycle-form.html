@@ -1,171 +1,184 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Performance Cycle Form</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/performancecycle/performance-cycle-form.css}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${cycle.id == null ? 'Add Performance Cycle' : 'Edit Performance Cycle'}">Performance Cycle</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/performancecycle/performance-cycle-form.css}">
 </head>
 <body>
-    <div class="container">
-        <div class="page-header">
-            <div class="page-title-section">
-                <svg class="page-title-icon" width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
-                    <path d="M16 3v4M8 3v4M3 10h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                </svg>
-                <div>
-                    <h2 class="page-title" th:text="${cycle.id} ? 'Edit Performance Cycle' : 'Add Performance Cycle'">Performance Cycle Form</h2>
-                    <p class="page-subtitle" th:text="${cycle.id} ? 'Update the dates and configuration for this performance cycle.' : 'Set up the dates and configuration for a performance cycle.'">Set up a performance cycle.</p>
-                </div>
+<section layout:fragment="content">
+    <main class="uf-content performance-cycle-form-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-calendar-range"></i></span>
+            <div>
+                <h1 class="uf-page-title"
+                    th:text="${cycle.id == null ? 'Add Performance Cycle' : 'Edit Performance Cycle'}">Add Performance Cycle</h1>
+                <p class="uf-page-description"
+                   th:text="${cycle.id == null ? 'Set up the dates and configuration for a performance cycle.' : 'Update the dates and configuration for this performance cycle.'}">
+                    Set up a performance cycle.
+                </p>
             </div>
-        </div>
+        </header>
 
-        <div th:if="${successMessage}" class="alert alert-success">
-            <span th:text="${successMessage}"></span>
-        </div>
+        <div th:if="${successMessage}" class="alert alert-success uf-message" role="status"
+             th:text="${successMessage}"></div>
+        <div th:if="${error}" class="alert alert-danger uf-message" role="alert"
+             th:text="${error}"></div>
 
-        <div th:if="${error}" class="alert alert-danger">
-            <span th:text="${error}"></span>
-        </div>
+        <form th:action="@{/performance-cycles/save}" th:object="${cycle}" method="post"
+              autocomplete="off" class="uf-form">
+            <input type="hidden" th:field="*{id}">
 
-        <div class="form-card">
-            <div class="form-card-header">
-                <h3>Performance Cycle Details</h3>
-            </div>
-            <div class="form-card-body">
-        <form th:action="@{/performance-cycles/save}" th:object="${cycle}" method="post">
-            <input type="hidden" th:field="*{id}" />
-
-            <div class="section-label">Basic Information</div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="cycleCode">Cycle Code <span class="required">*</span></label>
-                    <input type="text" id="cycleCode" th:field="*{cycleCode}" class="form-control" required />
+            <section class="uf-card" aria-labelledby="cycle-basic-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-basic-title"><i class="bi bi-calendar-event" aria-hidden="true"></i>Basic Information</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="cycleCode" class="form-label">Cycle Code <span class="uf-required">*</span></label>
+                            <input id="cycleCode" type="text" th:field="*{cycleCode}" class="form-control"
+                                   placeholder="Enter cycle code" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="cycleName" class="form-label">Cycle Name <span class="uf-required">*</span></label>
+                            <input id="cycleName" type="text" th:field="*{cycleName}" class="form-control"
+                                   placeholder="Enter cycle name" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="cycleType" class="form-label">Cycle Type <span class="uf-required">*</span></label>
+                            <select id="cycleType" th:field="*{cycleType}" class="form-select" required>
+                                <option value="">Select cycle type</option>
+                                <option value="QUARTERLY">Quarterly</option>
+                                <option value="MID_YEAR">Mid-year</option>
+                                <option value="ANNUAL">Annual</option>
+                                <option value="MONTHLY">Monthly check-in (optional)</option>
+                            </select>
+                            <small class="uf-field-help performance-cycle-error"
+                                   th:if="${#fields.hasErrors('cycleType')}" th:errors="*{cycleType}"></small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="performanceYear" class="form-label">Performance Year <span class="uf-required">*</span></label>
+                            <input id="performanceYear" type="number" th:field="*{performanceYear}"
+                                   class="form-control" placeholder="Enter performance year" required>
+                        </div>
+                    </div>
                 </div>
+            </section>
 
-                <div class="form-group">
-                    <label for="cycleName">Cycle Name <span class="required">*</span></label>
-                    <input type="text" id="cycleName" th:field="*{cycleName}" class="form-control" required />
+            <section class="uf-card" aria-labelledby="cycle-duration-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-duration-title"><i class="bi bi-calendar3" aria-hidden="true"></i>Cycle Duration</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="startDate" class="form-label">Start Date <span class="uf-required">*</span></label>
+                            <input id="startDate" type="date" th:field="*{startDate}" class="form-control" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="endDate" class="form-label">End Date <span class="uf-required">*</span></label>
+                            <input id="endDate" type="date" th:field="*{endDate}" class="form-control" required>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="cycleType">Cycle Type</label>
-                    <select id="cycleType" th:field="*{cycleType}" class="form-control" required>
-                        <option value="">Select cycle type</option>
-                        <option value="QUARTERLY">Quarterly</option>
-                        <option value="MID_YEAR">Mid-year</option>
-                        <option value="ANNUAL">Annual</option>
-                        <option value="MONTHLY">Monthly check-in (optional)</option>
-                    </select>
+            <section class="uf-card" aria-labelledby="cycle-planning-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-planning-title"><i class="bi bi-pencil-square" aria-hidden="true"></i>Planning Period</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="planningStartDate" class="form-label">Planning Start Date</label>
+                            <input id="planningStartDate" type="date" th:field="*{planningStartDate}" class="form-control">
+                        </div>
+                        <div class="uf-field">
+                            <label for="planningEndDate" class="form-label">Planning End Date</label>
+                            <input id="planningEndDate" type="date" th:field="*{planningEndDate}" class="form-control">
+                        </div>
+                    </div>
                 </div>
+            </section>
 
-                <div class="form-group">
-                    <label for="performanceYear">Performance Year <span class="required">*</span></label>
-                    <input type="number" id="performanceYear" th:field="*{performanceYear}" class="form-control" required />
+            <section class="uf-card" aria-labelledby="cycle-midyear-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-midyear-title"><i class="bi bi-calendar2-check" aria-hidden="true"></i>Mid-Year Review Period</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="midYearStartDate" class="form-label">Mid-Year Review Start Date</label>
+                            <input id="midYearStartDate" type="date" th:field="*{midYearStartDate}" class="form-control">
+                        </div>
+                        <div class="uf-field">
+                            <label for="midYearEndDate" class="form-label">Mid-Year Review End Date</label>
+                            <input id="midYearEndDate" type="date" th:field="*{midYearEndDate}" class="form-control">
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="section-label">Cycle Duration</div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="startDate">Start Date <span class="required">*</span></label>
-                    <input type="date" id="startDate" th:field="*{startDate}" class="form-control" required />
+            <section class="uf-card" aria-labelledby="cycle-appraisal-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-appraisal-title"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Appraisal Period</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="appraisalStartDate" class="form-label">Appraisal Start Date</label>
+                            <input id="appraisalStartDate" type="date" th:field="*{appraisalStartDate}" class="form-control">
+                        </div>
+                        <div class="uf-field">
+                            <label for="appraisalEndDate" class="form-label">Appraisal End Date</label>
+                            <input id="appraisalEndDate" type="date" th:field="*{appraisalEndDate}" class="form-control">
+                        </div>
+                    </div>
                 </div>
+            </section>
 
-                <div class="form-group">
-                    <label for="endDate">End Date <span class="required">*</span></label>
-                    <input type="date" id="endDate" th:field="*{endDate}" class="form-control" required />
+            <section class="uf-card" aria-labelledby="cycle-configuration-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-configuration-title"><i class="bi bi-gear" aria-hidden="true"></i>Configuration</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="status" class="form-label">Status</label>
+                            <select id="status" th:field="*{status}" class="form-select">
+                                <option value="DRAFT">Draft</option>
+                                <option value="PLANNING_OPEN">Planning Open</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="APPRAISAL_OPEN">Appraisal Open</option>
+                                <option value="COMPLETED">Completed</option>
+                            </select>
+                        </div>
+                        <div class="uf-field performance-cycle-active">
+                            <div class="form-check form-switch">
+                                <input id="active" type="checkbox" class="form-check-input" role="switch"
+                                       th:field="*{active}">
+                                <label for="active" class="form-check-label">Active Status</label>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+            </section>
 
-            <div class="section-label">Planning Period</div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="planningStartDate">Planning Start Date</label>
-                    <input type="date" id="planningStartDate" th:field="*{planningStartDate}" class="form-control" />
-                </div>
-
-                <div class="form-group">
-                    <label for="planningEndDate">Planning End Date</label>
-                    <input type="date" id="planningEndDate" th:field="*{planningEndDate}" class="form-control" />
-                </div>
-            </div>
-
-            <div class="section-label">Mid-Year Review Period</div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="midYearStartDate">Mid-Year Review Start Date</label>
-                    <input type="date" id="midYearStartDate" th:field="*{midYearStartDate}" class="form-control" />
-                </div>
-
-                <div class="form-group">
-                    <label for="midYearEndDate">Mid-Year Review End Date</label>
-                    <input type="date" id="midYearEndDate" th:field="*{midYearEndDate}" class="form-control" />
-                </div>
-            </div>
-
-            <div class="section-label">Appraisal Period</div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="appraisalStartDate">Appraisal Start Date</label>
-                    <input type="date" id="appraisalStartDate" th:field="*{appraisalStartDate}" class="form-control" />
-                </div>
-
-                <div class="form-group">
-                    <label for="appraisalEndDate">Appraisal End Date</label>
-                    <input type="date" id="appraisalEndDate" th:field="*{appraisalEndDate}" class="form-control" />
-                </div>
-            </div>
-
-            <div class="section-label">Configuration</div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="status">Status</label>
-                    <select id="status" th:field="*{status}" class="form-control">
-                        <option value="DRAFT">Draft</option>
-                        <option value="PLANNING_OPEN">Planning Open</option>
-                        <option value="IN_PROGRESS">In Progress</option>
-                        <option value="APPRAISAL_OPEN">Appraisal Open</option>
-                        <option value="COMPLETED">Completed</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="form-group checkbox-group">
-                <label>
-                    <input type="checkbox" th:field="*{active}" /> Active Status
-                </label>
-            </div>
-
-            <div class="form-actions">
-                <a th:href="@{/performance-cycles/all}" class="btn btn-secondary">
-                    <svg class="button-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="m18 6-12 12M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                    </svg>
-                    Cancel
-                </a>
-                <button type="submit" class="btn btn-primary">
-                    <svg class="button-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M5 3h12l4 4v14H3V3h2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="M7 3v6h10V3M7 21v-8h10v8" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                    </svg>
-                    Save
+            <div class="uf-actions">
+                <a th:href="@{/performance-cycles/all}" class="btn uf-btn-secondary">Cancel</a>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i>
+                    <span th:text="${cycle.id == null ? 'Save Cycle' : 'Update Cycle'}">Save Cycle</span>
                 </button>
             </div>
         </form>
-            </div>
-        </div>
-    </div>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 </body>
 </html>

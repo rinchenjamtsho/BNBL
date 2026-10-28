@@ -1,407 +1,145 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Employee Master</title>
-
-<th:block
-	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
-
-<style>
-body {
-	background: #f6f7fb;
-	color: #1b2040;
-}
-
-.page-title-bar {
-	background: #e9ebf5;
-	color: #252d60;
-	font-weight: 700;
-	padding: 14px 26px;
-	border-left: 5px solid #f40000;
-	border-bottom: 1px solid #d9dcea;
-}
-
-.form-card {
-	background: #fff;
-	border: 0;
-	border-radius: 8px;
-	box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
-	overflow: hidden;
-}
-
-.form-card-header {
-	background: #252d60;
-	color: #fff;
-	font-weight: 700;
-	padding: 15px 22px;
-	border: 0;
-	border-bottom: 3px solid #f40000;
-}
-
-.form-card label {
-	color: #1b2040;
-	font-weight: 600;
-}
-
-.form-card .required {
-	color: #f40000;
-}
-
-.form-card .form-control, .form-card .form-select {
-	border: 1.5px solid #c9cde0;
-	border-radius: 6px;
-	background-color: #fff;
-	color: #1b2040;
-}
-
-.form-card .form-select { -
-	-bs-form-select-bg-img:
-		url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
-}
-
-.form-card .form-control::placeholder {
-	color: #8a90ae;
-	opacity: 1;
-}
-
-.form-card .form-control:focus, .form-card .form-select:focus {
-	border-color: #252d60;
-	outline: 3px solid #f40000;
-	outline-offset: 1px;
-	box-shadow: none;
-}
-
-.btn-save {
-	background: #252d60;
-	color: #fff;
-	border: 0;
-	border-bottom: 4px solid #f40000;
-	border-radius: 6px;
-	font-weight: 600;
-}
-
-.btn-save:hover, .btn-save:focus-visible {
-	background: #1a2045;
-	color: #fff;
-}
-
-.btn-cancel {
-	background: #fff;
-	color: #252d60;
-	border: 1.5px solid #c9cde0;
-	border-radius: 6px;
-	font-weight: 600;
-}
-
-.btn-cancel:hover, .btn-cancel:focus-visible {
-	background: #e9ebf5;
-	color: #252d60;
-}
-
-.btn-reset {
-	background: #fff;
-	color: #5d6385;
-	border: 1.5px solid #c9cde0;
-	border-radius: 6px;
-	font-weight: 600;
-}
-
-.btn-reset:hover, .btn-reset:focus-visible {
-	background: #e9ebf5;
-	color: #5d6385;
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${employee.id == null ? 'Add Employee' : 'Edit Employee'}">Add Employee</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/employee/employee-form.css}">
 </head>
-
 <body>
-
-	<div class="container-fluid page-title-bar">
-
-		<h5 class="mb-0">
-			<i class="bi bi-file-earmark-text"></i> Employee Page
-		</h5>
-
-	</div>
-
-	<div class="container-fluid mt-4 px-3">
-		<div class="border rounded p-4 bg-white shadow-sm">
-			<!-- Success message -->
-
-
-			<div th:if="${successMessage}" class="alert alert-success">
-				<span th:text="${successMessage}"></span>
-			</div>
-
-			<div th:if="${error}" class="alert alert-danger">
-				<span th:text="${error}"></span>
-			</div>
-
-			<div class="card form-card">
-
-				<!-- Header -->
-				<div class="card-header form-card-header">
-					<h5 class="mb-0">
-						<span
-							th:text="${employee.id == null ? 'Add Employee' : 'Edit Employee'}">
-							Add Employee </span>
-					</h5>
-				</div>
-
-				<div th:if="${error}" class="alert alert-danger">
-					<span th:text="${error}"></span>
-				</div>
-
-				<div class="card shadow-sm">
-
-					<!-- Header -->
-					<div class="card-header bg-success text-white">
-						<h5 class="mb-0">
-							<span
-								th:text="${employee.id == null ? 'Add Employee' : 'Edit Employee'}">
-								Add Employee </span>
-						</h5>
-					</div>
-
-					<div class="card-body">
-
-						<form th:action="@{/employees/save}" th:object="${employee}"
-							method="post">
-
-							<label class="form-label"> Employee Code <span
-								class="required">*</span>
-							</label> <input type="text" class="form-control"
-								th:field="*{employeeCode}" placeholder="Enter employee code"
-								maxlength="50" required>
-
-							<div class="row g-3">
-
-								<!-- Employee Code -->
-								<div class="col-md-4">
-
-									<label class="form-label"> Employee Code <span
-										class="text-danger">*</span>
-									</label> <input type="text" class="form-control"
-										th:field="*{employeeCode}" placeholder="Enter employee code"
-										maxlength="50" required> <label class="form-label">
-										Employee Name <span class="required">*</span>
-									</label> <input type="text" class="form-control"
-										th:field="*{employeeName}" placeholder="Enter employee name"
-										maxlength="150" required>
-
-								</div>
-
-								<!-- Employee Name -->
-								<div class="col-md-8">
-
-									<label class="form-label"> Employee Name <span
-										class="text-danger">*</span>
-									</label> <input type="text" class="form-control"
-										th:field="*{employeeName}" placeholder="Enter employee name"
-										maxlength="150" required> <label class="form-label">
-										Email <span class="required">*</span>
-									</label> <input type="email" class="form-control" th:field="*{email}"
-										placeholder="employee@example.com" maxlength="150" required>
-
-								</div>
-
-							</div>
-
-
-							<!-- Buttons -->
-							<div class="mt-4 text-end">
-
-								<a th:href="@{/employees}" class="btn btn-secondary"> Cancel
-								</a>
-
-								<button type="reset" class="btn btn-outline-secondary">
-									Reset</button>
-
-								<button type="submit" class="btn btn-success">Save
-									Employee</button>
-
-							</div>
-
-							<!-- Date of Joining -->
-							<div class="col-md-4">
-
-								<label class="form-label"> Date of Joining </label> <input
-									type="date" class="form-control" th:field="*{dateOfJoining}">
-
-							</div>
-
-
-							<!-- Department -->
-							<div class="col-md-4">
-
-								<label class="form-label"> Department <span
-									class="required">*</span>
-								</label> <select class="form-select" th:field="*{departmentId}" required>
-
-									<option value="">-- Select Department --</option>
-
-									<option th:each="department : ${departments}"
-										th:value="${department.id}"
-										th:text="${department.departmentName}"></option>
-
-								</select>
-
-							</div>
-
-
-							<!-- Designation -->
-							<div class="col-md-4">
-
-								<label class="form-label"> Designation </label> <select
-									class="form-select" th:field="*{designationId}" required>
-
-									<option value="">-- Select Designation --</option>
-
-									<option th:each="designation : ${designations}"
-										th:value="${designation.id}"
-										th:text="${designation.designationName}"></option>
-
-								</select>
-
-							</div>
-
-
-							<!-- Employee Group -->
-							<div class="col-md-4">
-
-								<label class="form-label"> Employee Group </label> <select
-									class="form-select" th:field="*{employeeGroupId}" required>
-
-									<option value="">-- Select Employee Group --</option>
-
-									<option th:each="group : ${employeeGroups}"
-										th:value="${group.id}" th:text="${group.groupName}"></option>
-
-								</select>
-
-							</div>
-
-
-							<!-- Reporting Manager -->
-							<div class="col-md-6">
-
-								<label class="form-label"> Reporting Manager </label> <select
-									class="form-select" th:field="*{managerId}">
-
-									<option value="">-- Select Reporting Manager --</option>
-
-									<option th:each="manager : ${managers}"
-										th:value="${manager.id}"
-										th:text="${manager.employeeName + ' (' + manager.employeeCode + ')'}">
-									</option>
-
-								</select>
-
-							</div>
-
-
-							<!-- Employment Status -->
-							<div class="col-md-6">
-
-								<label class="form-label"> Employment Status </label> <select
-									class="form-select" th:field="*{employmentStatus}">
-
-									<option value="">-- Select Status --</option>
-
-								<option th:each="designation : ${designations}"
-									th:value="${designation.id}"
-									th:attr="data-group-name=${designationGroupNames[designation.id]}"
-									th:text="${designation.designationName}"></option>
-
-							</select>
-
-						</div>
-
-
-						<!-- Performance group is derived from the selected designation -->
-						<div class="col-md-4">
-
-							<label class="form-label" for="employeeGroupDisplay">Performance Group</label>
-							<input id="employeeGroupDisplay" class="form-control" type="text"
-								   th:value="${employee.employeeGroupName != null ? employee.employeeGroupName : ''}"
-								   placeholder="Select a mapped designation" readonly>
-							<div class="form-text">Group A/B/C/D is assigned from the designation grouping master.</div>
-
-						</div>
-
-
-						<!-- Reporting Manager -->
-						<div class="col-md-6">
-
-							<label class="form-label"> Reporting Manager </label> <select
-								class="form-select" th:field="*{managerId}">
-
-								<option value="">-- Select Reporting Manager --</option>
-
-								<option th:each="manager : ${managers}" th:value="${manager.id}"
-									th:text="${manager.employeeName + ' (' + manager.employeeCode + ')'}">
-								</option>
-
-							</select>
-
-						</div>
-
-
-						<!-- Employment Status -->
-						<div class="col-md-6">
-
-							<label class="form-label"> Employment Status </label> <select
-								class="form-select" th:field="*{employmentStatus}">
-
-								<option value="">-- Select Status --</option>
-
-								<option th:each="status : ${employmentStatuses}"
-									th:value="${status}" th:text="${status}"></option>
-
-							</select>
-
-						</div>
-
-							</div>
-					</div>
-
-
-					<!-- Buttons -->
-					<div class="mt-4 text-end">
-
-						<a th:href="@{/employees}" class="btn btn-cancel"> Cancel </a>
-
-						<button type="reset" class="btn btn-reset">Reset</button>
-
-						<button type="submit" class="btn btn-save">Save Employee</button>
-
-					</div>
-
-					</form>
-
-				</div>
-			</div>
-		</div>
-
-	</div>
-	<script>
-		const designationSelect = document.getElementById('designationId');
-		const groupDisplay = document.getElementById('employeeGroupDisplay');
-		if (designationSelect && groupDisplay) {
-			const updateGroupDisplay = () => {
-				const selected = designationSelect.options[designationSelect.selectedIndex];
-				groupDisplay.value = selected ? (selected.dataset.groupName || '') : '';
-				if (!groupDisplay.value && designationSelect.value) {
-					groupDisplay.placeholder = 'No active grouping configured';
-				}
-			};
-			designationSelect.addEventListener('change', updateGroupDisplay);
-			updateGroupDisplay();
-		}
-	</script>
-	<!-- JS Fragment -->
-	<th:block
-		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<section layout:fragment="content">
+    <main class="uf-content employee-form-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-person-plus"></i></span>
+            <div>
+                <h1 class="uf-page-title" th:text="${employee.id == null ? 'Add Employee' : 'Edit Employee'}">Add Employee</h1>
+                <p class="uf-page-description">Enter employee details and organization information.</p>
+            </div>
+        </header>
+
+        <div th:if="${successMessage}" class="alert alert-success uf-message" role="status"
+             th:text="${successMessage}"></div>
+        <div th:if="${error}" class="alert alert-danger uf-message" role="alert"
+             th:text="${error}"></div>
+
+        <form th:action="@{/employees/save}" th:object="${employee}" method="post"
+              autocomplete="off" class="uf-form">
+            <input type="hidden" th:field="*{id}">
+
+            <section class="uf-card" aria-labelledby="employee-details-title">
+                <header class="uf-card-header">
+                    <h2 id="employee-details-title"><i class="bi bi-person-vcard" aria-hidden="true"></i>Employee Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid">
+                        <div class="uf-field">
+                            <label for="employeeCode" class="form-label">Employee Code <span class="uf-required">*</span></label>
+                            <input id="employeeCode" type="text" th:field="*{employeeCode}" class="form-control"
+                                   placeholder="Enter employee code" maxlength="50" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="employeeName" class="form-label">Employee Name <span class="uf-required">*</span></label>
+                            <input id="employeeName" type="text" th:field="*{employeeName}" class="form-control"
+                                   placeholder="Enter employee name" maxlength="150" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="email" class="form-label">Email Address <span class="uf-required">*</span></label>
+                            <input id="email" type="email" th:field="*{email}" class="form-control"
+                                   placeholder="employee@example.com" maxlength="150" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="mobileNumber" class="form-label">Mobile Number</label>
+                            <input id="mobileNumber" type="text" th:field="*{mobileNumber}" class="form-control"
+                                   placeholder="8-digit mobile number" maxlength="8" inputmode="numeric">
+                        </div>
+                        <div class="uf-field">
+                            <label for="dateOfJoining" class="form-label">Date of Joining</label>
+                            <input id="dateOfJoining" type="date" th:field="*{dateOfJoining}" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="uf-card" aria-labelledby="organization-details-title">
+                <header class="uf-card-header">
+                    <h2 id="organization-details-title"><i class="bi bi-diagram-3" aria-hidden="true"></i>Organization &amp; Employment</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid">
+                        <div class="uf-field">
+                            <label for="departmentId" class="form-label">Department <span class="uf-required">*</span></label>
+                            <select id="departmentId" th:field="*{departmentId}" class="form-select" required>
+                                <option value="">-- Select Department --</option>
+                                <option th:each="department : ${departments}" th:value="${department.id}"
+                                        th:text="${department.departmentName}"></option>
+                            </select>
+                        </div>
+                        <div class="uf-field">
+                            <label for="designationId" class="form-label">Designation <span class="uf-required">*</span></label>
+                            <select id="designationId" th:field="*{designationId}" class="form-select" required>
+                                <option value="">-- Select Designation --</option>
+                                <option th:each="designation : ${designations}" th:value="${designation.id}"
+                                        th:attr="data-group-name=${designationGroupNames[designation.id]}"
+                                        th:text="${designation.designationName}"></option>
+                            </select>
+                        </div>
+                        <div class="uf-field">
+                            <label for="managerId" class="form-label">Reporting Manager</label>
+                            <select id="managerId" th:field="*{managerId}" class="form-select">
+                                <option value="">-- Select Reporting Manager --</option>
+                                <option th:each="manager : ${managers}" th:value="${manager.id}"
+                                        th:text="${manager.employeeName + ' (' + manager.employeeCode + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="uf-field">
+                            <label for="employmentStatus" class="form-label">Employment Status</label>
+                            <select id="employmentStatus" th:field="*{employmentStatus}" class="form-select">
+                                <option value="">-- Select Status --</option>
+                                <option th:each="status : ${employmentStatuses}" th:value="${status}"
+                                        th:text="${status}"></option>
+                            </select>
+                        </div>
+                        <div class="uf-field">
+                            <label for="employeeGroupDisplay" class="form-label">Performance Group</label>
+                            <input id="employeeGroupDisplay" class="form-control" type="text"
+                                   th:value="${employee.employeeGroupName != null ? employee.employeeGroupName : ''}"
+                                   placeholder="Select a mapped designation" readonly>
+                            <small class="uf-field-help">Assigned from the designation grouping master.</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="uf-actions">
+                <a th:href="@{/employees/all}" class="btn uf-btn-secondary">Cancel</a>
+                <button type="reset" class="btn uf-btn-secondary">Reset</button>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i>
+                    <span th:text="${employee.id == null ? 'Save Employee' : 'Update Employee'}">Save Employee</span>
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    const designationSelect = document.getElementById('designationId');
+    const groupDisplay = document.getElementById('employeeGroupDisplay');
+    if (designationSelect && groupDisplay) {
+        const updateGroupDisplay = () => {
+            const selected = designationSelect.options[designationSelect.selectedIndex];
+            groupDisplay.value = selected ? (selected.dataset.groupName || '') : '';
+            groupDisplay.placeholder = groupDisplay.value
+                ? 'Select a mapped designation'
+                : designationSelect.value ? 'No active grouping configured' : 'Select a mapped designation';
+        };
+        designationSelect.addEventListener('change', updateGroupDisplay);
+        updateGroupDisplay();
+    }
+</script>
 </body>
 </html>

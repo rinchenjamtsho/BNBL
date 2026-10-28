@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
 <meta charset="UTF-8">
 
@@ -164,57 +164,56 @@ li.menu-item.expanded>span.toggle::before {
 	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
 <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
 <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
 <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
 	<section layout:fragment="content">
-		<main class="content-area admin-content">
-			<header class="admin-page-header">
-				<div class="admin-page-heading">
-					<span class="admin-page-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
-					<div>
-						<h1 class="admin-page-title">Role Menu Management</h1>
-						<p class="admin-page-description">Choose a role and manage the menus available to it.</p>
-					</div>
+		<main class="uf-content uf-role-menu-page">
+			<header class="uf-page-header">
+				<span class="uf-title-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+				<div>
+					<h1 class="uf-page-title">Role Menu Management</h1>
+					<p class="uf-page-description">Choose a role and manage the menus available to it.</p>
 				</div>
 			</header>
 
-			<div class="admin-form-card">
-				<div class="admin-card-header"><h2>Assign Menus to a Role</h2></div>
-				<div class="admin-card-body">
-
-				<!-- Role Dropdown -->
-				<div class="row mb-3">
-					<label for="roleSelect" class="col-sm-2 col-form-label">Select Role:</label>
-					<div class="col-sm-6 col-lg-4">
-						<select id="roleSelect" class="form-select">
-							<option value="">-- Select Role --</option>
-							<option th:each="role : ${roles}" th:value="${role.roleId}"
-								th:text="${role.roleName}"></option>
-						</select>
+			<section class="uf-card" aria-labelledby="role-menu-card-title">
+				<header class="uf-card-header">
+					<h2 id="role-menu-card-title"><i class="bi bi-shield-check" aria-hidden="true"></i>Assign Menus to a Role</h2>
+				</header>
+				<div class="uf-card-body">
+					<div class="uf-role-menu-grid">
+						<div class="uf-field">
+							<label for="roleSelect" class="form-label">Select Role</label>
+							<select id="roleSelect" class="form-select">
+								<option value="">-- Select Role --</option>
+								<option th:each="role : ${roles}" th:value="${role.roleId}"
+									th:text="${role.roleName}"></option>
+							</select>
+							<small class="uf-field-help">Choose the role whose menu access you want to configure.</small>
+						</div>
+						<div class="uf-field">
+							<div id="menu-tree-label" class="form-label">Assign Menus</div>
+							<div id="menuTree" class="menu-assignment-panel uf-role-menu-tree"
+								aria-labelledby="menu-tree-label">
+								<p class="uf-role-menu-placeholder">Select a role to view its menu assignments.</p>
+							</div>
+						</div>
 					</div>
 				</div>
 
-				<!-- Menu Tree -->
-				<div class="row mb-3">
-					<label class="col-sm-2 col-form-label">Assign Menus:</label>
-					<div class="col-sm-8">
-						<div id="menuTree" class="menu-assignment-panel">--Menus not assign--</div>
-					</div>
-				</div>
-
-				<!-- CSRF -->
 				<input type="hidden" id="csrfToken" th:name="${_csrf.parameterName}"
-					th:value="${_csrf.token}" /> <input type="hidden" id="csrfHeader"
-					th:value="${_csrf.headerName}" />
+					th:value="${_csrf.token}" />
+				<input type="hidden" id="csrfHeader" th:value="${_csrf.headerName}" />
+			</section>
 
-				<!-- BUTTON -->
-				<div class="admin-actions">
-					<button type="button" id="saveBtn" class="btn admin-btn-primary">Save User Roles</button>
-				</div>
-
+			<div class="uf-actions">
+				<button type="button" id="saveBtn" class="btn uf-btn-primary">
+					<i class="bi bi-floppy" aria-hidden="true"></i> Save User Roles
+				</button>
 			</div>
-		</div>
 		</main>
 	</section>
 	<!-- JS Fragment -->

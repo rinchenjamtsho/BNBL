@@ -1,98 +1,116 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Performance Cycles</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/performancecycle/performance-cycle-list.css}" />
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
-
-    <main class="container content-area">
-        <header class="page-header">
-            <div class="page-heading">
-                <span class="title-icon" aria-hidden="true">
-                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8"/>
-                        <path d="M16 3v4M8 3v4M3 10h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                </span>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page performance-cycle-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-calendar-range"></i></span>
                 <div>
-                    <h1 class="page-title">Performance Cycles</h1>
-                    <p class="page-description">Manage performance periods, timelines, and cycle status.</p>
+                    <h1 class="users-page-title">Performance Cycles</h1>
+                    <p class="users-page-description">Manage performance periods, timelines, and cycle status.</p>
                 </div>
             </div>
-            <a th:href="@{/performance-cycles/form}" class="btn btn-add">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-                Add New Cycle
+            <a th:href="@{/performance-cycles/form}" class="btn users-add-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Cycle
             </a>
         </header>
 
-        <!-- Success Message -->
-        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-            <span th:text="${successMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-
-        <!-- Main Content Card -->
-        <section class="card table-card bg-white" aria-labelledby="cycles-title">
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="cycles-title">
             <div class="table-card-header">
                 <h2 id="cycles-title" class="table-card-title">All Performance Cycles</h2>
-                <span class="total-pill" th:text="'Total: ' + ${#lists.size(cycles)} + ' records'"></span>
+                <span class="total-pill" th:text="${#lists.size(cycles)} + ' records'">0 records</span>
             </div>
-            <div th:if="${#lists.isEmpty(cycles)}" class="empty-state">
-                <div class="empty-icon" aria-hidden="true">
-                    <svg width="29" height="29" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3 8.5h5l2 2h11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                        <path d="M3 8V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                    </svg>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="performanceCycleTable" class="table users-table performance-cycle-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Cycle Code</th>
+                                <th scope="col">Cycle Name</th>
+                                <th scope="col">Cycle Type</th>
+                                <th scope="col">Year</th>
+                                <th scope="col">Start Date</th>
+                                <th scope="col">End Date</th>
+                                <th scope="col">Cycle Status</th>
+                                <th scope="col">Active</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="cycle : ${cycles}">
+                                <td>
+                                    <span class="performance-cycle-code"
+                                          th:text="${#strings.isEmpty(cycle.cycleCode) ? '—' : cycle.cycleCode}"></span>
+                                </td>
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(cycle.cycleName) ? '?' : #strings.substring(cycle.cycleName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${cycle.cycleName == null ? 'Unnamed cycle' : cycle.cycleName}"></span>
+                                    </div>
+                                </td>
+                                <td th:text="${cycle.cycleType == null ? '—' : cycle.cycleType}"></td>
+                                <td th:text="${cycle.performanceYear == null ? '—' : cycle.performanceYear}"></td>
+                                <td th:text="${cycle.startDate == null ? '—' : cycle.startDate}"></td>
+                                <td th:text="${cycle.endDate == null ? '—' : cycle.endDate}"></td>
+                                <td>
+                                    <span class="performance-cycle-status"
+                                          th:text="${cycle.status == null ? 'Unknown' : cycle.status}"></span>
+                                </td>
+                                <td>
+                                    <span th:if="${cycle.active == true}"
+                                          class="users-status users-status-active">Active</span>
+                                    <span th:if="${cycle.active == false}"
+                                          class="users-status users-status-inactive">Inactive</span>
+                                    <span th:if="${cycle.active == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/performance-cycles/edit/{id}(id=${cycle.id})}" class="users-edit-button">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <p class="mb-0">No performance cycles found.</p>
-            </div>
-            <div th:unless="${#lists.isEmpty(cycles)}" class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th class="ps-4">Cycle Code</th>
-                            <th>Cycle Name</th>
-                            <th>Cycle Type</th>
-                            <th>Year</th>
-                            <th>Start Date</th>
-                            <th>End Date</th>
-                            <th>Status</th>
-                            <th>Active</th>
-                            <th class="text-end pe-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="cycle : ${cycles}">
-                            <td class="ps-4"><span class="code-chip" th:text="${cycle.cycleCode}"></span></td>
-                            <td class="fw-bold" th:text="${cycle.cycleName}"></td>
-                            <td th:text="${cycle.cycleType}"></td>
-                            <td th:text="${cycle.performanceYear}"></td>
-                            <td class="cycle-date" th:text="${cycle.startDate}"></td>
-                            <td class="cycle-date" th:text="${cycle.endDate}"></td>
-                            <td><span class="badge badge-cycle-status" th:text="${cycle.status}"></span></td>
-                            <td>
-                                <span th:if="${cycle.active}" class="badge badge-active">Yes</span>
-                                <span th:unless="${cycle.active}" class="badge badge-inactive">No</span>
-                            </td>
-                            <td class="text-end pe-4">
-                                <a th:href="@{/performance-cycles/edit/{id}(id=${cycle.id})}" class="btn btn-edit">Edit</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </section>
     </main>
-
-    <!-- Bootstrap JS (Optional, needed for dismissible alerts) -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#performanceCycleTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: [],
+            language: {
+                emptyTable: 'No performance cycles found.'
+            }
+        });
+    });
+</script>
 </body>
 </html>

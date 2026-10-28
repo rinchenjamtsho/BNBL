@@ -1,102 +1,122 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Strategic Objectives</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/strategicobjective/strategic-objective-list.css}" />
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
-
-    <main class="container content-area">
-        <header class="page-header">
-            <div class="page-heading">
-                <span class="title-icon" aria-hidden="true">
-                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M8 7h8M8 11h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                </span>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page strategic-objective-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
                 <div>
-                    <h1 class="page-title">Strategic Objectives</h1>
-                    <p class="page-description">Define and track the strategic objectives that guide your organization.</p>
+                    <h1 class="users-page-title">Strategic Objectives</h1>
+                    <p class="users-page-description">Define and track the strategic objectives that guide your organization.</p>
                 </div>
             </div>
-            <a th:href="@{/strategic-objectives/form}" class="btn btn-add">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-                Add New Objective
+            <a th:href="@{/strategic-objectives/form}" class="btn users-add-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Objective
             </a>
         </header>
 
-        <!-- Success Message -->
-        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-            <span th:text="${successMessage}"></span>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-
-        <!-- Main Content Card -->
-        <section class="card table-card bg-white" aria-labelledby="objectives-title">
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="objectives-title">
             <div class="table-card-header">
                 <h2 id="objectives-title" class="table-card-title">All Strategic Objectives</h2>
-                <span class="total-pill" th:text="'Total: ' + ${#lists.size(objectives)} + ' records'"></span>
+                <span class="total-pill" th:text="${#lists.size(objectives)} + ' records'">0 records</span>
             </div>
-            <div th:if="${#lists.isEmpty(objectives)}" class="empty-state">
-                <div class="empty-icon" aria-hidden="true">
-                    <svg width="29" height="29" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3 8.5h5l2 2h11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                        <path d="M3 8V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
-                    </svg>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="strategicObjectiveTable" class="table users-table strategic-objective-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Objective</th>
+                                <th scope="col">Code</th>
+                                <th scope="col">Description</th>
+                                <th scope="col">BSC Perspective</th>
+                                <th scope="col">Level</th>
+                                <th scope="col">Parent Objective</th>
+                                <th scope="col">Performance Cycle</th>
+                                <th scope="col">Weightage</th>
+                                <th scope="col">Target Year</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="objective : ${objectives}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(objective.objectiveName) ? '?' : #strings.substring(objective.objectiveName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${objective.objectiveName == null ? 'Unnamed objective' : objective.objectiveName}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="strategic-objective-code"
+                                          th:text="${#strings.isEmpty(objective.objectiveCode) ? '—' : objective.objectiveCode}"></span>
+                                </td>
+                                <td class="strategic-objective-description"
+                                    th:title="${objective.description}"
+                                    th:text="${#strings.isEmpty(objective.description) ? '—' : objective.description}"></td>
+                                <td th:text="${#strings.isEmpty(objective.bscPerspectiveName) ? '—' : objective.bscPerspectiveName}"></td>
+                                <td>
+                                    <span class="strategic-objective-level"
+                                          th:text="${objective.objectiveLevel == null ? '—' : objective.objectiveLevel}"></span>
+                                </td>
+                                <td th:text="${#strings.isEmpty(objective.parentObjectiveName) ? '—' : objective.parentObjectiveName}"></td>
+                                <td th:text="${objective.performanceCycleName != null ? objective.performanceCycleName : (objective.performanceCycleId == null ? '—' : objective.performanceCycleId)}"></td>
+                                <td th:text="${objective.weightage == null ? '—' : #numbers.formatDecimal(objective.weightage, 1, 2) + '%'}"></td>
+                                <td th:text="${objective.targetYear == null ? '—' : objective.targetYear}"></td>
+                                <td>
+                                    <span th:if="${objective.active == true}"
+                                          class="users-status users-status-active">Active</span>
+                                    <span th:if="${objective.active == false}"
+                                          class="users-status users-status-inactive">Inactive</span>
+                                    <span th:if="${objective.active == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/strategic-objectives/edit/{id}(id=${objective.id})}" class="users-edit-button">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <p class="mb-0">No strategic objectives found.</p>
-            </div>
-            <div th:unless="${#lists.isEmpty(objectives)}" class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="ps-4">Code</th>
-                            <th scope="col">Name</th>
-                            <th scope="col">Description</th>
-                            <th scope="col" class="text-center">BSC Perspective</th>
-                            <th scope="col">Level</th>
-                            <th scope="col">Parent Objective</th>
-                            <th scope="col">Performance Cycle</th>
-                            <th scope="col" class="text-end">Weightage</th>
-                            <th scope="col" class="text-center">Target Year</th>
-                            <th scope="col" class="text-center">Active</th>
-                            <th scope="col" class="text-end pe-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="objective : ${objectives}">
-                            <td class="ps-4"><span class="code-chip" th:text="${objective.objectiveCode}"></span></td>
-                            <td class="fw-bold" th:text="${objective.objectiveName}"></td>
-                            <td class="desc-cell description-cell" th:title="${objective.description}" th:text="${objective.description}"></td>
-                            <td class="text-center" th:text="${objective.bscPerspectiveName}"></td>
-                            <td><span class="badge level-badge" th:text="${objective.objectiveLevel}"></span></td>
-                            <td th:text="${objective.parentObjectiveName != null ? objective.parentObjectiveName : '—'}"></td>
-                            <td th:text="${objective.performanceCycleName != null ? objective.performanceCycleName : objective.performanceCycleId}"></td>
-                            <td class="text-end" th:text="${objective.weightage}"></td>
-                            <td class="text-center" th:text="${objective.targetYear}"></td>
-                            <td class="text-center">
-                                <span th:if="${objective.active}" class="status-badge badge-yes">Yes</span>
-                                <span th:unless="${objective.active}" class="status-badge badge-no">No</span>
-                            </td>
-                            <td class="text-end pe-4">
-                                <a th:href="@{/strategic-objectives/edit/{id}(id=${objective.id})}" class="btn btn-sm btn-edit">Edit</a>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </section>
     </main>
-
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#strategicObjectiveTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: [],
+            language: {
+                emptyTable: 'No strategic objectives found.'
+            }
+        });
+    });
+</script>
 </body>
 </html>

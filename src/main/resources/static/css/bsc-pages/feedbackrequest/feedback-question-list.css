@@ -1,9 +1,11 @@
-.questionnaire-container {
-    max-width: 1440px;
+.questionnaire-container .questionnaire-header {
+    align-items: center;
+    gap: 16px;
 }
 
-.questionnaire-header {
-    gap: 20px;
+.questionnaire-container .questionnaire-heading {
+    flex: 1;
+    min-width: 220px;
 }
 
 .questionnaire-header-actions,
@@ -14,12 +16,8 @@
     gap: 8px;
 }
 
-.questionnaire-card .form-card-header h3 {
+.questionnaire-card .uf-card-header h2 {
     gap: 10px;
-}
-
-.questionnaire-card .form-card-header h3 i {
-    color: var(--bsc-red);
 }
 
 .questionnaire-alert {
@@ -111,7 +109,7 @@
 }
 
 @media (max-width: 767.98px) {
-    .questionnaire-header {
+    .questionnaire-container .questionnaire-header {
         align-items: flex-start;
         flex-direction: column;
     }

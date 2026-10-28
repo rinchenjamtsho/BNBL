@@ -1,275 +1,93 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Designation Form</title>
-
-<th:block
-	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
-
-<style>
-	body {
-		background: #f6f7fb;
-		color: #1b2040;
-	}
-
-	.page-title-bar {
-		background: #e9ebf5;
-		color: #252d60;
-		font-weight: 700;
-		padding: 14px 26px;
-		border-left: 5px solid #f40000;
-		border-bottom: 1px solid #d9dcea;
-	}
-
-	.form-card {
-		background: #fff;
-		border: 0;
-		border-radius: 8px;
-		box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
-		overflow: hidden;
-	}
-
-	.form-card-header {
-		background: #252d60;
-		color: #fff;
-		font-weight: 700;
-		padding: 15px 22px;
-		border: 0;
-		border-bottom: 3px solid #f40000;
-	}
-
-	.form-card label {
-		color: #1b2040;
-		font-weight: 600;
-	}
-
-	.form-card .required {
-		color: #f40000;
-	}
-
-	.form-card .form-control,
-	.form-card .form-select {
-		border: 1.5px solid #c9cde0;
-		border-radius: 6px;
-		background-color: #fff;
-		color: #1b2040;
-	}
-
-	.form-card .form-control::placeholder {
-		color: #8a90ae;
-		opacity: 1;
-	}
-
-	.form-card .form-control:focus,
-	.form-card .form-select:focus {
-		border-color: #252d60;
-		outline: 3px solid #f40000;
-		outline-offset: 1px;
-		box-shadow: none;
-	}
-
-	.form-card .form-check-input:checked {
-		background-color: #252d60;
-		border-color: #252d60;
-	}
-
-	.form-card .form-check-input:focus {
-		border-color: #252d60;
-		box-shadow: 0 0 0 3px rgba(244, 0, 0, .35);
-	}
-
-	.form-card hr {
-		border-color: #d9dcea;
-	}
-
-	.btn-save {
-		background: #252d60;
-		color: #fff;
-		border: 0;
-		border-bottom: 4px solid #f40000;
-		border-radius: 6px;
-		font-weight: 600;
-	}
-
-	.btn-save:hover,
-	.btn-save:focus-visible {
-		background: #1a2045;
-		color: #fff;
-	}
-
-	.btn-cancel {
-		background: #fff;
-		color: #252d60;
-		border: 1.5px solid #c9cde0;
-		border-radius: 6px;
-		font-weight: 600;
-	}
-
-	.btn-cancel:hover,
-	.btn-cancel:focus-visible {
-		background: #e9ebf5;
-		color: #252d60;
-	}
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${designation.id == null ? 'Add Designation' : 'Edit Designation'}">Add Designation</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/designation/designation-form.css}">
 </head>
 <body>
+<section layout:fragment="content">
+    <main class="uf-content designation-form-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
+            <div>
+                <h1 class="uf-page-title"
+                    th:text="${designation.id == null ? 'Add Designation' : 'Edit Designation'}">Add Designation</h1>
+                <p class="uf-page-description">Enter designation details and set its active status.</p>
+            </div>
+        </header>
 
+        <div th:if="${successMessage}" class="alert alert-success uf-message" role="status"
+             th:text="${successMessage}"></div>
+        <div th:if="${error}" class="alert alert-danger uf-message" role="alert"
+             th:text="${error}"></div>
 
-	<div class="container-fluid page-title-bar">
+        <form th:action="@{/designations/save}" th:object="${designation}" method="post"
+              autocomplete="off" class="uf-form">
+            <input type="hidden" th:field="*{id}">
 
-		<h5 class="mb-0">
-			<i class="bi bi-file-earmark-text"></i> Designation Page
-		</h5>
+            <section class="uf-card" aria-labelledby="designation-details-title">
+                <header class="uf-card-header">
+                    <h2 id="designation-details-title"><i class="bi bi-person-vcard" aria-hidden="true"></i>Designation Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid designation-fields">
+                        <div class="uf-field">
+                            <label for="designationCode" class="form-label">Designation Code <span class="uf-required">*</span></label>
+                            <input id="designationCode" type="text" th:field="*{designationCode}"
+                                   th:classappend="${#fields.hasErrors('designationCode')} ? 'is-invalid'"
+                                   class="form-control" placeholder="Enter designation code" maxlength="30" required>
+                            <small class="uf-field-help uf-field-error"
+                                   th:if="${#fields.hasErrors('designationCode')}"
+                                   th:errors="*{designationCode}"></small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="designationName" class="form-label">Designation Name <span class="uf-required">*</span></label>
+                            <input id="designationName" type="text" th:field="*{designationName}"
+                                   th:classappend="${#fields.hasErrors('designationName')} ? 'is-invalid'"
+                                   class="form-control" placeholder="Enter designation name" maxlength="150" required>
+                            <small class="uf-field-help uf-field-error"
+                                   th:if="${#fields.hasErrors('designationName')}"
+                                   th:errors="*{designationName}"></small>
+                        </div>
+                        <div class="uf-field designation-description-field">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" th:field="*{description}"
+                                      th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
+                                      class="form-control" rows="3" maxlength="500"
+                                      placeholder="Enter designation description"></textarea>
+                            <small class="uf-field-help uf-field-error"
+                                   th:if="${#fields.hasErrors('description')}"
+                                   th:errors="*{description}"></small>
+                        </div>
+                        <div class="uf-field designation-status-field">
+                            <label for="active" class="form-label">Status</label>
+                            <div class="form-check form-switch">
+                                <input id="active" class="form-check-input" type="checkbox" role="switch"
+                                       th:field="*{active}">
+                                <label for="active" class="form-check-label"
+                                       th:text="${designation.active == true ? 'Active' : 'Inactive'}">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-	</div>
-
-	<div class="container-fluid mt-3">
-
-		<!-- this is for the message purpose -->
-		<div th:if="${successMessage}" class="alert alert-success">
-			<span th:text="${successMessage}"></span>
-		</div>
-
-		<div th:if="${error}" class="alert alert-danger">
-			<span th:text="${error}"></span>
-		</div>
-		
-		
-		<!-- html content here  -->
-		<div class="card form-card">
-
-			<!-- Header -->
-			<div class="card-header form-card-header">
-
-				<h5 class="mb-0"
-					th:text="${designation.id == null ? 'Add Designation' : 'Edit Designation'}">
-					Add Designation</h5>
-
-			</div>
-
-			<div class="card-body">
-
-				<form th:action="@{/designations/save}" th:object="${designation}"
-					method="post">
-
-					<!-- ID required during edit -->
-					<input type="hidden" th:field="*{id}">
-
-
-					<div class="row">
-
-						<!-- Designation Code -->
-						<div class="col-md-4 mb-3">
-
-							<label class="form-label"> Designation Code <span
-								class="required">*</span>
-							</label> <input type="text" class="form-control"
-								th:classappend="${#fields.hasErrors('designationCode')} ? 'is-invalid'"
-								th:field="*{designationCode}"
-								placeholder="Enter designation code" maxlength="30" required>
-
-							<div class="invalid-feedback"
-								th:if="${#fields.hasErrors('designationCode')}"
-								th:errors="*{designationCode}"></div>
-
-						</div>
-
-
-						<!-- Designation Name -->
-						<div class="col-md-8 mb-3">
-
-							<label class="form-label"> Designation Name <span
-								class="required">*</span>
-							</label> <input type="text" class="form-control"
-								th:classappend="${#fields.hasErrors('designationName')} ? 'is-invalid'"
-								th:field="*{designationName}"
-								placeholder="Enter designation name" maxlength="150" required>
-
-							<div class="invalid-feedback"
-								th:if="${#fields.hasErrors('designationName')}"
-								th:errors="*{designationName}"></div>
-
-						</div>
-
-					</div>
-
-
-					<!-- Description -->
-					<div class="row">
-
-						<div class="col-md-12 mb-3">
-
-							<label class="form-label"> Description </label>
-
-							<textarea class="form-control"
-								th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"
-								th:field="*{description}" rows="3" maxlength="500"
-								placeholder="Enter designation description"></textarea>
-
-							<div class="invalid-feedback"
-								th:if="${#fields.hasErrors('description')}"
-								th:errors="*{description}"></div>
-
-						</div>
-
-					</div>
-
-
-					<!-- Active -->
-					<div class="row">
-
-						<div class="col-md-4 mb-3">
-
-							<label class="form-label d-block"> Status </label>
-
-							<div class="form-check form-switch">
-
-								<input class="form-check-input" type="checkbox" role="switch"
-									th:field="*{active}"> <label class="form-check-label"
-									th:text="${designation.active == true ? 'Active' : 'Inactive'}">
-									Active </label>
-
-							</div>
-
-						</div>
-
-					</div>
-
-
-					<hr>
-
-
-					<!-- Buttons -->
-					<div class="text-end">
-
-						<a th:href="@{/designation}" class="btn btn-cancel"> <i
-							class="bi bi-arrow-left"></i> Cancel
-
-						</a>
-
-						<button type="submit" class="btn btn-save">
-
-							<i class="bi bi-save"></i> <span
-								th:text="${designation.id == null ? 'Save' : 'Update'}">
-								Save </span>
-
-						</button>
-
-					</div>
-
-				</form>
-
-			</div>
-
-		</div>
-
-	</div>
-
-	<!-- JS Fragment -->
-	<th:block
-		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+            <div class="uf-actions">
+                <a th:href="@{/designations/all}" class="btn uf-btn-secondary">Cancel</a>
+                <button type="reset" class="btn uf-btn-secondary">Reset</button>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i>
+                    <span th:text="${designation.id == null ? 'Save Designation' : 'Update Designation'}">Save Designation</span>
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 </body>
 </html>

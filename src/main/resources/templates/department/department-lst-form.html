@@ -1,310 +1,115 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
-<meta charset="UTF-8">
-<title>Departments</title>
-
-<th:block
-	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
-
-<style>
-	.page-title-bar {
-		background: #e9ebf5;
-		color: #252d60;
-		font-weight: 700;
-		padding: 14px 26px;
-		border-left: 5px solid #f40000;
-		border-bottom: 1px solid #d9dcea;
-	}
-
-	.department-list-card {
-		background: #fff;
-		border: 0;
-		border-radius: 8px;
-		box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
-		overflow: hidden;
-	}
-
-	.department-list-card .card-header {
-		background: #fff;
-		color: #252d60;
-		border-bottom: 1px solid #d9dcea;
-		padding: 14px 18px;
-	}
-
-	.dataTables_wrapper .dataTables_length select,
-	.dataTables_wrapper .dataTables_filter input {
-		border: 1.5px solid #c9cde0;
-		border-radius: 6px;
-		background: #fff;
-		color: #1b2040;
-		padding: 6px 12px;
-	}
-
-	.dataTables_wrapper .dataTables_length select:focus,
-	.dataTables_wrapper .dataTables_filter input:focus {
-		border-color: #252d60;
-		outline: 3px solid #f40000;
-		outline-offset: 1px;
-		box-shadow: none;
-	}
-
-	table.dataTable {
-		background: #fff;
-		border-collapse: collapse !important;
-	}
-
-	table.dataTable thead th {
-		background: #e9ebf5;
-		color: #252d60;
-		font-weight: 700;
-		border-top: 0 !important;
-		border-right: 0 !important;
-		border-bottom: 2px solid #252d60 !important;
-	}
-
-	table.dataTable tbody td {
-		color: #1b2040;
-		border-right: 0 !important;
-		border-left: 0 !important;
-		border-top: 1px solid #d9dcea !important;
-	}
-
-	.dataTables_wrapper table.dataTable tbody tr:hover td {
-		background: #f6f7fb;
-	}
-
-	.dataTables_wrapper table.dataTable thead th.sorting::before,
-	.dataTables_wrapper table.dataTable thead th.sorting::after,
-	.dataTables_wrapper table.dataTable thead th.sorting_asc::before,
-	.dataTables_wrapper table.dataTable thead th.sorting_desc::after {
-		color: #9aa0c4;
-	}
-
-	.dataTables_wrapper table.dataTable thead th.sorting_asc::before,
-	.dataTables_wrapper table.dataTable thead th.sorting_desc::after {
-		color: #252d60;
-		opacity: 1;
-	}
-
-	.dataTables_wrapper .dataTables_info {
-		color: #5d6385;
-	}
-
-	.dataTables_wrapper .dataTables_paginate .paginate_button {
-		border: 1.5px solid #c9cde0 !important;
-		border-radius: 5px;
-		background: #fff !important;
-		color: #252d60 !important;
-		font-weight: 600;
-	}
-
-	.dataTables_wrapper .dataTables_paginate .paginate_button.current {
-		background: #252d60 !important;
-		border-color: #252d60 !important;
-		color: #fff !important;
-	}
-
-	.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-		background: #e9ebf5 !important;
-		color: #252d60 !important;
-	}
-
-	.badge-active {
-		background: #ecfdf5;
-		color: #065f46;
-		font-weight: 700;
-		padding: 3px 11px;
-		border-radius: 6px;
-	}
-
-	.badge-inactive {
-		background: #fef2f2;
-		color: #c40000;
-		font-weight: 700;
-		padding: 3px 11px;
-		border-radius: 6px;
-	}
-
-	.btn-add,
-	.btn-edit {
-		background: #252d60;
-		color: #fff;
-		border: 0;
-		border-bottom: 3px solid #f40000;
-		border-radius: 5px;
-		font-weight: 600;
-	}
-
-	.btn-add:hover,
-	.btn-add:focus-visible,
-	.btn-edit:hover,
-	.btn-edit:focus-visible {
-		background: #1a2045;
-		color: #fff;
-	}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Departments</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page department-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
+                <div>
+                    <h1 class="users-page-title">Departments</h1>
+                    <p class="users-page-description">View department details and activation status.</p>
+                </div>
+            </div>
+            <a th:href="@{/departments/department-form}" class="btn users-add-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Department
+            </a>
+        </header>
 
+        <section class="users-summary" aria-label="Department totals">
+            <div class="users-summary-card users-summary-total">
+                <span class="users-summary-label">Total departments</span>
+                <strong class="users-summary-value" th:text="${totalDepartments}">0</strong>
+            </div>
+            <div class="users-summary-card users-summary-active">
+                <span class="users-summary-label">Active</span>
+                <strong class="users-summary-value" th:text="${activeDepartments}">0</strong>
+            </div>
+            <div class="users-summary-card users-summary-inactive">
+                <span class="users-summary-label">Inactive</span>
+                <strong class="users-summary-value" th:text="${inactiveDepartments}">0</strong>
+            </div>
+        </section>
 
-	<div class="container-fluid page-title-bar">
-
-		<h5 class="mb-0">
-			<i class="bi bi-file-earmark-text"></i> Department Lists
-		</h5>
-
-	</div>
-
-	<div class="container-fluid mt-3">
-
-		<!-- this is for the message purpose -->
-		<div th:if="${successMessage}" class="alert alert-success">
-			<span th:text="${successMessage}"></span>
-		</div>
-
-		<div th:if="${error}" class="alert alert-danger">
-			<span th:text="${error}"></span>
-		</div>
-		<!-- html content here  -->
-		<div class="card department-list-card">
-
-			<!-- Header -->
-			<div
-				class="card-header d-flex justify-content-between align-items-center">
-
-				<h5 class="mb-0">Department List</h5>
-
-				<a th:href="@{/departments/department-form}"
-					class="btn btn-add btn-sm"> <i class="bi bi-plus-circle"></i>
-					Add Department
-
-				</a>
-
-			</div>
-
-
-			<div class="card-body">
-
-				<!-- Success Message -->
-				<div th:if="${successMessage}"
-					class="alert alert-success alert-dismissible fade show">
-
-					<span th:text="${successMessage}"></span>
-
-					<button type="button" class="btn-close" data-bs-dismiss="alert">
-					</button>
-
-				</div>
-
-
-				<!-- Department Table -->
-				<div class="table-responsive">
-
-					<table id="departmentTable"
-						class="table table-bordered table-hover align-middle">
-
-						<thead class="table-light">
-
-							<tr>
-
-								<th style="width: 60px;">#</th>
-
-								<th style="width: 160px;">Department Code</th>
-
-								<th>Department Name</th>
-
-								<th>Description</th>
-
-								<th style="width: 100px;">Status</th>
-
-								<th style="width: 100px;" class="text-center">Action</th>
-
-							</tr>
-
-						</thead>
-
-
-						<tbody>
-
-							<tr th:each="department, stat : ${departments}">
-
-								<!-- Serial Number -->
-								<td th:text="${stat.count}"></td>
-
-
-								<!-- Department Code -->
-								<td th:text="${department.departmentCode}"></td>
-
-
-								<!-- Department Name -->
-								<td th:text="${department.departmentName}"></td>
-
-
-								<!-- Description -->
-								<td
-									th:text="${department.description != null
-                                      ? department.description
-                                      : '-'}">
-								</td>
-
-
-								<!-- Status -->
-								<td><span th:if="${department.active}"
-									class="badge badge-active"> Active </span> <span
-									th:unless="${department.active}" class="badge badge-inactive">
-										Inactive </span></td>
-
-
-								<!-- Action -->
-								<td class="text-center"><a
-									th:href="@{/departments/edit/{id}(id=${department.id})}"
-									class="btn btn-edit btn-sm" title="Edit Department"> <i
-										class="bi bi-pencil-square"></i>
-
-								</a></td>
-
-							</tr>
-
-						</tbody>
-
-					</table>
-
-				</div>
-
-			</div>
-
-		</div>
-
-	</div>
-
-	<!-- JS Fragment -->
-	<th:block
-		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
-
-	<!-- DataTable -->
-	<script>
-		$(document).ready(function() {
-
-			$('#departmentTable').DataTable({
-
-				searching : true,
-				paging : true,
-				ordering : true,
-				info : true,
-
-				pageLength : 10,
-
-				lengthMenu : [ 5, 10, 25, 50, 100 ],
-
-				columnDefs : [ {
-					targets : [ 0, 5 ],
-					orderable : false
-				} ]
-
-			});
-
-		});
-	</script>
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="departments-title">
+            <div class="table-card-header">
+                <h2 id="departments-title" class="table-card-title">Department List</h2>
+                <span class="total-pill" th:text="${#lists.size(departments)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="departmentTable" class="table users-table department-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Department</th>
+                                <th scope="col">Department Code</th>
+                                <th scope="col">Description</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="department : ${departments}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(department.departmentName) ? '?' : #strings.substring(department.departmentName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${department.departmentName == null ? 'Unnamed department' : department.departmentName}"></span>
+                                    </div>
+                                </td>
+                                <td th:text="${#strings.isEmpty(department.departmentCode) ? '—' : department.departmentCode}"></td>
+                                <td th:text="${#strings.isEmpty(department.description) ? '—' : department.description}"></td>
+                                <td>
+                                    <span th:if="${department.active == true}"
+                                          class="users-status users-status-active">Active</span>
+                                    <span th:if="${department.active == false}"
+                                          class="users-status users-status-inactive">Inactive</span>
+                                    <span th:if="${department.active == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/departments/edit/{id}(id=${department.id})}" class="users-edit-button">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#departmentTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: []
+        });
+    });
+</script>
 </body>
 </html>

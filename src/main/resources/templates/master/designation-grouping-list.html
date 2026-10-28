@@ -1,56 +1,158 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
-	<meta charset="UTF-8">
-	<title>Designation Grouping Master</title>
-	<th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Designation Grouping Master</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <style>
+        .grouping-page-actions {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grouping-page-actions .admin-btn-secondary {
+            min-height: 36px;
+            padding: 7px 12px 5px;
+            font-size: .75rem;
+        }
+
+        .grouping-group-badge {
+            display: inline-flex;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #e9ebf5;
+            color: var(--bsc-navy);
+            font-size: .68rem;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 575.98px) {
+            .grouping-page-actions {
+                align-self: flex-end;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+        }
+    </style>
 </head>
 <body>
-	<div class="container-fluid page-title-bar">
-		<h5 class="mb-0">Designation Grouping Master</h5>
-	</div>
-	<div class="container-fluid mt-3">
-		<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
-		<div class="card">
-			<div class="card-header d-flex justify-content-between align-items-center">
-				<div>
-					<h5 class="mb-1">Designation to Performance Group</h5>
-					<div class="text-muted">Each designation is assigned to one of Groups A, B, C, or D.</div>
-				</div>
-				<a class="btn btn-primary" th:href="@{/designation-groupings/form}">Add Group Mapping</a>
-			</div>
-			<div class="card-body table-responsive">
-				<table class="table table-hover align-middle">
-					<thead>
-						<tr>
-							<th>Designation Code</th>
-							<th>Designation</th>
-							<th>Performance Group</th>
-							<th>Status</th>
-							<th>Action</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr th:each="mapping : ${groupings}">
-							<td th:text="${mapping.designationCode}">DES-001</td>
-							<td th:text="${mapping.designationName}">Designation</td>
-							<td><span class="badge text-bg-primary" th:text="${mapping.groupName}">Group A</span></td>
-							<td>
-								<span th:if="${mapping.active}" class="badge text-bg-success">Active</span>
-								<span th:unless="${mapping.active}" class="badge text-bg-secondary">Inactive</span>
-							</td>
-							<td><a class="btn btn-sm btn-outline-primary"
-								   th:href="@{/designation-groupings/edit/{id}(id=${mapping.id})}">Edit</a></td>
-						</tr>
-						<tr th:if="${#lists.isEmpty(groupings)}">
-							<td colspan="5" class="text-center text-muted py-4">
-								No designation mappings yet. Add one before creating or updating employee profiles.
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-		</div>
-	</div>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page grouping-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+                <div>
+                    <h1 class="users-page-title">Designation Grouping Master</h1>
+                    <p class="users-page-description">Manage performance group assignments for each designation.</p>
+                </div>
+            </div>
+            <div class="grouping-page-actions">
+                <a th:href="@{/designations/all}" class="btn admin-btn-secondary">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Designations
+                </a>
+                <a th:href="@{/designation-groupings/form}" class="btn users-add-button">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Group Mapping
+                </a>
+            </div>
+        </header>
+
+        <section class="users-summary" aria-label="Designation group mapping totals">
+            <div class="users-summary-card users-summary-total">
+                <span class="users-summary-label">Total mappings</span>
+                <strong class="users-summary-value" th:text="${totalGroupings}">0</strong>
+            </div>
+            <div class="users-summary-card users-summary-active">
+                <span class="users-summary-label">Active</span>
+                <strong class="users-summary-value" th:text="${activeGroupings}">0</strong>
+            </div>
+            <div class="users-summary-card users-summary-inactive">
+                <span class="users-summary-label">Inactive</span>
+                <strong class="users-summary-value" th:text="${inactiveGroupings}">0</strong>
+            </div>
+        </section>
+
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="groupings-title">
+            <div class="table-card-header">
+                <h2 id="groupings-title" class="table-card-title">Designation to Performance Group</h2>
+                <span class="total-pill" th:text="${#lists.size(groupings)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div class="table-responsive">
+                    <table id="groupingTable" class="table users-table grouping-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Designation</th>
+                                <th scope="col">Designation Code</th>
+                                <th scope="col">Performance Group</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="mapping : ${groupings}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(mapping.designationName) ? '?' : #strings.substring(mapping.designationName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${mapping.designationName == null ? 'Unnamed designation' : mapping.designationName}"></span>
+                                    </div>
+                                </td>
+                                <td th:text="${#strings.isEmpty(mapping.designationCode) ? '—' : mapping.designationCode}"></td>
+                                <td>
+                                    <span class="grouping-group-badge"
+                                          th:text="${mapping.groupName == null ? 'Unassigned' : mapping.groupName}">Group A</span>
+                                </td>
+                                <td>
+                                    <span th:if="${mapping.active == true}"
+                                          class="users-status users-status-active">Active</span>
+                                    <span th:if="${mapping.active == false}"
+                                          class="users-status users-status-inactive">Inactive</span>
+                                    <span th:if="${mapping.active == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <a class="users-edit-button"
+                                       th:href="@{/designation-groupings/edit/{id}(id=${mapping.id})}">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#groupingTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: [],
+            language: {
+                emptyTable: 'No designation mappings yet. Add one before creating or updating employee profiles.'
+            }
+        });
+    });
+</script>
 </body>
 </html>

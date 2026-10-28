@@ -1,95 +1,113 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Performance Plans List</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
-    
-    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/performanceplan/performance-plan-list.css}" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Performance Plans Management</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
-
-    <main class="main-container">
-        <header class="d-flex justify-content-between align-items-center page-heading">
-            <div class="page-header-content">
-                <span class="title-icon" aria-hidden="true">
-                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        <path d="M16 7h3v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page performance-plan-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
                 <div>
-                    <h1 class="page-title">Performance Plans Management</h1>
-                    <p class="page-description">Manage employee performance plans and track progress across performance cycles.</p>
+                    <h1 class="users-page-title">Performance Plans Management</h1>
+                    <p class="users-page-description">Manage employee performance plans and track progress across performance cycles.</p>
                 </div>
             </div>
-            <a th:href="@{/performance-plans/form}" class="btn btn-add">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                </svg>
-                Add Performance Plan
+            <a th:href="@{/performance-plans/form}" class="btn users-add-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Performance Plan
             </a>
         </header>
 
-        <section class="card table-card" aria-labelledby="performance-plans-title">
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="plans-title">
             <div class="table-card-header">
-                <h2 id="performance-plans-title" class="table-card-title">All Performance Plans</h2>
-                <span class="total-pill" th:text="'Total: ' + ${#lists.size(plans)} + ' records'"></span>
+                <h2 id="plans-title" class="table-card-title">All Performance Plans</h2>
+                <span class="total-pill" th:text="${#lists.size(plans)} + ' records'">0 records</span>
             </div>
-            <div th:if="${#lists.isEmpty(plans)}" class="empty-state">
-                <div class="empty-icon" aria-hidden="true"><i class="bi bi-inbox"></i></div>
-                <p class="mb-0">No performance plans found. Get started by creating a new plan.</p>
-            </div>
-            <div th:unless="${#lists.isEmpty(plans)}" class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th>Title</th>
-                            <th>Employee ID</th>
-                            <th>Cycle</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr th:each="plan : ${plans}">
-                            <td class="plan-title" th:text="${plan.planTitle}">Annual Review Plan</td>
-                            <td>
-                                <span class="id-tag" th:text="${plan.employeeId}">12345</span>
-                            </td>
-                            <td th:text="${plan.performanceCycleName != null ? plan.performanceCycleName : plan.performanceCycleId}">CYC-2026</td>
-                            <td>
-                                <span class="badge-minimal" th:text="${plan.status}">Draft</span>
-                            </td>
-                            <td class="text-end">
-                                <div class="d-flex justify-content-end gap-2">
-                                    <a th:href="@{/performance-plans/edit/{id}(id=${plan.id})}" class="btn btn-sm btn-action btn-edit" title="Edit Plan" aria-label="Edit plan">
-                                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                                        Edit
-                                    </a>
-                                    <a th:href="@{/performance-plans/delete/{id}(id=${plan.id})}" 
-                                       class="btn btn-sm btn-action btn-delete"
-                                       onclick="return confirm('Are you sure you want to delete this performance plan?')"
-                                       title="Delete Plan" aria-label="Delete plan">
-                                        <i class="bi bi-trash" aria-hidden="true"></i>
-                                        Delete
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
-                        
-                    </tbody>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="performancePlanTable" class="table users-table performance-plan-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Plan</th>
+                                <th scope="col">Employee</th>
+                                <th scope="col">Performance Cycle</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="plan : ${plans}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(plan.planTitle) ? '?' : #strings.substring(plan.planTitle, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${plan.planTitle == null ? 'Untitled plan' : plan.planTitle}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="performance-plan-employee"
+                                          th:text="${plan.employeeName != null ? plan.employeeName : (plan.employeeId == null ? '—' : plan.employeeId)}"></span>
+                                </td>
+                                <td th:text="${plan.performanceCycleName != null ? plan.performanceCycleName : (plan.performanceCycleId == null ? '—' : plan.performanceCycleId)}"></td>
+                                <td>
+                                    <span th:if="${plan.status != null}"
+                                          class="users-status users-status-other"
+                                          th:text="${plan.status}"></span>
+                                    <span th:if="${plan.status == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <div class="performance-plan-actions">
+                                        <a th:href="@{/performance-plans/edit/{id}(id=${plan.id})}"
+                                           class="users-edit-button" title="Edit plan">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                        </a>
+                                        <a th:href="@{/performance-plans/delete/{id}(id=${plan.id})}"
+                                           class="users-delete-button"
+                                           onclick="return confirm('Are you sure you want to delete this performance plan?')"
+                                           title="Delete plan">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
                     </table>
                 </div>
+            </div>
         </section>
     </main>
-
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#performancePlanTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: [],
+            language: {
+                emptyTable: 'No performance plans found. Get started by creating a new plan.'
+            }
+        });
+    });
+</script>
 </body>
 </html>

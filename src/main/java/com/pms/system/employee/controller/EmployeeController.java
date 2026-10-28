@@ -103,6 +103,11 @@ public class EmployeeController {
 		// show all the employees
 		List<EmployeeDTO> employees = employeeService.getAllEmployees();
 		model.addAttribute("employees", employees);
+		model.addAttribute("totalEmployees", employees.size());
+		model.addAttribute("activeEmployees",
+				employees.stream().filter(employee -> EmploymentStatus.ACTIVE.equals(employee.getEmploymentStatus())).count());
+		model.addAttribute("inactiveEmployees",
+				employees.stream().filter(employee -> EmploymentStatus.INACTIVE.equals(employee.getEmploymentStatus())).count());
 
 		return DISPLAY_EMPLOYEE_LIST_FROM;
 	}

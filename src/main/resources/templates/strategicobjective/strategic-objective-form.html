@@ -1,217 +1,170 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org"
-	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" lang="en">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Strategic Objective Form - SPRMS</title>
-
-<th:block
-	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
-
-<link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
-<link rel="stylesheet" th:href="@{/css/bsc-pages/strategicobjective/strategic-objective-form.css}" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${objective.id == null ? 'Add Strategic Objective' : 'Edit Strategic Objective'}">Strategic Objective</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/strategicobjective/strategic-objective-form.css}">
 </head>
 <body>
-	<section layout:fragment="content">
-		<div id="content">
-			<!-- Page Header -->
-			<div class="page-header">
-				<div class="page-title-section">
-					<h2 class="form-title">
-						<i class="fas fa-bullseye"></i> <span
-							th:text="${objective.id} ? 'Edit Strategic Objective' : 'Add Strategic Objective'">Strategic
-							Objective Form</span>
-					</h2>
-					<p class="form-subtitle"
-						th:text="${objective.id} ? 'Update the details of the existing strategic objective.' : 'Define a new strategic objective aligned with your Balanced Scorecard.'">Manage
-						Strategic Objective details</p>
-				</div>
-			</div>
-
-			<!-- Global Messages -->
-			<div th:if="${successMessage}"
-				class="alert alert-success alert-dismissible fade show mb-4"
-				role="alert">
-				<i class="fas fa-check-circle me-2"></i> <strong>Success:</strong> <span
-					th:text="${successMessage}"></span>
-				<button type="button" class="btn-close" data-bs-dismiss="alert"
-					aria-label="Close"></button>
-			</div>
-
-			<div th:if="${error}"
-				class="alert alert-danger alert-dismissible fade show mb-4"
-				role="alert">
-				<i class="fas fa-exclamation-circle me-2"></i> <strong>Error:</strong>
-				<span th:text="${error}"></span>
-				<button type="button" class="btn-close" data-bs-dismiss="alert"
-					aria-label="Close"></button>
-			</div>
-
-			<!-- Form Card -->
-			<div class="card form-card">
-				<div class="card-header form-card-header">
-					<h5>
-						<i class="fas fa-tasks me-2"></i> Objective Details
-					</h5>
-				</div>
-				<div class="card-body card-body-custom">
-					<form th:action="@{/strategic-objectives/save}"
-						th:object="${objective}" method="post">
-						<input type="hidden" th:field="*{id}" />
-
-                        <div class="row g-4">
-                            <!-- Row 1: Code and Level -->
-                            <div class="col-md-6">
-                                <label for="objectiveCode" class="form-label">
-                                    <i class="fas fa-hashtag me-1 text-muted"></i> Objective Code <span class="required">*</span>
-                                </label>
-                                <input type="text" id="objectiveCode" th:field="*{objectiveCode}" class="form-control" placeholder="e.g., SO-001" required />
-                                <span th:if="${#fields.hasErrors('objectiveCode')}" th:errors="*{objectiveCode}" class="error-text"></span>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <label for="objectiveLevel" class="form-label">
-                                    <i class="fas fa-layer-group me-1 text-muted"></i> Objective Level
-                                </label>
-                                <select id="objectiveLevel" th:field="*{objectiveLevel}" class="form-select" required>
-                                    <option value="">Select objective level</option>
-                                    <option value="ORGANIZATIONAL">Organizational</option>
-                                    <option value="VERTICAL">Vertical</option>
-                                    <option value="DEPARTMENT">Department</option>
-                                    <option value="INDIVIDUAL">Individual</option>
-                                </select>
-                            </div>
-
-                            <!-- Row 2: Name -->
-                            <div class="col-md-6">
-                                <label for="objectiveName" class="form-label">
-                                    <i class="fas fa-heading me-1 text-muted"></i> Objective Name <span class="required">*</span>
-                                </label>
-                                <input type="text" id="objectiveName" th:field="*{objectiveName}" class="form-control" placeholder="Enter objective name" required />
-                                <span th:if="${#fields.hasErrors('objectiveName')}" th:errors="*{objectiveName}" class="error-text"></span>
-                            </div>
-
-                            <!-- Row 3: IDs -->
-                            <div class="col-md-6">
-                                <label for="performanceCycleId" class="form-label">
-                                    <i class="fas fa-calendar-alt me-1 text-muted"></i> Performance Cycle
-                                </label>
-                                <select id="performanceCycleId" th:field="*{performanceCycleId}" class="form-select" required>
-                                    <option value="">Select performance cycle</option>
-                                    <option th:each="cycle : ${performanceCycles}"
-                                            th:value="${cycle.id}"
-                                            th:text="${cycle.cycleName + ' (' + cycle.performanceYear + ')'}"
-                                            th:attr="data-year=${cycle.performanceYear}"></option>
-                                </select>
-                            </div>
-                            <div class="col-md-6">
-                                <label for="bscPerspectiveId" class="form-label">
-                                    <i class="fas fa-chart-pie me-1 text-muted"></i> BSC Perspective
-                                </label>
-                                <select id="bscPerspectiveId" th:field="*{bscPerspectiveId}" class="form-select" required>
-                                    <option value="">Select BSC Perspective</option>
-                                    <option th:each="bsc : ${bscPerspectives}" 
-                                            th:value="${bsc.id}" 
-                                            th:text="${bsc.perspectiveName + ' - ' + bsc.description}">
-                                    </option>
-                                </select>
-                                <span th:if="${#fields.hasErrors('bscPerspectiveId')}" th:errors="*{bscPerspectiveId}" class="error-text"></span>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <label for="parentObjectiveId" class="form-label">
-                                    <i class="fas fa-sitemap me-1 text-muted"></i> Parent Objective
-                                </label>
-                                <select id="parentObjectiveId" th:field="*{parentObjectiveId}" class="form-select">
-                                    <option value="">No parent (organizational level)</option>
-                                    <option th:each="parent : ${parentObjectives}"
-                                            th:value="${parent.id}"
-                                            th:text="${parent.objectiveName + ' (' + parent.objectiveLevel + ')'}"
-                                            th:attr="data-cycle-id=${parent.performanceCycleId},data-level=${parent.objectiveLevel}"></option>
-                                </select>
-                            </div>
-
-                            <!-- Row 4: Weightage and Year -->
-                            <div class="col-md-6">
-                                <label for="weightage" class="form-label">
-                                    <i class="fas fa-percentage me-1 text-muted"></i> Weightage
-                                </label>
-                                <input type="number" step="0.01" id="weightage" th:field="*{weightage}" class="form-control" placeholder="e.g., 0.25" />
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <label for="targetYear" class="form-label">
-                                    <i class="fas fa-calendar-alt me-1 text-muted"></i> Target Year
-                                </label>
-                                <input type="number" id="targetYear" th:field="*{targetYear}" class="form-control" readonly
-                                       placeholder="Derived from selected performance cycle" />
-                            </div>
-
-                            <!-- Row 5: Description -->
-                            <div class="col-12">
-                                <label for="description" class="form-label">
-                                    <i class="fas fa-align-left me-1 text-muted"></i> Description
-                                </label>
-                                <textarea id="description" th:field="*{description}" class="form-control" rows="4"
-                                          placeholder="Optional detailed description of the objective..."></textarea>
-							</div>
-
-                            <!-- Row 6: Active Status -->
-                            <div class="col-12">
-                                <div class="form-check form-switch mt-2">
-                                    <input class="form-check-input" type="checkbox" role="switch" id="active" th:field="*{active}" />
-                                    <label class="form-check-label fw-semibold" for="active">
-                                        Active Status
-                                    </label>
-                                </div>
-                                <small class="form-text d-block mt-1">Toggle to make this objective active and available for tracking.</small>
-                            </div>
-                        </div>
-                        <script>
-                            const cycleSelect = document.getElementById('performanceCycleId');
-                            const levelSelect = document.getElementById('objectiveLevel');
-                            const parentSelect = document.getElementById('parentObjectiveId');
-                            const yearField = document.getElementById('targetYear');
-                            function filterParentObjectives() {
-                                yearField.value = cycleSelect.selectedOptions[0]?.dataset.year || '';
-                                const level = levelSelect.value;
-                                const requiredLevel = {
-                                    VERTICAL: 'ORGANIZATIONAL',
-                                    DEPARTMENT: 'VERTICAL',
-                                    INDIVIDUAL: 'DEPARTMENT'
-                                }[level];
-                                Array.from(parentSelect.options).forEach(option => {
-                                    if (!option.value) return;
-                                    const matches = option.dataset.cycleId === cycleSelect.value
-                                        && option.dataset.level === requiredLevel;
-                                    option.hidden = !matches;
-                                    if (!matches && option.selected) parentSelect.value = '';
-                                });
-                                parentSelect.required = level !== 'ORGANIZATIONAL';
-                            }
-                            cycleSelect.addEventListener('change', filterParentObjectives);
-                            levelSelect.addEventListener('change', filterParentObjectives);
-                            filterParentObjectives();
-                        </script>
-
-                        <!-- Actions -->
-                        <div class="action-buttons">
-                            <a th:href="@{/strategic-objectives/all}" class="btn btn-cancel">
-                                <i class="fas fa-times me-2"></i>Cancel
-                            </a>
-                            <button type="submit" class="btn btn-save">
-                                <i class="fas fa-save me-2"></i>Save Objective
-                            </button>
-                        </div>
-                    </form>
-                </div>
+<section layout:fragment="content">
+    <main class="uf-content strategic-objective-form-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
+            <div>
+                <h1 class="uf-page-title"
+                    th:text="${objective.id == null ? 'Add Strategic Objective' : 'Edit Strategic Objective'}">Add Strategic Objective</h1>
+                <p class="uf-page-description"
+                   th:text="${objective.id == null ? 'Define a new strategic objective aligned with your Balanced Scorecard.' : 'Update the details of the existing strategic objective.'}">
+                    Manage Strategic Objective details
+                </p>
             </div>
-        </div>
-    </section>
+        </header>
 
-	<!-- JS Fragment -->
-	<th:block
-		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+        <div th:if="${successMessage}" class="alert alert-success uf-message" role="status"
+             th:text="${successMessage}"></div>
+        <div th:if="${error}" class="alert alert-danger uf-message" role="alert"
+             th:text="${error}"></div>
+
+        <form th:action="@{/strategic-objectives/save}" th:object="${objective}" method="post"
+              autocomplete="off" class="uf-form">
+            <input type="hidden" th:field="*{id}">
+
+            <section class="uf-card" aria-labelledby="objective-details-title">
+                <header class="uf-card-header">
+                    <h2 id="objective-details-title"><i class="bi bi-bullseye" aria-hidden="true"></i>Objective Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid strategic-objective-fields">
+                        <div class="uf-field">
+                            <label for="objectiveCode" class="form-label">Objective Code <span class="uf-required">*</span></label>
+                            <input id="objectiveCode" type="text" th:field="*{objectiveCode}"
+                                   th:classappend="${#fields.hasErrors('objectiveCode')} ? 'is-invalid'"
+                                   class="form-control" placeholder="e.g., SO-001" required>
+                            <small class="uf-field-help strategic-objective-error"
+                                   th:if="${#fields.hasErrors('objectiveCode')}"
+                                   th:errors="*{objectiveCode}"></small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="objectiveName" class="form-label">Objective Name <span class="uf-required">*</span></label>
+                            <input id="objectiveName" type="text" th:field="*{objectiveName}"
+                                   th:classappend="${#fields.hasErrors('objectiveName')} ? 'is-invalid'"
+                                   class="form-control" placeholder="Enter objective name" required>
+                            <small class="uf-field-help strategic-objective-error"
+                                   th:if="${#fields.hasErrors('objectiveName')}"
+                                   th:errors="*{objectiveName}"></small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="objectiveLevel" class="form-label">Objective Level <span class="uf-required">*</span></label>
+                            <select id="objectiveLevel" th:field="*{objectiveLevel}" class="form-select" required>
+                                <option value="">Select objective level</option>
+                                <option value="ORGANIZATIONAL">Organizational</option>
+                                <option value="VERTICAL">Vertical</option>
+                                <option value="DEPARTMENT">Department</option>
+                                <option value="INDIVIDUAL">Individual</option>
+                            </select>
+                        </div>
+                        <div class="uf-field">
+                            <label for="performanceCycleId" class="form-label">Performance Cycle <span class="uf-required">*</span></label>
+                            <select id="performanceCycleId" th:field="*{performanceCycleId}" class="form-select" required>
+                                <option value="">Select performance cycle</option>
+                                <option th:each="cycle : ${performanceCycles}"
+                                        th:value="${cycle.id}"
+                                        th:text="${cycle.cycleName + ' (' + cycle.performanceYear + ')'}"
+                                        th:attr="data-year=${cycle.performanceYear}"></option>
+                            </select>
+                        </div>
+                        <div class="uf-field">
+                            <label for="bscPerspectiveId" class="form-label">BSC Perspective <span class="uf-required">*</span></label>
+                            <select id="bscPerspectiveId" th:field="*{bscPerspectiveId}" class="form-select" required>
+                                <option value="">Select BSC Perspective</option>
+                                <option th:each="bsc : ${bscPerspectives}"
+                                        th:value="${bsc.id}"
+                                        th:text="${bsc.perspectiveName + ' - ' + bsc.description}"></option>
+                            </select>
+                            <small class="uf-field-help strategic-objective-error"
+                                   th:if="${#fields.hasErrors('bscPerspectiveId')}"
+                                   th:errors="*{bscPerspectiveId}"></small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="parentObjectiveId" class="form-label">Parent Objective</label>
+                            <select id="parentObjectiveId" th:field="*{parentObjectiveId}" class="form-select">
+                                <option value="">No parent (organizational level)</option>
+                                <option th:each="parent : ${parentObjectives}"
+                                        th:value="${parent.id}"
+                                        th:text="${parent.objectiveName + ' (' + parent.objectiveLevel + ')'}"
+                                        th:attr="data-cycle-id=${parent.performanceCycleId},data-level=${parent.objectiveLevel}"></option>
+                            </select>
+                        </div>
+                        <div class="uf-field">
+                            <label for="weightage" class="form-label">Weightage</label>
+                            <input id="weightage" type="number" step="0.01" th:field="*{weightage}"
+                                   class="form-control" placeholder="e.g., 0.25">
+                        </div>
+                        <div class="uf-field">
+                            <label for="targetYear" class="form-label">Target Year</label>
+                            <input id="targetYear" type="number" th:field="*{targetYear}" class="form-control"
+                                   readonly placeholder="Derived from selected performance cycle">
+                        </div>
+                        <div class="uf-field strategic-objective-description">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" th:field="*{description}" class="form-control" rows="4"
+                                      placeholder="Optional detailed description of the objective"></textarea>
+                        </div>
+                        <div class="uf-field strategic-objective-active">
+                            <div class="form-check form-switch">
+                                <input id="active" class="form-check-input" type="checkbox" role="switch"
+                                       th:field="*{active}">
+                                <label for="active" class="form-check-label">Active Status</label>
+                            </div>
+                            <small class="uf-field-help">Toggle to make this objective active and available for tracking.</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="uf-actions">
+                <a th:href="@{/strategic-objectives/all}" class="btn uf-btn-secondary">Cancel</a>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i>
+                    <span th:text="${objective.id == null ? 'Save Objective' : 'Update Objective'}">Save Objective</span>
+                </button>
+            </div>
+        </form>
+
+        <script>
+            const cycleSelect = document.getElementById('performanceCycleId');
+            const levelSelect = document.getElementById('objectiveLevel');
+            const parentSelect = document.getElementById('parentObjectiveId');
+            const yearField = document.getElementById('targetYear');
+
+            function filterParentObjectives() {
+                yearField.value = cycleSelect.selectedOptions[0]?.dataset.year || '';
+                const level = levelSelect.value;
+                const requiredLevel = {
+                    VERTICAL: 'ORGANIZATIONAL',
+                    DEPARTMENT: 'VERTICAL',
+                    INDIVIDUAL: 'DEPARTMENT'
+                }[level];
+                Array.from(parentSelect.options).forEach(option => {
+                    if (!option.value) return;
+                    const matches = option.dataset.cycleId === cycleSelect.value
+                        && option.dataset.level === requiredLevel;
+                    option.hidden = !matches;
+                    if (!matches && option.selected) parentSelect.value = '';
+                });
+                parentSelect.required = level !== 'ORGANIZATIONAL';
+            }
+
+            cycleSelect.addEventListener('change', filterParentObjectives);
+            levelSelect.addEventListener('change', filterParentObjectives);
+            filterParentObjectives();
+        </script>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 </body>
 </html>

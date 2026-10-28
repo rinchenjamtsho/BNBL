@@ -1,273 +1,83 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Department</title>
-
-<th:block
-	th:replace="~{fragments/commonresource_css :: common_resource_css}">
-</th:block>
-
-<style>
-	body {
-		background: #f6f7fb;
-		color: #1b2040;
-	}
-
-	.page-title-bar {
-		background: #e9ebf5;
-		color: #252d60;
-		font-weight: 700;
-		padding: 14px 26px;
-		border-left: 5px solid #f40000;
-		border-bottom: 1px solid #d9dcea;
-	}
-
-	.form-card {
-		background: #fff;
-		border: 0;
-		border-radius: 8px;
-		box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
-		overflow: hidden;
-	}
-
-	.form-card-header {
-		background: #252d60;
-		color: #fff;
-		font-weight: 700;
-		padding: 15px 22px;
-		border: 0;
-		border-bottom: 3px solid #f40000;
-	}
-
-	.form-card label {
-		color: #1b2040;
-		font-weight: 600;
-	}
-
-	.form-card .required {
-		color: #f40000;
-	}
-
-	.form-card .form-control,
-	.form-card .form-select {
-		border: 1.5px solid #c9cde0;
-		border-radius: 6px;
-		background-color: #fff;
-		color: #1b2040;
-	}
-
-	.form-card .form-control::placeholder {
-		color: #8a90ae;
-		opacity: 1;
-	}
-
-	.form-card .form-control:focus,
-	.form-card .form-select:focus {
-		border-color: #252d60;
-		outline: 3px solid #f40000;
-		outline-offset: 1px;
-		box-shadow: none;
-	}
-
-	.form-card .form-check-input:checked {
-		background-color: #252d60;
-		border-color: #252d60;
-	}
-
-	.form-card .form-check-input:focus {
-		border-color: #252d60;
-		box-shadow: 0 0 0 3px rgba(244, 0, 0, .35);
-	}
-
-	.form-card hr,
-	.form-actions {
-		border-color: #d9dcea;
-	}
-
-	.btn-save {
-		background: #252d60;
-		color: #fff;
-		border: 0;
-		border-bottom: 4px solid #f40000;
-		border-radius: 6px;
-		font-weight: 600;
-	}
-
-	.btn-save:hover,
-	.btn-save:focus-visible {
-		background: #1a2045;
-		color: #fff;
-	}
-
-	.btn-cancel {
-		background: #fff;
-		color: #252d60;
-		border: 1.5px solid #c9cde0;
-		border-radius: 6px;
-		font-weight: 600;
-	}
-
-	.btn-cancel:hover,
-	.btn-cancel:focus-visible {
-		background: #e9ebf5;
-		color: #252d60;
-	}
-
-	.btn-reset {
-		background: #fff;
-		color: #5d6385;
-		border: 1.5px solid #c9cde0;
-		border-radius: 6px;
-		font-weight: 600;
-	}
-
-	.btn-reset:hover,
-	.btn-reset:focus-visible {
-		background: #e9ebf5;
-		color: #5d6385;
-	}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${department.id == null ? 'Add Department' : 'Edit Department'}">Add Department</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/department/department-form.css}">
 </head>
-
 <body>
-	<div class="container-fluid page-title-bar">
-		<h5 class="mb-0">
-			<i class="bi bi-file-earmark-text"></i> Department Page
-		</h5>
-	</div>
+<section layout:fragment="content">
+    <main class="uf-content department-form-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
+            <div>
+                <h1 class="uf-page-title" th:text="${department.id == null ? 'Add Department' : 'Edit Department'}">Add Department</h1>
+                <p class="uf-page-description">Set up department details and activation status.</p>
+            </div>
+        </header>
 
-	<div class="container-fluid mt-3">
+        <div th:if="${successMessage}" class="alert alert-success uf-message" role="status"
+             th:text="${successMessage}"></div>
+        <div th:if="${error}" class="alert alert-danger uf-message" role="alert"
+             th:text="${error}"></div>
 
-		<div th:if="${successMessage}" class="alert alert-success">
-			<span th:text="${successMessage}"></span>
-		</div>
+        <form th:action="@{/departments/save}" th:object="${department}" method="post"
+              autocomplete="off" class="uf-form">
+            <input type="hidden" th:field="*{id}">
 
-		<div th:if="${error}" class="alert alert-danger">
-			<span th:text="${error}"></span>
-		</div>
+            <section class="uf-card" aria-labelledby="department-details-title">
+                <header class="uf-card-header">
+                    <h2 id="department-details-title"><i class="bi bi-building" aria-hidden="true"></i>Department Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid department-fields">
+                        <div class="uf-field">
+                            <label for="departmentCode" class="form-label">Department Code <span class="uf-required">*</span></label>
+                            <input id="departmentCode" type="text" th:field="*{departmentCode}"
+                                   class="form-control" maxlength="20" placeholder="e.g. HR" required>
+                            <small class="uf-field-help" th:if="${#fields.hasErrors('departmentCode')}"
+                                   th:errors="*{departmentCode}"></small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="departmentName" class="form-label">Department Name <span class="uf-required">*</span></label>
+                            <input id="departmentName" type="text" th:field="*{departmentName}"
+                                   class="form-control" maxlength="100" placeholder="Enter department name" required>
+                            <small class="uf-field-help" th:if="${#fields.hasErrors('departmentName')}"
+                                   th:errors="*{departmentName}"></small>
+                        </div>
+                        <div class="uf-field department-description-field">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" th:field="*{description}" class="form-control"
+                                      rows="3" maxlength="255" placeholder="Enter department description"></textarea>
+                            <small class="uf-field-help" th:if="${#fields.hasErrors('description')}"
+                                   th:errors="*{description}"></small>
+                        </div>
+                        <div class="uf-field department-active-field">
+                            <div class="form-check form-switch">
+                                <input id="active" class="form-check-input" type="checkbox" role="switch"
+                                       th:field="*{active}">
+                                <label for="active" class="form-check-label">Active</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-		<div class="card form-card">
-
-			<!-- Header -->
-			<div class="card-header form-card-header">
-				<h5 class="mb-0"
-					th:text="${department.id == null ? 'Add Department' : 'Edit Department'}">
-					Add Department</h5>
-			</div>
-
-			<div class="card-body">
-
-				<form th:action="@{/departments/save}" th:object="${department}"
-					method="post">
-
-					<!-- Required for Update -->
-					<input type="hidden" th:field="*{id}">
-
-					<div class="row">
-
-						<!-- Department Code -->
-						<div class="col-md-4 mb-3">
-
-							<label class="form-label"> Department Code <span
-								class="required">*</span>
-							</label> <input type="text" class="form-control"
-								th:field="*{departmentCode}" maxlength="20"
-								placeholder="e.g. HR" required>
-
-							<div class="text-danger"
-								th:if="${#fields.hasErrors('departmentCode')}"
-								th:errors="*{departmentCode}"></div>
-
-						</div>
-
-
-						<!-- Department Name -->
-						<div class="col-md-8 mb-3">
-
-							<label class="form-label"> Department Name <span
-								class="required">*</span>
-							</label> <input type="text" class="form-control"
-								th:field="*{departmentName}" maxlength="100"
-								placeholder="Enter department name" required>
-
-							<div class="text-danger"
-								th:if="${#fields.hasErrors('departmentName')}"
-								th:errors="*{departmentName}"></div>
-
-						</div>
-
-					</div>
-
-
-					<!-- Description -->
-					<div class="row">
-
-						<div class="col-md-12 mb-3">
-
-							<label class="form-label"> Description </label>
-
-							<textarea class="form-control" th:field="*{description}" rows="3"
-								maxlength="255" placeholder="Enter department description">
-                            </textarea>
-
-							<div class="text-danger"
-								th:if="${#fields.hasErrors('description')}"
-								th:errors="*{description}"></div>
-
-						</div>
-
-					</div>
-
-
-					<!-- Active -->
-					<div class="row">
-
-						<div class="col-md-4 mb-3">
-
-							<div class="form-check form-switch">
-
-								<input class="form-check-input" type="checkbox" role="switch"
-									th:field="*{active}"> <label class="form-check-label">
-									Active </label>
-
-							</div>
-
-						</div>
-
-					</div>
-
-
-					<hr>
-
-					<!-- Buttons -->
-					<div class="mt-4 text-end">
-
-						<a th:href="@{/department}" class="btn btn-cancel"> <i
-							class="bi bi-arrow-left"></i> Cancel
-						</a>
-
-						<button type="reset" class="btn btn-reset">
-							Reset</button>
-
-						<button type="submit" class="btn btn-save">Save
-							Department</button>
-
-					</div>
-
-				</form>
-
-			</div>
-
-		</div>
-
-	</div>
-
-
-	<th:block
-		th:replace="~{fragments/commonresource_js :: common_resource_js}">
-	</th:block>
-
+            <div class="uf-actions">
+                <a th:href="@{/departments/all}" class="btn uf-btn-secondary">Cancel</a>
+                <button type="reset" class="btn uf-btn-secondary">Reset</button>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i>
+                    <span th:text="${department.id == null ? 'Save Department' : 'Update Department'}">Save Department</span>
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 </body>
 </html>

@@ -161,21 +161,53 @@
 
         /* Table */
         .table-panel { padding: 0; overflow: hidden; animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
-        .table-panel .panel-head { padding: 24px 24px 0; }
+        .table-panel .panel-head {
+            display: flex; align-items: center; min-height: 76px; margin: 0;
+            padding: 16px 20px; border-bottom: 1px solid var(--line);
+            background: linear-gradient(110deg, #fff 0%, #f6f7fb 100%);
+        }
+        .table-panel .panel-head h2 {
+            gap: 10px; font-size: 16px; letter-spacing: 0;
+        }
+        .table-panel .panel-head h2::before {
+            width: 4px; height: 22px; flex-basis: 4px; border-radius: 2px;
+        }
+        .table-panel .panel-subtitle {
+            margin: 5px 0 0 14px; color: var(--muted); font-size: 11px; line-height: 1.4;
+        }
+        .table-controls, .table-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; color: var(--muted); font-size: 11px; }
+        .table-controls label { display: inline-flex; align-items: center; gap: 6px; }
+        .table-controls select, .table-controls input {
+            min-width: 0; min-height: 32px; padding: 5px 8px; border: 1px solid var(--field);
+            border-radius: 5px; background: var(--bg-card); color: var(--ink); font: inherit;
+        }
+        .table-controls select { min-width: 64px; }
+        .table-controls input { width: 220px; }
+        .table-controls input:focus, .table-controls select:focus { outline: 2px solid rgb(244 0 0 / 20%); outline-offset: 1px; border-color: var(--navy); }
+        .table-footer { min-height: 52px; }
+        .table-info { margin: 0; }
+        .table-pagination { display: flex; align-items: center; gap: 5px; }
+        .table-pagination button {
+            min-height: 30px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 5px;
+            background: var(--bg-card); color: var(--navy); font: inherit; cursor: pointer;
+        }
+        .table-pagination button:hover:not(:disabled) { border-color: var(--navy); background: var(--line-light); }
+        .table-pagination button:disabled { cursor: default; opacity: .5; }
+        .table-pagination .current-page { border-color: var(--navy); background: var(--navy); color: #fff; }
         .table-wrap { overflow-x: auto; }
-        table { border-collapse: separate; border-spacing: 0; width: 100%; min-width: 790px; }
-        th {
-            padding: 10px 16px; text-align: left; color: var(--navy); background: var(--line-light);
-            border-bottom: 2px solid var(--navy); font-size: 10px; font-weight: 700;
+        .table-panel table { border-collapse: collapse; border: 1px solid var(--line); width: 100%; min-width: 790px; }
+        .table-panel thead th {
+            padding: 10px 14px; text-align: left; color: #fff; background: var(--navy);
+            border: 1px solid var(--line); border-bottom: 2px solid var(--red); font-size: 10px; font-weight: 700;
             letter-spacing: 0.05em; text-transform: uppercase; position: sticky; top: 0; z-index: 10;
         }
-        td {
-            padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle;
-            color: var(--ink); font-size: 13px; transition: background 0.15s ease;
+        .table-panel tbody td {
+            padding: 9px 14px; border: 1px solid var(--line); vertical-align: middle;
+            color: var(--ink); font-size: 12px; transition: background 0.15s ease;
         }
-        tbody tr { transition: background 0.15s ease; }
-        tbody tr:hover td { background: var(--bg-body); }
-        tbody tr:last-child td { border-bottom: 0; }
+        .table-panel tbody tr { transition: background 0.15s ease; }
+        .table-panel tbody tr:nth-child(even) td { background: #fafbfe; }
+        .table-panel tbody tr:hover td { background: #f3f5fc; }
         
         .sheet-title { color: var(--ink); font-weight: 700; display: block; }
         .sheet-code { display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 4px; color: var(--navy); background: var(--line-light); font-size: 10px; font-family: monospace; }
@@ -203,8 +235,6 @@
             border: 1px solid var(--navy); border-radius: 5px; transition: var(--transition);
         }
         .open-link:hover { color: var(--bg-card); background: var(--navy); }
-        .open-link::after { content: '→'; transition: transform 0.2s ease; }
-        .open-link:hover::after { transform: translateX(3px); }
 
         /* States */
         .empty, .loading, .error { 
@@ -246,12 +276,18 @@
             .workflow-grid { gap: 12px; }
             .workflow-tile { padding: 16px 12px; }
             .workflow-number { font-size: 24px; }
+            .table-controls, .table-footer { align-items: flex-start; flex-direction: column; }
+            .table-controls { gap: 8px; }
+            .table-controls input { width: 100%; }
+            .table-controls label:last-child { width: 100%; }
+            .table-pagination { align-self: flex-end; }
         }
         .visually-hidden {
             position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
             overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
         }
     </style>
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
 <main class="app-shell">
@@ -349,6 +385,20 @@
         <div class="panel-head">
             <div><h2 id="table-title">Goalsheets</h2><div class="panel-subtitle" id="table-subtitle">Recent active goalsheets visible to you</div></div>
         </div>
+        <div class="table-controls">
+            <label for="sheet-page-size">Show
+                <select id="sheet-page-size" aria-label="Rows per page">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+                entries
+            </label>
+            <label for="sheet-search">Search
+                <input id="sheet-search" type="search" placeholder="Search goalsheets..." autocomplete="off">
+            </label>
+        </div>
         <div class="table-wrap">
             <table>
                 <thead><tr>
@@ -357,11 +407,21 @@
                 <tbody id="sheet-rows"><tr><td colspan="7" class="loading">Loading goalsheets…</td></tr></tbody>
             </table>
         </div>
+        <div class="table-footer">
+            <p class="table-info" id="sheet-table-info" aria-live="polite">Showing 0 to 0 of 0 entries</p>
+            <nav class="table-pagination" aria-label="Goalsheet table pages">
+                <button id="sheet-previous" type="button">Previous</button>
+                <button id="sheet-current-page" class="current-page" type="button" aria-current="page" disabled>1</button>
+                <button id="sheet-next" type="button">Next</button>
+            </nav>
+        </div>
     </section>
     <div class="footer-note">Dashboard data is filtered by your access scope and selected performance cycle.</div>
 </main>
 <script>
     const cycleFilter = document.getElementById('cycle-filter');
+    let dashboardSheets = [];
+    let sheetCurrentPage = 1;
     const scopeDescriptions = {
         organization: 'Organization-wide view: all employees and active goalsheets.',
         department: 'Department view: employees assigned to your department.',
@@ -469,19 +529,44 @@
     }
 
     function renderSheets(sheets) {
+        dashboardSheets = sheets;
+        sheetCurrentPage = 1;
+        renderVisibleSheets();
+    }
+
+    function renderVisibleSheets() {
         const body = document.getElementById('sheet-rows');
         body.replaceChildren();
-        if (!sheets.length) {
+        const query = document.getElementById('sheet-search').value.trim().toLocaleLowerCase();
+        const pageSize = Number(document.getElementById('sheet-page-size').value) || 10;
+        const filteredSheets = dashboardSheets.filter(sheet => [
+            sheet.title, sheet.sheetCode, sheet.employeeName, sheet.designation,
+            sheet.department, sheet.cycleName, sheet.status, sheet.goalCount
+        ].some(value => String(value == null ? '' : value).toLocaleLowerCase().includes(query)));
+        const pageCount = Math.max(1, Math.ceil(filteredSheets.length / pageSize));
+        sheetCurrentPage = Math.min(sheetCurrentPage, pageCount);
+        const firstIndex = filteredSheets.length ? (sheetCurrentPage - 1) * pageSize : 0;
+        const visibleSheets = filteredSheets.slice(firstIndex, firstIndex + pageSize);
+        document.getElementById('sheet-table-info').textContent = filteredSheets.length
+            ? 'Showing ' + (firstIndex + 1) + ' to ' + (firstIndex + visibleSheets.length) + ' of ' + filteredSheets.length + ' entries'
+            : 'Showing 0 to 0 of 0 entries';
+        document.getElementById('sheet-current-page').textContent = String(sheetCurrentPage);
+        document.getElementById('sheet-previous').disabled = sheetCurrentPage <= 1;
+        document.getElementById('sheet-next').disabled = sheetCurrentPage >= pageCount;
+
+        if (!filteredSheets.length) {
             const row = document.createElement('tr');
             const cell = document.createElement('td');
             cell.colSpan = 7;
             cell.className = 'empty';
-            cell.textContent = 'No goalsheets found for this view and cycle.';
+            cell.textContent = dashboardSheets.length
+                ? 'No matching goalsheets found.'
+                : 'No goalsheets found for this view and cycle.';
             row.append(cell);
             body.append(row);
             return;
         }
-        sheets.forEach(sheet => {
+        visibleSheets.forEach(sheet => {
             const row = document.createElement('tr');
             const title = document.createElement('td');
             const titleText = document.createElement('span');
@@ -619,6 +704,24 @@
     }
 
     cycleFilter.addEventListener('change', loadDashboard);
+    document.getElementById('sheet-search').addEventListener('input', () => {
+        sheetCurrentPage = 1;
+        renderVisibleSheets();
+    });
+    document.getElementById('sheet-page-size').addEventListener('change', () => {
+        sheetCurrentPage = 1;
+        renderVisibleSheets();
+    });
+    document.getElementById('sheet-previous').addEventListener('click', () => {
+        if (sheetCurrentPage > 1) {
+            sheetCurrentPage--;
+            renderVisibleSheets();
+        }
+    });
+    document.getElementById('sheet-next').addEventListener('click', () => {
+        sheetCurrentPage++;
+        renderVisibleSheets();
+    });
     document.getElementById('trend-metric').addEventListener('change', () => {
         const trends = document.getElementById('cycle-trends').dataset.trends;
         if (trends) renderCycleTrends(JSON.parse(trends));

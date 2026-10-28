@@ -39,7 +39,13 @@ public class DesignationGroupingController {
 
 	@GetMapping("/all")
 	public String list(Model model) {
-		model.addAttribute("groupings", groupingService.getAll());
+		var groupings = groupingService.getAll();
+		model.addAttribute("groupings", groupings);
+		model.addAttribute("totalGroupings", groupings.size());
+		model.addAttribute("activeGroupings",
+				groupings.stream().filter(grouping -> Boolean.TRUE.equals(grouping.getActive())).count());
+		model.addAttribute("inactiveGroupings",
+				groupings.stream().filter(grouping -> Boolean.FALSE.equals(grouping.getActive())).count());
 		return LIST;
 	}
 

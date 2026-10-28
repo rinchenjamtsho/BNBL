@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
 <meta charset="UTF-8">
 
@@ -7,79 +7,74 @@
 	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
 <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
 <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
 <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
 
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
-	<main class="content-area admin-content">
-		<header class="admin-page-header">
-			<div class="admin-page-heading">
-				<span class="admin-page-icon" aria-hidden="true"><i class="bi bi-person-gear"></i></span>
-				<div>
-					<h1 class="admin-page-title">User Role Management</h1>
-					<p class="admin-page-description">Assign application roles to user accounts.</p>
-				</div>
+	<main class="uf-content uf-role-mapping-page">
+		<header class="uf-page-header">
+			<span class="uf-title-icon" aria-hidden="true"><i class="bi bi-person-gear"></i></span>
+			<div>
+				<h1 class="uf-page-title">User Role Management</h1>
+				<p class="uf-page-description">Assign application roles to user accounts.</p>
 			</div>
 		</header>
 
-		<div class="admin-form-card">
-			<div class="admin-card-header"><h2>Assign Roles to a User</h2></div>
-			<div class="admin-card-body">
-			<div class="alert alert-info">
-				To let a user create or edit the 360 questionnaire, select their account and assign
-				<code>360_QUESTIONNAIRE_EDITOR</code>. HR Administrators can continue managing questions and user roles.
-			</div>
-			<!-- Success message -->
-
-			<div th:if="${message}" class="alert alert-success"
-				th:text="${message}"></div>
-			<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-
-			<!-- Registration Form -->
-			<form th:action="@{/user/userrolemap}" th:object="${userrolemap}"
-				method="post" autocomplete="off" id="userRolemap">
-				<div class="row mb-3">
-					<label for="id" class="col-sm-2 col-form-label">ID:</label>
-					<div class="col-sm-6 col-lg-4">
-						<input type="text" th:field="*{id}" id="id" class="form-control"
-							placeholder="Auto Update" disabled="disabled">
-					</div>
-				</div>
-				<div class="row mb-3">
-					<label for="userSelect" class="col-sm-2 col-form-label">User Name/ID:</label>
-					<div class="col-sm-6 col-lg-4">
-						<select id="userSelect" name="id" class="form-select" required>
-							<option value="" selected disabled>Select User</option>
-							<option th:each="user : ${users}" th:value="${user.id}"
-								th:text="${user.username}"></option>
-						</select>
-					</div>
-				</div>
-				<div class="row mb-3">
-					<label class="col-sm-2 col-form-label">Assign Role:</label>
-					<div class="col-sm-8 col-lg-6" id="rolesContainer">
-						<fieldset class="role-checkboxes">
-							<legend>Assign Roles</legend>
-							<div th:each="role : ${roles}">
-								<input type="checkbox" class="role-checkbox"
-									th:id="'role-' + ${role.roleId}" th:name="roleIds"
-									th:value="${role.roleId}" />
-								<!-- value submitted -->
-								<label th:for="'role-' + ${role.roleId}"
-									th:text="${role.roleName}"></label>
-							</div>
-						</fieldset>
-					</div>
-				</div>
-
-				<input type="hidden" th:name="${_csrf.parameterName}"
-					th:value="${_csrf.token}" />
-				<div class="admin-actions">
-					<button type="submit" class="btn admin-btn-primary">Update User Roles</button>
-				</div>
-			</form>
+		<div class="alert alert-info uf-message">
+			To let a user create or edit the 360 questionnaire, select their account and assign
+			<code>360_QUESTIONNAIRE_EDITOR</code>. HR Administrators can continue managing questions and user roles.
 		</div>
-	</div>
+		<div th:if="${message}" class="alert alert-success uf-message" role="status"
+			th:text="${message}"></div>
+		<div th:if="${error}" class="alert alert-danger uf-message" role="alert"
+			th:text="${error}"></div>
+
+		<form th:action="@{/user/userrolemap}" th:object="${userrolemap}"
+			method="post" autocomplete="off" id="userRolemap" class="uf-form">
+			<section class="uf-card" aria-labelledby="role-mapping-title">
+				<header class="uf-card-header">
+					<h2 id="role-mapping-title"><i class="bi bi-shield-check" aria-hidden="true"></i>Assign Roles to a User</h2>
+				</header>
+				<div class="uf-card-body">
+					<div class="uf-grid">
+						<div class="uf-field">
+							<label for="id" class="form-label">ID</label>
+							<input type="text" th:field="*{id}" id="id" class="form-control"
+								placeholder="Auto generated" disabled>
+						</div>
+						<div class="uf-field">
+							<label for="userSelect" class="form-label">User Name/ID <span class="uf-required">*</span></label>
+							<select id="userSelect" name="id" class="form-select" required>
+								<option value="" selected disabled>Select User</option>
+								<option th:each="user : ${users}" th:value="${user.id}"
+									th:text="${user.username}"></option>
+							</select>
+						</div>
+						<div class="uf-field uf-role-checkbox-field">
+							<label class="form-label">Assign Roles</label>
+							<fieldset class="role-checkboxes uf-role-checkboxes">
+								<legend>Select one or more roles</legend>
+								<div th:each="role : ${roles}">
+									<input type="checkbox" class="role-checkbox"
+										th:id="'role-' + ${role.roleId}" th:name="roleIds"
+										th:value="${role.roleId}">
+									<label th:for="'role-' + ${role.roleId}"
+										th:text="${role.roleName}"></label>
+								</div>
+							</fieldset>
+						</div>
+					</div>
+				</div>
+				<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+			</section>
+			<div class="uf-actions">
+				<button type="submit" class="btn uf-btn-primary">
+					<i class="bi bi-floppy" aria-hidden="true"></i> Update User Roles
+				</button>
+			</div>
+		</form>
 	</main>
 
 	<!-- JS Fragment -->

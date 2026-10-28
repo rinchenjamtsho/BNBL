@@ -421,16 +421,6 @@
             color: #fff;
         }
 
-        .goal-export-button-excel {
-            background: #fff;
-            color: var(--goal-navy);
-        }
-
-        .goal-export-button-excel:hover {
-            background: var(--goal-soft);
-            color: var(--goal-navy);
-        }
-
         .goal-table-scroll {
             max-height: 72vh;
             overflow: auto;

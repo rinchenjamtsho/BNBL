@@ -1,42 +1,36 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My 360 Feedback</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Feedback</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
     <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
-    <link rel="stylesheet" th:href="@{/css/bsc-pages/feedbackrequest/feedback-request-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
     <link rel="stylesheet" th:href="@{/css/bsc-pages/feedback/my-feedback.css}">
 </head>
 <body>
-
-    <main class="container main-container">
-        <header class="feedback-page-header d-flex justify-content-between align-items-center">
+<section layout:fragment="content">
+    <main class="uf-content my-feedback-content">
+        <header class="uf-page-header">
             <div class="feedback-heading">
-                <span class="feedback-title-icon" aria-hidden="true">
-                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                        <path d="M4 18a2.5 2.5 0 0 1 2.5-2.5H20M8 7h8M8 10.5h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
-                </span>
+                <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-chat-square-text"></i></span>
                 <div>
-                    <h1 class="feedback-page-title">My Feedback</h1>
-                    <p class="feedback-page-description">Individual 360-degree responses, ratings, and comments are confidential and are not shown here.</p>
+                    <h1 class="uf-page-title">My Feedback</h1>
+                    <p class="uf-page-description">Individual 360-degree responses, ratings, and comments are confidential and are not shown here.</p>
                 </div>
             </div>
         </header>
 
-        <div th:if="${privacyError}" class="alert alert-warning privacy-alert" role="alert" th:text="${privacyError}"></div>
+        <div th:if="${privacyError}" class="alert alert-warning uf-message privacy-alert" role="alert" th:text="${privacyError}"></div>
 
-        <section th:if="${assignedRequests != null and not assignedRequests.isEmpty()}" class="card table-card assigned-requests-card" aria-labelledby="assigned-requests-title">
-            <div class="table-card-header">
-                <h2 id="assigned-requests-title" class="table-card-title">Feedback Requests Assigned to Me</h2>
+        <section th:if="${assignedRequests != null and not assignedRequests.isEmpty()}" class="uf-card assigned-requests-card" aria-labelledby="assigned-requests-title">
+            <header class="uf-card-header">
+                <h2 id="assigned-requests-title"><i class="bi bi-inbox" aria-hidden="true"></i>Feedback Requests Assigned to Me</h2>
                 <span class="total-pill" th:text="'Total: ' + ${#lists.size(assignedRequests)} + ' requests'"></span>
-            </div>
+            </header>
             <p class="section-description">Open requests appear here after HR opens the 360 cycle. Select Respond to rate the appraisee using their assigned questionnaire.</p>
-            <div class="table-responsive">
+            <div class="uf-card-body table-responsive">
                 <table class="table feedback-table align-middle">
                     <thead>
                         <tr><th scope="col">Request</th><th scope="col">Type</th><th scope="col">Deadline</th><th scope="col" class="text-end">Action</th></tr>
@@ -58,18 +52,18 @@
             </div>
         </section>
         <div th:if="${assignedRequests != null and assignedRequests.isEmpty() and privacyError == null}"
-             class="alert alert-info assigned-empty-alert" role="status">
+             class="alert alert-info uf-message assigned-empty-alert" role="status">
             You have no open feedback requests to rate. Assigned 360 requests appear here after HR opens the cycle.
         </div>
 
-        <section class="card table-card feedback-records-card" aria-labelledby="my-feedback-title">
-            <div class="table-card-header">
-                <h2 id="my-feedback-title" class="table-card-title">Feedback Received</h2>
+        <section class="uf-card feedback-records-card" aria-labelledby="my-feedback-title">
+            <header class="uf-card-header">
+                <h2 id="my-feedback-title"><i class="bi bi-chat-left-text" aria-hidden="true"></i>Feedback Received</h2>
                 <span class="total-pill" th:text="'Total: ' + ${feedbackList == null ? 0 : #lists.size(feedbackList)} + ' records'"></span>
-            </div>
+            </header>
 
             <!-- Empty State -->
-            <div th:if="${feedbackList == null or feedbackList.isEmpty()}" class="empty-state text-center">
+            <div th:if="${feedbackList == null or feedbackList.isEmpty()}" class="empty-state text-center uf-card-body">
                 <div class="empty-icon" aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor" class="bi bi-chat-square-text" viewBox="0 0 16 16">
                         <path d="M14 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2.5a2 2 0 0 0-1.6.8L8 14.333 6.1 11.8a2 2 0 0 0-1.6-.8H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2.5a1 1 0 0 1 .8.4l1.9 2.533a1 1 0 0 0 1.6 0l1.9-2.533a1 1 0 0 1 .8-.4H14a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
@@ -80,7 +74,7 @@
             </div>
 
             <!-- Table -->
-            <div th:if="${feedbackList != null and not feedbackList.isEmpty()}" class="table-responsive">
+            <div th:if="${feedbackList != null and not feedbackList.isEmpty()}" class="table-responsive uf-card-body">
                 <table class="table feedback-table align-middle">
                     <thead>
                         <tr>
@@ -211,8 +205,7 @@
         </div>
 
     </main>
-
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 </body>
 </html>

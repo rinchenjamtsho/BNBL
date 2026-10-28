@@ -1,0 +1,27 @@
+.employee-form-content .uf-card-body {
+    padding: 22px 24px;
+}
+
+.employee-form-content .uf-field .form-control:disabled {
+    background: #f6f7fb;
+    color: var(--bsc-muted);
+}
+
+.employee-form-content .uf-field-help {
+    line-height: 1.4;
+}
+
+.employee-form-content .uf-actions .uf-btn-primary {
+    min-width: 150px;
+}
+
+@media (max-width: 575.98px) {
+    .employee-form-content .uf-card-body {
+        padding: 16px;
+    }
+
+    .employee-form-content .uf-actions {
+        padding-right: 0;
+        padding-left: 0;
+    }
+}

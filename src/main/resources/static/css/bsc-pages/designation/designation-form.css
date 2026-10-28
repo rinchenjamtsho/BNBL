@@ -1,0 +1,41 @@
+.designation-form-content .designation-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.designation-form-content .designation-description-field,
+.designation-form-content .designation-status-field {
+    grid-column: 1 / -1;
+}
+
+.designation-form-content .uf-field-error {
+    color: var(--bsc-danger);
+}
+
+.designation-form-content .designation-status-field .form-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    margin: 0;
+}
+
+.designation-form-content .designation-status-field .form-check-input {
+    margin: 0;
+}
+
+.designation-form-content .designation-status-field .form-check-label {
+    color: #30364d;
+    font-size: .76rem;
+    font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+    .designation-form-content .designation-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .designation-form-content .designation-description-field,
+    .designation-form-content .designation-status-field {
+        grid-column: auto;
+    }
+}
