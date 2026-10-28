@@ -1,286 +1,284 @@
-.feedback-progress-container {
-    min-height: 100vh;
+.feedback-progress-page .feedback-cycle-filter-card,
+.feedback-progress-page .feedback-progress-card {
+    margin-bottom: 16px;
 }
 
-.feedback-progress-header-actions .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
+.feedback-progress-page .feedback-progress-summary-active {
+    border-left-color: #10b981;
 }
 
-.btn-cycle-manage,
-.btn-review-nominees,
-.btn-invite,
-.btn-view-results {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-weight: 700;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: background-color .18s ease, color .18s ease, transform .18s ease;
+.feedback-progress-page .feedback-progress-summary-pending {
+    border-left-color: #f59e0b;
 }
 
-.btn-cycle-manage {
-    padding: 10px 17px;
-    border: 1px solid var(--bsc-field);
-    border-radius: 8px;
-    background: #fff;
-    color: var(--bsc-navy);
+.feedback-progress-page .feedback-cycle-filter-card > .table-card-header {
+    min-height: 46px;
+    padding: 10px 16px;
+    border-bottom: 2px solid var(--bsc-red);
+    background: var(--bsc-navy);
 }
 
-.btn-cycle-manage:hover,
-.btn-cycle-manage:focus-visible {
-    background: #e9ebf5;
-    color: var(--bsc-navy-dark);
+.feedback-progress-page .feedback-cycle-filter-card .table-card-title {
+    color: #fff;
+    font-size: .88rem;
 }
 
-.cycle-filter-card,
-.feedback-progress-card {
-    overflow: hidden;
-    border: 0;
-    border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 4px 14px rgb(37 45 96 / 0.1);
+.feedback-progress-page .feedback-cycle-filter-card .table-card-title::before {
+    display: none;
 }
 
-.cycle-filter-card .card-body {
-    padding: 20px 24px;
+.feedback-progress-page .feedback-cycle-filter-card .admin-card-body {
+    padding: 16px;
 }
 
-.cycle-filter-form {
+.feedback-progress-page .feedback-cycle-filter-form {
     display: flex;
     align-items: flex-end;
-    gap: 16px;
+    gap: 12px;
 }
 
-.cycle-select-field {
-    flex: 1 1 auto;
+.feedback-progress-page .feedback-cycle-select-field {
+    flex: 1;
     min-width: 0;
 }
 
-.cycle-select-field .form-label {
-    margin-bottom: 8px;
+.feedback-progress-page .feedback-cycle-select-field .form-label {
+    display: block;
+    margin-bottom: 6px;
     color: var(--bsc-text);
+    font-size: .72rem;
     font-weight: 700;
 }
 
-.cycle-select-field .form-select {
-    min-height: 46px;
+.feedback-progress-page .feedback-cycle-select-field .form-select {
+    min-height: 36px;
+    padding: 6px 32px 6px 10px;
     border: 1px solid var(--bsc-field);
-    border-radius: 7px;
+    border-radius: 5px;
     color: var(--bsc-text);
-    background-color: #fff;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23252d60' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    font-size: .72rem;
 }
 
-.cycle-select-field .form-select:focus {
-    border-color: var(--bsc-navy);
-    outline: 2px solid rgb(244 0 0 / 0.45);
-    outline-offset: 1px;
-    box-shadow: none;
-}
-
-.btn-view-results {
-    min-height: 46px;
-    flex: 0 0 auto;
-    padding: 10px 20px 7px;
-    border: 1px solid var(--bsc-navy);
-    border-bottom: 4px solid var(--bsc-red);
-    border-radius: 7px;
-    background: var(--bsc-navy);
-    color: #fff;
-}
-
-.btn-view-results:hover,
-.btn-view-results:focus-visible {
-    background: var(--bsc-navy-dark);
-    color: #fff;
-}
-
-.feedback-progress-card .table-card-header {
-    min-height: 60px;
-}
-
-.feedback-progress-card table {
-    min-width: 1230px;
-}
-
-.feedback-progress-card .table-card-header {
-    border-bottom: 1px solid var(--bsc-line);
-}
-
-.feedback-progress-card .table-card-title::before {
-    height: 20px;
-}
-
-.feedback-progress-card th {
-    padding: 13px 14px;
-    white-space: normal;
-    vertical-align: bottom;
-}
-
-.feedback-progress-card td {
-    padding: 13px 14px;
-}
-
-.feedback-progress-card tbody tr:nth-child(even) td {
-    background: #f9fafd;
-}
-
-.feedback-progress-card tbody tr:hover td {
-    background: #eef0fa;
-}
-
-.appraisee-name {
-    font-weight: 700;
-}
-
-.evaluator-mix {
-    max-width: 190px;
-    color: var(--bsc-muted);
-    font-size: .75rem;
-}
-
-.progress-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    font-size: .8rem;
-    font-weight: 700;
+.feedback-progress-page .feedback-view-results-button {
+    min-height: 36px;
     white-space: nowrap;
 }
 
-.progress-status::before {
-    width: 7px;
-    height: 7px;
-    flex: 0 0 7px;
+.feedback-progress-page .feedback-progress-card .table-card-header {
+    min-height: 46px;
+    padding: 10px 16px;
+    border-bottom: 2px solid var(--bsc-red);
+    background: var(--bsc-navy);
+}
+
+.feedback-progress-page .feedback-progress-card .table-card-title {
+    color: #fff;
+    font-size: .88rem;
+}
+
+.feedback-progress-page .feedback-progress-card .table-card-title::before {
+    display: none;
+}
+
+.feedback-progress-page .feedback-progress-card .total-pill {
+    padding: 4px 10px;
+    background: rgb(255 255 255 / 15%);
+    color: #fff;
+    font-size: .68rem;
+}
+
+.feedback-progress-page .feedback-progress-card .admin-card-body {
+    padding: 0;
+}
+
+.feedback-progress-page .feedback-progress-table {
+    min-width: 1190px;
+}
+
+.feedback-progress-page .feedback-progress-table th:nth-child(5),
+.feedback-progress-page .feedback-progress-table td:nth-child(5) {
+    min-width: 155px;
+}
+
+.feedback-progress-page .feedback-progress-table td:nth-child(2) {
+    min-width: 170px;
+    font-weight: 700;
+}
+
+.feedback-progress-page .feedback-progress-table td:nth-child(3) {
+    min-width: 140px;
+}
+
+.feedback-progress-page .feedback-reference-code {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 5px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: .66rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.feedback-progress-page .feedback-evaluator-mix {
+    max-width: 190px;
+    color: var(--bsc-muted);
+    font-size: .64rem;
+}
+
+.feedback-progress-page .feedback-progress-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: .64rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.feedback-progress-page .feedback-progress-status::before {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
     border-radius: 50%;
     background: currentColor;
     content: "";
 }
 
-.progress-status.is-awaiting {
-    color: #92400e;
+.feedback-progress-page .feedback-progress-status.is-awaiting {
     background: #fffbeb;
+    color: #92400e;
 }
 
-.progress-status.is-in-progress {
-    color: var(--bsc-navy);
+.feedback-progress-page .feedback-progress-status.is-in-progress {
     background: #e9ebf5;
+    color: var(--bsc-navy);
 }
 
-.progress-status.is-completed {
-    color: #065f46;
+.feedback-progress-page .feedback-progress-status.is-completed {
     background: #ecfdf5;
+    color: #065f46;
 }
 
-.progress-status.is-problem {
-    color: #c40000;
+.feedback-progress-page .feedback-progress-status.is-problem {
     background: #fef2f2;
+    color: #c40000;
 }
 
-.rating-chip {
-    display: inline-block;
-    min-width: 54px;
-    padding: 4px 9px;
-    border-radius: 6px;
+.feedback-progress-page .feedback-rating-chip {
+    display: inline-flex;
+    min-width: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 5px;
     background: #e9ebf5;
     color: var(--bsc-navy);
+    font-size: .68rem;
     font-weight: 800;
-    text-align: center;
 }
 
-.rating-pending {
+.feedback-progress-page .feedback-rating-pending {
     color: var(--bsc-muted);
+    font-size: .68rem;
 }
 
-.progress-row-actions {
-    display: inline-flex;
-    justify-content: flex-end;
-    align-items: center;
+.feedback-progress-page .feedback-progress-actions {
+    display: flex;
     flex-wrap: nowrap;
-    gap: 7px;
+    align-items: center;
+    gap: 6px;
 }
 
-.btn-review-nominees,
-.btn-invite {
-    min-height: 31px;
-    padding: 5px 10px;
-    border-radius: 6px;
-    font-size: .8rem;
+.feedback-progress-page .feedback-progress-actions form {
+    margin: 0;
 }
 
-.btn-review-nominees {
-    border: 1px solid var(--bsc-navy);
+.feedback-progress-page .feedback-action-secondary,
+.feedback-progress-page .feedback-action-primary {
+    display: inline-flex;
+    min-height: 29px;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: .64rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.feedback-progress-page .feedback-action-secondary {
+    border: 1px solid var(--bsc-line);
     background: #fff;
     color: var(--bsc-navy);
 }
 
-.btn-review-nominees:hover,
-.btn-review-nominees:focus-visible {
+.feedback-progress-page .feedback-action-secondary:hover,
+.feedback-progress-page .feedback-action-secondary:focus-visible {
+    border-color: var(--bsc-navy);
     background: #e9ebf5;
     color: var(--bsc-navy-dark);
 }
 
-.btn-invite {
+.feedback-progress-page .feedback-action-primary {
     border: 1px solid var(--bsc-navy);
-    border-bottom: 3px solid var(--bsc-red);
+    border-bottom: 2px solid var(--bsc-red);
     background: var(--bsc-navy);
     color: #fff;
 }
 
-.btn-invite:hover,
-.btn-invite:focus-visible {
+.feedback-progress-page .feedback-action-primary:hover,
+.feedback-progress-page .feedback-action-primary:focus-visible {
     background: var(--bsc-navy-dark);
     color: #fff;
 }
 
-@media (max-width: 767.98px) {
-    .feedback-progress-container {
-        padding: 22px 16px;
-    }
-
-    .feedback-progress-header-actions {
-        align-items: stretch;
-        flex-direction: column;
-    }
-
-    .feedback-progress-header-actions .btn {
-        justify-content: center;
-        width: 100%;
-    }
-
-    .cycle-filter-card .card-body {
-        padding: 16px;
-    }
-
-    .cycle-filter-form {
-        align-items: stretch;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .btn-view-results {
-        width: 100%;
-    }
-
-    .feedback-progress-card .table-card-header {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 10px;
-        padding: 14px 16px;
-    }
+.feedback-progress-page .feedback-progress-empty {
+    padding: 34px 20px;
+    color: var(--bsc-muted);
+    text-align: center;
+    font-size: .75rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .btn-cycle-manage,
-    .btn-review-nominees,
-    .btn-invite,
-    .btn-view-results {
-        transition: none;
+.feedback-progress-page .feedback-progress-empty > i {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: 1.15rem;
+}
+
+.feedback-progress-page .feedback-progress-empty p {
+    margin: 0;
+}
+
+.feedback-progress-page .alert {
+    margin-bottom: 12px;
+    font-size: .72rem;
+}
+
+@media (max-width: 767.98px) {
+    .feedback-progress-page .feedback-cycle-filter-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .feedback-progress-page .feedback-view-results-button {
+        width: 100%;
+    }
+
+    .feedback-progress-page .feedback-progress-card .table-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
     }
 }

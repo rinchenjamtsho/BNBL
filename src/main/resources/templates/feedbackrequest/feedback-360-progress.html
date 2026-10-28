@@ -1,148 +1,183 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>360 Feedback Results</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
     <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
-    <link rel="stylesheet" th:href="@{/css/bsc-pages/goal/goal-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
     <link rel="stylesheet" th:href="@{/css/bsc-pages/feedbackrequest/feedback-360-progress.css}">
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
-<main class="main-container feedback-progress-container">
-    <header class="page-header">
-        <div class="page-heading">
-            <span class="title-icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></span>
-            <div>
-                <h1 class="page-title">360 Feedback Results</h1>
-                <p class="page-description" th:if="${selectedCycle != null}"
-                   th:text="${selectedCycle.cycleName + ' (' + selectedCycle.cycleYear + ') - ' + selectedCycle.status}">
-                    Annual feedback cycle
-                </p>
-                <p class="page-description" th:unless="${selectedCycle != null}">
-                    Review appraisee assignments and completion for annual 360 feedback.
-                </p>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page feedback-progress-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></span>
+                <div>
+                    <h1 class="users-page-title">360 Feedback Results</h1>
+                    <p class="users-page-description"
+                       th:if="${selectedCycle != null}"
+                       th:text="${selectedCycle.cycleName + ' (' + selectedCycle.cycleYear + ') - ' + selectedCycle.status}">
+                        Annual feedback cycle
+                    </p>
+                    <p class="users-page-description" th:unless="${selectedCycle != null}">
+                        Review appraisee assignments and completion for annual 360 feedback.
+                    </p>
+                </div>
             </div>
-        </div>
-        <nav class="header-actions feedback-progress-header-actions" aria-label="360 feedback actions">
-            <a class="btn btn-cycle-manage"
+            <a class="btn users-add-button"
                th:href="${selectedCycleId != null ? '/feedback-requests/annual-360?cycleId=' + selectedCycleId : '/feedback-requests/annual-360'}">
                 <i class="bi bi-gear" aria-hidden="true"></i> Create / manage cycles
             </a>
-        </nav>
-    </header>
+        </header>
 
-    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-3" role="status">
-        <i class="bi bi-check-circle-fill me-2" aria-hidden="true"></i>
-        <span th:text="${successMessage}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
-        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
-        <span th:text="${error}"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
+        <section class="users-summary" aria-label="360 feedback appraisee totals">
+            <div class="users-summary-card">
+                <span class="users-summary-label">Total appraisees</span>
+                <strong class="users-summary-value" th:text="${totalCycleAppraisees}">0</strong>
+            </div>
+            <div class="users-summary-card feedback-progress-summary-active">
+                <span class="users-summary-label">Completed</span>
+                <strong class="users-summary-value" th:text="${completedCycleAppraisees}">0</strong>
+            </div>
+            <div class="users-summary-card feedback-progress-summary-pending">
+                <span class="users-summary-label">In progress</span>
+                <strong class="users-summary-value" th:text="${inProgressCycleAppraisees}">0</strong>
+            </div>
+        </section>
 
-    <section class="card cycle-filter-card mb-4" aria-label="Choose feedback cycle">
-        <div class="card-body">
-            <form method="get" th:action="@{/feedback-requests/360-results}" class="cycle-filter-form">
-                <div class="cycle-select-field">
-                    <label for="cycleId" class="form-label">Annual feedback cycle</label>
-                    <select id="cycleId" name="cycleId" class="form-select" required>
-                        <option value="">Select a cycle</option>
-                        <option th:each="cycle : ${cycles}" th:value="${cycle.id}"
-                                th:selected="${cycle.id == selectedCycleId}"
-                                th:text="${cycle.cycleName + ' (' + cycle.cycleYear + ') - ' + cycle.status}"></option>
-                    </select>
+        <section class="card table-card admin-data-card users-table-card feedback-cycle-filter-card"
+                 aria-labelledby="cycle-filter-title">
+            <div class="table-card-header">
+                <h2 id="cycle-filter-title" class="table-card-title">Choose feedback cycle</h2>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <form method="get" th:action="@{/feedback-requests/360-results}" class="feedback-cycle-filter-form">
+                    <div class="feedback-cycle-select-field">
+                        <label for="cycleId" class="form-label">Annual feedback cycle</label>
+                        <select id="cycleId" name="cycleId" class="form-select" required>
+                            <option value="">Select a cycle</option>
+                            <option th:each="cycle : ${cycles}" th:value="${cycle.id}"
+                                    th:selected="${cycle.id == selectedCycleId}"
+                                    th:text="${cycle.cycleName + ' (' + cycle.cycleYear + ') - ' + cycle.status}"></option>
+                        </select>
+                    </div>
+                    <button class="btn users-add-button feedback-view-results-button" type="submit">
+                        <i class="bi bi-bar-chart-line" aria-hidden="true"></i> View results
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section th:if="${selectedCycle != null}"
+                 class="card table-card admin-data-card users-table-card feedback-progress-card"
+                 aria-labelledby="appraisees-title">
+            <div class="table-card-header">
+                <h2 id="appraisees-title" class="table-card-title">Appraisees and completion</h2>
+                <span class="total-pill" th:text="${#lists.size(cycleRequests)} + ' appraisees'">0 appraisees</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${#lists.isEmpty(cycleRequests)}" class="feedback-progress-empty">
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                    <p>No annual 360 appraisees are assigned to this cycle.</p>
                 </div>
-                <button class="btn btn-view-results" type="submit">
-                    <i class="bi bi-bar-chart-line" aria-hidden="true"></i> View results
-                </button>
-            </form>
-        </div>
-    </section>
+                <div th:unless="${#lists.isEmpty(cycleRequests)}" class="table-responsive">
+                    <table id="feedbackProgressTable" class="table users-table feedback-progress-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Reference code</th>
+                                <th scope="col">Appraisee</th>
+                                <th scope="col">External evaluators</th>
+                                <th scope="col">Responses</th>
+                                <th scope="col">Required self-assessment</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">PMS rating</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="request : ${cycleRequests}">
+                                <td><span class="feedback-reference-code" th:text="${request.requestCode}">2026-001</span></td>
+                                <td class="feedback-appraisee-name" th:text="${request.employeeName}">Appraisee</td>
+                                <td>
+                                    <span th:text="${request.assignedReviewerCount}">0</span>
+                                    <small class="d-block feedback-evaluator-mix" th:text="${request.reviewerMixSummary}">Evaluator mix</small>
+                                </td>
+                                <td th:text="${request.responsesReceived + ' / ' + request.assignedReviewerCount}">0 / 0</td>
+                                <td>
+                                    <span th:if="${request.selfAssessmentSubmitted}" class="users-status users-status-active">Submitted</span>
+                                    <span th:unless="${request.selfAssessmentSubmitted}" class="users-status users-status-inactive">Pending</span>
+                                </td>
+                                <td>
+                                    <span class="feedback-progress-status"
+                                          th:classappend="${request.status == 'NOMINATIONS'} ? ' is-awaiting' : (${request.completionStatus == 'COMPLETED'} ? ' is-completed' : (${request.completionStatus == 'OVERDUE'} ? ' is-problem' : ' is-in-progress'))"
+                                          th:text="${request.status == 'NOMINATIONS' ? 'Awaiting invitation' : (request.completionStatus == 'PENDING' ? 'Pending responses' : (request.completionStatus == 'IN_PROGRESS' ? 'In progress' : (request.completionStatus == 'COMPLETED' ? 'Completed' : (request.completionStatus == 'OVERDUE' ? 'Overdue' : request.completionStatus))))}">Pending responses</span>
+                                </td>
+                                <td>
+                                    <span th:if="${request.pmsRating != null}" class="feedback-rating-chip"
+                                          th:text="${#numbers.formatDecimal(request.pmsRating, 1, 2)}">—</span>
+                                    <span th:if="${request.pmsRating == null}" class="feedback-rating-pending"
+                                          th:text="${request.status == 'NOMINATIONS' ? 'Not opened' : (request.responsesReceived > 0 ? 'Unclassified' : 'Pending')}">Pending</span>
+                                </td>
+                                <td>
+                                    <div class="feedback-progress-actions">
+                                        <a class="btn feedback-action-secondary"
+                                           th:if="${request.responsesReceived == 0 and !request.selfAssessmentSubmitted and request.status == 'NOMINATIONS'}"
+                                           th:href="@{/feedback-requests/360-nominations/{id}(id=${request.id})}">
+                                            Review nominees
+                                        </a>
+                                        <form th:if="${request.status == 'NOMINATIONS'}"
+                                              th:action="@{/feedback-requests/annual-360/{cycleId}/requests/{requestId}/open(cycleId=${selectedCycle.id},requestId=${request.id})}"
+                                              method="post">
+                                            <button class="btn feedback-action-primary" type="submit">Approve &amp; invite</button>
+                                        </form>
+                                        <a class="btn feedback-action-secondary"
+                                           th:if="${request.status != 'NOMINATIONS'}"
+                                           th:href="@{/feedback-requests/360-results/{id}(id=${request.id})}">
+                                            View rating
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
 
-    <section th:if="${selectedCycle != null}" class="card table-card feedback-progress-card"
-             aria-labelledby="appraisees-title">
-        <div class="table-card-header">
-            <h2 id="appraisees-title" class="table-card-title">Appraisees and completion</h2>
-            <span class="total-pill" th:text="${'Total: ' + #lists.size(cycleRequests) + ' appraisees'}">Total appraisees</span>
-        </div>
-        <div th:if="${#lists.isEmpty(cycleRequests)}" class="empty-state empty-content">
-            <div class="empty-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
-            <p class="mb-0">No annual 360 appraisees are assigned to this cycle.</p>
-        </div>
-        <div th:unless="${#lists.isEmpty(cycleRequests)}" class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                <tr>
-                    <th scope="col">Reference code</th>
-                    <th scope="col">Appraisee</th>
-                    <th scope="col">External evaluators</th>
-                    <th scope="col">Responses</th>
-                    <th scope="col">Required self-assessment</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">PMS rating</th>
-                    <th scope="col" class="text-end">Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="request : ${cycleRequests}">
-                    <td><span class="code-chip" th:text="${request.requestCode}">2026-001</span></td>
-                    <td class="appraisee-name" th:text="${request.employeeName}">Appraisee</td>
-                    <td>
-                        <span th:text="${request.assignedReviewerCount}">0</span>
-                        <small class="d-block evaluator-mix" th:text="${request.reviewerMixSummary}">Evaluator mix</small>
-                    </td>
-                    <td th:text="${request.responsesReceived + ' / ' + request.assignedReviewerCount}">0 / 0</td>
-                    <td th:text="${request.selfAssessmentSubmitted ? 'Submitted' : 'Pending'}">Pending</td>
-                    <td>
-                        <span class="progress-status"
-                              th:classappend="${request.status == 'NOMINATIONS'} ? ' is-awaiting' : (${request.completionStatus == 'COMPLETED'} ? ' is-completed' : (${request.completionStatus == 'OVERDUE'} ? ' is-problem' : ' is-in-progress'))"
-                              th:text="${request.status == 'NOMINATIONS' ? 'Awaiting invitation' : (request.completionStatus == 'PENDING' ? 'Pending responses' : (request.completionStatus == 'IN_PROGRESS' ? 'In progress' : (request.completionStatus == 'COMPLETED' ? 'Completed' : (request.completionStatus == 'OVERDUE' ? 'Overdue' : request.completionStatus))))}">Pending responses</span>
-                    </td>
-                    <td>
-                        <span th:if="${request.pmsRating != null}" class="rating-chip"
-                              th:text="${#numbers.formatDecimal(request.pmsRating, 1, 2)}">—</span>
-                        <span th:if="${request.pmsRating == null}" class="rating-pending"
-                              th:text="${request.status == 'NOMINATIONS' ? 'Not opened' : (request.responsesReceived > 0 ? 'Unclassified' : 'Pending')}">Pending</span>
-                    </td>
-                    <td class="text-end">
-                        <div class="progress-row-actions">
-                            <a class="btn btn-sm btn-review-nominees"
-                               th:if="${request.responsesReceived == 0 and !request.selfAssessmentSubmitted and request.status == 'NOMINATIONS'}"
-                               th:href="@{/feedback-requests/360-nominations/{id}(id=${request.id})}">
-                                Review nominees
-                            </a>
-                            <form class="d-inline"
-                                  th:if="${request.status == 'NOMINATIONS'}"
-                                  th:action="@{/feedback-requests/annual-360/{cycleId}/requests/{requestId}/open(cycleId=${selectedCycle.id},requestId=${request.id})}"
-                                  method="post">
-                                <button class="btn btn-sm btn-invite" type="submit">Approve &amp; invite</button>
-                            </form>
-                            <a class="btn btn-sm btn-review-nominees"
-                               th:if="${request.status != 'NOMINATIONS'}"
-                               th:href="@{/feedback-requests/360-results/{id}(id=${request.id})}">
-                                View rating
-                            </a>
-                        </div>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-    <section th:if="${selectedCycle == null}" class="card table-card feedback-progress-card">
-        <div class="empty-state empty-content">
-            <div class="empty-icon" aria-hidden="true"><i class="bi bi-calendar-event"></i></div>
-            <p class="mb-0">Select a cycle to view appraisee progress and ratings.</p>
-        </div>
-    </section>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <section th:if="${selectedCycle == null}"
+                 class="card table-card admin-data-card users-table-card feedback-progress-card"
+                 aria-label="Cycle selection message">
+            <div class="feedback-progress-empty">
+                <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                <p>Select a cycle to view appraisee progress and ratings.</p>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#feedbackProgressTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: []
+        });
+    });
+</script>
 </body>
 </html>
