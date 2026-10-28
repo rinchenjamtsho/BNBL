@@ -1,6 +1,7 @@
 package com.pms.system.feedback.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.security.Principal;
@@ -12,14 +13,21 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.ArgumentCaptor;
+import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.ui.ExtendedModelMap;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import com.pms.system.feedback.service.FeedbackService;
 import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
+import com.pms.system.goal.service.GoalService;
+import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.pms.dto.FeedbackDTO;
+import com.pms.system.pms.dto.GoalDTO;
+import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.dto.FeedbackQuestionDTO;
 import com.pms.system.pms.dto.FeedbackRequestDTO;
 import com.pms.system.pms.entity.FeedbackRequest;
@@ -51,13 +59,124 @@ class FeedbackControllerPrivacyTest {
 	private FeedbackRequestReviewerRepository reviewerRepository;
 	@Mock
 	private FeedbackRepository feedbackRepository;
+	@Mock
+	private GoalSheetService goalSheetService;
+	@Mock
+	private GoalService goalService;
 
 	private FeedbackController controller;
 
 	@BeforeEach
 	void setUp() {
 		controller = new FeedbackController(feedbackService, feedbackQuestionService, userRepository, employeeRepository,
-				feedbackRequestService, feedbackRequestRepository, reviewerRepository, feedbackRepository);
+				feedbackRequestService, feedbackRequestRepository, reviewerRepository, feedbackRepository,
+				goalSheetService, goalService);
+	}
+
+	@Test
+	void newFeedbackFormUsesTheSignedInEmployeeAndLoadsGoalOptions() {
+		User authorUser = new User();
+		authorUser.setEmailAddress("author@example.com");
+		Employee author = new Employee();
+		author.setId(17L);
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(31L);
+		sheet.setSheetCode("GS-31");
+		sheet.setSheetTitle("Annual goals");
+		sheet.setEmployeeId(22L);
+		GoalDTO goal = new GoalDTO();
+		goal.setId(45L);
+		goal.setGoalSheetId(31L);
+		goal.setGoalTitle("Improve service quality");
+		when(userRepository.findByUsername("author")).thenReturn(Optional.of(authorUser));
+		when(employeeRepository.findByEmailIgnoreCase("author@example.com")).thenReturn(Optional.of(author));
+		when(goalSheetService.getActiveGoalSheets()).thenReturn(List.of(sheet));
+		when(goalService.getByGoalSheetId(31L)).thenReturn(List.of(goal));
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.showFeedbackForm(model, () -> "author");
+
+		FeedbackDTO form = (FeedbackDTO) model.getAttribute("feedback");
+		assertEquals(17L, form.getReviewerId());
+		assertEquals("MEDIUM", form.getNotificationPriority());
+		assertEquals(false, model.getAttribute("canSelectReviewer"));
+		assertEquals(List.of(sheet), model.getAttribute("goalSheets"));
+		assertEquals(List.of(goal), model.getAttribute("feedbackGoals"));
+	}
+
+	@Test
+	void newFeedbackFormSupportsEmployeeCodeLoginWithoutEmailMatch() {
+		User user = new User();
+		user.setEmailAddress("unmatched@example.com");
+		Employee employee = new Employee();
+		employee.setId(17L);
+		when(userRepository.findByUsername("EMP017")).thenReturn(Optional.of(user));
+		when(employeeRepository.findByEmailIgnoreCase("unmatched@example.com")).thenReturn(Optional.empty());
+		when(employeeRepository.findByEmployeeCodeIgnoreCase("EMP017")).thenReturn(Optional.of(employee));
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.showFeedbackForm(model, () -> "EMP017");
+
+		FeedbackDTO form = (FeedbackDTO) model.getAttribute("feedback");
+		assertEquals(17L, form.getReviewerId());
+		assertEquals(null, model.getAttribute("profileError"));
+	}
+
+	@Test
+	void newFeedbackFormShowsFriendlyMessageWhenEmployeeProfileIsMissing() {
+		User user = new User();
+		user.setEmailAddress("admin@example.com");
+		when(userRepository.findByUsername("admin")).thenReturn(Optional.of(user));
+		when(employeeRepository.findByEmailIgnoreCase("admin@example.com")).thenReturn(Optional.empty());
+		when(employeeRepository.findByEmployeeCodeIgnoreCase("admin")).thenReturn(Optional.empty());
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.showFeedbackForm(model, () -> "admin");
+
+		assertEquals("No employee profile matches your account. Link your account email or use your employee code as the login ID.",
+				model.getAttribute("profileError"));
+	}
+
+	@Test
+	void savingGoalFeedbackUsesSheetEmployeeAndSelectedPriority() {
+		User authorUser = new User();
+		authorUser.setEmailAddress("author@example.com");
+		Employee author = new Employee();
+		author.setId(17L);
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(31L);
+		sheet.setEmployeeId(22L);
+		sheet.setActive(true);
+		GoalDTO goal = new GoalDTO();
+		goal.setId(45L);
+		goal.setGoalSheetId(31L);
+		goal.setGoalTitle("Improve service quality");
+		when(userRepository.findByUsername("author")).thenReturn(Optional.of(authorUser));
+		when(employeeRepository.findByEmailIgnoreCase("author@example.com")).thenReturn(Optional.of(author));
+		when(goalSheetService.getGoalSheetById(31L)).thenReturn(sheet);
+		when(goalService.getByGoalSheetId(31L)).thenReturn(List.of(goal));
+		FeedbackDTO submitted = new FeedbackDTO();
+		submitted.setFeedbackCode("FB-TEST-1");
+		submitted.setGoalSheetId(31L);
+		submitted.setGoalId(45L);
+		submitted.setNotificationPriority("HIGH");
+		BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(submitted, "feedback");
+
+		String result = controller.saveFeedback(submitted, bindingResult, new ExtendedModelMap(),
+				new RedirectAttributesModelMap(), () -> "author");
+
+		assertEquals("redirect:/feedback/all", result);
+		ArgumentCaptor<FeedbackDTO> feedbackCaptor = ArgumentCaptor.forClass(FeedbackDTO.class);
+		verify(feedbackService).createFeedback(feedbackCaptor.capture());
+		assertEquals(17L, feedbackCaptor.getValue().getReviewerId());
+		assertEquals(22L, feedbackCaptor.getValue().getEmployeeId());
+		assertEquals(31L, feedbackCaptor.getValue().getGoalSheetId());
+		assertEquals(45L, feedbackCaptor.getValue().getGoalId());
+		assertEquals("Improve service quality", feedbackCaptor.getValue().getGoalTitle());
+		assertEquals("HIGH", feedbackCaptor.getValue().getNotificationPriority());
+		assertEquals("GOAL_SHEET", feedbackCaptor.getValue().getFeedbackSource());
+		assertEquals("CONSTRUCTIVE", feedbackCaptor.getValue().getFeedbackType());
+		assertEquals(null, feedbackCaptor.getValue().getRating());
 	}
 
 	@Test
@@ -135,6 +254,26 @@ class FeedbackControllerPrivacyTest {
 
 		ExtendedModelMap model = new ExtendedModelMap();
 		controller.showAllFeedback(model, admin);
+
+		@SuppressWarnings("unchecked")
+		List<FeedbackDTO> visibleFeedback = (List<FeedbackDTO>) model.getAttribute("feedbackList");
+		assertEquals(List.of(ordinaryFeedback), visibleFeedback);
+	}
+
+	@Test
+	void hrAdministratorDoesNotSee360ResponsesInRegularFeedbackManagement() {
+		FeedbackDTO confidential = new FeedbackDTO();
+		confidential.setFeedbackType("360");
+		confidential.setFeedbackSource("360");
+		FeedbackDTO ordinaryFeedback = new FeedbackDTO();
+		ordinaryFeedback.setFeedbackType("Constructive");
+		ordinaryFeedback.setFeedbackSource("Peer");
+		when(feedbackService.getAllFeedback()).thenReturn(List.of(confidential, ordinaryFeedback));
+		var hrAdministrator = new UsernamePasswordAuthenticationToken("hr", "password",
+				List.of(new SimpleGrantedAuthority("ROLE_HR_ADMIN")));
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.showAllFeedback(model, hrAdministrator);
 
 		@SuppressWarnings("unchecked")
 		List<FeedbackDTO> visibleFeedback = (List<FeedbackDTO>) model.getAttribute("feedbackList");

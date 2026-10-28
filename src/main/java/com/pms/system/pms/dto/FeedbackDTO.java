@@ -46,6 +46,8 @@ public class FeedbackDTO {
 
 	private Double rating;
 
+	private String notificationPriority;
+
 	private Boolean isAnonymous;
 
 	private Long feedbackRequestId;

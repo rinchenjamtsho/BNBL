@@ -42,8 +42,8 @@
             <div class="sheet-version">Version No: 1.0</div>
             <div class="sheet-info">
                 <div class="sheet-meta">
-                    <div class="sheet-meta-item"><strong>Employee:</strong> <span th:text="${goalSheet.employeeName}">Employee Name</span></div>
-                    <div class="sheet-meta-item"><strong>Department:</strong> <span th:text="${goalSheet.departmentName}">Department</span></div>
+                    <div class="sheet-meta-item" th:if="${goalSheet.employeeId != null}"><strong>Employee:</strong> <span th:text="${goalSheet.employeeName}">Employee Name</span></div>
+                    <div class="sheet-meta-item" th:if="${goalSheet.employeeId != null}"><strong>Department:</strong> <span th:text="${goalSheet.departmentName}">Department</span></div>
                     <div class="sheet-meta-item"><strong>Date:</strong> <span th:text="${exportDate}">2026-10-09</span></div>
                     <div class="sheet-meta-item"><strong>Assessment Date:</strong> <span th:text="${goalSheet.approvedAt != null ? goalSheet.approvedAt : ''}"></span></div>
                 </div>

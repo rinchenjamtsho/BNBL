@@ -53,6 +53,8 @@ public class Feedback360ReportService {
 
 		Map<Long, Map<Long, List<Integer>>> scores = new HashMap<>();
 		Map<Long, Map<Long, List<Integer>>> selfScores = new HashMap<>();
+		Map<Long, Map<Long, Map<Long, Integer>>> evaluatorScores = new HashMap<>();
+		Map<Long, List<Long>> evaluatorIdsByEmployee = new HashMap<>();
 		Map<Long, Integer> responseCounts = new HashMap<>();
 		Map<Long, Integer> selfResponseCounts = new HashMap<>();
 		Map<Long, FeedbackRequestQuestion> questionsById = new HashMap<>();
@@ -82,7 +84,11 @@ public class Feedback360ReportService {
 					.toList();
 			responseCounts.put(request.getEmployeeId(), generalResponses.size());
 			selfResponseCounts.put(request.getEmployeeId(), selfResponses.size());
-			List<Feedback> allResponses = new ArrayList<>(generalResponses);
+			List<Feedback> orderedGeneralResponses = generalResponses.stream()
+					.sorted(Comparator.comparing(Feedback::getId)).toList();
+			evaluatorIdsByEmployee.computeIfAbsent(request.getEmployeeId(), ignored -> new ArrayList<>())
+					.addAll(orderedGeneralResponses.stream().map(Feedback::getId).toList());
+			List<Feedback> allResponses = new ArrayList<>(orderedGeneralResponses);
 			allResponses.addAll(selfResponses);
 			List<FeedbackAnswer> answers = allResponses.isEmpty() ? List.of()
 					: feedbackAnswerRepository.findByFeedbackIdIn(
@@ -105,6 +111,11 @@ public class Feedback360ReportService {
 						|| "SELF".equalsIgnoreCase(answer.getFeedback().getFeedbackSource());
 				Map<Long, List<Integer>> targetScores = isSelf ? employeeSelfScores : questionScores;
 				targetScores.computeIfAbsent(questionId, ignored -> new ArrayList<>()).add(answer.getScore());
+				if (!isSelf) {
+					evaluatorScores.computeIfAbsent(request.getEmployeeId(), ignored -> new HashMap<>())
+							.computeIfAbsent(answer.getFeedback().getId(), ignored -> new HashMap<>())
+							.put(questionId, answer.getScore());
+				}
 			}
 		}
 		List<FeedbackRequestQuestion> questions = questionsById.values().stream()
@@ -143,7 +154,6 @@ public class Feedback360ReportService {
 		}).toList());
 
 		report.setAppraisees(cycleRequests.stream()
-				.filter(request -> Objects.equals(request.getEmployeeId(), selectedRequest.getEmployeeId()))
 				.map(FeedbackRequest::getEmployeeId).distinct()
 				.map(employeeId -> employeeRepository.findById(employeeId).orElse(null))
 				.filter(Objects::nonNull)
@@ -155,8 +165,7 @@ public class Feedback360ReportService {
 						score.setQuestionId(question.getQuestionId());
 						score.setAverageScore(average);
 						score.setRating(rating(average, percentiles35.get(question.getQuestionId()),
-								percentiles50.get(question.getQuestionId()), percentiles75.get(question.getQuestionId()),
-								percentiles100.get(question.getQuestionId())));
+								percentiles50.get(question.getQuestionId()), percentiles75.get(question.getQuestionId())));
 						return score;
 					}).toList();
 					Map<Long, List<Integer>> employeeSelfScores = selfScores.getOrDefault(employee.getId(), Map.of());
@@ -166,6 +175,26 @@ public class Feedback360ReportService {
 						score.setAverageScore(average(employeeSelfScores.get(question.getQuestionId())));
 						return score;
 					}).toList();
+					Map<Long, Map<Long, Integer>> employeeEvaluatorScores = evaluatorScores
+							.getOrDefault(employee.getId(), Map.of());
+					List<Long> evaluatorIds = evaluatorIdsByEmployee.getOrDefault(employee.getId(), List.of());
+					List<Feedback360ReportDTO.EvaluatorResult> evaluatorResults = new ArrayList<>();
+					for (int evaluatorIndex = 0; evaluatorIndex < evaluatorIds.size(); evaluatorIndex++) {
+						Long evaluatorId = evaluatorIds.get(evaluatorIndex);
+						Map<Long, Integer> evaluatorQuestionScores = employeeEvaluatorScores
+								.getOrDefault(evaluatorId, Map.of());
+						Feedback360ReportDTO.EvaluatorResult evaluatorResult =
+								new Feedback360ReportDTO.EvaluatorResult();
+						evaluatorResult.setLabel("Evaluator " + (evaluatorIndex + 1));
+						evaluatorResult.setQuestionScores(questions.stream().map(question -> {
+							Feedback360ReportDTO.EvaluatorQuestionScore score =
+									new Feedback360ReportDTO.EvaluatorQuestionScore();
+							score.setQuestionId(question.getQuestionId());
+							score.setScore(evaluatorQuestionScores.get(question.getQuestionId()));
+							return score;
+						}).toList());
+						evaluatorResults.add(evaluatorResult);
+					}
 					List<Integer> ratings = questionScores.stream().map(Feedback360ReportDTO.QuestionScore::getRating)
 							.filter(Objects::nonNull).toList();
 					Feedback360ReportDTO.AppraiseeResult result = new Feedback360ReportDTO.AppraiseeResult();
@@ -177,6 +206,7 @@ public class Feedback360ReportService {
 							.mapToInt(Integer::intValue).average().stream().boxed().findFirst().orElse(null));
 					result.setQuestionScores(questionScores);
 					result.setSelfQuestionScores(selfQuestionScores);
+					result.setEvaluatorScores(evaluatorResults);
 					result.setPmsRating(!ratings.isEmpty()
 							? ratings.stream().mapToInt(Integer::intValue).average().orElseThrow() : null);
 					return result;
@@ -206,24 +236,19 @@ public class Feedback360ReportService {
 				: values.stream().mapToInt(Integer::intValue).average().orElseThrow();
 	}
 
-	static Integer rating(Double average, Double percentile35, Double percentile50,
-			Double percentile75, Double percentile100) {
-		if (average == null || percentile35 == null || percentile50 == null
-				|| percentile75 == null || percentile100 == null) {
+	static Integer rating(Double average, Double percentile35, Double percentile50, Double percentile75) {
+		if (average == null || percentile35 == null || percentile50 == null || percentile75 == null) {
 			return null;
 		}
-		if (average > percentile100) {
-			return 1;
-		}
-		if (average > percentile75) {
-			return 2;
-		}
-		if (average > percentile50) {
-			return 3;
-		}
-		if (average > percentile35) {
+		if (average >= percentile75) {
 			return 4;
 		}
-		return average < percentile35 ? 5 : null;
+		if (average >= percentile50) {
+			return 3;
+		}
+		if (average >= percentile35) {
+			return 2;
+		}
+		return 1;
 	}
 }

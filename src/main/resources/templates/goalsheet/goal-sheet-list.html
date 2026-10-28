@@ -84,7 +84,7 @@
                                 <span class="code-chip" th:text="${goalSheet.sheetCode}">CODE</span>
                             </td>
                             <td class="fw-bold" th:text="${goalSheet.sheetTitle}">Title</td>
-                            <td th:text="${goalSheet.employeeId}">123</td>
+                            <td th:text="${goalSheet.employeeId != null ? goalSheet.employeeId : 'Organization-level'}">123</td>
                             <td th:text="${goalSheet.performanceCycleName != null ? goalSheet.performanceCycleName : '—'}">Cycle Name</td>
                             <td>
                                 <span class="status-badge" th:text="${goalSheet.status}">Status</span>

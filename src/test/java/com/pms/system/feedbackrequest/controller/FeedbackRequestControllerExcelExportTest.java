@@ -3,12 +3,14 @@ package com.pms.system.feedbackrequest.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.security.Principal;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Optional;
 
@@ -96,7 +98,29 @@ class FeedbackRequestControllerExcelExportTest {
 			assertEquals("Cycle", sheet.getRow(0).getCell(0).getStringCellValue());
 			assertEquals("Question", sheet.getRow(1).getCell(6).getStringCellValue());
 			assertEquals(12.0, sheet.getRow(1).getCell(8).getNumericCellValue());
+			assertEquals("Evaluator 1: 12", sheet.getRow(1).getCell(15).getStringCellValue());
 		}
+	}
+
+	@Test
+	void exportsIndividualEvaluatorScoresToCsv() {
+		FeedbackRequestService feedbackRequestService = mock(FeedbackRequestService.class);
+		Feedback360ReportService reportService = mock(Feedback360ReportService.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		FeedbackRequestController controller = new FeedbackRequestController(feedbackRequestService, reportService,
+				mock(EmployeeRepository.class), userRepository);
+		when(reportService.getReport(44L)).thenReturn(sampleReport());
+		User hr = new User();
+		Role role = new Role();
+		role.setRoleName("HR_ADMIN");
+		hr.addRole(role);
+		when(userRepository.findByUsername("hr")).thenReturn(Optional.of(hr));
+
+		var response = controller.exportAnnual360Results(44L, () -> "hr");
+		String csv = new String(response.getBody(), StandardCharsets.UTF_8);
+
+		assertTrue(csv.contains("Individual evaluator scores"));
+		assertTrue(csv.contains("Evaluator 1: 12"));
 	}
 
 	private Feedback360ReportDTO sampleReport() {
@@ -121,6 +145,14 @@ class FeedbackRequestControllerExcelExportTest {
 		appraisee.setPmsRating(1.0);
 		appraisee.setQuestionScores(List.of(externalScore));
 		appraisee.setSelfQuestionScores(List.of(selfScore));
+		Feedback360ReportDTO.EvaluatorQuestionScore evaluatorQuestionScore =
+				new Feedback360ReportDTO.EvaluatorQuestionScore();
+		evaluatorQuestionScore.setQuestionId(1L);
+		evaluatorQuestionScore.setScore(12);
+		Feedback360ReportDTO.EvaluatorResult evaluator = new Feedback360ReportDTO.EvaluatorResult();
+		evaluator.setLabel("Evaluator 1");
+		evaluator.setQuestionScores(List.of(evaluatorQuestionScore));
+		appraisee.setEvaluatorScores(List.of(evaluator));
 
 		Feedback360ReportDTO report = new Feedback360ReportDTO();
 		report.setCycleName("2026");

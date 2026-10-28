@@ -96,9 +96,11 @@
                                 </div>
                             </div>
 
-                            <!-- Section: Associations -->
-                            <div class="section-title">Associations</div>
-                            <div class="row g-3 mb-4">
+                               <!-- Section: Associations -->
+                               <div id="goalSheetAssociations"
+                                   th:style="${goalSheet.templateCode == 'CorporateScorecard_Assessment'} ? 'display:none' : ''">
+                               <div class="section-title">Associations</div>
+                               <div class="row g-3 mb-4">
                                 <div class="col-md-4">
                                     <label for="employeeGroupId" class="form-label">Employee Group <span class="required">*</span></label>
                                     <select id="employeeGroupId" class="form-select" required>
@@ -132,6 +134,7 @@
                                     </select>
                                     <div class="form-text">Employees are filtered by the selected designation.</div>
                                 </div>
+                            </div>
                             </div>
 
                             <!-- Section: Performance Cycle -->
@@ -473,9 +476,28 @@
         });
     </script>
     <script>
+        const templateField = document.getElementById('templateCode');
+        const associationsSection = document.getElementById('goalSheetAssociations');
         const employeeGroupField = document.getElementById('employeeGroupId');
         const designationField = document.getElementById('designationId');
         const employeeField = document.getElementById('employeeId');
+
+        function updateAssociationVisibility() {
+            const isCorporateScorecard = templateField.value === 'CorporateScorecard_Assessment';
+            associationsSection.style.display = isCorporateScorecard ? 'none' : '';
+            employeeGroupField.required = !isCorporateScorecard;
+            designationField.required = !isCorporateScorecard;
+            employeeField.required = !isCorporateScorecard;
+            if (isCorporateScorecard) {
+                employeeGroupField.value = '';
+                designationField.value = '';
+                employeeField.value = '';
+                employeeField.disabled = true;
+                designationField.disabled = true;
+                return;
+            }
+            filterDesignations(false);
+        }
 
         function filterDesignations(resetSelection) {
             const groupId = employeeGroupField.value;
@@ -520,7 +542,8 @@
         designationField.addEventListener('change', () => {
             filterEmployees(true);
         });
-        filterDesignations(false);
+        templateField.addEventListener('change', updateAssociationVisibility);
+        updateAssociationVisibility();
     </script>
 </body>
 </html>

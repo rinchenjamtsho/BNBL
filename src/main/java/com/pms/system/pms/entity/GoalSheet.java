@@ -42,7 +42,7 @@ public class GoalSheet {
 	private String templateCode;
 
 	// Employee whose goal sheet this is
-	@Column(name = "employee_id", nullable = false)
+	@Column(name = "employee_id")
 	private Long employeeId;
 
 	// Performance cycle for this goal sheet

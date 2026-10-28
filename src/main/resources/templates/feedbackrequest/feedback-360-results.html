@@ -116,6 +116,30 @@
                 </tbody>
             </table>
         </div>
+        <div class="table-card-header">
+            <h3 class="table-card-title">Individual evaluator scores (anonymous)</h3>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead>
+                <tr>
+                    <th scope="col">Question</th>
+                    <th scope="col" th:each="evaluator : ${appraisee.evaluatorScores}"
+                        th:text="${evaluator.label}">Evaluator</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="question, questionStat : ${report.questions}">
+                    <td th:text="${question.questionText}">Question</td>
+                    <td th:each="evaluator : ${appraisee.evaluatorScores}"
+                        th:text="${evaluator.questionScores[questionStat.index].score != null ? evaluator.questionScores[questionStat.index].score : '—'}">—</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(appraisee.evaluatorScores)}">
+                    <td th:colspan="${#lists.size(appraisee.evaluatorScores) + 1}" class="text-secondary">No external evaluator scores submitted.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </section>
 
     <div th:if="${#lists.isEmpty(report.appraisees)}" class="card table-card results-card">

@@ -116,7 +116,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 			saveQuestionnaireAnswers(savedFeedback, request.getId(), dto.getQuestionnaireAnswers());
 		}
 		if (request == null || !"360".equalsIgnoreCase(request.getFeedbackType())) {
-			notifyFeedbackRecipient(savedFeedback);
+			notifyFeedbackRecipient(savedFeedback, dto.getNotificationPriority(), dto.getGoalTitle());
 		}
 		if (request != null) {
 			long assignedReviewerCount = feedbackRequestReviewerRepository.findByFeedbackRequestId(request.getId()).size();
@@ -331,28 +331,35 @@ public class FeedbackServiceImpl implements FeedbackService {
 		feedbackAnswerRepository.saveAll(entities);
 	}
 
-	private Integer scoreForChoice(String choice) {
+	static Integer scoreForChoice(String choice) {
 		if (choice == null) {
 			return null;
 		}
 		return switch (choice) {
-			case "STRONGLY_AGREE" -> 12;
-			case "AGREE" -> 7;
-			case "DISAGREE" -> 4;
-			case "STRONGLY_DISAGREE" -> 2;
+			case "ALMOST_ALWAYS" -> 12;
+			case "OFTEN" -> 7;
+			case "SOMETIMES" -> 4;
+			case "RARELY" -> 2;
+			case "NEVER" -> 0;
 			default -> null;
 		};
 	}
 
-	private void notifyFeedbackRecipient(Feedback feedback) {
+	private void notifyFeedbackRecipient(Feedback feedback, String requestedPriority, String goalTitle) {
 		NotificationDTO notification = new NotificationDTO();
 		notification.setNotificationCode("NTF" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
 		notification.setEmployeeId(feedback.getEmployeeId());
 		notification.setNotificationType("FEEDBACK_RECEIVED");
-		notification.setSubject("New performance feedback received");
-		notification.setMessage("New " + feedback.getFeedbackType() + " feedback is available for you.");
-		notification.setLink("/feedback/my");
-		notification.setPriority("MEDIUM");
+		notification.setSubject(goalTitle == null ? "New performance feedback received" : "New goal feedback received");
+		notification.setMessage(goalTitle == null ? "New performance feedback is available for you."
+				: "New feedback was added for your goal: " + goalTitle + ".");
+		notification.setLink(feedback.getGoalSheetId() == null ? "/feedback/my"
+				: "/goal-sheets/view/" + feedback.getGoalSheetId());
+		notification.setPriority(switch (requestedPriority == null ? "MEDIUM" : requestedPriority.toUpperCase(java.util.Locale.ROOT)) {
+			case "LOW" -> "LOW";
+			case "HIGH" -> "HIGH";
+			default -> "MEDIUM";
+		});
 		notificationService.createNotification(notification);
 	}
 }
