@@ -912,6 +912,58 @@
     padding: 20px 24px;
 }
 
+.goal-form-content .goal-header-form > .uf-card {
+    margin-bottom: 0;
+}
+
+.goal-form-content .goal-header-form .uf-card .uf-field .form-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #30364d;
+    font-size: .76rem;
+    font-weight: 700;
+}
+
+.goal-form-content .goal-header-form .uf-card .uf-field .form-control,
+.goal-form-content .goal-header-form .uf-card .uf-field .form-select {
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 11px;
+    border: 1px solid var(--bsc-field);
+    border-radius: 5px;
+    background-color: #fff;
+    color: var(--bsc-text);
+    font-family: inherit;
+    font-size: .76rem;
+}
+
+.goal-form-content .goal-header-form .uf-card .uf-field .form-control:focus,
+.goal-form-content .goal-header-form .uf-card .uf-field .form-select:focus {
+    border-color: var(--bsc-navy);
+    outline: 2px solid rgb(244 0 0 / 35%);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+
+.goal-form-content .goal-header-form .uf-field .form-control[readonly] {
+    background: #f6f7fb;
+    color: var(--bsc-muted);
+}
+
+.goal-form-content .goal-header-form .uf-field .form-control-plaintext {
+    min-height: 36px;
+    margin: 0;
+    padding: 7px 0;
+    color: var(--bsc-text);
+    font-size: .76rem;
+}
+
+.goal-form-content .goal-header-form > .uf-actions {
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+}
+
 .goal-form-content .form-card .form-label,
 .goal-form-content .employee-confirmation .form-label {
     color: #30364d;
