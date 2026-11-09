@@ -1,49 +1,47 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Notifications</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
     <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
     <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
     <link rel="stylesheet" th:href="@{/css/bsc-pages/notification/my-notifications.css}">
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
-    <main class="content-area">
-        <header class="page-header d-flex justify-content-between align-items-center">
-            <div class="page-heading">
-                <span class="title-icon" aria-hidden="true">
-                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
+    <section layout:fragment="content">
+    <main class="content-area admin-content users-page my-notifications-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-bell"></i></span>
                 <div>
-                    <h1 class="page-title">My Notifications</h1>
-                    <p class="page-description">Stay up to date with your latest performance and workflow notifications.</p>
+                    <h1 class="users-page-title">My Notifications</h1>
+                    <p class="users-page-description">Stay up to date with your latest performance and workflow notifications.</p>
                 </div>
             </div>
             <form th:if="${hasEmployeeProfile}" th:action="@{/notifications/my/read-all}" method="post">
-                <button type="submit" class="btn btn-add">Mark all as read</button>
+                <button type="submit" class="btn users-add-button">
+                    <i class="bi bi-check2-all" aria-hidden="true"></i> Mark all as read
+                </button>
             </form>
         </header>
 
-        <section class="card table-card" aria-labelledby="notifications-title">
+        <section class="card table-card admin-data-card users-table-card notifications-card"
+                 aria-labelledby="notifications-title">
             <div class="table-card-header">
                 <h2 id="notifications-title" class="table-card-title">All Notifications</h2>
-                <span class="total-pill" th:text="'Total: ' + ${#lists.size(notifications)} + ' records'"></span>
+                <span class="total-pill" th:text="${#lists.size(notifications)} + ' records'"></span>
             </div>
-            <div th:if="${#lists.isEmpty(notifications)}" class="empty-state text-center">
-                <div class="empty-icon" aria-hidden="true">
-                    <svg width="29" height="29" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+            <div class="admin-card-body">
+                <div th:if="${#lists.isEmpty(notifications)}" class="notifications-empty">
+                    <i class="bi bi-bell" aria-hidden="true"></i>
+                    <p>No notifications yet.</p>
                 </div>
-                <p class="mb-0">No notifications yet.</p>
-            </div>
-            <div th:unless="${#lists.isEmpty(notifications)}" class="table-responsive">
-                <table class="table notifications-table align-middle">
+                <div th:unless="${#lists.isEmpty(notifications)}" class="table-responsive">
+                <table class="table users-table notifications-table align-middle">
                     <thead>
                         <tr>
                             <th scope="col">Notification</th>
@@ -56,11 +54,11 @@
                     </thead>
                     <tbody>
                         <tr th:each="notification : ${notifications}">
-                            <td>
+                            <td class="notification-subject">
                                 <strong th:text="${notification.subject}">Subject</strong>
                                 <div class="small secondary-text" th:text="${notification.notificationType}">Type</div>
                             </td>
-                            <td th:text="${notification.message}">Message</td>
+                            <td class="notification-message" th:text="${notification.message}">Message</td>
                             <td>
                                 <span class="priority-chip"
                                       th:classappend="${notification.priority != null ? ' priority-' + #strings.toLowerCase(notification.priority) : ''}"
@@ -71,7 +69,7 @@
                                 <span th:if="${notification.isRead}" class="status-badge badge-read">Read</span>
                                 <span th:unless="${notification.isRead}" class="status-badge badge-unread">Unread</span>
                             </td>
-                            <td class="text-end">
+                            <td class="notification-actions">
                                 <div class="d-inline-flex justify-content-end gap-2">
                                     <a th:if="${notification.link != null}" th:href="${notification.link}" class="btn btn-sm btn-notification-action">Open</a>
                                     <form th:unless="${notification.isRead}" th:action="@{/notifications/my/{id}/read(id=${notification.id})}" method="post" class="d-inline">
@@ -82,8 +80,10 @@
                         </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </section>
     </main>
+    </section>
 </body>
 </html>

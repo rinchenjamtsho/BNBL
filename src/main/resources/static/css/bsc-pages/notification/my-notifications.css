@@ -1,36 +1,5 @@
 .notifications-table {
-    width: 100%;
-    min-width: 900px;
-    margin: 0;
-    border-collapse: collapse;
-}
-
-.notifications-table th {
-    padding: 14px 18px;
-    border-bottom: 2px solid var(--bsc-navy);
-    background: var(--bsc-table-head);
-    color: var(--bsc-navy);
-    font-size: .78rem;
-    font-weight: 800;
-    letter-spacing: .05em;
-    text-align: left;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.notifications-table td {
-    padding: 15px 18px;
-    border-bottom: 1px solid var(--bsc-line);
-    color: var(--bsc-text);
-    vertical-align: middle;
-}
-
-.notifications-table tbody tr:last-child td {
-    border-bottom: 0;
-}
-
-.notifications-table tbody tr:hover td {
-    background: #fafaff;
+    min-width: 1050px;
 }
 
 .notifications-table .secondary-text {
@@ -94,26 +63,88 @@
     color: #c40000;
 }
 
+.my-notifications-page .notifications-card {
+    margin-bottom: 0;
+}
+
+.my-notifications-page .notifications-card .admin-card-body {
+    padding: 0;
+}
+
+.notifications-table .notification-subject {
+    min-width: 190px;
+    font-weight: 700;
+}
+
+.notifications-table .notification-message {
+    min-width: 260px;
+    max-width: 520px;
+    white-space: normal;
+}
+
+.notifications-table .notification-actions {
+    min-width: 160px;
+    text-align: right;
+}
+
 .btn-notification-action {
-    border: 1px solid var(--bsc-navy);
-    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 5px;
     background: #fff;
     color: var(--bsc-navy);
+    font-size: .68rem;
     font-weight: 700;
+    text-decoration: none;
     white-space: nowrap;
 }
 
 .btn-notification-action:hover,
 .btn-notification-action:focus-visible {
+    border-color: var(--bsc-navy);
     background: var(--bsc-navy);
     color: #fff;
 }
 
+.notifications-empty {
+    display: flex;
+    min-height: 180px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 32px 20px;
+    color: var(--bsc-muted);
+    text-align: center;
+}
+
+.notifications-empty > i {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: 1.2rem;
+}
+
+.notifications-empty p {
+    margin: 0;
+}
+
 @media (max-width: 767.98px) {
-    .notifications-table th,
-    .notifications-table td {
-        padding-right: 14px;
-        padding-left: 14px;
+    .my-notifications-page .users-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .notifications-table .notification-message {
+        min-width: 220px;
     }
 }
 

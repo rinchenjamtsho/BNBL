@@ -261,12 +261,6 @@ public class FeedbackRequestController {
 		model.addAttribute("selectedCycle", cycles.stream()
 				.filter(cycle -> cycle.getId().equals(selectedCycleId)).findFirst().orElse(null));
 		model.addAttribute("cycleRequests", cycleRequests);
-		model.addAttribute("totalCycleAppraisees", cycleRequests.size());
-		long completedCycleAppraisees = cycleRequests.stream()
-				.filter(request -> "COMPLETED".equalsIgnoreCase(request.getCompletionStatus()))
-				.count();
-		model.addAttribute("completedCycleAppraisees", completedCycleAppraisees);
-		model.addAttribute("inProgressCycleAppraisees", cycleRequests.size() - completedCycleAppraisees);
 		return "feedbackrequest/feedback-360-progress";
 	}
 

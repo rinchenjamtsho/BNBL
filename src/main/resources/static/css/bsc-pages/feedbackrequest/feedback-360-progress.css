@@ -3,14 +3,6 @@
     margin-bottom: 16px;
 }
 
-.feedback-progress-page .feedback-progress-summary-active {
-    border-left-color: #10b981;
-}
-
-.feedback-progress-page .feedback-progress-summary-pending {
-    border-left-color: #f59e0b;
-}
-
 .feedback-progress-page .feedback-cycle-filter-card > .table-card-header {
     min-height: 46px;
     padding: 10px 16px;

@@ -190,9 +190,9 @@
 
                     <!-- Goal Detail Tab -->
                     <div class="tab-pane fade" id="tasks" role="tabpanel">
-                        <div th:if="${goal.id == null}" class="alert alert-info">
-                            <i class="bi bi-info-circle-fill me-2"></i>
-                            Save the goal header first to add tasks.
+                        <div th:if="${goal.id == null}" class="alert alert-info goal-task-header-notice" role="status">
+                            <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+                            <span>Save the goal header first to add tasks.</span>
                         </div>
                         <div th:if="${goal.id != null}">
                             <div th:if="${!canTrackGoal}" class="alert alert-info goal-task-status">
@@ -211,10 +211,13 @@
                                 <strong>Supervisor feedback:</strong>
                                 <span th:text="${goal.supervisorComments}"></span>
                             </div>
-                            <div class="goal-tasks-heading">
-                                <h4 class="goal-tasks-title">Goal Tasks</h4>
-                                <span class="goal-task-count" th:text="'Total: ' + ${#lists.size(tasks)} + ' tasks'">Total: 0 tasks</span>
-                            </div>
+                            <section class="card goal-tasks-card" aria-labelledby="goal-tasks-title">
+                                <header class="goal-tasks-card-header">
+                                    <h4 id="goal-tasks-title" class="goal-tasks-card-title">Goal Tasks</h4>
+                                    <span class="goal-task-count"
+                                          th:text="${#lists.size(tasks)} + ' records'">0 records</span>
+                                </header>
+                                <div class="goal-tasks-card-body">
                             <div class="task-table-scroll">
                                 <table class="tasks-table">
                                     <thead>
@@ -293,6 +296,8 @@
                                     </tbody>
                                 </table>
                             </div>
+                                </div>
+                            </section>
                             <div th:if="${canSubmitGoalCompletion}" class="mt-4 pt-3 border-top">
                                 <form th:action="@{/goals/{id}/completion/submit(id=${goal.id})}" method="post">
                                     <p class="text-muted mb-3">
