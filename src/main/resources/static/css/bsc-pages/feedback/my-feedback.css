@@ -1,13 +1,3 @@
-.my-feedback-content .feedback-heading {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-}
-
-.my-feedback-content .feedback-heading .uf-title-icon {
-    flex: 0 0 46px;
-}
-
 .my-feedback-content .uf-page-header {
     margin-bottom: 22px;
 }
@@ -17,63 +7,32 @@
     margin-bottom: 18px;
 }
 
-.my-feedback-content .uf-card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+.my-feedback-content .feedback-table-card {
+    overflow: hidden;
+    border: 1px solid var(--bsc-line);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgb(37 45 96 / 12%), 0 4px 14px rgb(37 45 96 / 6%);
 }
 
-.my-feedback-content .total-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 10px;
-    border: 1px solid rgb(255 255 255 / 35%);
-    border-radius: 999px;
-    background: rgb(255 255 255 / 10%);
-    color: #fff;
-    font-size: .7rem;
-    font-weight: 700;
-    white-space: nowrap;
+.my-feedback-content .feedback-table-card:last-of-type {
+    margin-bottom: 0;
+}
+
+.my-feedback-content .feedback-table-card .admin-card-body {
+    padding: 0;
 }
 
 .my-feedback-content .section-description {
     margin: 0;
-    padding: 15px 24px 0;
+    padding: 14px 16px;
     color: var(--bsc-muted);
     font-size: .78rem;
 }
 
-.my-feedback-content .uf-card-body.table-responsive {
-    padding: 0 20px 18px;
-}
-
 .my-feedback-content .feedback-table {
-    min-width: 760px;
+    min-width: 1040px;
     margin: 0;
-    color: var(--bsc-text);
-}
-
-.my-feedback-content .feedback-table thead th {
-    padding: 12px 11px;
-    border-bottom: 2px solid var(--bsc-navy);
-    background: #e9ebf5;
-    color: var(--bsc-navy);
-    font-size: .68rem;
-    font-weight: 700;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.my-feedback-content .feedback-table tbody td {
-    padding: 12px 11px;
-    border-color: var(--bsc-line);
-    font-size: .76rem;
-}
-
-.my-feedback-content .feedback-table tbody tr:hover td {
-    background: #f6f7fb;
 }
 
 .my-feedback-content .secondary-text {
@@ -83,6 +42,44 @@
 
 .my-feedback-content .request-code-chip {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.my-feedback-content .feedback-table .feedback-code-cell {
+    min-width: 130px;
+}
+
+.my-feedback-content .feedback-table .feedback-action-cell {
+    min-width: 150px;
+    text-align: right;
+}
+
+.my-feedback-content .feedback-empty {
+    display: flex;
+    min-height: 160px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 30px 20px;
+    color: var(--bsc-muted);
+    font-size: .78rem;
+    text-align: center;
+}
+
+.my-feedback-content .feedback-empty > i {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: 1.2rem;
+}
+
+.my-feedback-content .feedback-empty p {
+    margin: 0;
 }
 
 .my-feedback-content .badge-minimal,
@@ -211,16 +208,12 @@
 }
 
 @media (max-width: 767.98px) {
-    .my-feedback-content .uf-card-header {
+    .my-feedback-content .users-page-header {
         align-items: flex-start;
         flex-direction: column;
     }
 
     .my-feedback-content .section-description {
-        padding: 13px 16px 0;
-    }
-
-    .my-feedback-content .uf-card-body.table-responsive {
-        padding: 0 12px 14px;
+        padding: 12px 14px;
     }
 }

@@ -1,0 +1,13 @@
+.executive-final-rating-page .executive-final-rating-table {
+    min-width: 1180px;
+}
+
+.executive-final-rating-page .executive-final-rating-table .final-score-cell {
+    color: var(--bsc-navy);
+    font-weight: 750;
+}
+
+.executive-final-rating-page .executive-final-rating-note {
+    color: var(--bsc-muted) !important;
+    font-size: .72rem;
+}

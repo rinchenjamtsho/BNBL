@@ -49,6 +49,12 @@ body {
     padding: 20px 24px;
 }
 
+.goal-sheet-form-content .goal-sheet-header-form > .uf-actions {
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+}
+
 .goal-sheet-form-content .form-label {
     display: block;
     margin-bottom: 6px;
@@ -181,8 +187,123 @@ body {
     color: var(--bsc-navy-dark);
 }
 
+.goal-sheet-form-content .form-actions .btn-outline-primary,
+.goal-sheet-form-content .form-actions .btn-cancel {
+    box-sizing: border-box;
+    width: 160px;
+    border: 1px solid var(--bsc-navy);
+    border-bottom: 3px solid var(--bsc-red);
+    background: var(--bsc-navy);
+    color: #fff;
+    font-size: .76rem;
+    font-weight: 700;
+}
+
+.goal-sheet-form-content .form-actions .btn-outline-primary:hover,
+.goal-sheet-form-content .form-actions .btn-outline-primary:focus-visible,
+.goal-sheet-form-content .form-actions .btn-cancel:hover,
+.goal-sheet-form-content .form-actions .btn-cancel:focus-visible {
+    border-color: var(--bsc-navy-dark);
+    border-bottom-color: var(--bsc-red);
+    background: var(--bsc-navy-dark);
+    color: #fff;
+}
+
 .goal-sheet-form-content .alert {
     font-size: .76rem;
+}
+
+.goal-sheet-form-content .goal-sheet-header-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 13px 16px;
+    border: 1px solid var(--bsc-line);
+    border-left: 3px solid var(--bsc-red);
+    border-radius: 6px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+}
+
+.goal-sheet-form-content .goal-sheet-header-notice > i {
+    margin-top: 1px;
+    color: var(--bsc-red);
+}
+
+.goal-sheet-form-content .goal-objectives-card {
+    overflow: hidden;
+    margin-bottom: 18px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgb(37 45 96 / 12%), 0 4px 14px rgb(37 45 96 / 6%);
+}
+
+.goal-sheet-form-content .goal-objectives-card-header {
+    display: flex;
+    min-height: 46px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 16px;
+    border-bottom: 2px solid var(--bsc-red);
+    background: var(--bsc-navy);
+}
+
+.goal-sheet-form-content .goal-objectives-card-title {
+    margin: 0;
+    color: #fff;
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+.goal-sheet-form-content .goal-objectives-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.goal-sheet-form-content .goal-objectives-count {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 15%);
+    color: #fff;
+    font-size: .68rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.goal-sheet-form-content .goal-objectives-card-header .goal-add-button {
+    border: 1px solid rgb(255 255 255 / 75%);
+    border-bottom: 2px solid var(--bsc-red);
+    background: #fff;
+    color: var(--bsc-navy);
+}
+
+.goal-sheet-form-content .goal-objectives-card-header .goal-add-button:hover,
+.goal-sheet-form-content .goal-objectives-card-header .goal-add-button:focus-visible {
+    background: #e9ebf5;
+    color: var(--bsc-navy-dark);
+}
+
+.goal-sheet-form-content .goal-objectives-card-header .goal-add-button:disabled {
+    border-color: rgb(255 255 255 / 35%);
+    border-bottom-color: var(--bsc-red);
+    background: rgb(255 255 255 / 85%);
+    color: var(--bsc-muted);
+}
+
+.goal-sheet-form-content .goal-objectives-card-body {
+    padding: 0;
+}
+
+.goal-sheet-form-content .goal-objectives-card .goal-table-scroll {
+    margin-bottom: 0;
+    border: 0;
+    border-radius: 0;
 }
 
 @media (max-width: 575.98px) {
@@ -197,6 +318,16 @@ body {
 
     .goal-sheet-form-content .form-actions > .btn {
    width: 100%;
+    }
+
+    .goal-sheet-form-content .goal-objectives-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .goal-sheet-form-content .goal-objectives-card-actions {
+        width: 100%;
+        justify-content: space-between;
     }
 }
 
@@ -615,4 +746,166 @@ textarea.form-control {
                 font-size: 2rem;
             }
         }
-    
+
+.goal-sheet-form-content .goal-table-scroll {
+    overflow-x: auto;
+    margin-bottom: 16px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 7px;
+    background: #fff;
+}
+
+.goal-sheet-form-content .goals-table {
+    width: 100%;
+    min-width: 1450px;
+    margin: 0;
+    border-collapse: collapse;
+    color: var(--bsc-text);
+}
+
+.goal-sheet-form-content .goals-table th {
+    padding: 10px 14px;
+    border: 1px solid var(--bsc-line);
+    border-bottom: 2px solid var(--bsc-red);
+    background-color: var(--bsc-navy) !important;
+    background-image: none !important;
+    color: #fff !important;
+    font-size: .64rem;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-align: left;
+    text-transform: uppercase;
+    vertical-align: bottom;
+    white-space: nowrap;
+}
+
+.goal-sheet-form-content .goals-table td {
+    padding: 9px 14px;
+    border: 1px solid var(--bsc-line);
+    color: var(--bsc-text);
+    font-size: .72rem;
+    vertical-align: middle;
+}
+
+.goal-sheet-form-content .goals-table tbody tr:nth-child(even) td {
+    background: #fafbfe;
+}
+
+.goal-sheet-form-content .goals-table tbody tr:hover td {
+    background: #f3f5fc;
+}
+
+.goal-sheet-form-content .goals-table input,
+.goal-sheet-form-content .goals-table select,
+.goal-sheet-form-content .goals-table textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 110px;
+    min-height: 31px;
+    padding: 5px 7px;
+    border: 1px solid var(--bsc-field);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--bsc-text);
+    font-family: inherit;
+    font-size: .68rem;
+}
+
+.goal-sheet-form-content .goals-table textarea {
+    min-width: 140px;
+    resize: vertical;
+}
+
+.goal-sheet-form-content .goals-table input:focus,
+.goal-sheet-form-content .goals-table select:focus,
+.goal-sheet-form-content .goals-table textarea:focus {
+    border-color: var(--bsc-navy);
+    outline: 2px solid rgb(244 0 0 / 25%);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+
+.goal-sheet-form-content .goals-table .rating-guideline-table {
+    min-width: 290px;
+    margin: 0;
+    background: #fff;
+}
+
+.goal-sheet-form-content .goals-table .rating-guideline-table th {
+    padding: 6px 8px;
+    font-size: .6rem;
+}
+
+.goal-sheet-form-content .goals-table .rating-guideline-table td {
+    padding: 5px 6px;
+    font-size: .66rem;
+}
+
+.goal-sheet-form-content .goals-table .rating-guideline-table td:first-child {
+    width: 44px;
+    color: var(--bsc-navy);
+    font-weight: 750;
+    text-align: center;
+}
+
+.goal-sheet-form-content .goals-table .rating-guideline-table input {
+    min-width: 190px;
+}
+
+.goal-sheet-form-content .goals-table .multiline-value {
+    white-space: pre-line;
+}
+
+.goal-sheet-form-content .goal-add-button,
+.goal-sheet-form-content .goal-save-button {
+    display: inline-flex;
+    min-height: 31px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--bsc-navy);
+    border-bottom: 2px solid var(--bsc-red);
+    border-radius: 5px;
+    background: var(--bsc-navy);
+    color: #fff;
+    font-size: .68rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.goal-sheet-form-content .goal-add-button:hover,
+.goal-sheet-form-content .goal-save-button:hover,
+.goal-sheet-form-content .goal-add-button:focus-visible,
+.goal-sheet-form-content .goal-save-button:focus-visible {
+    background: var(--bsc-navy-dark);
+    color: #fff;
+}
+
+.goal-sheet-form-content .goal-add-button:disabled {
+    border-color: var(--bsc-field);
+    border-bottom-color: var(--bsc-field);
+    background: #e9ebf5;
+    color: var(--bsc-muted);
+    cursor: not-allowed;
+}
+
+.goal-sheet-form-content .total-row td {
+    background: #e9ebf5 !important;
+    color: var(--bsc-navy);
+    font-weight: 750;
+}
+
+@media (max-width: 767.98px) {
+    .goal-sheet-form-content .goal-table-scroll {
+        margin-right: -4px;
+        margin-left: -4px;
+    }
+
+    .goal-sheet-form-content .goals-table th,
+    .goal-sheet-form-content .goals-table td {
+        padding: 8px;
+    }
+}

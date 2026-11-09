@@ -35,21 +35,6 @@
             </a>
         </header>
 
-        <section class="users-summary" aria-label="360 feedback appraisee totals">
-            <div class="users-summary-card">
-                <span class="users-summary-label">Total appraisees</span>
-                <strong class="users-summary-value" th:text="${totalCycleAppraisees}">0</strong>
-            </div>
-            <div class="users-summary-card feedback-progress-summary-active">
-                <span class="users-summary-label">Completed</span>
-                <strong class="users-summary-value" th:text="${completedCycleAppraisees}">0</strong>
-            </div>
-            <div class="users-summary-card feedback-progress-summary-pending">
-                <span class="users-summary-label">In progress</span>
-                <strong class="users-summary-value" th:text="${inProgressCycleAppraisees}">0</strong>
-            </div>
-        </section>
-
         <section class="card table-card admin-data-card users-table-card feedback-cycle-filter-card"
                  aria-labelledby="cycle-filter-title">
             <div class="table-card-header">

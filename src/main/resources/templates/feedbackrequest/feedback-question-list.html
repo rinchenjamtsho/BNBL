@@ -6,33 +6,38 @@
     <title>360 Questionnaire</title>
     <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
     <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
-    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
     <link rel="stylesheet" th:href="@{/css/bsc-pages/feedbackrequest/feedback-question-list.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
 <section layout:fragment="content">
-<main class="uf-content questionnaire-container">
-    <header class="uf-page-header questionnaire-header">
-        <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-ui-checks"></i></span>
-        <div class="questionnaire-heading">
-            <h1 class="uf-page-title">360 Questionnaire</h1>
-            <p class="uf-page-description">Maintain shared and role-specific questions used for annual 360-degree feedback.</p>
+<main class="content-area admin-content users-page questionnaire-page">
+    <header class="users-page-header">
+        <div class="users-page-heading">
+            <span class="users-page-icon" aria-hidden="true"><i class="bi bi-ui-checks"></i></span>
+            <div>
+                <h1 class="users-page-title">360 Questionnaire</h1>
+                <p class="users-page-description">Maintain shared and role-specific questions used for annual 360-degree feedback.</p>
+            </div>
         </div>
-        <nav class="questionnaire-header-actions" aria-label="Questionnaire actions">
-            <a th:href="@{/feedback-requests/all}" class="btn uf-btn-secondary">
+        <div class="questionnaire-header-actions">
+            <a th:href="@{/feedback-requests/all}" class="btn questionnaire-back-button">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to requests
             </a>
-            <a th:href="@{/feedback-requests/questions/form}" class="btn uf-btn-primary">
-                <i class="bi bi-plus-circle" aria-hidden="true"></i> Add question
+            <a th:href="@{/feedback-requests/questions/form}" class="btn users-add-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add question
             </a>
-        </nav>
+        </div>
     </header>
 
-    <section class="uf-card questionnaire-card" aria-labelledby="questionnaire-list-title">
-        <header class="uf-card-header">
-            <h2 id="questionnaire-list-title"><i class="bi bi-list-check" aria-hidden="true"></i>Questionnaire questions</h2>
+    <section class="card table-card admin-data-card users-table-card questionnaire-card"
+             aria-labelledby="questionnaire-list-title">
+        <header class="table-card-header">
+            <h2 id="questionnaire-list-title" class="table-card-title">Questionnaire questions</h2>
+            <span class="total-pill" th:text="${#lists.size(questions)} + ' records'">0 records</span>
         </header>
-        <div class="uf-card-body">
+        <div class="admin-card-body">
             <div th:if="${error}" class="alert alert-danger questionnaire-alert" role="alert">
                 <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
                 <span th:text="${error}"></span>
@@ -41,8 +46,8 @@
                 <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
                 <span th:text="${successMessage}"></span>
             </div>
-            <div class="table-responsive questionnaire-table-wrap">
-                <table class="table align-middle questionnaire-table mb-0">
+            <div class="table-responsive">
+                <table class="table users-table questionnaire-table align-middle">
                     <thead>
                     <tr>
                         <th scope="col">Questionnaire set</th>

@@ -1,23 +1,10 @@
-.questionnaire-container .questionnaire-header {
-    align-items: center;
-    gap: 16px;
-}
-
-.questionnaire-container .questionnaire-heading {
-    flex: 1;
-    min-width: 220px;
-}
-
 .questionnaire-header-actions,
 .questionnaire-row-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 8px;
-}
-
-.questionnaire-card .uf-card-header h2 {
-    gap: 10px;
 }
 
 .questionnaire-alert {
@@ -26,59 +13,63 @@
     gap: 10px;
 }
 
-.questionnaire-table-wrap {
-    border: 1px solid var(--bsc-line);
-    border-radius: 10px;
+.questionnaire-page .questionnaire-card {
+    margin-bottom: 0;
+}
+
+.questionnaire-page .questionnaire-card .admin-card-body {
+    padding: 0;
 }
 
 .questionnaire-table {
-    min-width: 850px;
-    color: var(--bsc-text);
+    min-width: 950px;
 }
 
-.questionnaire-table thead th {
-    padding: 14px 12px;
-    color: var(--bsc-navy);
-    background: #e9ebf5;
-    border-bottom: 2px solid var(--bsc-navy);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    white-space: nowrap;
-}
-
-.questionnaire-table tbody td {
-    padding: 14px 12px;
-    border-color: var(--bsc-line);
+.questionnaire-page .questionnaire-table th,
+.questionnaire-page .questionnaire-table td {
     vertical-align: middle;
 }
 
-.questionnaire-table tbody tr:hover td {
-    background: #f6f7fb;
+.questionnaire-page .questionnaire-table .questionnaire-order {
+    width: 90px;
+    text-align: center;
 }
 
 .questionnaire-set {
     display: inline-block;
-    padding: 5px 9px;
+    padding: 4px 8px;
     border: 1px solid var(--bsc-line);
-    border-radius: 999px;
+    border-radius: 5px;
     color: var(--bsc-navy);
-    background: #f6f7fb;
-    font-size: 0.82rem;
-    font-weight: 600;
+    background: #e9ebf5;
+    font-size: .66rem;
+    font-weight: 700;
     white-space: nowrap;
 }
 
 .questionnaire-question {
     min-width: 280px;
-    max-width: 520px;
+    max-width: 560px;
+    white-space: normal;
 }
 
 .questionnaire-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
     border-radius: 999px;
-    padding: 6px 10px;
-    font-weight: 600;
+    font-size: .64rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.questionnaire-status::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
 }
 
 .questionnaire-status.is-active {
@@ -92,7 +83,41 @@
 }
 
 .questionnaire-row-actions .btn {
-    white-space: nowrap;
+    padding: 5px 10px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--bsc-navy);
+    font-size: .68rem;
+    font-weight: 700;
+}
+
+.questionnaire-row-actions .btn:hover,
+.questionnaire-row-actions .btn:focus-visible {
+    border-color: var(--bsc-navy);
+    background: var(--bsc-navy);
+    color: #fff;
+}
+
+.questionnaire-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--bsc-navy);
+    font-size: .68rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.questionnaire-back-button:hover,
+.questionnaire-back-button:focus-visible {
+    border-color: var(--bsc-navy);
+    background: var(--bsc-navy);
+    color: #fff;
 }
 
 .questionnaire-empty {
@@ -108,8 +133,12 @@
     font-size: 1.5rem;
 }
 
+.questionnaire-page .questionnaire-card .questionnaire-alert {
+    margin: 12px 16px 0;
+}
+
 @media (max-width: 767.98px) {
-    .questionnaire-container .questionnaire-header {
+    .questionnaire-page .users-page-header {
         align-items: flex-start;
         flex-direction: column;
     }

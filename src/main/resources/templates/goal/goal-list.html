@@ -27,21 +27,6 @@
             </a>
         </header>
 
-        <section class="users-summary" aria-label="Goal totals">
-            <div class="users-summary-card">
-                <span class="users-summary-label">Total goals</span>
-                <strong class="users-summary-value" th:text="${totalGoals}">0</strong>
-            </div>
-            <div class="users-summary-card goals-summary-progress">
-                <span class="users-summary-label">In progress</span>
-                <strong class="users-summary-value" th:text="${inProgressGoals}">0</strong>
-            </div>
-            <div class="users-summary-card goals-summary-complete">
-                <span class="users-summary-label">Completed</span>
-                <strong class="users-summary-value" th:text="${completedGoals}">0</strong>
-            </div>
-        </section>
-
         <section class="card table-card admin-data-card users-table-card goals-table-card"
                  aria-labelledby="goals-title">
             <div class="table-card-header">

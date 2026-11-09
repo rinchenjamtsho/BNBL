@@ -1,11 +1,3 @@
-.goals-list-page .goals-summary-progress {
-    border-left-color: var(--bsc-navy);
-}
-
-.goals-list-page .goals-summary-complete {
-    border-left-color: #10b981;
-}
-
 .goals-list-page .goals-table-card {
     margin-bottom: 0;
 }

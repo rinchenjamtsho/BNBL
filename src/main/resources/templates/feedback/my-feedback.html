@@ -7,75 +7,78 @@
     <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
     <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
     <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
     <link rel="stylesheet" th:href="@{/css/bsc-pages/feedback/my-feedback.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 </head>
 <body>
 <section layout:fragment="content">
-    <main class="uf-content my-feedback-content">
-        <header class="uf-page-header">
-            <div class="feedback-heading">
-                <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-chat-square-text"></i></span>
+    <main class="content-area admin-content users-page my-feedback-content">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-chat-square-text"></i></span>
                 <div>
-                    <h1 class="uf-page-title">My Feedback</h1>
-                    <p class="uf-page-description">Individual 360-degree responses, ratings, and comments are confidential and are not shown here.</p>
+                    <h1 class="users-page-title">My Feedback</h1>
+                    <p class="users-page-description">Individual 360-degree responses, ratings, and comments are confidential and are not shown here.</p>
                 </div>
             </div>
         </header>
 
-        <div th:if="${privacyError}" class="alert alert-warning uf-message privacy-alert" role="alert" th:text="${privacyError}"></div>
+        <div th:if="${privacyError}" class="alert alert-warning privacy-alert" role="alert" th:text="${privacyError}"></div>
 
-        <section th:if="${assignedRequests != null and not assignedRequests.isEmpty()}" class="uf-card assigned-requests-card" aria-labelledby="assigned-requests-title">
-            <header class="uf-card-header">
-                <h2 id="assigned-requests-title"><i class="bi bi-inbox" aria-hidden="true"></i>Feedback Requests Assigned to Me</h2>
-                <span class="total-pill" th:text="'Total: ' + ${#lists.size(assignedRequests)} + ' requests'"></span>
+        <section th:if="${assignedRequests != null and not assignedRequests.isEmpty()}"
+                 class="card table-card admin-data-card users-table-card feedback-table-card assigned-requests-card"
+                 aria-labelledby="assigned-requests-title">
+            <header class="table-card-header">
+                <h2 id="assigned-requests-title" class="table-card-title">Feedback Requests Assigned to Me</h2>
+                <span class="total-pill" th:text="${#lists.size(assignedRequests)} + ' requests'"></span>
             </header>
-            <p class="section-description">Open requests appear here after HR opens the 360 cycle. Select Respond to rate the appraisee using their assigned questionnaire.</p>
-            <div class="uf-card-body table-responsive">
-                <table class="table feedback-table align-middle">
+            <div class="admin-card-body">
+                <p class="section-description">Open requests appear here after HR opens the 360 cycle. Select Respond to rate the appraisee using their assigned questionnaire.</p>
+                <div class="table-responsive">
+                <table class="table users-table feedback-table align-middle">
                     <thead>
                         <tr><th scope="col">Request</th><th scope="col">Type</th><th scope="col">Deadline</th><th scope="col" class="text-end">Action</th></tr>
                     </thead>
                     <tbody>
                         <tr th:each="request : ${assignedRequests}">
-                            <td>
+                            <td class="feedback-code-cell">
                                 <span th:text="${request.employeeName != null ? request.employeeName : 'Appraisee'}">Appraisee</span>
                                 <small class="d-block secondary-text" th:text="${'Feedback code: ' + request.requestCode}">Feedback code</small>
                             </td>
                             <td><span class="feedback-type-chip" th:text="${request.feedbackType}">360</span></td>
                             <td th:text="${request.deadline != null ? request.deadline : 'No deadline'}">Deadline</td>
-                            <td class="text-end">
+                            <td class="feedback-action-cell">
                                 <a th:href="@{/feedback/request/{id}(id=${request.id})}" class="btn-outline-edit">Respond</a>
                             </td>
                         </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </section>
         <div th:if="${assignedRequests != null and assignedRequests.isEmpty() and privacyError == null}"
-             class="alert alert-info uf-message assigned-empty-alert" role="status">
+             class="alert alert-info assigned-empty-alert" role="status">
             You have no open feedback requests to rate. Assigned 360 requests appear here after HR opens the cycle.
         </div>
 
-        <section class="uf-card feedback-records-card" aria-labelledby="my-feedback-title">
-            <header class="uf-card-header">
-                <h2 id="my-feedback-title"><i class="bi bi-chat-left-text" aria-hidden="true"></i>Feedback Received</h2>
-                <span class="total-pill" th:text="'Total: ' + ${feedbackList == null ? 0 : #lists.size(feedbackList)} + ' records'"></span>
+        <section class="card table-card admin-data-card users-table-card feedback-table-card feedback-records-card"
+                 aria-labelledby="my-feedback-title">
+            <header class="table-card-header">
+                <h2 id="my-feedback-title" class="table-card-title">Feedback Received</h2>
+                <span class="total-pill" th:text="${feedbackList == null ? 0 : #lists.size(feedbackList)} + ' records'"></span>
             </header>
 
             <!-- Empty State -->
-            <div th:if="${feedbackList == null or feedbackList.isEmpty()}" class="empty-state text-center uf-card-body">
-                <div class="empty-icon" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" fill="currentColor" class="bi bi-chat-square-text" viewBox="0 0 16 16">
-                        <path d="M14 1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-2.5a2 2 0 0 0-1.6.8L8 14.333 6.1 11.8a2 2 0 0 0-1.6-.8H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1zM2 0a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2.5a1 1 0 0 1 .8.4l1.9 2.533a1 1 0 0 0 1.6 0l1.9-2.533a1 1 0 0 1 .8-.4H14a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2z"/>
-                        <path d="M3 3.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5M3 6a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9A.5.5 0 0 1 3 6m0 2.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5"/>
-                    </svg>
-                </div>
-                <p class="mb-1">No non-confidential feedback is available.</p>
+            <div th:if="${feedbackList == null or feedbackList.isEmpty()}" class="feedback-empty">
+                <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+                <p>No non-confidential feedback is available.</p>
             </div>
 
             <!-- Table -->
-            <div th:if="${feedbackList != null and not feedbackList.isEmpty()}" class="table-responsive uf-card-body">
-                <table class="table feedback-table align-middle">
+            <div th:if="${feedbackList != null and not feedbackList.isEmpty()}" class="admin-card-body">
+                <div class="table-responsive">
+                <table class="table users-table feedback-table align-middle">
                     <thead>
                         <tr>
                             <th scope="col">Code</th>
@@ -90,7 +93,7 @@
                     </thead>
                     <tbody>
                         <tr th:each="feedback : ${feedbackList}">
-                            <td><span class="request-code-chip" th:text="${feedback.feedbackCode}">FB-360-01</span></td>
+                            <td class="feedback-code-cell"><span class="request-code-chip" th:text="${feedback.feedbackCode}">FB-360-01</span></td>
                             <td>
                                 <span th:if="${feedback.isAnonymous}" class="badge-minimal badge-neutral">Anonymous</span>
                                 <span th:unless="${feedback.isAnonymous}" class="fw-medium" th:text="${feedback.reviewerName}">John Doe</span>
@@ -106,13 +109,14 @@
                                 <span th:unless="${feedback.acknowledged}" class="badge-minimal badge-warning-minimal">No</span>
                             </td>
                             <td th:text="${feedback.createdAt}">2026-09-30</td>
-                            <td class="text-end">
+                            <td class="feedback-action-cell">
                                 <button class="btn-outline-edit btn-action" data-bs-toggle="modal"
                                         th:data-bs-target="'#feedbackModal-' + ${feedback.id}">View Details</button>
                             </td>
                         </tr>
                     </tbody>
                 </table>
+                </div>
             </div>
         </section>
 

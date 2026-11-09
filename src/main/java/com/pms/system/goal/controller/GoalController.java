@@ -153,16 +153,6 @@ public class GoalController {
 					.collect(Collectors.toMap(GoalDTO::getId, goal -> goal, (first, ignored) -> first)).values().stream().toList();
 		}
 		model.addAttribute("goals", goals);
-		model.addAttribute("totalGoals", goals.size());
-		model.addAttribute("inProgressGoals", goals.stream()
-				.filter(goal -> goal.getStatus() == KpiStatus.DRAFT
-						|| goal.getStatus() == KpiStatus.APPROVED
-						|| goal.getStatus() == KpiStatus.IN_PROGRESS
-						|| goal.getStatus() == KpiStatus.COMPLETION_SUBMITTED)
-				.count());
-		model.addAttribute("completedGoals", goals.stream()
-				.filter(goal -> goal.getStatus() == KpiStatus.COMPLETED)
-				.count());
 		return DISPLAY_GOAL_LIST;
 	}
 
