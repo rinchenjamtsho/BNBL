@@ -29,6 +29,8 @@ public interface GoalSheetService {
 
 	GoalSheetDTO updateGoalSheet(Long id, GoalSheetDTO dto);
 
+	void saveGoalSheetDraft(Long id);
+
 	void submitGoalSheet(Long id);
 
 	void sendRevisedGoalSheetToEmployee(Long id);

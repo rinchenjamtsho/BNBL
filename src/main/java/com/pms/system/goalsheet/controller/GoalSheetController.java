@@ -643,6 +643,7 @@ public class GoalSheetController {
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
 					"Only a draft or returned goal sheet can be saved as a draft.");
 		}
+		goalSheetService.saveGoalSheetDraft(id);
 		redirectAttributes.addFlashAttribute("successMessage", "Goal sheet saved as draft.");
 		return "redirect:/goal-sheets/edit/" + id + "?tab=goals";
 	}

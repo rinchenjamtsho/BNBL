@@ -375,6 +375,21 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 	}
 
 	@Override
+	public void saveGoalSheetDraft(Long id) {
+		GoalSheet goalSheet = goalSheetRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + id));
+
+		if (goalSheet.getStatus() != ApplicationStatus.DRAFT
+				&& goalSheet.getStatus() != ApplicationStatus.REVISION_REQUESTED) {
+			throw new IllegalStateException("Goal sheet can only be saved as draft while it is draft or revision requested.");
+		}
+
+		notifyEmployee(goalSheet.getSupervisorId(), "GOAL_APPROVAL", "Goal sheet saved as draft",
+				"Goal sheet " + goalSheet.getSheetTitle() + " has been saved as a draft.",
+				"/goal-sheets/all");
+	}
+
+	@Override
 	public void submitGoalSheet(Long id) {
 		log.info("Submitting goal sheet ID: {}", id);
 

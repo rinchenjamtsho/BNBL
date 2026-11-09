@@ -9,6 +9,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -25,8 +26,17 @@ public class EmailServices {
 	//email base url
 	//@Value("${app.system.url}")
 	
-	@Value("${spring.mail.username}")
+	@Value("${app.system.url}")
 	private String systemUrl;
+
+	@Value("${app.mail.from:system_notification@bnb.bt}")
+	private String senderAddress;
+
+	@Value("${spring.mail.username:}")
+	private String smtpUsername;
+
+	@Value("${spring.mail.password:}")
+	private String smtpPassword;
 	
 	//spring.mail.username
 	
@@ -36,6 +46,20 @@ public class EmailServices {
 	//constructor
 	public EmailServices(JavaMailSender mailSender) {
 		this._mailSender = mailSender;
+	}
+
+	@jakarta.annotation.PostConstruct
+	void validateSmtpConfiguration() {
+		if (!StringUtils.hasText(smtpUsername) || !StringUtils.hasText(smtpPassword)) {
+			logger.error("Amazon SES SMTP credentials are not configured. Set SES_SMTP_USERNAME and SES_SMTP_PASSWORD.");
+		} else {
+			logger.info("Amazon SES SMTP credentials are configured for sender {}", senderAddress);
+		}
+	}
+
+	private void sendEmail(SimpleMailMessage message) {
+		message.setFrom(senderAddress);
+		_mailSender.send(message);
 	}
 
 	// email service to send notification to applicant if application is rejected
@@ -465,7 +489,7 @@ public class EmailServices {
 		message.setSubject("SPRMS Test Email");
 		message.setText("Hello! Email system is working in SPRMS 👍");
 
-		_mailSender.send(message);
+		sendEmail(message);
 	}
 
 	// email service to send submission notification to focal officer for
@@ -639,7 +663,7 @@ public class EmailServices {
 		message.setText("Click the link below to reset your password:\n\n" + resetLink
 				+ "\n\nThis link will expire in 1 hour.");
 
-		_mailSender.send(message);
+		sendEmail(message);
 	}
 
 	// send refund balance reminder email to student
@@ -728,4 +752,3 @@ public class EmailServices {
 		}
 	}
 }
-

@@ -33,6 +33,8 @@ build/
 .vscode/
 .env
 .env.*
+.env.properties
+env.properties
 target/
 *.war
 *.war.original

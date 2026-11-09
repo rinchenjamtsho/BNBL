@@ -158,7 +158,7 @@ public class NotificationServiceImpl implements NotificationService {
 
 	private void sendEmailNotification(Notification notification) {
 		boolean enabled = systemConfigRepository.findByConfigKey("notification.email.enabled")
-				.map(config -> Boolean.parseBoolean(config.getConfigValue())).orElse(false);
+				.map(config -> Boolean.parseBoolean(config.getConfigValue())).orElse(true);
 		if (!enabled) {
 			return;
 		}
@@ -175,7 +175,8 @@ public class NotificationServiceImpl implements NotificationService {
 		}
 		String from = systemConfigRepository.findByConfigKey("notification.email.from")
 				.map(config -> config.getConfigValue()).filter(value -> !value.isBlank())
-				.orElse(environment.getProperty("spring.mail.username", ""));
+				.orElse(environment.getProperty("app.mail.from",
+						environment.getProperty("SES_FROM_ADDRESS", "system_notification@bnb.bt")));
 		if (from.isBlank()) {
 			log.warn("Email notifications are enabled but no sender address is configured.");
 			return;
