@@ -18,7 +18,8 @@
 					th:text="${menu.count}"> </span>
 
 			</div> <!-- SINGLE MENU --> <a th:if="${#lists.isEmpty(menu.children)}"
-			th:href="${menu.menuUrl}" target="contentFrame" class="tree-link">
+				th:href="${currentEmployeeProfileUrl != null and menu.menuUrl != null and (#strings.contains(#strings.toLowerCase(menu.menuUrl), '/employees/{id}/profile') or #strings.contains(#strings.toLowerCase(menu.menuUrl), '/employees/%7bid%7d/profile')) ? currentEmployeeProfileUrl : menu.menuUrl}"
+				target="contentFrame" class="tree-link">
 
 				<span class="plus-icon empty"></span> <span
 				th:text="${menu.menuName}"></span> <span
@@ -29,7 +30,8 @@
 			<ul class="submenu" th:if="${!#lists.isEmpty(menu.children)}">
 
 				<li th:each="child : ${menu.children}"><a
-					th:href="${child.menuUrl}" target="contentFrame"
+					th:href="${currentEmployeeProfileUrl != null and child.menuUrl != null and (#strings.contains(#strings.toLowerCase(child.menuUrl), '/employees/{id}/profile') or #strings.contains(#strings.toLowerCase(child.menuUrl), '/employees/%7bid%7d/profile')) ? currentEmployeeProfileUrl : child.menuUrl}"
+					target="contentFrame"
 					class="submenu-link"> <span class="child-line"></span> <span
 						th:text="${child.menuName}"></span> <span
 						th:if="${child.count != null}" class="badge-count"

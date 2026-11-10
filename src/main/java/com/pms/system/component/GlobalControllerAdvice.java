@@ -3,10 +3,15 @@ package com.pms.system.component;
 import java.security.Principal;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
+import com.pms.system.pms.entity.Employee;
 import com.pms.system.menu.dto.MenuDTO;
 import com.pms.system.menu.service.MenuService;
 import com.pms.system.employee.repository.EmployeeRepository;
@@ -16,6 +21,8 @@ import com.pms.system.user.repository.UserRepository;
 
 @ControllerAdvice
 public class GlobalControllerAdvice {
+
+	private static final Logger log = LoggerFactory.getLogger(GlobalControllerAdvice.class);
 
 	private final MenuService menuService;
 	private final UserRepository userRepository;
@@ -32,19 +39,32 @@ public class GlobalControllerAdvice {
 	}
 
 	@ModelAttribute("menus")
-	public List<MenuDTO> populateMenus(Principal principal) {
+	public List<MenuDTO> populateMenus(Principal principal, Model model) {
 
 		if (principal == null) {
+			model.addAttribute("currentEmployeeProfileUrl", null);
 			return Collections.emptyList();
 		}
 
 		User user = userRepository.findByUsername(principal.getName()).orElse(null);
 
 		if (user == null) {
+			model.addAttribute("currentEmployeeProfileUrl", null);
 			return Collections.emptyList();
 		}
 
-		return menuService.getMenusByUserId(user.getId());
+		List<MenuDTO> menus = menuService.getMenusByUserId(user.getId());
+		Employee employee = resolveEmployee(user, principal.getName());
+		model.addAttribute("currentEmployeeProfileUrl",
+				employee == null ? null : "/employees/" + employee.getId() + "/profile");
+		if (employee == null) {
+			if (containsEmployeeProfileLink(menus)) {
+				log.warn("Cannot resolve an employee profile menu link for user '{}'.", principal.getName());
+			}
+			return menus;
+		}
+		replaceEmployeeProfileLinks(menus, employee.getId());
+		return menus;
 	}
 
 	@ModelAttribute("unreadNotificationCount")
@@ -59,5 +79,47 @@ public class GlobalControllerAdvice {
 		return employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim())
 				.map(employee -> notificationRepository.countByEmployeeIdAndIsReadFalse(employee.getId()))
 				.orElse(0L);
+	}
+
+	private Employee resolveEmployee(User user, String username) {
+		Employee employee = employeeRepository.findByEmployeeCodeIgnoreCase(username.trim()).orElse(null);
+		if (employee != null) {
+			return employee;
+		}
+		if (user.getEmailAddress() != null && !user.getEmailAddress().isBlank()) {
+			return employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim()).orElse(null);
+		}
+		return null;
+	}
+
+	private boolean containsEmployeeProfileLink(List<MenuDTO> menus) {
+		if (menus == null) {
+			return false;
+		}
+		return menus.stream().anyMatch(menu -> isEmployeeProfileUrl(menu.getMenuUrl())
+				|| containsEmployeeProfileLink(menu.getChildren()));
+	}
+
+	private void replaceEmployeeProfileLinks(List<MenuDTO> menus, Long employeeId) {
+		if (menus == null) {
+			return;
+		}
+		for (MenuDTO menu : menus) {
+			String menuUrl = menu.getMenuUrl();
+			if (isEmployeeProfileUrl(menuUrl)) {
+				menu.setMenuUrl(menuUrl.replaceAll("(?i)%7Bid%7D", "{id}")
+						.replaceAll("\\{id\\}", employeeId.toString()));
+			}
+			replaceEmployeeProfileLinks(menu.getChildren(), employeeId);
+		}
+	}
+
+	private boolean isEmployeeProfileUrl(String menuUrl) {
+		if (menuUrl == null) {
+			return false;
+		}
+		String normalizedUrl = menuUrl.replaceAll("(?i)%7Bid%7D", "{id}")
+				.toLowerCase(Locale.ROOT);
+		return normalizedUrl.contains("/employees/{id}/profile");
 	}
 }

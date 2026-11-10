@@ -90,6 +90,10 @@
                                           th:text="${emp.employmentStatus == null ? 'Unknown' : emp.employmentStatus}"></span>
                                 </td>
                                 <td>
+                                    <a th:if="${canManageEmployeeProfiles or emp.id == ownEmployeeId}"
+                                       th:href="@{/employees/{id}/profile(id=${emp.id})}" class="users-edit-button">
+                                        <i class="bi bi-person-vcard" aria-hidden="true"></i> Profile
+                                    </a>
                                     <a th:href="@{/employees/edit/{id}(id=${emp.id})}" class="users-edit-button">
                                         <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                                     </a>

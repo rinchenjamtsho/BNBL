@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${employee.employeeName} + ' | Employee Profile'">Employee Profile</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/employee-profile.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="employee-profile-page">
+
+        <div th:if="${successMessage}" class="alert alert-success" role="status">
+            <i class="bi bi-check-circle-fill"></i> <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${error}" class="alert alert-danger" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
+        </div>
+
+        <section class="profile-header-card">
+            <header class="profile-hero">
+                <div class="profile-avatar"
+                     th:text="${#strings.isEmpty(employee.employeeName) ? '?' : #strings.substring(employee.employeeName, 0, 1).toUpperCase()}">E</div>
+                <div class="profile-identity">
+                    <h1 th:text="${employee.employeeName}">Employee Name</h1>
+                    <span class="profile-position"
+                          th:text="${employee.designationName == null ? 'Position not assigned' : employee.designationName}">Position</span>
+                    <div class="profile-contact-row">
+                        <a th:if="${!#strings.isEmpty(employee.email)}" th:href="'mailto:' + ${employee.email}" class="profile-contact">
+                            <i class="bi bi-envelope-fill" aria-hidden="true"></i>
+                            <span th:text="${employee.email}">employee@example.com</span>
+                        </a>
+                        <span th:if="${#strings.isEmpty(employee.email)}" class="profile-contact profile-muted">
+                            <i class="bi bi-envelope-fill" aria-hidden="true"></i> Email not provided
+                        </span>
+                        <a th:if="${!#strings.isEmpty(employee.mobileNumber)}" th:href="'tel:' + ${employee.mobileNumber}" class="profile-contact">
+                            <i class="bi bi-telephone-fill" aria-hidden="true"></i>
+                            <span th:text="${employee.mobileNumber}">Work phone</span>
+                        </a>
+                    </div>
+                </div>
+                <a th:if="${canEditEmployee}" class="profile-edit-link" th:href="@{/employees/edit/{id}(id=${employee.id})}">
+                    <i class="bi bi-pencil" aria-hidden="true"></i> Edit Profile
+                </a>
+            </header>
+
+            <nav class="profile-tabs" role="tablist" aria-label="Employee profile sections">
+                <button type="button" class="profile-tab" role="tab" id="tab-work" aria-controls="panel-work"
+                        data-profile-tab="work" th:attr="data-tab-active=${activeTab == 'work'}">Work</button>
+                <button type="button" class="profile-tab" role="tab" id="tab-resume" aria-controls="panel-resume"
+                        data-profile-tab="resume" th:attr="data-tab-active=${activeTab == 'resume'}">Resume</button>
+                <button type="button" class="profile-tab" role="tab" id="tab-certifications"
+                        aria-controls="panel-certifications" data-profile-tab="certifications"
+                        th:attr="data-tab-active=${activeTab == 'certifications'}">Certifications</button>
+                <button type="button" class="profile-tab" role="tab" id="tab-personal" aria-controls="panel-personal"
+                        data-profile-tab="personal" th:attr="data-tab-active=${activeTab == 'personal'}">Personal</button>
+                <button type="button" class="profile-tab" role="tab" id="tab-settings" aria-controls="panel-settings"
+                        data-profile-tab="settings" th:attr="data-tab-active=${activeTab == 'settings'}">Settings</button>
+            </nav>
+        </section>
+
+        <!-- Work Panel -->
+        <section class="profile-panel" id="panel-work" role="tabpanel" aria-labelledby="tab-work" data-profile-panel="work">
+            <div class="profile-work-grid">
+                <article class="profile-card">
+                    <h2><span class="profile-section-icon"><i class="bi bi-building"></i></span> Work Details</h2>
+                    <dl class="profile-details">
+                        <div><dt>Department</dt><dd th:text="${employee.departmentName ?: 'Not assigned'}">Department</dd></div>
+                        <div><dt>Designation</dt><dd th:text="${employee.designationName ?: 'Not assigned'}">Designation</dd></div>
+                        <div><dt>Employee Group</dt><dd th:text="${employee.employeeGroupName ?: 'Not assigned'}">Group</dd></div>
+                        <div><dt>Employee Code</dt><dd th:text="${employee.employeeCode ?: 'Not assigned'}">Code</dd></div>
+                        <div><dt>Employment Status</dt><dd th:text="${employee.employmentStatus == null ? 'Not specified' : employee.employmentStatus}">Status</dd></div>
+                        <div><dt>Date Joined</dt><dd th:text="${employee.dateOfJoining == null ? 'Not provided' : #temporals.format(employee.dateOfJoining, 'dd MMM yyyy')}">Date</dd></div>
+                    </dl>
+                </article>
+
+                <article class="profile-card profile-org-card">
+                    <h2><span class="profile-section-icon"><i class="bi bi-diagram-3"></i></span> Organization Chart</h2>
+                    <div class="org-tree">
+                        <div class="org-timeline">
+                            <!-- Manager -->
+                            <div th:if="${manager != null}" class="org-timeline-item">
+                                <div class="org-timeline-marker">M</div>
+                                <div class="org-person org-manager">
+                                    <span class="org-person-copy">
+                                        <strong th:text="${manager.employeeName}">Manager</strong>
+                                        <small th:text="${manager.designationName ?: 'Manager'}">Title</small>
+                                    </span>
+                                    <span class="org-badge">Manager</span>
+                                </div>
+                            </div>
+                            <div th:if="${manager == null}" class="org-timeline-item">
+                                <div class="org-timeline-marker empty"></div>
+                                <div class="org-empty">No reporting manager assigned.</div>
+                            </div>
+                            
+                            <!-- Current Employee -->
+                            <div class="org-timeline-item org-timeline-item-current">
+                                <div class="org-timeline-marker current">You</div>
+                                <div class="org-person org-current-person">
+                                    <span class="org-person-copy">
+                                        <strong th:text="${employee.employeeName}">Employee</strong>
+                                        <small th:text="${employee.designationName ?: 'Employee'}">Title</small>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Direct Reports -->
+                            <div th:if="${!#lists.isEmpty(directReports)}" class="org-timeline-reports">
+                                <div class="org-timeline-label">Direct Reports · <span th:text="${#lists.size(directReports)}">0</span></div>
+                                <div class="org-timeline-item" th:each="report : ${directReports}">
+                                    <div class="org-timeline-marker">R</div>
+                                    <div class="org-person org-report">
+                                        <span class="org-person-copy">
+                                            <strong th:text="${report.employeeName}">Report</strong>
+                                            <small th:text="${report.designationName ?: 'Employee'}">Title</small>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div th:if="${#lists.isEmpty(directReports)}" class="org-timeline-item">
+                                <div class="org-timeline-marker empty"></div>
+                                <div class="org-empty">No direct reports.</div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- Resume Panel -->
+        <section class="profile-panel" id="panel-resume" role="tabpanel" aria-labelledby="tab-resume" data-profile-panel="resume" hidden>
+            <article class="profile-card profile-document-card">
+                <div class="profile-card-heading">
+                    <div>
+                        <h2><i class="bi bi-file-earmark-person"></i> Resume</h2>
+                        <p>Upload or download this employee’s resume.</p>
+                    </div>
+                    <span class="profile-count" th:text="${#lists.size(resumes)} + ' files'">0 files</span>
+                </div>
+                <form class="profile-upload-form" method="post" enctype="multipart/form-data" th:action="@{/employees/{id}/profile/documents(id=${employee.id})}">
+                    <input type="hidden" name="documentType" value="RESUME">
+                    <label class="profile-file-picker" for="resumeFile">
+                        <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                        <span class="picker-text">
+                            <strong>Click to upload resume</strong>
+                            <small>PDF, DOC, or DOCX · up to 10 MB</small>
+                        </span>
+                        <input id="resumeFile" type="file" name="file" accept=".pdf,.doc,.docx" required>
+                    </label>
+                    <button class="profile-upload-button" type="submit"><i class="bi bi-upload" aria-hidden="true"></i> Upload Resume</button>
+                </form>
+                <div th:if="${#lists.isEmpty(resumes)}" class="profile-empty-docs">
+                    <i class="bi bi-file-earmark-x" aria-hidden="true"></i>
+                    <span>No resume uploaded yet.</span>
+                </div>
+                <ul th:if="${!#lists.isEmpty(resumes)}" class="profile-document-list">
+                    <li th:each="document : ${resumes}">
+                        <span class="profile-document-icon"><i class="bi bi-file-earmark-pdf-fill" aria-hidden="true"></i></span>
+                        <span class="profile-document-copy">
+                            <strong th:text="${document.originalFilename}">Resume.pdf</strong>
+                            <small th:text="${#temporals.format(document.uploadedAt, 'dd MMM yyyy, HH:mm')}">Upload date</small>
+                        </span>
+                        <a class="profile-download-link" th:href="@{/employees/profile/documents/{id}(id=${document.id})}" aria-label="Download resume">
+                            <i class="bi bi-download" aria-hidden="true"></i> Download
+                        </a>
+                    </li>
+                </ul>
+            </article>
+        </section>
+
+        <!-- Certifications Panel -->
+        <section class="profile-panel" id="panel-certifications" role="tabpanel" aria-labelledby="tab-certifications" data-profile-panel="certifications" hidden>
+            <article class="profile-card profile-document-card">
+                <div class="profile-card-heading">
+                    <div>
+                        <h2><i class="bi bi-patch-check"></i> Certifications</h2>
+                        <p>Keep this employee’s professional certificates together.</p>
+                    </div>
+                    <span class="profile-count" th:text="${#lists.size(certifications)} + ' files'">0 files</span>
+                </div>
+                <form class="profile-upload-form" method="post" enctype="multipart/form-data" th:action="@{/employees/{id}/profile/documents(id=${employee.id})}">
+                    <input type="hidden" name="documentType" value="CERTIFICATION">
+                    <label class="profile-file-picker" for="certificationFile">
+                        <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                        <span class="picker-text">
+                            <strong>Click to upload certificate</strong>
+                            <small>PDF, DOC, DOCX, JPG, or PNG · up to 10 MB</small>
+                        </span>
+                        <input id="certificationFile" type="file" name="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
+                    </label>
+                    <button class="profile-upload-button" type="submit"><i class="bi bi-upload" aria-hidden="true"></i> Upload Certificate</button>
+                </form>
+                <div th:if="${#lists.isEmpty(certifications)}" class="profile-empty-docs">
+                    <i class="bi bi-award" aria-hidden="true"></i>
+                    <span>No certifications uploaded yet.</span>
+                </div>
+                <ul th:if="${!#lists.isEmpty(certifications)}" class="profile-document-list">
+                    <li th:each="document : ${certifications}">
+                        <span class="profile-document-icon"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span>
+                        <span class="profile-document-copy">
+                            <strong th:text="${document.originalFilename}">Certificate.pdf</strong>
+                            <small th:text="${#temporals.format(document.uploadedAt, 'dd MMM yyyy, HH:mm')}">Upload date</small>
+                        </span>
+                        <a class="profile-download-link" th:href="@{/employees/profile/documents/{id}(id=${document.id})}" aria-label="Download certification">
+                            <i class="bi bi-download" aria-hidden="true"></i> Download
+                        </a>
+                    </li>
+                </ul>
+            </article>
+        </section>
+
+        <!-- Personal Panel -->
+        <section class="profile-panel" id="panel-personal" role="tabpanel" aria-labelledby="tab-personal" data-profile-panel="personal" hidden>
+            <article class="profile-card">
+                <h2><i class="bi bi-person"></i> Personal Information</h2>
+                <dl class="profile-details">
+                    <div><dt>Full Name</dt><dd th:text="${employee.employeeName ?: 'Not provided'}">Name</dd></div>
+                    <div><dt>Work Email</dt><dd th:text="${employee.email ?: 'Not provided'}">Email</dd></div>
+                    <div><dt>Work Mobile</dt><dd th:text="${employee.mobileNumber ?: 'Not provided'}">Mobile</dd></div>
+                    <div><dt>Employee Code</dt><dd th:text="${employee.employeeCode ?: 'Not provided'}">Code</dd></div>
+                </dl>
+            </article>
+        </section>
+
+        <!-- Settings Panel -->
+        <section class="profile-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-profile-panel="settings" hidden>
+            <article class="profile-card profile-settings-card">
+                <h2><i class="bi bi-gear"></i> Profile Settings</h2>
+                <p>Update the employee’s contact and organization details.</p>
+                <a th:if="${canEditEmployee}" class="profile-upload-button" th:href="@{/employees/edit/{id}(id=${employee.id})}">
+                    <i class="bi bi-pencil" aria-hidden="true"></i> Edit Employee Details
+                </a>
+                <p th:if="${!canEditEmployee}" class="profile-muted">Contact HR to update employee details.</p>
+            </article>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    (() => {
+        const tabs = Array.from(document.querySelectorAll("[data-profile-tab]"));
+        const panels = Array.from(document.querySelectorAll("[data-profile-panel]"));
+        const initialTab = document.querySelector("[data-profile-tab][data-tab-active='true']")
+            || tabs.find(tab => tab.dataset.profileTab === new URLSearchParams(window.location.search).get("tab"))
+            || tabs[0];
+
+        function activateTab(selectedTab, updateAddress) {
+            tabs.forEach(tab => {
+                const active = tab === selectedTab;
+                tab.setAttribute("aria-selected", String(active));
+                tab.tabIndex = active ? 0 : -1;
+                tab.classList.toggle("is-active", active);
+            });
+            panels.forEach(panel => {
+                const active = panel.dataset.profilePanel === selectedTab.dataset.profileTab;
+                panel.hidden = !active;
+            });
+            if (updateAddress) {
+                history.replaceState(null, "", "?tab=" + encodeURIComponent(selectedTab.dataset.profileTab));
+            }
+        }
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener("click", () => activateTab(tab, true));
+            tab.addEventListener("keydown", event => {
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                event.preventDefault();
+                const nextIndex = (index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+                tabs[nextIndex].focus();
+                activateTab(tabs[nextIndex], true);
+            });
+        });
+        if (initialTab) activateTab(initialTab, false);
+    })();
+</script>
+</body>
+</html>
