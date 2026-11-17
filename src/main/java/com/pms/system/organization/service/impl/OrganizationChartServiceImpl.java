@@ -54,11 +54,11 @@ public class OrganizationChartServiceImpl implements OrganizationHierarchyServic
 
 				.employeeName(employee.getEmployeeName())
 
-				.designation(employee.getDesignation() != null ? employee.getDesignation().getDesignationName() : null)
+				.designation(employee.getPositionJobTitle())
 
-				.department(employee.getDepartment() != null ? employee.getDepartment().getDepartmentName() : null)
+				.department(employee.getDepartment())
 
-				.managerId(employee.getManager() != null ? employee.getManager().getId() : null)
+				.managerId(employee.getManagerId())
 
 				.initials(getInitials(employee.getEmployeeName()))
 

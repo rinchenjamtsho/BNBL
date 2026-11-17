@@ -20,15 +20,15 @@
 				<form th:action="@{/designation-groupings/save}" th:object="${grouping}" method="post">
 					<input type="hidden" th:field="*{id}">
 					<div class="mb-3">
-						<label for="designationId" class="form-label">Designation <span class="text-danger">*</span></label>
-						<select id="designationId" th:field="*{designationId}" class="form-select"
+						<label for="designationCode" class="form-label">Designation <span class="text-danger">*</span></label>
+						<select id="designationCode" th:field="*{designationCode}" class="form-select"
 								th:disabled="${grouping.id != null}" required>
 							<option value="">Select designation</option>
-							<option th:each="designation : ${designations}" th:value="${designation.id}"
+							<option th:each="designation : ${designations}" th:value="${designation.designationCode}"
 									th:text="${designation.designationCode + ' - ' + designation.designationName}"></option>
 						</select>
-						<input th:if="${grouping.id != null}" type="hidden" th:field="*{designationId}">
-						<div class="text-danger" th:if="${#fields.hasErrors('designationId')}" th:errors="*{designationId}"></div>
+						<input th:if="${grouping.id != null}" type="hidden" th:field="*{designationCode}">
+						<div class="text-danger" th:if="${#fields.hasErrors('designationCode')}" th:errors="*{designationCode}"></div>
 					</div>
 					<div class="mb-3">
 						<label for="employeeGroupId" class="form-label">Performance Group <span class="text-danger">*</span></label>

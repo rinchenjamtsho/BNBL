@@ -72,7 +72,7 @@ public class GoalSheetPermissionServiceImpl implements GoalSheetPermissionServic
 				.map(userRole -> userRole.getRole())
 				.filter(java.util.Objects::nonNull)
 				.map(Role::getRoleName)
-				.anyMatch(this::isPermissionAdministrator);
+				.anyMatch(this::isPermissionManager);
 	}
 
 	private boolean isPrivileged(String roleName) {
@@ -84,6 +84,10 @@ public class GoalSheetPermissionServiceImpl implements GoalSheetPermissionServic
 		String normalized = normalize(roleName);
 		return "ADMIN".equals(normalized) || "HR_ADMIN".equals(normalized)
 				|| "HR_ADMINISTRATOR".equals(normalized);
+	}
+
+	private boolean isPermissionManager(String roleName) {
+		return isPermissionAdministrator(roleName) || "CHIEF_HR".equals(normalize(roleName));
 	}
 
 	private String normalize(String roleName) {

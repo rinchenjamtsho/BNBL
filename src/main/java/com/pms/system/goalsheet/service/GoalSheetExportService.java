@@ -175,14 +175,15 @@ public class GoalSheetExportService {
 			mergeAndSet(sheet, signaturesTop, 0, split, "Scorecard owned by:", signatureStyle);
 			mergeAndSet(sheet, signaturesTop, split + 1, lastColumn, "Approved by:", signatureStyle);
 			Row signaturesName = sheet.createRow(totalRowIndex + 2);
-			signaturesName.setHeightInPoints(38);
+			signaturesName.setHeightInPoints(50);
 			mergeAndSet(sheet, signaturesName, 0, split,
 					"Name of employee\n" + blank(goalSheet.getEmployeeName()) + "\n("
 							+ blank(goalSheet.getEmployeeDesignation()) + ")",
 					signatureStyle);
 			mergeAndSet(sheet, signaturesName, split + 1, lastColumn,
-					"Name of supervisor\n" + blank(goalSheet.getSupervisorName()) + "\n("
-							+ blank(goalSheet.getSupervisorDesignation()) + ")",
+					approvalPersonLabel(goalSheet) + "\n" + blank(approvalPersonName(goalSheet)) + "\n("
+							+ blank(approvalPersonDesignation(goalSheet)) + ")\nDepartment: "
+							+ blank(approvalPersonDepartment(goalSheet)),
 					signatureStyle);
 			Row signatureLine = sheet.createRow(totalRowIndex + 3);
 			signatureLine.setHeightInPoints(25);
@@ -284,9 +285,11 @@ public class GoalSheetExportService {
 			approvals.addCell(signatureCell("Scorecard owned by:\n\n\nName of employee\n"
 					+ blank(goalSheet.getEmployeeName()) + "\n(" + blank(goalSheet.getEmployeeDesignation())
 					+ ")\n\nSignature: ______________________________"));
-			approvals.addCell(signatureCell("Approved by:\n\n\nName of supervisor\n"
-					+ blank(goalSheet.getSupervisorName()) + "\n(" + blank(goalSheet.getSupervisorDesignation())
-					+ ")\n\nSignature: ______________________________"));
+			approvals.addCell(signatureCell("Approved by:\n\n\n" + approvalPersonLabel(goalSheet) + "\n"
+					+ blank(approvalPersonName(goalSheet)) + "\n("
+					+ blank(approvalPersonDesignation(goalSheet)) + ")\nDepartment: "
+					+ blank(approvalPersonDepartment(goalSheet))
+					+ "\n\nSignature: ______________________________"));
 			document.add(approvals);
 			document.close();
 			return output.toByteArray();
@@ -312,6 +315,26 @@ public class GoalSheetExportService {
 			return true;
 		}
 		return GoalAppraiserEligibility.requiresAssignedAppraiser(goalSheet.getEmployeeDesignation());
+	}
+
+	private static String approvalPersonLabel(GoalSheetDTO goalSheet) {
+		return requiresAssignedAppraiser(goalSheet) ? "Name of supervisor" : "Name of goal sheet creator";
+	}
+
+	private static String approvalPersonName(GoalSheetDTO goalSheet) {
+		return requiresAssignedAppraiser(goalSheet) ? goalSheet.getSupervisorName() : goalSheet.getCreatorName();
+	}
+
+	private static String approvalPersonDesignation(GoalSheetDTO goalSheet) {
+		return requiresAssignedAppraiser(goalSheet)
+				? goalSheet.getSupervisorDesignation()
+				: goalSheet.getCreatorDesignation();
+	}
+
+	private static String approvalPersonDepartment(GoalSheetDTO goalSheet) {
+		return requiresAssignedAppraiser(goalSheet)
+				? goalSheet.getSupervisorDepartmentName()
+				: goalSheet.getCreatorDepartmentName();
 	}
 
 	private static List<Object> goalValues(GoalSheetDTO goalSheet, GoalDTO goal, boolean includeAssignedAppraiser) {

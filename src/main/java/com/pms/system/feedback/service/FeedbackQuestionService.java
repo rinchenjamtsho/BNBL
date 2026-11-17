@@ -99,7 +99,8 @@ public class FeedbackQuestionService {
 
 	private FeedbackAppraiseeRole getAppraiseeRole(FeedbackRequest request) {
 		return employeeRepository.findById(request.getEmployeeId())
-				.flatMap(employee -> FeedbackAppraiseeRole.fromDesignation(employee.getDesignation()))
+				.flatMap(employee -> FeedbackAppraiseeRole
+						.fromDesignation(employee.getDesignationCode(), employee.getPositionJobTitle()))
 				.orElseThrow(() -> new IllegalStateException("Set the appraisee designation to CEO, Director, Chief, "
 						+ "or Branch Manager before assigning questionnaire questions."));
 	}

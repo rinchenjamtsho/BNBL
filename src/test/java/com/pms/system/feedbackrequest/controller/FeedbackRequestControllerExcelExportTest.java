@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.security.Principal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -96,9 +97,11 @@ class FeedbackRequestControllerExcelExportTest {
 		try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(response.getBody()))) {
 			var sheet = workbook.getSheet("360 Feedback");
 			assertEquals("Cycle", sheet.getRow(0).getCell(0).getStringCellValue());
-			assertEquals("Question", sheet.getRow(1).getCell(6).getStringCellValue());
-			assertEquals(12.0, sheet.getRow(1).getCell(8).getNumericCellValue());
-			assertEquals("Evaluator 1: 12", sheet.getRow(1).getCell(15).getStringCellValue());
+			assertEquals("Question", sheet.getRow(1).getCell(7).getStringCellValue());
+			assertEquals(7.0, sheet.getRow(1).getCell(9).getNumericCellValue());
+			assertEquals("Self-assessment", sheet.getRow(1).getCell(2).getStringCellValue());
+			assertEquals(12.0, sheet.getRow(2).getCell(9).getNumericCellValue());
+			assertEquals("Evaluator 1", sheet.getRow(2).getCell(3).getStringCellValue());
 		}
 	}
 
@@ -119,38 +122,35 @@ class FeedbackRequestControllerExcelExportTest {
 		var response = controller.exportAnnual360Results(44L, () -> "hr");
 		String csv = new String(response.getBody(), StandardCharsets.UTF_8);
 
-		assertTrue(csv.contains("Individual evaluator scores"));
-		assertTrue(csv.contains("Evaluator 1: 12"));
+		assertTrue(csv.contains("Response type,Evaluator,Total score,Average score,Percentage score"));
+		assertTrue(csv.contains("External,\"Evaluator 1\""));
+		assertTrue(csv.contains("Self-assessment"));
 	}
 
 	private Feedback360ReportDTO sampleReport() {
 		Feedback360ReportDTO.QuestionResult question = new Feedback360ReportDTO.QuestionResult();
 		question.setQuestionText("Question");
 		question.setCategory("Leadership");
-		question.setPercentile35(4.0);
-		question.setPercentile50(7.0);
-		question.setPercentile75(9.0);
-		question.setPercentile100(12.0);
-
-		Feedback360ReportDTO.QuestionScore externalScore = new Feedback360ReportDTO.QuestionScore();
-		externalScore.setAverageScore(12.0);
-		externalScore.setRating(1);
 		Feedback360ReportDTO.QuestionScore selfScore = new Feedback360ReportDTO.QuestionScore();
-		selfScore.setAverageScore(7.0);
+		selfScore.setScore(new BigDecimal("7.00"));
+		selfScore.setComment("Self comment");
 		Feedback360ReportDTO.AppraiseeResult appraisee = new Feedback360ReportDTO.AppraiseeResult();
 		appraisee.setEmployeeName("Appraisee");
 		appraisee.setResponseCount(3);
 		appraisee.setSelfResponseCount(1);
-		appraisee.setSelfAverageScore(7.0);
-		appraisee.setPmsRating(1.0);
-		appraisee.setQuestionScores(List.of(externalScore));
+		appraisee.setSelfTotalScore(new BigDecimal("7.00"));
+		appraisee.setSelfAverageScore(new BigDecimal("7.00"));
+		appraisee.setSelfPercentageScore(new BigDecimal("58.33"));
 		appraisee.setSelfQuestionScores(List.of(selfScore));
 		Feedback360ReportDTO.EvaluatorQuestionScore evaluatorQuestionScore =
 				new Feedback360ReportDTO.EvaluatorQuestionScore();
 		evaluatorQuestionScore.setQuestionId(1L);
-		evaluatorQuestionScore.setScore(12);
+		evaluatorQuestionScore.setScore(new BigDecimal("12.00"));
 		Feedback360ReportDTO.EvaluatorResult evaluator = new Feedback360ReportDTO.EvaluatorResult();
 		evaluator.setLabel("Evaluator 1");
+		evaluator.setTotalScore(new BigDecimal("12.00"));
+		evaluator.setAverageScore(new BigDecimal("12.00"));
+		evaluator.setPercentageScore(new BigDecimal("100.00"));
 		evaluator.setQuestionScores(List.of(evaluatorQuestionScore));
 		appraisee.setEvaluatorScores(List.of(evaluator));
 

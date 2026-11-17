@@ -1,6 +1,7 @@
 package com.pms.system.pms.dto;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -12,9 +13,7 @@ public class DesignationGroupingDTO {
 
 	private Long id;
 
-	@NotNull(message = "Select a designation")
-	private Long designationId;
-
+	@NotBlank(message = "Select a designation")
 	private String designationCode;
 
 	private String designationName;

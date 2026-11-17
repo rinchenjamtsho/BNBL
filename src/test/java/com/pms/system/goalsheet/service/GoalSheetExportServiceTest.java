@@ -60,7 +60,8 @@ class GoalSheetExportServiceTest {
 			assertEquals(100.0, totalRow.getCell(6).getNumericCellValue());
 			assertTrue(sheet.getRow(10).getCell(0).getStringCellValue().contains("Scorecard owned by:"));
 			assertTrue(sheet.getRow(11).getCell(0).getStringCellValue().contains("Alice Employee"));
-			assertTrue(sheet.getRow(11).getCell(5).getStringCellValue().contains("Manager Supervisor"));
+			assertTrue(sheet.getRow(11).getCell(5).getStringCellValue().contains("Goal Sheet Creator"));
+			assertTrue(sheet.getRow(11).getCell(5).getStringCellValue().contains("Operations"));
 			assertEquals(1, workbook.getAllPictures().size());
 
 			assertFalse(sheetText(sheet).contains("GOAL-2026001"));
@@ -95,8 +96,24 @@ class GoalSheetExportServiceTest {
 		assertTrue(pdfText.contains("Objectives"));
 		assertTrue(pdfText.contains("Loan portfolio growth"));
 		assertTrue(pdfText.contains("Scorecard owned by"));
+		assertTrue(pdfText.contains("Goal Sheet Creator"));
+		assertTrue(pdfText.contains("Operations"));
 		assertTrue(pdfText.contains("Rationale"));
 		assertFalse(pdfText.contains("GOAL-2026001"));
+	}
+
+	@Test
+	void executiveApprovalSignatureUsesSupervisorInsteadOfGoalSheetCreator() throws Exception {
+		GoalSheetDTO sheet = goalSheet();
+		sheet.setEmployeeDesignation("Chief - Finance");
+
+		byte[] export = exportService.createExcel(sheet, false);
+
+		try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(export))) {
+			String approval = workbook.getSheet("Goal Sheet").getRow(11).getCell(5).getStringCellValue();
+			assertTrue(approval.contains("Manager Supervisor"));
+			assertFalse(approval.contains("Goal Sheet Creator"));
+		}
 	}
 
 	@Test
@@ -214,6 +231,11 @@ class GoalSheetExportServiceTest {
 		sheet.setPerformanceCycleName("2026 cycle");
 		sheet.setPerformanceYear(2026);
 		sheet.setSupervisorName("Manager Supervisor");
+		sheet.setSupervisorDesignation("Supervisor");
+		sheet.setSupervisorDepartmentName("Administration");
+		sheet.setCreatorName("Goal Sheet Creator");
+		sheet.setCreatorDesignation("Goal Setter");
+		sheet.setCreatorDepartmentName("Operations");
 		sheet.setStatus(ApplicationStatus.ACCEPTED);
 		sheet.setGoals(List.of(goal));
 		return sheet;

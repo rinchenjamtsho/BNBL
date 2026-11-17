@@ -18,7 +18,7 @@
             <span class="users-page-icon" aria-hidden="true"><i class="bi bi-ui-checks"></i></span>
             <div>
                 <h1 class="users-page-title">360 Questionnaire</h1>
-                <p class="users-page-description">Maintain shared and role-specific questions used for annual 360-degree feedback.</p>
+                <p class="users-page-description">Maintain shared and authorized-user-group questions used for annual 360-degree feedback.</p>
             </div>
         </div>
         <div class="questionnaire-header-actions">
@@ -62,7 +62,7 @@
                     <tr th:each="question : ${questions}">
                         <td>
                             <span class="questionnaire-set"
-                                  th:text="${question.appraiseeRole == null || question.appraiseeRole == 'SHARED' ? 'Shared across all roles' : (question.appraiseeRole == 'BRANCH_MANAGER' ? 'Branch Manager' : (question.appraiseeRole == 'DIRECTOR' ? 'Director' : (question.appraiseeRole == 'CHIEF' ? 'Chief' : 'CEO')))}">CEO</span>
+                                  th:text="${question.appraiseeRole == null || question.appraiseeRole == 'SHARED' ? 'Shared across all groups' : (question.appraiseeRole == 'BRANCH_MANAGER' || question.appraiseeRole == 'CHIEF' ? 'Authorized User - Group B' : 'Authorized User - Group A')}">Authorized User</span>
                         </td>
                         <td th:text="${question.displayOrder}">1</td>
                         <td th:text="${question.category != null ? question.category : '-'}">Leadership</td>
@@ -90,7 +90,7 @@
                     <tr th:if="${#lists.isEmpty(questions)}">
                         <td colspan="6" class="questionnaire-empty">
                             <i class="bi bi-inbox" aria-hidden="true"></i>
-                            <span>Add shared or role-specific questions for CEO, Director, Chief, and Branch Manager appraisees before assigning 360 feedback.</span>
+                            <span>Add shared or group-specific assessment questions before assigning 360 feedback.</span>
                         </td>
                     </tr>
                     </tbody>

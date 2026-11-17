@@ -19,8 +19,8 @@
                     </svg>
                 </span>
                 <div>
-                    <h1 class="page-title">Objectives &amp; Key Results</h1>
-                    <p class="page-description">Track objectives, key results, and progress across your organization.</p>
+                    <h1 class="page-title">Objectives &amp; Measures</h1>
+                    <p class="page-description">Track objectives, measures, and progress across your organization.</p>
                 </div>
             </div>
             <a th:href="@{/okrs/form}" class="btn btn-primary">
@@ -40,7 +40,7 @@
         <!-- Data Table Card -->
         <section class="card" aria-labelledby="okrs-title">
             <div class="table-card-header">
-                <h2 id="okrs-title" class="table-card-title">All Objectives &amp; Key Results</h2>
+                <h2 id="okrs-title" class="table-card-title">All Objectives &amp; Measures</h2>
                 <span class="total-pill" th:text="'Total: ' + ${#lists.size(okrs)} + ' records'"></span>
             </div>
             <div th:if="${#lists.isEmpty(okrs)}" class="empty-state">
@@ -51,7 +51,7 @@
                     </svg>
                 </div>
                 <p class="mb-0">No OKRs found.</p>
-                <p class="mt-1 mb-0">Create your first <a th:href="@{/okrs/form}">objective and key result</a>.</p>
+                <p class="mt-1 mb-0">Create your first <a th:href="@{/okrs/form}">objective and measure</a>.</p>
             </div>
             <div th:unless="${#lists.isEmpty(okrs)}" class="table-responsive">
                 <table>
@@ -59,7 +59,7 @@
                         <tr>
                             <th>Code</th>
                             <th>Objective</th>
-                            <th>Key Result</th>
+                            <th>Measure</th>
                             <th>Strategic Obj.</th>
                             <th>Performance Cycle</th>
                             <th>Department</th>
@@ -78,7 +78,7 @@
                             </td>
                             
                             <td>
-                                <span class="text-truncate" th:text="${okr.keyResult}" title="Full Key Result"></span>
+                                <span class="text-truncate" th:text="${okr.keyResult}" title="Full Measure"></span>
                             </td>
                             
                             <td class="text-muted" th:text="${okr.strategicObjectiveName != null ? okr.strategicObjectiveName : '—'}"></td>

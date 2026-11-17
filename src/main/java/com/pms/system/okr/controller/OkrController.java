@@ -125,9 +125,9 @@ public class OkrController {
 		return ResponseEntity.ok(okrService.getByStrategicObjectiveId(strategicObjectiveId));
 	}
 
-	@GetMapping("/department/{departmentId}")
-	public ResponseEntity<List<OkrDTO>> getByDepartmentId(@PathVariable Long departmentId) {
-		return ResponseEntity.ok(okrService.getByDepartmentId(departmentId));
+	@GetMapping("/department/{departmentCode}")
+	public ResponseEntity<List<OkrDTO>> getByDepartmentCode(@PathVariable String departmentCode) {
+		return ResponseEntity.ok(okrService.getByDepartmentCode(departmentCode));
 	}
 
 	@PutMapping("/{id}")

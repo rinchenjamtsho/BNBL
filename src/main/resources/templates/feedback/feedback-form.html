@@ -333,7 +333,24 @@
                             <div><strong>Appraisee:</strong> <span th:text="${appraiseeName}">Appraisee</span></div>
                             <div><strong>Feedback code:</strong> <span th:text="${appraiseeCode}">360 code</span></div>
                         </div>
-                        <p class="text-secondary">Your responses are confidential. The appraisee will not see your identity or role, and individual responses are not shown to them. External results are shared only as combined scores. Choose one answer for every statement.</p>
+                        <p class="text-secondary">
+                            Your responses are confidential. Enter a rating for every statement. Ratings from different
+                            evaluators are retained separately and are not combined.
+                        </p>
+                        <div class="table-responsive mb-3">
+                            <table class="table table-sm table-bordered align-middle mb-0">
+                                <caption class="caption-top">Configured rating guidelines</caption>
+                                <thead>
+                                <tr><th scope="col">Rating</th><th scope="col">Guideline</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="scale : ${ratingScales}">
+                                    <td th:text="${scale.ratingValue + ' - ' + scale.ratingName}">Rating</td>
+                                    <td th:text="${scale.description ?: 'No guideline configured'}">Guideline</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <div th:each="answer, answerStat : *{questionnaireAnswers}" class="border rounded p-3 mb-3">
                             <input type="hidden"
                                    th:field="*{questionnaireAnswers[__${answerStat.index}__].questionId}">
@@ -343,31 +360,22 @@
                                 <span th:if="${answer.category != null and !answer.category.isBlank()}"
                                       class="badge text-bg-light ms-2" th:text="${answer.category}">Leadership</span>
                             </div>
-                            <div class="d-flex flex-wrap gap-3">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" value="ALMOST_ALWAYS"
-                                           th:field="*{questionnaireAnswers[__${answerStat.index}__].answerChoice}" required>
-                                    <label class="form-check-label">Almost always / Expert Level / Highly Effective (12)</label>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label"
+                                           th:for="${'answer-rating-' + answerStat.index}">Rating</label>
+                                    <input class="form-control" type="number" step="0.01" required
+                                           th:id="${'answer-rating-' + answerStat.index}"
+                                           th:field="*{questionnaireAnswers[__${answerStat.index}__].score}"
+                                           th:attr="min=${minimumFeedbackRating},max=${maximumFeedbackRating}">
                                 </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" value="OFTEN"
-                                           th:field="*{questionnaireAnswers[__${answerStat.index}__].answerChoice}" required>
-                                    <label class="form-check-label">Often / Proficient / Effective (7)</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" value="SOMETIMES"
-                                           th:field="*{questionnaireAnswers[__${answerStat.index}__].answerChoice}" required>
-                                    <label class="form-check-label">Sometimes / Adequately Knowledgeable / Moderately Effective (4)</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" value="RARELY"
-                                           th:field="*{questionnaireAnswers[__${answerStat.index}__].answerChoice}" required>
-                                    <label class="form-check-label">Rarely / Partially Knowledgeable / Partially Effective (2)</label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input" type="radio" value="NEVER"
-                                           th:field="*{questionnaireAnswers[__${answerStat.index}__].answerChoice}" required>
-                                    <label class="form-check-label">Never / Insufficient knowledge / Minimally effective (0)</label>
+                                <div class="col-12" th:if="${isSelfAssessment}">
+                                    <label class="form-label"
+                                           th:for="${'answer-comment-' + answerStat.index}">Self-assessment comment</label>
+                                    <textarea class="form-control" rows="3" maxlength="2000" required
+                                              th:id="${'answer-comment-' + answerStat.index}"
+                                              th:field="*{questionnaireAnswers[__${answerStat.index}__].comment}"
+                                              placeholder="Describe your assessment for this statement."></textarea>
                                 </div>
                             </div>
                         </div>

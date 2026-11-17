@@ -49,8 +49,8 @@ public class Okr {
 	private Long performanceCycleId;
 
 	// Department that owns the OKR
-	@Column(name = "department_id")
-	private Long departmentId;
+	@Column(name = "department_code", length = 150)
+	private String departmentCode;
 
 	@Column(name = "start_date")
 	private LocalDateTime startDate;

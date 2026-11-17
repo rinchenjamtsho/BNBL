@@ -40,33 +40,15 @@
                 <span class="users-page-icon" aria-hidden="true"><i class="bi bi-person-badge"></i></span>
                 <div>
                     <h1 class="users-page-title">Designations</h1>
-                    <p class="users-page-description">View designation details and activation status.</p>
+                    <p class="users-page-description">Designation names and codes come from employee job titles.</p>
                 </div>
             </div>
             <div class="designation-page-actions">
                 <a th:href="@{/designation-groupings/all}" class="btn admin-btn-secondary">
                     <i class="bi bi-diagram-3" aria-hidden="true"></i> Grouping Master
                 </a>
-                <a th:href="@{/designations/designation-form}" class="btn users-add-button">
-                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Designation
-                </a>
             </div>
         </header>
-
-        <section class="users-summary" aria-label="Designation totals">
-            <div class="users-summary-card users-summary-total">
-                <span class="users-summary-label">Total designations</span>
-                <strong class="users-summary-value" th:text="${totalDesignations}">0</strong>
-            </div>
-            <div class="users-summary-card users-summary-active">
-                <span class="users-summary-label">Active</span>
-                <strong class="users-summary-value" th:text="${activeDesignations}">0</strong>
-            </div>
-            <div class="users-summary-card users-summary-inactive">
-                <span class="users-summary-label">Inactive</span>
-                <strong class="users-summary-value" th:text="${inactiveDesignations}">0</strong>
-            </div>
-        </section>
 
         <section class="card table-card admin-data-card users-table-card" aria-labelledby="designations-title">
             <div class="table-card-header">
@@ -84,9 +66,6 @@
                             <tr>
                                 <th scope="col">Designation</th>
                                 <th scope="col">Designation Code</th>
-                                <th scope="col">Description</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -100,20 +79,6 @@
                                     </div>
                                 </td>
                                 <td th:text="${#strings.isEmpty(designation.designationCode) ? '—' : designation.designationCode}"></td>
-                                <td th:text="${#strings.isEmpty(designation.description) ? '—' : designation.description}"></td>
-                                <td>
-                                    <span th:if="${designation.active == true}"
-                                          class="users-status users-status-active">Active</span>
-                                    <span th:if="${designation.active == false}"
-                                          class="users-status users-status-inactive">Inactive</span>
-                                    <span th:if="${designation.active == null}"
-                                          class="users-status users-status-other">Unknown</span>
-                                </td>
-                                <td>
-                                    <a th:href="@{/designations/edit/{id}(id=${designation.id})}" class="users-edit-button">
-                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
-                                    </a>
-                                </td>
                             </tr>
                         </tbody>
                     </table>

@@ -7,7 +7,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.pms.system.department.repository.DepartmentRepository;
+import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.okr.service.OkrService;
 import com.pms.system.pms.dto.OkrDTO;
 import com.pms.system.pms.entity.Okr;
@@ -34,7 +34,7 @@ public class OkrServiceImpl implements OkrService {
 
 	private final StrategicObjectiveRepository strategicObjectiveRepository;
 
-	private final DepartmentRepository departmentRepository;
+	private final EmployeeRepository employeeRepository;
 
 	private final PerformanceCycleRepository performanceCycleRepository;
 
@@ -70,11 +70,8 @@ public class OkrServiceImpl implements OkrService {
 		Okr okr = okrMapper.toEntity(dto);
 		assignAndValidateAlignment(dto, okr);
 
-		if (dto.getDepartmentId() != null) {
-			departmentRepository.findById(dto.getDepartmentId()).ifPresentOrElse(
-					department -> okr.setDepartmentId(department.getId()),
-					() -> log.warn("Department not found with ID: {}, proceeding without department assignment", dto.getDepartmentId())
-			);
+		if (dto.getDepartmentCode() != null && !dto.getDepartmentCode().isBlank()) {
+			okr.setDepartmentCode(requireDepartmentCode(dto.getDepartmentCode()));
 		}
 
 		if (dto.getStartDate() != null) {
@@ -104,12 +101,7 @@ public class OkrServiceImpl implements OkrService {
 			});
 		}
 		setPerformanceCycleName(resultDto, savedOkr.getPerformanceCycleId());
-		if (savedOkr.getDepartmentId() != null) {
-			departmentRepository.findById(savedOkr.getDepartmentId()).ifPresent(department -> {
-				resultDto.setDepartmentCode(department.getDepartmentCode());
-				resultDto.setDepartmentName(department.getDepartmentName());
-			});
-		}
+		setDepartmentInfo(resultDto, savedOkr.getDepartmentCode());
 		return resultDto;
 	}
 
@@ -124,12 +116,7 @@ public class OkrServiceImpl implements OkrService {
 				});
 			}
 			setPerformanceCycleName(dto, okr.getPerformanceCycleId());
-			if (okr.getDepartmentId() != null) {
-				departmentRepository.findById(okr.getDepartmentId()).ifPresent(department -> {
-					dto.setDepartmentCode(department.getDepartmentCode());
-					dto.setDepartmentName(department.getDepartmentName());
-				});
-			}
+			setDepartmentInfo(dto, okr.getDepartmentCode());
 			return dto;
 		}).toList();
 	}
@@ -145,12 +132,7 @@ public class OkrServiceImpl implements OkrService {
 				});
 			}
 			setPerformanceCycleName(dto, okr.getPerformanceCycleId());
-			if (okr.getDepartmentId() != null) {
-				departmentRepository.findById(okr.getDepartmentId()).ifPresent(department -> {
-					dto.setDepartmentCode(department.getDepartmentCode());
-					dto.setDepartmentName(department.getDepartmentName());
-				});
-			}
+			setDepartmentInfo(dto, okr.getDepartmentCode());
 			return dto;
 		}).toList();
 	}
@@ -167,12 +149,7 @@ public class OkrServiceImpl implements OkrService {
 			});
 		}
 		setPerformanceCycleName(dto, okr.getPerformanceCycleId());
-		if (okr.getDepartmentId() != null) {
-			departmentRepository.findById(okr.getDepartmentId()).ifPresent(department -> {
-				dto.setDepartmentCode(department.getDepartmentCode());
-				dto.setDepartmentName(department.getDepartmentName());
-			});
-		}
+		setDepartmentInfo(dto, okr.getDepartmentCode());
 		return dto;
 	}
 
@@ -188,12 +165,7 @@ public class OkrServiceImpl implements OkrService {
 			});
 		}
 		setPerformanceCycleName(dto, okr.getPerformanceCycleId());
-		if (okr.getDepartmentId() != null) {
-			departmentRepository.findById(okr.getDepartmentId()).ifPresent(department -> {
-				dto.setDepartmentCode(department.getDepartmentCode());
-				dto.setDepartmentName(department.getDepartmentName());
-			});
-		}
+		setDepartmentInfo(dto, okr.getDepartmentCode());
 		return dto;
 	}
 
@@ -208,20 +180,15 @@ public class OkrServiceImpl implements OkrService {
 							dto.setStrategicObjectiveName(objective.getObjectiveName());
 						});
 					}
-					if (okr.getDepartmentId() != null) {
-						departmentRepository.findById(okr.getDepartmentId()).ifPresent(department -> {
-							dto.setDepartmentCode(department.getDepartmentCode());
-							dto.setDepartmentName(department.getDepartmentName());
-						});
-					}
+					setDepartmentInfo(dto, okr.getDepartmentCode());
 					return dto;
 				}).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<OkrDTO> getByDepartmentId(Long departmentId) {
-		return okrRepository.findByDepartmentIdOrderByObjectiveAsc(departmentId).stream()
+	public List<OkrDTO> getByDepartmentCode(String departmentCode) {
+		return okrRepository.findByDepartmentCodeOrderByObjectiveAsc(departmentCode).stream()
 				.map(okr -> {
 					OkrDTO dto = okrMapper.toDTO(okr);
 					if (okr.getStrategicObjectiveId() != null) {
@@ -229,12 +196,7 @@ public class OkrServiceImpl implements OkrService {
 							dto.setStrategicObjectiveName(objective.getObjectiveName());
 						});
 					}
-					if (okr.getDepartmentId() != null) {
-						departmentRepository.findById(okr.getDepartmentId()).ifPresent(department -> {
-							dto.setDepartmentCode(department.getDepartmentCode());
-							dto.setDepartmentName(department.getDepartmentName());
-						});
-					}
+					setDepartmentInfo(dto, okr.getDepartmentCode());
 					return dto;
 				}).toList();
 	}
@@ -259,11 +221,8 @@ public class OkrServiceImpl implements OkrService {
 
 		okrMapper.updateEntity(dto, okr);
 
-		if (dto.getDepartmentId() != null) {
-			departmentRepository.findById(dto.getDepartmentId()).ifPresentOrElse(
-					department -> okr.setDepartmentId(department.getId()),
-					() -> log.warn("Department not found with ID: {}, proceeding without department assignment", dto.getDepartmentId())
-			);
+		if (dto.getDepartmentCode() != null && !dto.getDepartmentCode().isBlank()) {
+			okr.setDepartmentCode(requireDepartmentCode(dto.getDepartmentCode()));
 		}
 
 		if (dto.getStartDate() != null) {
@@ -287,13 +246,24 @@ public class OkrServiceImpl implements OkrService {
 			});
 		}
 		setPerformanceCycleName(resultDto, updatedOkr.getPerformanceCycleId());
-		if (updatedOkr.getDepartmentId() != null) {
-			departmentRepository.findById(updatedOkr.getDepartmentId()).ifPresent(department -> {
-				resultDto.setDepartmentCode(department.getDepartmentCode());
-				resultDto.setDepartmentName(department.getDepartmentName());
-			});
-		}
+		setDepartmentInfo(resultDto, updatedOkr.getDepartmentCode());
 		return resultDto;
+	}
+
+	private String requireDepartmentCode(String departmentCode) {
+		return employeeRepository.findByDepartmentCodeIgnoreCase(departmentCode).stream()
+				.findFirst()
+				.map(employee -> employee.getDepartmentCode())
+				.orElseThrow(() -> new IllegalArgumentException("Department not found with code: " + departmentCode));
+	}
+
+	private void setDepartmentInfo(OkrDTO dto, String departmentCode) {
+		if (departmentCode == null || departmentCode.isBlank()) {
+			return;
+		}
+		dto.setDepartmentCode(departmentCode);
+		employeeRepository.findByDepartmentCodeIgnoreCase(departmentCode).stream().findFirst()
+				.ifPresent(employee -> dto.setDepartmentName(employee.getDepartment()));
 	}
 
 	private void assignAndValidateAlignment(OkrDTO dto, Okr okr) {
@@ -314,7 +284,7 @@ public class OkrServiceImpl implements OkrService {
 		}
 		if (dto.getObjective() == null || dto.getObjective().isBlank()
 				|| dto.getKeyResult() == null || dto.getKeyResult().isBlank()) {
-			throw new IllegalArgumentException("An OKR needs an objective and a measurable key result.");
+			throw new IllegalArgumentException("An OKR needs an objective and at least one measure.");
 		}
 		if (dto.getStartDate() == null || dto.getEndDate() == null) {
 			throw new IllegalArgumentException("Set start and end dates for the cycle-aligned OKR.");

@@ -69,7 +69,8 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="goal : ${goals}" th:with="goalEditable=${canEditGoalIds.contains(goal.id)}">
+                    <tr th:each="goal : ${goals}" th:with="goalEditable=${canEditGoalIds.contains(goal.id)},
+                            completionEditable=${canUpdateCompletion and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.employeeCompletionSavedAt == null and (goal.status == null or (goal.status.name() != 'COMPLETION_SUBMITTED' and goal.status.name() != 'COMPLETED'))}">
                         <td>
                             <form th:if="${goalEditable}" th:id="|goal-form-${goal.id}|"
                                   th:action="@{/goal-sheets/view/{id}/goals/{goalId}(id=${goalSheet.id},goalId=${goal.id})}" method="post"></form>
@@ -178,9 +179,10 @@
                         <th class="target-cell">Target</th>
                         <th class="weightage-cell">Weightage</th>
                         <th class="rating-cell">Rating Guideline</th>
+                        <th>Completion (%)</th>
                         <th>Self-rating &amp; feedback</th>
                         <th>Appraiser rating</th>
-                        <th>Completion (%)</th>
+                        <th>Score</th>
                         <th th:if="${requiresAssignedAppraiser == true and canViewAssignedAppraiser == true}">Assigned Appraiser</th>
                         <th>Rationale</th>
                         <th class="remarks-cell">Remarks</th>
@@ -227,22 +229,42 @@
                             </table>
                         </td>
                         <td>
-                            <form th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED}" th:id="|self-rating-form-${goal.id}|"
+                            <form th:if="${completionEditable}" th:id="|completion-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/completion(id=${goalSheet.id},goalId=${goal.id})}" method="post"></form>
+                            <input th:if="${goalEditable}" type="number" name="progressPercentage"
+                                   th:attr="form=|goal-form-${goal.id}|" min="0" max="100" step="0.01"
+                                   th:value="${goal.progressPercentage != null ? goal.progressPercentage : 0}" required>
+                            <input th:if="${completionEditable}" type="number" name="completionPercentage"
+                                   th:attr="form=|completion-form-${goal.id}|" min="0" max="100" step="0.01"
+                                   th:value="${goal.progressPercentage != null ? goal.progressPercentage : 0}" required>
+                            <span th:unless="${goalEditable or completionEditable}"
+                                  th:text="|${goal.progressPercentage != null ? goal.progressPercentage : 0}%|">0%</span>
+                            <small class="text-muted d-block" th:if="${goal.status != null and goal.status.name() == 'COMPLETION_SUBMITTED'}">
+                                Submitted for supervisor approval. The reviewer must return it before edits can resume.
+                            </small>
+                            <small class="text-muted d-block" th:if="${goal.status != null and goal.status.name() == 'COMPLETED'}">
+                                Approved; completion is locked.
+                            </small>
+                            <button th:if="${completionEditable}" type="submit" class="goal-save-button"
+                                    th:attr="form=|completion-form-${goal.id}|">Save completion</button>
+                        </td>
+                        <td>
+                            <form th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}" th:id="|self-rating-form-${goal.id}|"
                                   th:action="@{/goal-sheets/view/{id}/goals/{goalId}/self-assessment(id=${goalSheet.id},goalId=${goal.id})}"
                                   method="post"></form>
-                            <select th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED}" name="ratingScaleId"
+                            <select th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}" name="ratingScaleId"
                                     th:attr="form=|self-rating-form-${goal.id}|" required>
                                 <option value="">Select self-rating</option>
                                 <option th:each="scale : ${ratingScales}" th:value="${scale.id}"
                                         th:selected="${goal.selfRatingScaleId != null and goal.selfRatingScaleId == scale.id}"
                                         th:text="${#numbers.formatDecimal(scale.ratingValue, 1, 0)}"></option>
                             </select>
-                            <textarea th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED}" name="feedback"
+                            <textarea th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}" name="feedback"
                                       th:attr="form=|self-rating-form-${goal.id}|" maxlength="1000" rows="2"
                                       placeholder="Self-feedback" th:text="${goal.selfFeedback}"></textarea>
-                            <button th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED}" type="submit" class="goal-save-button"
+                            <button th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}" type="submit" class="goal-save-button"
                                     th:attr="form=|self-rating-form-${goal.id}|">Save self-assessment</button>
-                            <div th:unless="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED}">
+                            <div th:unless="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}">
                                 <span th:text="${goal.selfRatingDone != null ? goal.selfRatingDone : '—'}">—</span>
                                 <div th:if="${goal.selfFeedback != null}" th:text="${goal.selfFeedback}"></div>
                             </div>
@@ -264,20 +286,7 @@
                             <span th:unless="${canRateGoalIds.contains(goal.id)}"
                                   th:text="${goal.ratingDone != null ? goal.ratingDone : '—'}">—</span>
                         </td>
-                        <td>
-                            <form th:if="${canUpdateCompletion}" th:id="|completion-form-${goal.id}|"
-                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/completion(id=${goalSheet.id},goalId=${goal.id})}" method="post"></form>
-                            <input th:if="${goalEditable}" type="number" name="progressPercentage"
-                                   th:attr="form=|goal-form-${goal.id}|" min="0" max="100" step="0.01"
-                                   th:value="${goal.progressPercentage != null ? goal.progressPercentage : 0}" required>
-                            <input th:if="${canUpdateCompletion and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED}" type="number" name="completionPercentage"
-                                   th:attr="form=|completion-form-${goal.id}|" min="0" max="100" step="0.01"
-                                   th:value="${goal.progressPercentage != null ? goal.progressPercentage : 0}" required>
-                            <span th:unless="${goalEditable or (canUpdateCompletion and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED)}"
-                                  th:text="|${goal.progressPercentage != null ? goal.progressPercentage : 0}%|">0%</span>
-                            <button th:if="${canUpdateCompletion and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED}" type="submit" class="goal-save-button"
-                                    th:attr="form=|completion-form-${goal.id}|">Save completion</button>
-                        </td>
+                        <td th:text="${goal.weightedScore != null ? #numbers.formatDecimal(goal.weightedScore, 1, 2) : '—'}">—</td>
                         <td th:if="${requiresAssignedAppraiser == true and canViewAssignedAppraiser == true}">
                             <select th:if="${goalEditable}" name="assignedEmployeeId"
                                     th:required="${requiresAssignedAppraiser}"
@@ -352,10 +361,11 @@
                                 </tbody>
                             </table>
                         </td>
-                        <td>—</td>
-                        <td>—</td>
                         <td><input type="number" name="progressPercentage" form="new-goal-form" min="0" max="100"
                                    step="0.01" value="0" required></td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
                         <td th:if="${requiresAssignedAppraiser == true and canViewAssignedAppraiser == true}">
                             <select name="assignedEmployeeId" form="new-goal-form"
                                     th:required="${requiresAssignedAppraiser}">
@@ -395,6 +405,25 @@
 						<div>
 							<strong>Department:</strong> <span
 								th:text="${goalSheet.departmentName}">Department</span>
+						</div>
+					</div>
+					<div class="signature-line">Signature: ___________________</div>
+				</div>
+
+				<div class="approval-box">
+					<div class="approval-title">Approved by:</div>
+					<div class="approval-content">
+						<div>
+							<strong>Name:</strong> <span
+								th:text="${requiresAssignedAppraiser ? (goalSheet.supervisorName != null ? goalSheet.supervisorName : 'Not assigned') : (goalSheet.creatorName != null ? goalSheet.creatorName : 'Not available')}">Goal sheet creator</span>
+						</div>
+						<div>
+							<strong>Designation:</strong> <span
+								th:text="${requiresAssignedAppraiser ? (goalSheet.supervisorDesignation != null ? goalSheet.supervisorDesignation : '—') : (goalSheet.creatorDesignation != null ? goalSheet.creatorDesignation : '—')}">Designation</span>
+						</div>
+						<div>
+							<strong>Department:</strong> <span
+								th:text="${requiresAssignedAppraiser ? (goalSheet.supervisorDepartmentName != null ? goalSheet.supervisorDepartmentName : '—') : (goalSheet.creatorDepartmentName != null ? goalSheet.creatorDepartmentName : '—')}">Department</span>
 						</div>
 					</div>
 					<div class="signature-line">Signature: ___________________</div>

@@ -100,7 +100,7 @@ public class FeedbackQuestionController {
 				.anyMatch(role -> isHrAdministratorRole(role) || isQuestionnaireEditorRole(role));
 		if (!accountRoleMatch) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-					"Only an HR Administrator or assigned questionnaire editor can manage 360-degree questions.");
+					"Only an authorized user or assigned questionnaire editor can manage 360-degree questions.");
 		}
 	}
 

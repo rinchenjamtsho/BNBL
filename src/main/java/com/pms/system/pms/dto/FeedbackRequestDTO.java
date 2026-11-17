@@ -43,7 +43,6 @@ public class FeedbackRequestDTO {
 
 	private String completionStatus;
 
-	private Double pmsRating;
 
 	private String deadline;
 

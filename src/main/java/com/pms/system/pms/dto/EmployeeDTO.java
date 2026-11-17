@@ -26,9 +26,49 @@ public class EmployeeDTO {
 
     private String employeeName;
 
+    private String companyCode;
+
+    private String companyName;
+
+    private String gender;
+
+    private String designationCode;
+
+    private String positionJobTitle;
+
+    private String roleBand;
+
+    private String roleLevel;
+
+    private String employeeTypeCode;
+
+    private String employmentType;
+
+    private String employeeStatus;
+
+    private String departmentCode;
+
+    private String department;
+
+    private String verticalCode;
+
+    private String vertical;
+
+    private String branchCode;
+
+    private String branch;
+
+    private String extensionCode;
+
+    private String extension;
+
+    private LocalDateTime erpnextModifiedAt;
+
+    private LocalDateTime lastSyncedAt;
+
     @NotBlank(message = "Email address is required")
     @Email(message = "Please enter a valid email address")
-    @Size(max = 150, message = "Email address cannot exceed 150 characters")
+    @Size(max = 450, message = "Email address cannot exceed 450 characters")
     private String email;
 
     @Pattern(
@@ -38,7 +78,7 @@ public class EmployeeDTO {
     private String mobileNumber;
 
     private Long designationId;
-    
+
     private String designationName;
    
 

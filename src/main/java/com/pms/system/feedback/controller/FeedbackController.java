@@ -36,6 +36,7 @@ import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
+import com.pms.system.pms.repository.RatingScaleRepository;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
 
@@ -57,6 +58,7 @@ public class FeedbackController {
 	private final FeedbackRequestRepository feedbackRequestRepository;
 	private final FeedbackRequestReviewerRepository reviewerRepository;
 	private final FeedbackRepository feedbackRepository;
+	private final RatingScaleRepository ratingScaleRepository;
 	private final GoalSheetService goalSheetService;
 	private final GoalService goalService;
 
@@ -170,6 +172,8 @@ public class FeedbackController {
 		model.addAttribute("currentReviewerName", employee.getEmployeeName());
 		model.addAttribute("is360Questionnaire", "360".equalsIgnoreCase(request.getFeedbackType()));
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
+			model.addAttribute("isSelfAssessment", employee.getId().equals(request.getEmployeeId()));
+			add360RatingScaleModel(model);
 			model.addAttribute("appraiseeName", employeeRepository.findById(request.getEmployeeId())
 					.map(Employee::getEmployeeName).orElse("Appraisee"));
 			model.addAttribute("appraiseeCode", request.getRequestCode());
@@ -392,6 +396,8 @@ public class FeedbackController {
 						model.addAttribute("appraiseeName", employeeRepository.findById(request.getEmployeeId())
 								.map(Employee::getEmployeeName).orElse("Appraisee"));
 						model.addAttribute("appraiseeCode", request.getRequestCode());
+						model.addAttribute("isSelfAssessment", employee.getId().equals(request.getEmployeeId()));
+						add360RatingScaleModel(model);
 						initializeQuestionnaireAnswers(feedback, request.getId());
 					});
 			return;
@@ -437,6 +443,18 @@ public class FeedbackController {
 			return answer;
 		}).toList();
 		feedback.setQuestionnaireAnswers(answers);
+	}
+
+	private void add360RatingScaleModel(Model model) {
+		List<com.pms.system.pms.entity.RatingScale> scales =
+				ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc();
+		model.addAttribute("ratingScales", scales);
+		model.addAttribute("minimumFeedbackRating", scales.stream()
+				.map(com.pms.system.pms.entity.RatingScale::getRatingValue)
+				.filter(java.util.Objects::nonNull).min(Double::compareTo).orElse(1.0));
+		model.addAttribute("maximumFeedbackRating", scales.stream()
+				.map(com.pms.system.pms.entity.RatingScale::getRatingValue)
+				.filter(java.util.Objects::nonNull).max(Double::compareTo).orElse(5.0));
 	}
 
 	private boolean isAdmin(Principal principal) {

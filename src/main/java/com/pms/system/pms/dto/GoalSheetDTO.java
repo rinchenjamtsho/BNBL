@@ -47,6 +47,8 @@ public class GoalSheetDTO {
 
 	private String supervisorDesignation;
 
+	private String supervisorDepartmentName;
+
 	private ApplicationStatus status;
 
 	private String employeeComments;
@@ -70,6 +72,12 @@ public class GoalSheetDTO {
 	private Boolean active;
 
 	private String createdBy;
+
+	private String creatorName;
+
+	private String creatorDesignation;
+
+	private String creatorDepartmentName;
 
 	private List<GoalDTO> goals;
 }

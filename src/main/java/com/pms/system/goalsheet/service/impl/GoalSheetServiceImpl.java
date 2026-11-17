@@ -602,17 +602,12 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 	private Employee validateEmployeeDesignationGroup(Long employeeId) {
 		Employee employee = employeeRepository.findById(employeeId)
 				.orElseThrow(() -> new IllegalArgumentException("Select a valid employee."));
-		if (employee.getDesignation() == null || employee.getEmployeeGroup() == null) {
-			throw new IllegalArgumentException("The selected employee must have a designation and performance group.");
+		if (employee.getDesignationCode() == null || employee.getDesignationCode().isBlank()) {
+			throw new IllegalArgumentException("The selected employee does not have a designation code.");
 		}
-		boolean designationMatchesGroup = designationGroupingRepository
-				.findByDesignationIdAndActiveTrue(employee.getDesignation().getId())
-				.map(mapping -> mapping.getEmployeeGroup().getId().equals(employee.getEmployeeGroup().getId()))
-				.orElse(false);
-		if (!designationMatchesGroup) {
-			throw new IllegalArgumentException(
-					"The selected employee's designation is not actively mapped to their performance group.");
-		}
+		designationGroupingRepository.findByDesignationCodeAndActiveTrue(employee.getDesignationCode())
+				.orElseThrow(() -> new IllegalArgumentException(
+						"The selected employee's designation has no active performance-group mapping."));
 		return employee;
 	}
 

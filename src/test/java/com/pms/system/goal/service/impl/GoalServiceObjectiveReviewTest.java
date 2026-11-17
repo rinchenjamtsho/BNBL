@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -23,6 +24,8 @@ import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.goal.service.impl.GoalServiceImpl;
 import com.pms.system.notification.service.NotificationService;
 import com.pms.system.pms.dto.GoalDTO;
+import com.pms.system.pms.dto.NotificationDTO;
+import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
 import com.pms.system.pms.entity.RatingScale;
@@ -103,9 +106,12 @@ class GoalServiceObjectiveReviewTest {
 	@Test
 	void returningObjectiveRequiresReasonAndRecordsRevisionState() {
 		GoalSheet sheet = sheet(ApplicationStatus.APPROVED);
+		sheet.setSupervisorId(7L);
+		sheet.setSheetTitle("Annual goals");
 		Goal goal = goal(GoalReviewStatus.PENDING);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(employeeRepository.findById(7L)).thenReturn(Optional.of(new Employee()));
 
 		assertThrows(IllegalArgumentException.class,
 				() -> goalService.requestGoalObjectiveRevision(1L, 2L, "  "));
@@ -114,6 +120,10 @@ class GoalServiceObjectiveReviewTest {
 		assertEquals(GoalReviewStatus.REVISION_REQUESTED, goal.getEmployeeReviewStatus());
 		assertEquals("Please clarify the target.", goal.getEmployeeReviewComments());
 		assertEquals(ApplicationStatus.APPROVED, sheet.getStatus());
+		ArgumentCaptor<NotificationDTO> notificationCaptor = ArgumentCaptor.forClass(NotificationDTO.class);
+		verify(notificationService).createNotification(notificationCaptor.capture());
+		assertEquals(7L, notificationCaptor.getValue().getEmployeeId());
+		assertEquals("Objective returned for revision", notificationCaptor.getValue().getSubject());
 	}
 
 	@Test
@@ -175,6 +185,32 @@ class GoalServiceObjectiveReviewTest {
 
 		assertEquals(1.2, goals.get(0).getWeightedScore(), 0.0001);
 		assertEquals(1.2, goals.get(1).getWeightedScore(), 0.0001);
+	}
+
+	@Test
+	void individualWeightedScoreUsesAppraiserRatingInsteadOfSelfRating() {
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setGoalSheetId(1L);
+		goal.setWeightage(20.0);
+		goal.setRatingScaleId(4L);
+		goal.setSelfRatingScaleId(5L);
+
+		RatingScale appraiserRating = new RatingScale();
+		appraiserRating.setId(4L);
+		appraiserRating.setRatingValue(1.0);
+		RatingScale selfRating = new RatingScale();
+		selfRating.setId(5L);
+		selfRating.setRatingValue(5.0);
+
+		when(goalRepository.findAllForGoalSheet(1L)).thenReturn(List.of(goal));
+		when(goalMapper.toDTO(goal)).thenReturn(new GoalDTO());
+		when(ratingScaleRepository.findById(4L)).thenReturn(Optional.of(appraiserRating));
+		when(ratingScaleRepository.findById(5L)).thenReturn(Optional.of(selfRating));
+
+		GoalDTO result = goalService.getByGoalSheetId(1L).get(0);
+
+		assertEquals(0.2, result.getWeightedScore(), 0.0001);
+		assertEquals("5", result.getSelfRatingDone());
 	}
 
 	@Test
@@ -259,6 +295,23 @@ class GoalServiceObjectiveReviewTest {
 	}
 
 	@Test
+	void selfAssessmentCannotBeChangedAfterFirstSave() {
+		GoalSheet sheet = sheet(ApplicationStatus.APPROVED);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setSelfRatingScaleId(10L);
+		goal.setSelfFeedback("Original feedback");
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+
+		assertThrows(IllegalStateException.class,
+				() -> goalService.updateGoalSelfAssessment(1L, 2L, 11L, "Changed feedback"));
+
+		assertEquals(10L, goal.getSelfRatingScaleId());
+		assertEquals("Original feedback", goal.getSelfFeedback());
+		org.mockito.Mockito.verify(goalRepository, org.mockito.Mockito.never()).save(goal);
+	}
+
+	@Test
 	void acceptedObjectiveCanUpdateCompletionBeforeOtherObjectivesAreAccepted() {
 		GoalSheet sheet = sheet(ApplicationStatus.APPROVED);
 		Goal goal = goal(GoalReviewStatus.ACCEPTED);
@@ -269,7 +322,74 @@ class GoalServiceObjectiveReviewTest {
 		goalService.updateGoalCompletion(1L, 2L, 80.0);
 
 		assertEquals(80.0, goal.getProgressPercentage());
+		org.junit.jupiter.api.Assertions.assertNotNull(goal.getEmployeeCompletionSavedAt());
 		verify(goalRepository).save(goal);
+	}
+
+	@Test
+	void completionCannotBeChangedAfterFirstSave() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setProgressPercentage(80.0);
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+
+		assertThrows(IllegalStateException.class, () -> goalService.updateGoalCompletion(1L, 2L, 90.0));
+
+		assertEquals(80.0, goal.getProgressPercentage());
+		org.mockito.Mockito.verify(goalRepository, org.mockito.Mockito.never()).save(goal);
+	}
+
+	@Test
+	void completionCannotBeChangedWhileSubmittedOrApproved() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+
+		for (com.pms.system.enums.KpiStatus status : List.of(
+				com.pms.system.enums.KpiStatus.COMPLETION_SUBMITTED,
+				com.pms.system.enums.KpiStatus.COMPLETED)) {
+			goal.setStatus(status);
+			goal.setEmployeeCompletionSavedAt(null);
+
+			assertThrows(IllegalStateException.class, () -> goalService.updateGoalCompletion(1L, 2L, 90.0));
+		}
+
+		org.mockito.Mockito.verify(goalRepository, org.mockito.Mockito.never()).save(goal);
+	}
+
+	@Test
+	void progressUpdateCannotBypassTheCompletionLock() {
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setProgressPercentage(80.0);
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+
+		assertThrows(IllegalStateException.class, () -> goalService.updateProgress(2L, 90.0, "Changed progress."));
+
+		assertEquals(80.0, goal.getProgressPercentage());
+		org.mockito.Mockito.verify(goalRepository, org.mockito.Mockito.never()).save(goal);
+	}
+
+	@Test
+	void completionCanBeEditedAgainAfterReviewerReturnsIt() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setStatus(com.pms.system.enums.KpiStatus.COMPLETION_SUBMITTED);
+		goal.setProgressPercentage(80.0);
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(employeeRepository.findById(3L)).thenReturn(Optional.of(new com.pms.system.pms.entity.Employee()));
+
+		goalService.returnGoalCompletion(2L, "Please correct the evidence.");
+		goalService.updateGoalCompletion(1L, 2L, 90.0);
+
+		assertEquals(com.pms.system.enums.KpiStatus.IN_PROGRESS, goal.getStatus());
+		assertEquals(90.0, goal.getProgressPercentage());
+		org.junit.jupiter.api.Assertions.assertNotNull(goal.getEmployeeCompletionSavedAt());
 	}
 
 	@Test

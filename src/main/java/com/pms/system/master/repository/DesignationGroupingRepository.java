@@ -11,9 +11,11 @@ import com.pms.system.pms.entity.DesignationGrouping;
 @Repository
 public interface DesignationGroupingRepository extends JpaRepository<DesignationGrouping, Long> {
 
-	List<DesignationGrouping> findAllByOrderByDesignationDesignationNameAsc();
+	List<DesignationGrouping> findAllByOrderByDesignationCodeAsc();
 
-	Optional<DesignationGrouping> findByDesignationId(Long designationId);
+	List<DesignationGrouping> findAllByActiveTrue();
 
-	Optional<DesignationGrouping> findByDesignationIdAndActiveTrue(Long designationId);
+	Optional<DesignationGrouping> findByDesignationCode(String designationCode);
+
+	Optional<DesignationGrouping> findByDesignationCodeAndActiveTrue(String designationCode);
 }

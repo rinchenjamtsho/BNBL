@@ -84,7 +84,6 @@
                                 <th scope="col">Responses</th>
                                 <th scope="col">Required self-assessment</th>
                                 <th scope="col">Status</th>
-                                <th scope="col">PMS rating</th>
                                 <th scope="col">Actions</th>
                             </tr>
                         </thead>
@@ -107,12 +106,6 @@
                                           th:text="${request.status == 'NOMINATIONS' ? 'Awaiting invitation' : (request.completionStatus == 'PENDING' ? 'Pending responses' : (request.completionStatus == 'IN_PROGRESS' ? 'In progress' : (request.completionStatus == 'COMPLETED' ? 'Completed' : (request.completionStatus == 'OVERDUE' ? 'Overdue' : request.completionStatus))))}">Pending responses</span>
                                 </td>
                                 <td>
-                                    <span th:if="${request.pmsRating != null}" class="feedback-rating-chip"
-                                          th:text="${#numbers.formatDecimal(request.pmsRating, 1, 2)}">—</span>
-                                    <span th:if="${request.pmsRating == null}" class="feedback-rating-pending"
-                                          th:text="${request.status == 'NOMINATIONS' ? 'Not opened' : (request.responsesReceived > 0 ? 'Unclassified' : 'Pending')}">Pending</span>
-                                </td>
-                                <td>
                                     <div class="feedback-progress-actions">
                                         <a class="btn feedback-action-secondary"
                                            th:if="${request.responsesReceived == 0 and !request.selfAssessmentSubmitted and request.status == 'NOMINATIONS'}"
@@ -127,7 +120,7 @@
                                         <a class="btn feedback-action-secondary"
                                            th:if="${request.status != 'NOMINATIONS'}"
                                            th:href="@{/feedback-requests/360-results/{id}(id=${request.id})}">
-                                            View rating
+                                            View individual results
                                         </a>
                                     </div>
                                 </td>

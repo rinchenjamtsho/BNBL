@@ -82,8 +82,7 @@ public class DesignationGroupingController {
 	}
 
 	private void loadOptions(Model model) {
-		model.addAttribute("designations", designationService.getAllDesignation().stream()
-				.filter(designation -> Boolean.TRUE.equals(designation.getActive())).toList());
+		model.addAttribute("designations", designationService.getAllDesignation());
 		model.addAttribute("performanceGroups", employeeGroupService.getPerformanceGroups());
 	}
 }

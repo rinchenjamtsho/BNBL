@@ -1,5 +1,6 @@
 package com.pms.system.ratingscale.controller;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
@@ -63,15 +64,21 @@ public class RatingScaleController {
 		log.info("Save rating scale: {}", ratingScale.getRatingName());
 		if (ratingScale.getRatingValue() == null || ratingScale.getRatingValue() < 1
 				|| ratingScale.getRatingValue() > 5
-				|| ratingScale.getRatingValue() != Math.rint(ratingScale.getRatingValue())) {
+				|| BigDecimal.valueOf(ratingScale.getRatingValue()).stripTrailingZeros().scale() > 2) {
 			redirectAttributes.addFlashAttribute("error",
-					"Rating values must be whole numbers from 1 to 5.");
+					"Rating values must be between 1 and 5, with up to two decimal places.");
 			return "redirect:/rating-scales/all";
 		}
-		if (ratingScale.getId() != null && isInUse(ratingScale.getId())) {
-			redirectAttributes.addFlashAttribute("error",
-					"A rating scale already used in an appraisal cannot be changed.");
-			return "redirect:/rating-scales/all";
+		if (ratingScale.getId() != null) {
+			RatingScale existing = ratingScaleRepository.findById(ratingScale.getId())
+					.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Rating scale not found."));
+			if (isInUse(ratingScale.getId())) {
+				existing.setDescription(ratingScale.getDescription());
+				ratingScaleRepository.save(existing);
+				redirectAttributes.addFlashAttribute("successMessage",
+						"Rating guideline updated. The score values remain locked because the scale is in use.");
+				return "redirect:/rating-scales/all";
+			}
 		}
 		ratingScaleRepository.save(ratingScale);
 		redirectAttributes.addFlashAttribute("successMessage", "Rating scale saved successfully!");
@@ -79,16 +86,12 @@ public class RatingScaleController {
 	}
 
 	@GetMapping("/edit/{id}")
-	public String edit(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+	public String edit(@PathVariable Long id, Model model) {
 		RatingScale ratingScale = ratingScaleRepository.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(
 						HttpStatus.NOT_FOUND, "Rating scale not found."));
-		if (isInUse(id)) {
-			redirectAttributes.addFlashAttribute("error",
-					"This rating scale is locked because it is already used in an appraisal.");
-			return "redirect:/rating-scales/all";
-		}
 		model.addAttribute("ratingScale", ratingScale);
+		model.addAttribute("ratingScaleLockedValues", isInUse(id));
 		return "ratingscale/rating-scale-form";
 	}
 

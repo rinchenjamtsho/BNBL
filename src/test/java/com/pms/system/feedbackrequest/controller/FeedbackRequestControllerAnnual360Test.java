@@ -26,7 +26,7 @@ import com.pms.system.employee.repository.EmployeeRepository;
 class FeedbackRequestControllerAnnual360Test {
 
 	@Test
-	void separatesCycleSetupFromAppraiseeProgressAndRatings() {
+	void separatesCycleSetupFromAppraiseeProgressAndIndividualResults() {
 		FeedbackRequestService requestService = mock(FeedbackRequestService.class);
 		Feedback360ReportService reportService = mock(Feedback360ReportService.class);
 		UserRepository userRepository = mock(UserRepository.class);
@@ -48,14 +48,6 @@ class FeedbackRequestControllerAnnual360Test {
 		assignment.setContextId(1L);
 		assignment.setStatus("PENDING");
 		assignment.setResponsesReceived(2);
-		Feedback360ReportDTO.AppraiseeResult appraiseeRating = new Feedback360ReportDTO.AppraiseeResult();
-		appraiseeRating.setEmployeeId(20L);
-		appraiseeRating.setPmsRating(3.5);
-		Feedback360ReportDTO.AppraiseeResult pendingRating = new Feedback360ReportDTO.AppraiseeResult();
-		pendingRating.setEmployeeId(21L);
-		Feedback360ReportDTO report = new Feedback360ReportDTO();
-		report.setAppraisees(List.of(appraiseeRating, pendingRating));
-
 		when(userRepository.findByUsername("chief-hr")).thenReturn(Optional.of(user));
 		when(requestService.getAnnual360Cycles()).thenReturn(List.of(cycle));
 
@@ -66,7 +58,6 @@ class FeedbackRequestControllerAnnual360Test {
 		verify(reportService, never()).getReport(57L);
 
 		when(requestService.getByFeedbackType("360")).thenReturn(List.of(assignment));
-		when(reportService.getReport(57L)).thenReturn(report);
 		when(requestService.getFeedbackRequestById(57L)).thenReturn(assignment);
 
 		ExtendedModelMap model = new ExtendedModelMap();
@@ -75,10 +66,12 @@ class FeedbackRequestControllerAnnual360Test {
 
 		@SuppressWarnings("unchecked")
 		List<FeedbackRequestDTO> cycleRequests = (List<FeedbackRequestDTO>) model.getAttribute("cycleRequests");
-		assertEquals(3.5, cycleRequests.get(0).getPmsRating());
-		verify(reportService).getReport(57L);
+		assertEquals(List.of(assignment), cycleRequests);
+		verify(reportService, never()).getReport(57L);
 
 		ExtendedModelMap resultsModel = new ExtendedModelMap();
+		Feedback360ReportDTO report = new Feedback360ReportDTO();
+		when(reportService.getReport(57L)).thenReturn(report);
 		assertEquals("feedbackrequest/feedback-360-results",
 				controller.showAnnual360Results(57L, resultsModel, chiefHr));
 		assertEquals(report, resultsModel.getAttribute("report"));

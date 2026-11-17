@@ -165,8 +165,7 @@ public class DashboardService {
 						&& ratingScalesById.containsKey(goal.getRatingScaleId())).count(),
 				completedSheets, inProgressSheets, awaitingActionSheets, round(completionRate));
 		String viewerName = employee == null ? user.getFirstname() : employee.getEmployeeName();
-		String roleTitle = employee == null || employee.getDesignation() == null
-				? "Administrator" : employee.getDesignation().getDesignationName();
+		String roleTitle = employee == null ? "Administrator" : employee.getPositionJobTitle();
 		return new DashboardData(scope.type, scope.label, viewerName, roleTitle, LocalDate.now(),
 				summary, statuses, cycles, sheetSummaries, ratingDistribution, trends, cycleId);
 	}
@@ -179,14 +178,14 @@ public class DashboardService {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
 					"Your account is not linked to an employee profile.");
 		}
-		String designation = employee.getDesignation() == null ? "" : normalize(employee.getDesignation().getDesignationName());
+		String designation = normalize(employee.getDesignationCode() + " " + employee.getPositionJobTitle());
 		if (designation.contains("ceo") || designation.contains("chief executive")) {
 			return new Scope(true, Set.of(), "organization", "Organization");
 		}
 		if (designation.contains("department head") || designation.contains("head of department")
 				|| designation.contains("head")) {
-			Set<Long> departmentIds = employee.getDepartment() == null ? new HashSet<>()
-					: employeeRepository.findByDepartmentId(employee.getDepartment().getId()).stream()
+			Set<Long> departmentIds = employee.getDepartmentCode() == null ? new HashSet<>()
+					: employeeRepository.findByDepartmentCodeIgnoreCase(employee.getDepartmentCode()).stream()
 							.map(Employee::getId).collect(Collectors.toSet());
 			departmentIds.add(employee.getId());
 			return new Scope(false, departmentIds, "department", "Department");
@@ -222,8 +221,8 @@ public class DashboardService {
 				&& goal.getProgressPercentage() >= 100.0).count();
 		return new SheetSummary(sheet.getId(), sheet.getSheetCode(), sheet.getSheetTitle(),
 				employee == null ? "Employee" : employee.getEmployeeName(),
-				employee == null || employee.getDesignation() == null ? "" : employee.getDesignation().getDesignationName(),
-				employee == null || employee.getDepartment() == null ? "" : employee.getDepartment().getDepartmentName(),
+				employee == null ? "" : employee.getPositionJobTitle(),
+				employee == null ? "" : employee.getDepartment(),
 				cycleName == null ? "—" : cycleName, sheet.getStatus() == null ? "Unknown" : displayStatus(sheet.getStatus()),
 				goals.size(), completedGoals, round(completion),
 				sheet.getUpdatedAt() == null ? "" : sheet.getUpdatedAt().toString());

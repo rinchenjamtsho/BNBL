@@ -121,10 +121,10 @@
                                             <select id="designationId" class="form-select" required disabled>
                                                 <option value="">Select designation</option>
                                                 <option th:each="mapping : ${designationGroupings}"
-                                                        th:value="${mapping.designationId}"
+                                                        th:value="${mapping.designationCode}"
                                                         th:text="${mapping.designationName}"
                                                         th:attr="data-group-id=${mapping.employeeGroupId}"
-                                                        th:selected="${selectedDesignationId != null and selectedDesignationId == mapping.designationId}"></option>
+                                                        th:selected="${selectedDesignationCode != null and selectedDesignationCode == mapping.designationCode}"></option>
                                             </select>
                                         </div>
                                         <div class="uf-field">
@@ -134,7 +134,7 @@
                                                 <option th:each="employee : ${employees}"
                                                         th:value="${employee.id}"
                                                         th:text="|${employee.employeeCode} - ${employee.employeeName}|"
-                                                        th:attr="data-group-id=${employee.employeeGroupId},data-designation-id=${employee.designationId}"
+                                                        th:attr="data-group-id=${designationGroupIdByCode[employee.designationCode]},data-designation-code=${employee.designationCode}"
                                                         th:selected="${goalSheet.employeeId != null and goalSheet.employeeId == employee.id}"></option>
                                             </select>
                                             <small class="uf-field-help">Employees are filtered by the selected designation.</small>
@@ -322,9 +322,10 @@
                                             <th class="target-cell">Target</th>
                                             <th class="weightage-cell">Weightage</th>
                                             <th class="rating-cell">Rating Guideline</th>
+                                            <th>Completion (%)</th>
                                             <th>Self-rating &amp; feedback</th>
                                             <th>Appraiser rating</th>
-                                            <th>Completion (%)</th>
+                                            <th>Score</th>
                                             <th th:if="${requiresAssignedAppraiser == true}">Assigned Appraiser</th>
                                             <th>Rationale</th>
                                             <th class="remarks-cell">Remarks</th>
@@ -371,16 +372,17 @@
                                                 </table>
                                             </td>
                                             <td>
-                                                <span th:text="${goal.selfRatingDone != null ? goal.selfRatingDone : '—'}">—</span>
-                                                <div th:if="${goal.selfFeedback != null}" th:text="${goal.selfFeedback}"></div>
-                                            </td>
-                                            <td th:text="${goal.ratingDone != null ? goal.ratingDone : '—'}">—</td>
-                                            <td>
                                                 <input type="number" name="progressPercentage" th:if="${!goalLocked}"
                                                        th:attr="form=|goal-form-${goal.id}|" min="0" max="100" step="0.01"
                                                        th:value="${goal.progressPercentage != null ? goal.progressPercentage : 0}" required>
                                                 <span th:if="${goalLocked}" th:text="|${goal.progressPercentage != null ? goal.progressPercentage : 0}%|"></span>
                                             </td>
+                                            <td>
+                                                <span th:text="${goal.selfRatingDone != null ? goal.selfRatingDone : '—'}">—</span>
+                                                <div th:if="${goal.selfFeedback != null}" th:text="${goal.selfFeedback}"></div>
+                                            </td>
+                                            <td th:text="${goal.ratingDone != null ? goal.ratingDone : '—'}">—</td>
+                                            <td th:text="${goal.weightedScore != null ? #numbers.formatDecimal(goal.weightedScore, 1, 2) : '—'}">—</td>
                                             <td th:if="${requiresAssignedAppraiser == true}">
                                                 <select th:if="${!goalLocked}" name="assignedEmployeeId" th:required="${requiresAssignedAppraiser == true}"
                                                         th:attr="form=|goal-form-${goal.id}|">
@@ -433,10 +435,11 @@
                                                     </tbody>
                                                 </table>
                                             </td>
-                                            <td>—</td>
-                                            <td>—</td>
                                             <td><input type="number" name="progressPercentage" form="new-goal-form"
                                                        min="0" max="100" step="0.01" value="0" required></td>
+                                            <td>—</td>
+                                            <td>—</td>
+                                            <td>—</td>
                                             <td th:if="${requiresAssignedAppraiser == true}">
                                                 <select name="assignedEmployeeId" form="new-goal-form"
                                                         th:required="${requiresAssignedAppraiser == true}">
@@ -542,19 +545,19 @@
 
         function filterEmployees(resetSelection) {
             const groupId = employeeGroupField.value;
-            const designationId = designationField.value;
+            const designationCode = designationField.value;
             if (resetSelection) employeeField.value = '';
             let hasEmployee = false;
             Array.from(employeeField.options).forEach(option => {
                 if (!option.value) return;
-                const visible = Boolean(groupId && designationId)
+                const visible = Boolean(groupId && designationCode)
                     && option.dataset.groupId === groupId
-                    && option.dataset.designationId === designationId;
+                    && option.dataset.designationCode === designationCode;
                 option.hidden = !visible;
                 if (visible) hasEmployee = true;
                 if (!visible && option.selected) employeeField.value = '';
             });
-            employeeField.disabled = !groupId || !designationId || !hasEmployee;
+            employeeField.disabled = !groupId || !designationCode || !hasEmployee;
         }
 
         employeeGroupField.addEventListener('change', () => filterDesignations(true));

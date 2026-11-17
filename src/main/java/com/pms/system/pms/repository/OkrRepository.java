@@ -22,7 +22,7 @@ public interface OkrRepository extends JpaRepository<Okr, Long> {
 
 	List<Okr> findByStrategicObjectiveIdOrderByObjectiveAsc(Long strategicObjectiveId);
 
-	List<Okr> findByDepartmentIdOrderByObjectiveAsc(Long departmentId);
+	List<Okr> findByDepartmentCodeOrderByObjectiveAsc(String departmentCode);
 
 	boolean existsByStrategicObjectiveId(Long strategicObjectiveId);
 }

@@ -29,7 +29,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/key-results")
+@RequestMapping({ "/measures", "/key-results" })
 @Slf4j
 public class KeyResultController {
 
@@ -41,12 +41,12 @@ public class KeyResultController {
 
 	@GetMapping
 	public String index() {
-		return "redirect:/key-results/all";
+		return "redirect:/measures/all";
 	}
 
 	@GetMapping("/form")
 	public String showKeyResultForm(Model model) {
-		log.info("Get the key result form");
+		log.info("Get the measure form");
 		KeyResultDTO keyResult = new KeyResultDTO();
 		model.addAttribute("keyResult", keyResult);
 		model.addAttribute("goals", goalRepository.findAll());
@@ -71,12 +71,12 @@ public class KeyResultController {
 			redirectAttributes.addFlashAttribute("successMessage", "Key result updated successfully.");
 		}
 
-		return "redirect:/key-results/form";
+		return "redirect:/measures/form";
 	}
 
 	@GetMapping("/all")
 	public String showAllKeyResults(Model model) {
-		log.info("Show all key results");
+		log.info("Show all measures");
 		List<KeyResultDTO> keyResults = keyResultService.getAllKeyResults();
 		model.addAttribute("keyResults", keyResults);
 		return DISPLAY_KEY_RESULT_LIST;
@@ -107,27 +107,27 @@ public class KeyResultController {
 
 	@PutMapping("/{id}")
 	public ResponseEntity<KeyResultDTO> updateKeyResult(@PathVariable Long id, @RequestBody KeyResultDTO dto) {
-		log.info("Request to update key result ID: {}", id);
+		log.info("Request to update measure ID: {}", id);
 		return ResponseEntity.ok(keyResultService.updateKeyResult(id, dto));
 	}
 
 	@PatchMapping("/{id}/current-value")
 	public ResponseEntity<Void> updateCurrentValue(@PathVariable Long id, @RequestParam Double currentValue) {
-		log.info("Request to update key result current value ID: {}", id);
+		log.info("Request to update measure current value ID: {}", id);
 		keyResultService.updateCurrentValue(id, currentValue);
 		return ResponseEntity.noContent().build();
 	}
 
 	@PatchMapping("/{id}/achieved")
 	public ResponseEntity<Void> markAsAchieved(@PathVariable Long id) {
-		log.info("Request to mark key result as achieved ID: {}", id);
+		log.info("Request to mark measure as achieved ID: {}", id);
 		keyResultService.markAsAchieved(id);
 		return ResponseEntity.noContent().build();
 	}
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteKeyResult(@PathVariable Long id) {
-		log.info("Request to delete key result ID: {}", id);
+		log.info("Request to delete measure ID: {}", id);
 		keyResultService.deleteKeyResult(id);
 		return ResponseEntity.noContent().build();
 	}

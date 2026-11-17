@@ -1,5 +1,7 @@
 package com.pms.system.pms.entity;
 
+import java.math.BigDecimal;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -37,6 +39,9 @@ public class FeedbackAnswer {
 	@Column(name = "answer_choice", nullable = false, length = 30)
 	private String answerChoice;
 
-	@Column(name = "score", nullable = false)
-	private Integer score;
+	@Column(name = "score", nullable = false, precision = 7, scale = 2)
+	private BigDecimal score;
+
+	@Column(name = "answer_comment", length = 2000)
+	private String comment;
 }

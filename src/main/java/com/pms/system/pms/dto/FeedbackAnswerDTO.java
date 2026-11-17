@@ -1,5 +1,7 @@
 package com.pms.system.pms.dto;
 
+import java.math.BigDecimal;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,5 +15,6 @@ public class FeedbackAnswerDTO {
 	private String questionText;
 	private String category;
 	private String answerChoice;
-	private Integer score;
+	private BigDecimal score;
+	private String comment;
 }

@@ -8,9 +8,5 @@ public interface DesignationService {
 
 	List<DesignationDTO> getAllDesignation();
 
-	DesignationDTO getDesignationById(Long id);
-
-	DesignationDTO createDesignation(DesignationDTO dto);
-
-	DesignationDTO updateDesignation(Long id, DesignationDTO dto);
+	DesignationDTO getDesignationByCode(String designationCode);
 }

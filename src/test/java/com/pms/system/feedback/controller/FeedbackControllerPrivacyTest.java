@@ -36,6 +36,7 @@ import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
+import com.pms.system.pms.repository.RatingScaleRepository;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
@@ -60,6 +61,8 @@ class FeedbackControllerPrivacyTest {
 	@Mock
 	private FeedbackRepository feedbackRepository;
 	@Mock
+	private RatingScaleRepository ratingScaleRepository;
+	@Mock
 	private GoalSheetService goalSheetService;
 	@Mock
 	private GoalService goalService;
@@ -70,7 +73,7 @@ class FeedbackControllerPrivacyTest {
 	void setUp() {
 		controller = new FeedbackController(feedbackService, feedbackQuestionService, userRepository, employeeRepository,
 				feedbackRequestService, feedbackRequestRepository, reviewerRepository, feedbackRepository,
-				goalSheetService, goalService);
+				ratingScaleRepository, goalSheetService, goalService);
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 package com.pms.system.pms.dto;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import lombok.Getter;
@@ -22,10 +23,6 @@ public class Feedback360ReportDTO {
 		private Long questionId;
 		private String questionText;
 		private String category;
-		private Double percentile35;
-		private Double percentile50;
-		private Double percentile75;
-		private Double percentile100;
 	}
 
 	@Getter
@@ -36,9 +33,9 @@ public class Feedback360ReportDTO {
 		private String employeeName;
 		private int responseCount;
 		private int selfResponseCount;
-		private Double selfAverageScore;
-		private Double pmsRating;
-		private List<QuestionScore> questionScores;
+		private BigDecimal selfTotalScore;
+		private BigDecimal selfAverageScore;
+		private BigDecimal selfPercentageScore;
 		private List<QuestionScore> selfQuestionScores;
 		private List<EvaluatorResult> evaluatorScores;
 	}
@@ -48,8 +45,8 @@ public class Feedback360ReportDTO {
 	@NoArgsConstructor
 	public static class QuestionScore {
 		private Long questionId;
-		private Double averageScore;
-		private Integer rating;
+		private BigDecimal score;
+		private String comment;
 	}
 
 	@Getter
@@ -57,6 +54,9 @@ public class Feedback360ReportDTO {
 	@NoArgsConstructor
 	public static class EvaluatorResult {
 		private String label;
+		private BigDecimal totalScore;
+		private BigDecimal averageScore;
+		private BigDecimal percentageScore;
 		private List<EvaluatorQuestionScore> questionScores;
 	}
 
@@ -65,6 +65,7 @@ public class Feedback360ReportDTO {
 	@NoArgsConstructor
 	public static class EvaluatorQuestionScore {
 		private Long questionId;
-		private Integer score;
+		private BigDecimal score;
+		private String comment;
 	}
 }

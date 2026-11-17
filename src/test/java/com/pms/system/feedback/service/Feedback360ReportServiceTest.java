@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -19,36 +20,19 @@ import com.pms.system.pms.entity.FeedbackCycle;
 import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
+import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.repository.FeedbackAnswerRepository;
 import com.pms.system.pms.repository.FeedbackCycleRepository;
 import com.pms.system.pms.repository.FeedbackQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
+import com.pms.system.pms.repository.RatingScaleRepository;
 
 class Feedback360ReportServiceTest {
 
 	@Test
-	void percentileUsesInclusiveLinearInterpolation() {
-		assertEquals(4.1, Feedback360ReportService.percentile(List.of(2.0, 4.0, 6.0, 12.0), 0.35), 0.0001);
-		assertEquals(12.0, Feedback360ReportService.percentile(List.of(2.0, 4.0, 6.0, 12.0), 1.0), 0.0);
-		assertNull(Feedback360ReportService.percentile(List.of(), 0.5));
-	}
-
-	@Test
-	void ratingAssignsInclusiveQuartileRanksFromOneToFour() {
-		assertEquals(4, Feedback360ReportService.rating(13.0, 3.0, 5.0, 8.0));
-		assertEquals(4, Feedback360ReportService.rating(8.0, 3.0, 5.0, 8.0));
-		assertEquals(3, Feedback360ReportService.rating(7.0, 3.0, 5.0, 8.0));
-		assertEquals(3, Feedback360ReportService.rating(5.0, 3.0, 5.0, 8.0));
-		assertEquals(2, Feedback360ReportService.rating(4.0, 3.0, 5.0, 8.0));
-		assertEquals(2, Feedback360ReportService.rating(3.0, 3.0, 5.0, 8.0));
-		assertEquals(1, Feedback360ReportService.rating(2.0, 3.0, 5.0, 8.0));
-		assertNull(Feedback360ReportService.rating(null, 3.0, 5.0, 8.0));
-	}
-
-	@Test
-	void reportIncludesAllAppraiseesInTheSelectedCycle() {
+	void reportsEveryEvaluatorSeparatelyAndComputesEachSubmissionMetrics() {
 		FeedbackRequestRepository requestRepository = mock(FeedbackRequestRepository.class);
 		FeedbackRepository feedbackRepository = mock(FeedbackRepository.class);
 		FeedbackAnswerRepository answerRepository = mock(FeedbackAnswerRepository.class);
@@ -56,8 +40,10 @@ class Feedback360ReportServiceTest {
 		FeedbackRequestQuestionRepository requestQuestionRepository = mock(FeedbackRequestQuestionRepository.class);
 		FeedbackCycleRepository cycleRepository = mock(FeedbackCycleRepository.class);
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		RatingScaleRepository ratingScaleRepository = mock(RatingScaleRepository.class);
 		Feedback360ReportService service = new Feedback360ReportService(requestRepository, feedbackRepository,
-				answerRepository, questionRepository, requestQuestionRepository, cycleRepository, employeeRepository);
+				answerRepository, questionRepository, requestQuestionRepository, cycleRepository, employeeRepository,
+				ratingScaleRepository);
 
 		FeedbackRequest selected = request(100L, 1L);
 		FeedbackRequest other = request(200L, 2L);
@@ -68,53 +54,68 @@ class Feedback360ReportServiceTest {
 				.thenReturn(List.of(question(10L, "Selected appraisee question")));
 		when(requestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(200L))
 				.thenReturn(List.of(question(20L, "Other appraisee question")));
-		Feedback firstResponse = response(501L, 11L);
-		Feedback secondResponse = response(502L, 12L);
-		when(feedbackRepository.findByFeedbackRequestId(100L)).thenReturn(List.of(firstResponse, secondResponse));
+
+		Feedback firstResponse = response(501L, 11L, 1L);
+		Feedback secondResponse = response(502L, 12L, 1L);
+		Feedback selfResponse = response(503L, 1L, 1L);
+		selfResponse.setFeedbackSource("SELF");
+		when(feedbackRepository.findByFeedbackRequestId(100L))
+				.thenReturn(List.of(firstResponse, secondResponse, selfResponse));
 		when(feedbackRepository.findByFeedbackRequestId(200L)).thenReturn(List.of());
-		when(answerRepository.findByFeedbackIdIn(List.of(501L, 502L))).thenReturn(List.of(
-				answer(firstResponse, 10L, 12), answer(secondResponse, 10L, 7)));
+		when(answerRepository.findByFeedbackIdIn(List.of(501L))).thenReturn(
+				List.of(answer(firstResponse, 10L, "2.30", null)));
+		when(answerRepository.findByFeedbackIdIn(List.of(502L))).thenReturn(
+				List.of(answer(secondResponse, 10L, "2.40", null)));
+		when(answerRepository.findByFeedbackIdIn(List.of(503L))).thenReturn(
+				List.of(answer(selfResponse, 10L, "2.50", "I meet the objective consistently.")));
+
 		FeedbackCycle cycle = new FeedbackCycle();
 		cycle.setId(50L);
 		cycle.setCycleName("Annual 360");
 		cycle.setCycleYear(2026);
 		when(cycleRepository.findById(50L)).thenReturn(Optional.of(cycle));
-		Employee employee = new Employee();
-		employee.setId(1L);
-		employee.setEmployeeName("Selected appraisee");
+		when(ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc())
+				.thenReturn(List.of(ratingScale(1), ratingScale(5)));
+		Employee employee = employee(1L, "Selected appraisee");
+		Employee otherEmployee = employee(2L, "Other appraisee");
 		when(employeeRepository.findById(1L)).thenReturn(Optional.of(employee));
-		Employee otherEmployee = new Employee();
-		otherEmployee.setId(2L);
-		otherEmployee.setEmployeeName("Other appraisee");
 		when(employeeRepository.findById(2L)).thenReturn(Optional.of(otherEmployee));
 
 		Feedback360ReportDTO report = service.getReport(100L);
 
-		assertEquals(2, report.getAppraisees().size());
 		assertEquals(List.of("Other appraisee", "Selected appraisee"), report.getAppraisees().stream()
 				.map(Feedback360ReportDTO.AppraiseeResult::getEmployeeName).toList());
-		List<Feedback360ReportDTO.EvaluatorResult> evaluatorScores = report.getAppraisees().get(1).getEvaluatorScores();
-		assertEquals(2, evaluatorScores.size());
-		assertEquals("Evaluator 1", evaluatorScores.get(0).getLabel());
-		assertEquals(12, evaluatorScores.get(0).getQuestionScores().get(0).getScore());
-		assertEquals(7, evaluatorScores.get(1).getQuestionScores().get(0).getScore());
+		Feedback360ReportDTO.AppraiseeResult result = report.getAppraisees().get(1);
+		assertEquals(2, result.getEvaluatorScores().size());
+		assertEquals("Evaluator 1", result.getEvaluatorScores().get(0).getLabel());
+		assertEquals(new BigDecimal("2.30"), result.getEvaluatorScores().get(0).getQuestionScores().get(0).getScore());
+		assertEquals(new BigDecimal("2.40"), result.getEvaluatorScores().get(1).getQuestionScores().get(0).getScore());
+		assertEquals(new BigDecimal("46.00"), result.getEvaluatorScores().get(0).getPercentageScore());
+		assertEquals(new BigDecimal("2.50"), result.getSelfTotalScore());
+		assertEquals(new BigDecimal("2.50"), result.getSelfAverageScore());
+		assertEquals(new BigDecimal("50.00"), result.getSelfPercentageScore());
+		assertEquals("I meet the objective consistently.", result.getSelfQuestionScores().get(0).getComment());
+		assertNull(result.getEvaluatorScores().get(0).getQuestionScores().get(0).getComment());
 	}
 
-	private Feedback response(Long id, Long reviewerId) {
+	private Feedback response(Long id, Long reviewerId, Long employeeId) {
 		Feedback response = new Feedback();
 		response.setId(id);
 		response.setReviewerId(reviewerId);
+		response.setEmployeeId(employeeId);
 		response.setFeedbackSource("360");
 		return response;
 	}
 
-	private FeedbackAnswer answer(Feedback response, Long questionId, int score) {
+	private FeedbackAnswer answer(Feedback response, Long questionId, String score, String comment) {
 		FeedbackQuestion question = new FeedbackQuestion();
 		question.setId(questionId);
 		FeedbackAnswer answer = new FeedbackAnswer();
 		answer.setFeedback(response);
 		answer.setQuestion(question);
-		answer.setScore(score);
+		answer.setAnswerChoice("MANUAL");
+		answer.setScore(new BigDecimal(score));
+		answer.setComment(comment);
 		return answer;
 	}
 
@@ -134,5 +135,18 @@ class Feedback360ReportServiceTest {
 		question.setQuestionText(text);
 		question.setDisplayOrder(1);
 		return question;
+	}
+
+	private RatingScale ratingScale(double value) {
+		RatingScale scale = new RatingScale();
+		scale.setRatingValue(value);
+		return scale;
+	}
+
+	private Employee employee(Long id, String name) {
+		Employee employee = new Employee();
+		employee.setId(id);
+		employee.setEmployeeName(name);
+		return employee;
 	}
 }

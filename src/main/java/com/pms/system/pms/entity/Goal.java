@@ -132,6 +132,9 @@ public class Goal {
 	@Column(name = "progress_percentage")
 	private Double progressPercentage;
 
+	@Column(name = "employee_completion_saved_at")
+	private LocalDateTime employeeCompletionSavedAt;
+
 	@Column(name = "employee_comments", length = 500)
 	private String employeeComments;
 

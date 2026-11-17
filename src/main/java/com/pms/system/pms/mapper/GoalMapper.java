@@ -21,6 +21,7 @@ public interface GoalMapper {
 	@Mapping(target = "employeeReviewStatus", ignore = true)
 	@Mapping(target = "employeeReviewComments", ignore = true)
 	@Mapping(target = "employeeReviewedAt", ignore = true)
+	@Mapping(target = "employeeCompletionSavedAt", ignore = true)
 	Goal toEntity(GoalDTO dto);
 
 	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -31,5 +32,6 @@ public interface GoalMapper {
 	@Mapping(target = "employeeReviewStatus", ignore = true)
 	@Mapping(target = "employeeReviewComments", ignore = true)
 	@Mapping(target = "employeeReviewedAt", ignore = true)
+	@Mapping(target = "employeeCompletionSavedAt", ignore = true)
 	void updateEntity(GoalDTO dto, @MappingTarget Goal entity);
 }

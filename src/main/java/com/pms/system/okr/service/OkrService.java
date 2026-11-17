@@ -18,7 +18,7 @@ public interface OkrService {
 
 	List<OkrDTO> getByStrategicObjectiveId(Long strategicObjectiveId);
 
-	List<OkrDTO> getByDepartmentId(Long departmentId);
+	List<OkrDTO> getByDepartmentCode(String departmentCode);
 
 	OkrDTO updateOkr(Long id, OkrDTO dto);
 

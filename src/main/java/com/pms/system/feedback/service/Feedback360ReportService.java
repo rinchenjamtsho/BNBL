@@ -1,28 +1,34 @@
 package com.pms.system.feedback.service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.pms.dto.Feedback360ReportDTO;
+import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Feedback;
 import com.pms.system.pms.entity.FeedbackAnswer;
+import com.pms.system.pms.entity.FeedbackCycle;
 import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
-import com.pms.system.pms.entity.FeedbackCycle;
-import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.repository.FeedbackAnswerRepository;
-import com.pms.system.pms.repository.FeedbackQuestionRepository;
-import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
-import com.pms.system.pms.repository.FeedbackRepository;
-import com.pms.system.pms.repository.FeedbackRequestRepository;
 import com.pms.system.pms.repository.FeedbackCycleRepository;
+import com.pms.system.pms.repository.FeedbackQuestionRepository;
+import com.pms.system.pms.repository.FeedbackRepository;
+import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
+import com.pms.system.pms.repository.FeedbackRequestRepository;
+import com.pms.system.pms.repository.RatingScaleRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -31,6 +37,8 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class Feedback360ReportService {
 
+	private static final BigDecimal PERCENT = BigDecimal.valueOf(100);
+
 	private final FeedbackRequestRepository feedbackRequestRepository;
 	private final FeedbackRepository feedbackRepository;
 	private final FeedbackAnswerRepository feedbackAnswerRepository;
@@ -38,6 +46,7 @@ public class Feedback360ReportService {
 	private final FeedbackRequestQuestionRepository feedbackRequestQuestionRepository;
 	private final FeedbackCycleRepository feedbackCycleRepository;
 	private final EmployeeRepository employeeRepository;
+	private final RatingScaleRepository ratingScaleRepository;
 
 	public Feedback360ReportDTO getReport(Long requestId) {
 		FeedbackRequest selectedRequest = feedbackRequestRepository.findById(requestId)
@@ -47,208 +56,180 @@ public class Feedback360ReportService {
 				|| selectedRequest.getContextId() == null) {
 			throw new IllegalStateException("This 360 assignment is not linked to an independent annual feedback cycle.");
 		}
+
 		Long cycleId = selectedRequest.getContextId();
 		List<FeedbackRequest> cycleRequests = feedbackRequestRepository
 				.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", cycleId, "360");
-
-		Map<Long, Map<Long, List<Integer>>> scores = new HashMap<>();
-		Map<Long, Map<Long, List<Integer>>> selfScores = new HashMap<>();
-		Map<Long, Map<Long, Map<Long, Integer>>> evaluatorScores = new HashMap<>();
-		Map<Long, List<Long>> evaluatorIdsByEmployee = new HashMap<>();
+		Map<Long, FeedbackRequestQuestion> questionsById = new HashMap<>();
+		Map<Long, List<Feedback>> responsesByEmployeeId = new HashMap<>();
 		Map<Long, Integer> responseCounts = new HashMap<>();
 		Map<Long, Integer> selfResponseCounts = new HashMap<>();
-		Map<Long, FeedbackRequestQuestion> questionsById = new HashMap<>();
+
 		for (FeedbackRequest request : cycleRequests) {
 			List<FeedbackRequestQuestion> assignedQuestions = feedbackRequestQuestionRepository
 					.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(request.getId());
 			if (assignedQuestions.isEmpty()) {
-				feedbackQuestionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc().forEach(question -> {
-					FeedbackRequestQuestion legacySnapshot = new FeedbackRequestQuestion();
-					legacySnapshot.setQuestionId(question.getId());
-					legacySnapshot.setQuestionText(question.getQuestionText());
-					legacySnapshot.setCategory(question.getCategory());
-					legacySnapshot.setDisplayOrder(question.getDisplayOrder());
-					questionsById.putIfAbsent(question.getId(), legacySnapshot);
-				});
+				feedbackQuestionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc().forEach(question ->
+						questionsById.putIfAbsent(question.getId(), snapshot(question)));
 			} else {
 				assignedQuestions.forEach(question -> questionsById.putIfAbsent(question.getQuestionId(), question));
 			}
+
 			List<Feedback> responses = feedbackRepository.findByFeedbackRequestId(request.getId());
-			List<Feedback> generalResponses = responses.stream()
-					.filter(response -> !Objects.equals(response.getReviewerId(), request.getEmployeeId()))
-					.filter(response -> !"SELF".equalsIgnoreCase(response.getFeedbackSource()))
-					.toList();
-			List<Feedback> selfResponses = responses.stream()
-					.filter(response -> Objects.equals(response.getReviewerId(), request.getEmployeeId())
-							|| "SELF".equalsIgnoreCase(response.getFeedbackSource()))
-					.toList();
-			responseCounts.put(request.getEmployeeId(), generalResponses.size());
-			selfResponseCounts.put(request.getEmployeeId(), selfResponses.size());
-			List<Feedback> orderedGeneralResponses = generalResponses.stream()
+			List<Feedback> externalResponses = responses.stream().filter(response -> !isSelf(response, request))
 					.sorted(Comparator.comparing(Feedback::getId)).toList();
-			evaluatorIdsByEmployee.computeIfAbsent(request.getEmployeeId(), ignored -> new ArrayList<>())
-					.addAll(orderedGeneralResponses.stream().map(Feedback::getId).toList());
-			List<Feedback> allResponses = new ArrayList<>(orderedGeneralResponses);
-			allResponses.addAll(selfResponses);
-			List<FeedbackAnswer> answers = allResponses.isEmpty() ? List.of()
-					: feedbackAnswerRepository.findByFeedbackIdIn(
-							allResponses.stream().map(Feedback::getId).toList());
-			Map<Long, List<Integer>> questionScores = scores.computeIfAbsent(request.getEmployeeId(), ignored -> new HashMap<>());
-			Map<Long, List<Integer>> employeeSelfScores = selfScores.computeIfAbsent(request.getEmployeeId(),
-					ignored -> new HashMap<>());
-			for (FeedbackAnswer answer : answers) {
-				Long questionId = answer.getQuestion().getId();
-				if (!questionsById.containsKey(questionId)) {
-					FeedbackQuestion legacyQuestion = answer.getQuestion();
-					FeedbackRequestQuestion legacySnapshot = new FeedbackRequestQuestion();
-					legacySnapshot.setQuestionId(questionId);
-					legacySnapshot.setQuestionText(legacyQuestion.getQuestionText());
-					legacySnapshot.setCategory(legacyQuestion.getCategory());
-					legacySnapshot.setDisplayOrder(legacyQuestion.getDisplayOrder());
-					questionsById.put(questionId, legacySnapshot);
-				}
-				boolean isSelf = Objects.equals(answer.getFeedback().getReviewerId(), request.getEmployeeId())
-						|| "SELF".equalsIgnoreCase(answer.getFeedback().getFeedbackSource());
-				Map<Long, List<Integer>> targetScores = isSelf ? employeeSelfScores : questionScores;
-				targetScores.computeIfAbsent(questionId, ignored -> new ArrayList<>()).add(answer.getScore());
-				if (!isSelf) {
-					evaluatorScores.computeIfAbsent(request.getEmployeeId(), ignored -> new HashMap<>())
-							.computeIfAbsent(answer.getFeedback().getId(), ignored -> new HashMap<>())
-							.put(questionId, answer.getScore());
-				}
-			}
+			List<Feedback> selfResponses = responses.stream().filter(response -> isSelf(response, request))
+					.sorted(Comparator.comparing(Feedback::getId)).toList();
+			responseCounts.put(request.getEmployeeId(), externalResponses.size());
+			selfResponseCounts.put(request.getEmployeeId(), selfResponses.size());
+			responsesByEmployeeId.computeIfAbsent(request.getEmployeeId(), ignored -> new ArrayList<>())
+					.addAll(responses);
 		}
+
 		List<FeedbackRequestQuestion> questions = questionsById.values().stream()
-				.sorted(Comparator.comparing(FeedbackRequestQuestion::getDisplayOrder)
+				.sorted(Comparator.comparing(FeedbackRequestQuestion::getDisplayOrder,
+								Comparator.nullsLast(Integer::compareTo))
 						.thenComparing(FeedbackRequestQuestion::getQuestionId))
 				.toList();
-
-		Feedback360ReportDTO report = new Feedback360ReportDTO();
 		FeedbackCycle cycle = feedbackCycleRepository.findById(cycleId)
 				.orElseThrow(() -> new IllegalStateException("360 feedback cycle not found."));
-		report.setCycleName(cycle.getCycleName() + " (" + cycle.getCycleYear() + ")");
-		Map<Long, Double> percentiles35 = new HashMap<>();
-		Map<Long, Double> percentiles50 = new HashMap<>();
-		Map<Long, Double> percentiles75 = new HashMap<>();
-		Map<Long, Double> percentiles100 = new HashMap<>();
-		for (FeedbackRequestQuestion question : questions) {
-			List<Double> averages = scores.values().stream()
-					.map(perEmployee -> average(perEmployee.get(question.getQuestionId())))
-					.filter(Objects::nonNull).sorted().toList();
-			percentiles35.put(question.getQuestionId(), percentile(averages, 0.35));
-			percentiles50.put(question.getQuestionId(), percentile(averages, 0.50));
-			percentiles75.put(question.getQuestionId(), percentile(averages, 0.75));
-			percentiles100.put(question.getQuestionId(), percentile(averages, 1.0));
-		}
+		BigDecimal maximumRating = ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc().stream()
+				.map(RatingScale::getRatingValue)
+				.filter(Objects::nonNull)
+				.map(BigDecimal::valueOf)
+				.max(BigDecimal::compareTo)
+				.orElseThrow(() -> new IllegalStateException("Configure an active rating scale to calculate 360 results."));
 
+		Feedback360ReportDTO report = new Feedback360ReportDTO();
+		report.setCycleName(cycle.getCycleName() + " (" + cycle.getCycleYear() + ")");
 		report.setQuestions(questions.stream().map(question -> {
 			Feedback360ReportDTO.QuestionResult result = new Feedback360ReportDTO.QuestionResult();
 			result.setQuestionId(question.getQuestionId());
 			result.setQuestionText(question.getQuestionText());
 			result.setCategory(question.getCategory());
-			result.setPercentile35(percentiles35.get(question.getQuestionId()));
-			result.setPercentile50(percentiles50.get(question.getQuestionId()));
-			result.setPercentile75(percentiles75.get(question.getQuestionId()));
-			result.setPercentile100(percentiles100.get(question.getQuestionId()));
 			return result;
 		}).toList());
 
-		report.setAppraisees(cycleRequests.stream()
-				.map(FeedbackRequest::getEmployeeId).distinct()
+		report.setAppraisees(cycleRequests.stream().map(FeedbackRequest::getEmployeeId).distinct()
 				.map(employeeId -> employeeRepository.findById(employeeId).orElse(null))
 				.filter(Objects::nonNull)
-				.map(employee -> {
-					Map<Long, List<Integer>> employeeScores = scores.getOrDefault(employee.getId(), Map.of());
-					List<Feedback360ReportDTO.QuestionScore> questionScores = questions.stream().map(question -> {
-						Double average = average(employeeScores.get(question.getQuestionId()));
-						Feedback360ReportDTO.QuestionScore score = new Feedback360ReportDTO.QuestionScore();
-						score.setQuestionId(question.getQuestionId());
-						score.setAverageScore(average);
-						score.setRating(rating(average, percentiles35.get(question.getQuestionId()),
-								percentiles50.get(question.getQuestionId()), percentiles75.get(question.getQuestionId())));
-						return score;
-					}).toList();
-					Map<Long, List<Integer>> employeeSelfScores = selfScores.getOrDefault(employee.getId(), Map.of());
-					List<Feedback360ReportDTO.QuestionScore> selfQuestionScores = questions.stream().map(question -> {
-						Feedback360ReportDTO.QuestionScore score = new Feedback360ReportDTO.QuestionScore();
-						score.setQuestionId(question.getQuestionId());
-						score.setAverageScore(average(employeeSelfScores.get(question.getQuestionId())));
-						return score;
-					}).toList();
-					Map<Long, Map<Long, Integer>> employeeEvaluatorScores = evaluatorScores
-							.getOrDefault(employee.getId(), Map.of());
-					List<Long> evaluatorIds = evaluatorIdsByEmployee.getOrDefault(employee.getId(), List.of());
-					List<Feedback360ReportDTO.EvaluatorResult> evaluatorResults = new ArrayList<>();
-					for (int evaluatorIndex = 0; evaluatorIndex < evaluatorIds.size(); evaluatorIndex++) {
-						Long evaluatorId = evaluatorIds.get(evaluatorIndex);
-						Map<Long, Integer> evaluatorQuestionScores = employeeEvaluatorScores
-								.getOrDefault(evaluatorId, Map.of());
-						Feedback360ReportDTO.EvaluatorResult evaluatorResult =
-								new Feedback360ReportDTO.EvaluatorResult();
-						evaluatorResult.setLabel("Evaluator " + (evaluatorIndex + 1));
-						evaluatorResult.setQuestionScores(questions.stream().map(question -> {
-							Feedback360ReportDTO.EvaluatorQuestionScore score =
-									new Feedback360ReportDTO.EvaluatorQuestionScore();
-							score.setQuestionId(question.getQuestionId());
-							score.setScore(evaluatorQuestionScores.get(question.getQuestionId()));
-							return score;
-						}).toList());
-						evaluatorResults.add(evaluatorResult);
-					}
-					List<Integer> ratings = questionScores.stream().map(Feedback360ReportDTO.QuestionScore::getRating)
-							.filter(Objects::nonNull).toList();
-					Feedback360ReportDTO.AppraiseeResult result = new Feedback360ReportDTO.AppraiseeResult();
-					result.setEmployeeId(employee.getId());
-					result.setEmployeeName(employee.getEmployeeName());
-					result.setResponseCount(responseCounts.getOrDefault(employee.getId(), 0));
-					result.setSelfResponseCount(selfResponseCounts.getOrDefault(employee.getId(), 0));
-					result.setSelfAverageScore(employeeSelfScores.values().stream().flatMap(List::stream)
-							.mapToInt(Integer::intValue).average().stream().boxed().findFirst().orElse(null));
-					result.setQuestionScores(questionScores);
-					result.setSelfQuestionScores(selfQuestionScores);
-					result.setEvaluatorScores(evaluatorResults);
-					result.setPmsRating(!ratings.isEmpty()
-							? ratings.stream().mapToInt(Integer::intValue).average().orElseThrow() : null);
-					return result;
-				})
+				.map(employee -> createAppraiseeResult(employee, responsesByEmployeeId.getOrDefault(employee.getId(),
+						List.of()), responseCounts.getOrDefault(employee.getId(), 0),
+						selfResponseCounts.getOrDefault(employee.getId(), 0), questions, questionsById, maximumRating))
 				.sorted(Comparator.comparing(Feedback360ReportDTO.AppraiseeResult::getEmployeeName,
 						String.CASE_INSENSITIVE_ORDER))
 				.toList());
 		return report;
 	}
 
-	static Double percentile(List<Double> sortedValues, double percentile) {
-		if (sortedValues.isEmpty()) {
-			return null;
+	private Feedback360ReportDTO.AppraiseeResult createAppraiseeResult(Employee employee, List<Feedback> responses,
+			int responseCount, int selfResponseCount, List<FeedbackRequestQuestion> questions,
+			Map<Long, FeedbackRequestQuestion> questionsById, BigDecimal maximumRating) {
+		List<Feedback> externalResponses = responses.stream().filter(response -> !isSelf(response, employee.getId()))
+				.sorted(Comparator.comparing(Feedback::getId)).toList();
+		List<Feedback> selfResponses = responses.stream().filter(response -> isSelf(response, employee.getId()))
+				.sorted(Comparator.comparing(Feedback::getId)).toList();
+		List<Feedback360ReportDTO.EvaluatorResult> evaluatorResults = new ArrayList<>();
+		for (int index = 0; index < externalResponses.size(); index++) {
+			evaluatorResults.add(createEvaluatorResult(externalResponses.get(index), index + 1, questions,
+					questionsById, maximumRating));
 		}
-		double position = (sortedValues.size() - 1) * percentile;
-		int lowerIndex = (int) Math.floor(position);
-		int upperIndex = (int) Math.ceil(position);
-		if (lowerIndex == upperIndex) {
-			return sortedValues.get(lowerIndex);
+		Feedback360ReportDTO.EvaluatorResult selfResult = selfResponses.isEmpty() ? null
+				: createEvaluatorResult(selfResponses.get(0), 0, questions, questionsById, maximumRating);
+
+		Feedback360ReportDTO.AppraiseeResult result = new Feedback360ReportDTO.AppraiseeResult();
+		result.setEmployeeId(employee.getId());
+		result.setEmployeeName(employee.getEmployeeName());
+		result.setResponseCount(responseCount);
+		result.setSelfResponseCount(selfResponseCount);
+		result.setEvaluatorScores(evaluatorResults);
+		result.setSelfQuestionScores(selfResult == null ? questions.stream().map(question -> {
+			Feedback360ReportDTO.QuestionScore score = new Feedback360ReportDTO.QuestionScore();
+			score.setQuestionId(question.getQuestionId());
+			return score;
+		}).toList() : selfResult.getQuestionScores().stream().map(questionScore -> {
+			Feedback360ReportDTO.QuestionScore score = new Feedback360ReportDTO.QuestionScore();
+			score.setQuestionId(questionScore.getQuestionId());
+			score.setScore(questionScore.getScore());
+			score.setComment(questionScore.getComment());
+			return score;
+		}).toList());
+		if (selfResult != null) {
+			result.setSelfTotalScore(selfResult.getTotalScore());
+			result.setSelfAverageScore(selfResult.getAverageScore());
+			result.setSelfPercentageScore(selfResult.getPercentageScore());
 		}
-		double fraction = position - lowerIndex;
-		return sortedValues.get(lowerIndex) + fraction * (sortedValues.get(upperIndex) - sortedValues.get(lowerIndex));
+		return result;
 	}
 
-	private static Double average(List<Integer> values) {
-		return values == null || values.isEmpty() ? null
-				: values.stream().mapToInt(Integer::intValue).average().orElseThrow();
+	private Feedback360ReportDTO.EvaluatorResult createEvaluatorResult(Feedback feedback, int evaluatorNumber,
+			List<FeedbackRequestQuestion> questions, Map<Long, FeedbackRequestQuestion> questionsById,
+			BigDecimal maximumRating) {
+		List<FeedbackAnswer> answers = feedbackAnswerRepository.findByFeedbackIdIn(List.of(feedback.getId()));
+		Map<Long, FeedbackAnswer> answersByQuestionId = new HashMap<>();
+		answers.forEach(answer -> {
+			Long questionId = answer.getQuestion().getId();
+			answersByQuestionId.put(questionId, answer);
+			FeedbackQuestion question = answer.getQuestion();
+			questionsById.putIfAbsent(questionId, snapshot(question));
+		});
+		List<Feedback360ReportDTO.EvaluatorQuestionScore> scores = questions.stream().map(question -> {
+			FeedbackAnswer answer = answersByQuestionId.get(question.getQuestionId());
+			Feedback360ReportDTO.EvaluatorQuestionScore score = new Feedback360ReportDTO.EvaluatorQuestionScore();
+			score.setQuestionId(question.getQuestionId());
+			score.setScore(answer == null ? null : answer.getScore());
+			score.setComment(answer == null ? null : answer.getComment());
+			return score;
+		}).toList();
+		List<BigDecimal> submittedScores = answers.stream().map(FeedbackAnswer::getScore)
+				.filter(Objects::nonNull).toList();
+		Feedback360ReportDTO.EvaluatorResult result = new Feedback360ReportDTO.EvaluatorResult();
+		result.setLabel(evaluatorNumber == 0 ? "Self-assessment" : "Evaluator " + evaluatorNumber);
+		result.setQuestionScores(scores);
+		result.setTotalScore(total(submittedScores));
+		result.setAverageScore(average(submittedScores));
+		result.setPercentageScore(percentage(answers, maximumRating));
+		return result;
 	}
 
-	static Integer rating(Double average, Double percentile35, Double percentile50, Double percentile75) {
-		if (average == null || percentile35 == null || percentile50 == null || percentile75 == null) {
+	private boolean isSelf(Feedback response, FeedbackRequest request) {
+		return isSelf(response, request.getEmployeeId());
+	}
+
+	private boolean isSelf(Feedback response, Long employeeId) {
+		return Objects.equals(response.getReviewerId(), employeeId)
+				|| "SELF".equalsIgnoreCase(response.getFeedbackSource());
+	}
+
+	private FeedbackRequestQuestion snapshot(FeedbackQuestion question) {
+		FeedbackRequestQuestion snapshot = new FeedbackRequestQuestion();
+		snapshot.setQuestionId(question.getId());
+		snapshot.setQuestionText(question.getQuestionText());
+		snapshot.setCategory(question.getCategory());
+		snapshot.setDisplayOrder(question.getDisplayOrder());
+		return snapshot;
+	}
+
+	private BigDecimal total(List<BigDecimal> scores) {
+		return scores.stream().reduce(BigDecimal.ZERO, BigDecimal::add).setScale(2, RoundingMode.HALF_UP);
+	}
+
+	private BigDecimal average(List<BigDecimal> scores) {
+		return scores.isEmpty() ? null
+				: total(scores).divide(BigDecimal.valueOf(scores.size()), 2, RoundingMode.HALF_UP);
+	}
+
+	private BigDecimal percentage(List<FeedbackAnswer> answers, BigDecimal maximumRating) {
+		List<FeedbackAnswer> scoredAnswers = answers.stream()
+				.filter(answer -> answer.getScore() != null).toList();
+		if (scoredAnswers.isEmpty()) {
 			return null;
 		}
-		if (average >= percentile75) {
-			return 4;
-		}
-		if (average >= percentile50) {
-			return 3;
-		}
-		if (average >= percentile35) {
-			return 2;
-		}
-		return 1;
+		BigDecimal maximumPossible = scoredAnswers.stream()
+				.map(answer -> "MANUAL".equalsIgnoreCase(answer.getAnswerChoice())
+						? maximumRating : BigDecimal.valueOf(12))
+				.reduce(BigDecimal.ZERO, BigDecimal::add);
+		return total(scoredAnswers.stream().map(FeedbackAnswer::getScore).toList())
+				.multiply(PERCENT).divide(maximumPossible, 2, RoundingMode.HALF_UP);
 	}
 }

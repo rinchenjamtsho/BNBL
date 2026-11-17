@@ -3,8 +3,6 @@ package com.pms.system.employee.controller;
 import java.security.Principal;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.http.CacheControl;
 import org.springframework.http.ContentDisposition;
@@ -14,34 +12,25 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.multipart.MultipartFile;
 
-import com.pms.system.department.service.DepartmentService;
-import com.pms.system.designation.service.DesignationService;
 import com.pms.system.employee.dto.EmployeeDocumentDTO;
 import com.pms.system.employee.dto.EmployeeDocumentDownload;
 import com.pms.system.employee.enums.EmployeeDocumentType;
 import com.pms.system.employee.service.EmployeeDocumentService;
 import com.pms.system.employee.service.EmployeeService;
 import com.pms.system.enums.EmploymentStatus;
-import com.pms.system.master.service.DesignationGroupingService;
 import com.pms.system.pms.dto.EmployeeDTO;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -52,62 +41,11 @@ import lombok.extern.slf4j.Slf4j;
 public class EmployeeController {
 
 	private final EmployeeService employeeService;
-	private final DepartmentService departmentService;
-	private final DesignationService designationService;
-	private final DesignationGroupingService designationGroupingService;
 	private final EmployeeDocumentService employeeDocumentService;
 	private final UserRepository userRepository;
 
 	// set the form to variable
-	private static String DISPLAY_EMPLOYEE_FROM = "employee/employee-form";
 	private static String DISPLAY_EMPLOYEE_LIST_FROM = "employee/employee-lst-form";
-
-	// get the employee form
-	@GetMapping("/employee-form")
-	public String showEmployeeForm(Model model) {
-
-		log.info("Displaying employee form");
-
-		EmployeeDTO employee = new EmployeeDTO();
-		model.addAttribute("employee", employee);
-
-		loadEmployeeFormOptions(model);
-
-		return DISPLAY_EMPLOYEE_FROM;
-	}
-
-	// =====================================================
-	// CREATE EMPLOYEE
-	// =====================================================
-
-	@PostMapping("/save")
-	public String saveEmployee(@Valid @ModelAttribute("employee") EmployeeDTO employeeDTO, BindingResult result,
-			Model model, RedirectAttributes redirectAttributes) {
-
-		log.info("Saving employee: {}", employeeDTO.getEmployeeCode());
-
-		if (result.hasErrors()) {
-			loadEmployeeFormOptions(model);
-			redirectAttributes.addFlashAttribute("error", "There was some errot encountered, try again!.");
-			return DISPLAY_EMPLOYEE_FROM;
-		}
-
-		try {
-			if (employeeDTO.getId() == null) {
-				employeeService.createEmployee(employeeDTO);
-				redirectAttributes.addFlashAttribute("successMessage", "Employee created successfully.");
-			} else {
-				employeeService.updateEmployee(employeeDTO.getId(), employeeDTO);
-				redirectAttributes.addFlashAttribute("successMessage", "Employee updated successfully.");
-			}
-		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
-			return employeeDTO.getId() == null ? "redirect:/employees/employee-form"
-					: "redirect:/employees/edit/" + employeeDTO.getId();
-		}
-
-		return "redirect:/employees/employee-form";
-	}
 
 	// =====================================================
 	// GET ALL EMPLOYEES
@@ -128,7 +66,7 @@ public class EmployeeController {
 						.map(EmployeeDTO::getId)
 						.findFirst()
 						.orElse(null);
-		model.addAttribute("canManageEmployeeProfiles", user != null && canManageEmployeeProfiles(user));
+		model.addAttribute("canManageEmployeeDocuments", user != null && canManageEmployeeProfiles(user));
 		model.addAttribute("ownEmployeeId", ownEmployeeId);
 		model.addAttribute("employees", employees);
 		model.addAttribute("totalEmployees", employees.size());
@@ -142,21 +80,6 @@ public class EmployeeController {
 	// =====================================================
 	// GET EMPLOYEE BY ID
 	// =====================================================
-
-	@GetMapping("/edit/{id}")
-	public String getEmployeeById(@PathVariable Long id, Model model) {
-
-		log.info("Get employee by employee ID: {}", id);
-
-		EmployeeDTO employee = employeeService.getEmployeeById(id);
-		model.addAttribute("employee", employee);
-
-		System.out.println("@@@Check the return date of Joining :" + employee.getDateOfJoining());
-
-		loadEmployeeFormOptions(model);
-
-		return DISPLAY_EMPLOYEE_FROM;
-	}
 
 	@GetMapping("/{id}/profile")
 	public String showEmployeeProfile(@PathVariable String id, @RequestParam(defaultValue = "work") String tab,
@@ -179,7 +102,7 @@ public class EmployeeController {
 		model.addAttribute("certifications",
 				employeeDocumentService.getDocuments(employeeId, EmployeeDocumentType.CERTIFICATION));
 		model.addAttribute("activeTab", normalizeProfileTab(tab));
-		model.addAttribute("canEditEmployee", canManageEmployeeProfiles(user));
+		model.addAttribute("canManageEmployeeDocuments", canManageEmployeeProfiles(user));
 		return "employee/employee-profile";
 	}
 
@@ -230,53 +153,12 @@ public class EmployeeController {
 		return ResponseEntity.ok(employeeService.getEmployeeByCode(employeeCode));
 	}
 
-	// =====================================================
-	// UPDATE EMPLOYEE
-	// =====================================================
+	@GetMapping("/department/{departmentCode}")
+	public ResponseEntity<List<EmployeeDTO>> getEmployeesByDepartment(@PathVariable String departmentCode) {
 
-	@PutMapping("/{id}")
-	public ResponseEntity<EmployeeDTO> updateEmployee(@PathVariable Long id, @RequestBody EmployeeDTO dto) {
+		log.info("Get employees by department code: {}", departmentCode);
 
-		log.info("Updating employee id: {}", id);
-
-		return ResponseEntity.ok(employeeService.updateEmployee(id, dto));
-	}
-
-	// =====================================================
-	// DELETE / DEACTIVATE EMPLOYEE
-	// =====================================================
-
-	@DeleteMapping("/{id}")
-	public ResponseEntity<Void> deleteEmployee(@PathVariable Long id) {
-
-		log.info("Deleting employee id: {}", id);
-
-		employeeService.deleteEmployee(id);
-
-		return ResponseEntity.noContent().build();
-	}
-
-	// =====================================================
-	// GET EMPLOYEES BY DEPARTMENT
-	// =====================================================
-
-	@GetMapping("/department/{departmentId}")
-	public ResponseEntity<List<EmployeeDTO>> getEmployeesByDepartment(@PathVariable Long departmentId) {
-
-		log.info("Get employee by Department ID");
-
-		return ResponseEntity.ok(employeeService.getEmployeesByDepartment(departmentId));
-	}
-
-	private void loadEmployeeFormOptions(Model model) {
-		model.addAttribute("departments", departmentService.getAllDepartments());
-		model.addAttribute("designations", designationService.getAllDesignation());
-		model.addAttribute("managers", employeeService.getAllEmployees());
-		model.addAttribute("employmentStatuses", EmploymentStatus.values());
-		Map<Long, String> designationGroupNames = designationGroupingService.getAll().stream()
-				.filter(grouping -> Boolean.TRUE.equals(grouping.getActive()))
-				.collect(Collectors.toMap( grouping -> grouping.getDesignationId(), grouping -> grouping.getGroupName()));
-		model.addAttribute("designationGroupNames", designationGroupNames);
+		return ResponseEntity.ok(employeeService.getEmployeesByDepartment(departmentCode));
 	}
 
 	private User requireProfileAccess(Long employeeId, Principal principal) {

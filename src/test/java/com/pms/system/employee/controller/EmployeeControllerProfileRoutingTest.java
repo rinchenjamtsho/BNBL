@@ -10,13 +10,10 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 
-import com.pms.system.department.service.DepartmentService;
-import com.pms.system.designation.service.DesignationService;
 import com.pms.system.employee.dto.EmployeeDocumentDTO;
 import com.pms.system.employee.enums.EmployeeDocumentType;
 import com.pms.system.employee.service.EmployeeDocumentService;
 import com.pms.system.employee.service.EmployeeService;
-import com.pms.system.master.service.DesignationGroupingService;
 import com.pms.system.pms.dto.EmployeeDTO;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
@@ -28,8 +25,7 @@ class EmployeeControllerProfileRoutingTest {
 		EmployeeService employeeService = mock(EmployeeService.class);
 		EmployeeDocumentService documentService = mock(EmployeeDocumentService.class);
 		UserRepository userRepository = mock(UserRepository.class);
-		EmployeeController controller = new EmployeeController(employeeService, mock(DepartmentService.class),
-				mock(DesignationService.class), mock(DesignationGroupingService.class), documentService, userRepository);
+		EmployeeController controller = new EmployeeController(employeeService, documentService, userRepository);
 
 		User user = new User();
 		user.setEmailAddress("outdated-email@example.com");

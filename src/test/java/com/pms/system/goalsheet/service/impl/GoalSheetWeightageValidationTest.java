@@ -12,14 +12,17 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.pms.system.enums.ApplicationStatus;
+import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
+import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
@@ -121,6 +124,23 @@ class GoalSheetWeightageValidationTest {
 		assertEquals(100.0, sheet.getTotalWeightage());
 		assertEquals(ApplicationStatus.SUBMITTED, sheet.getStatus());
 		verify(goalSheetRepository).save(sheet);
+	}
+
+	@Test
+	void submissionNotifiesTheAssignedSetterForReview() {
+		GoalSheet sheet = draftSheet();
+		sheet.setSupervisorId(7L);
+		sheet.setSheetTitle("Annual goals");
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(1L)).thenReturn(List.of(goal(100.0)));
+		when(employeeRepository.findById(7L)).thenReturn(Optional.of(new Employee()));
+
+		service.submitGoalSheet(1L);
+
+		ArgumentCaptor<NotificationDTO> notificationCaptor = ArgumentCaptor.forClass(NotificationDTO.class);
+		verify(notificationService).createNotification(notificationCaptor.capture());
+		assertEquals(7L, notificationCaptor.getValue().getEmployeeId());
+		assertEquals("Goal sheet approval required", notificationCaptor.getValue().getSubject());
 	}
 
 	private GoalSheet draftSheet() {

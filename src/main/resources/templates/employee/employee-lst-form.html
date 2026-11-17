@@ -21,9 +21,6 @@
                     <p class="users-page-description">View employee details, organizational assignments, and employment status.</p>
                 </div>
             </div>
-            <a th:href="@{/employees/employee-form}" class="btn users-add-button">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Employee
-            </a>
         </header>
 
         <section class="users-summary" aria-label="Employee account totals">
@@ -90,12 +87,9 @@
                                           th:text="${emp.employmentStatus == null ? 'Unknown' : emp.employmentStatus}"></span>
                                 </td>
                                 <td>
-                                    <a th:if="${canManageEmployeeProfiles or emp.id == ownEmployeeId}"
+                                    <a th:if="${canManageEmployeeDocuments or emp.id == ownEmployeeId}"
                                        th:href="@{/employees/{id}/profile(id=${emp.id})}" class="users-edit-button">
                                         <i class="bi bi-person-vcard" aria-hidden="true"></i> Profile
-                                    </a>
-                                    <a th:href="@{/employees/edit/{id}(id=${emp.id})}" class="users-edit-button">
-                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                                     </a>
                                 </td>
                             </tr>

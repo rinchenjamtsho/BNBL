@@ -187,7 +187,8 @@
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
                 <p class="text-muted">
-                    Goal sheets use Rating Value as the displayed score and Description as its rating guideline.
+                    Goal sheets and 360 feedback use Rating Value as the configured score. Maintain the description as
+                    the rating guideline; maintain assessment criteria in the 360 questionnaire.
                 </p>
                 <form th:action="@{/rating-scales/save}" th:object="${ratingScale}" method="post">
                     <input type="hidden" th:field="*{id}">
@@ -196,27 +197,29 @@
                         <div class="col-md-6">
                             <label for="ratingCode" class="form-label">Rating Code</label>
                             <input id="ratingCode" type="text" class="form-control" th:field="*{ratingCode}"
-                                   maxlength="30" placeholder="e.g., RS-01" required>
+                                   maxlength="30" placeholder="e.g., RS-01" required
+                                   th:readonly="${ratingScaleLockedValues}">
                         </div>
                         <div class="col-md-6">
                             <label for="ratingName" class="form-label">Rating Name</label>
                             <input id="ratingName" type="text" class="form-control" th:field="*{ratingName}"
-                                   maxlength="100" placeholder="e.g., Exceeds Expectations" required>
+                                   maxlength="100" placeholder="e.g., Exceeds Expectations" required
+                                   th:readonly="${ratingScaleLockedValues}">
                         </div>
                         <div class="col-md-4">
                             <label for="ratingValue" class="form-label">Rating Value</label>
                             <input id="ratingValue" type="number" class="form-control" th:field="*{ratingValue}"
-                                   min="1" max="5" step="1" required>
+                                   min="1" max="5" step="0.01" required th:readonly="${ratingScaleLockedValues}">
                         </div>
                         <div class="col-md-4">
                             <label for="minimumScore" class="form-label">Minimum Score</label>
                             <input id="minimumScore" type="number" class="form-control" th:field="*{minimumScore}"
-                                   step="0.1">
+                                   step="0.01" th:readonly="${ratingScaleLockedValues}">
                         </div>
                         <div class="col-md-4">
                             <label for="maximumScore" class="form-label">Maximum Score</label>
                             <input id="maximumScore" type="number" class="form-control" th:field="*{maximumScore}"
-                                   step="0.1">
+                                   step="0.01" th:readonly="${ratingScaleLockedValues}">
                         </div>
                         <div class="col-md-8">
                             <label for="description" class="form-label">Description</label>
@@ -226,11 +229,12 @@
                         <div class="col-md-4">
                             <label for="displayOrder" class="form-label">Display Order</label>
                             <input id="displayOrder" type="number" class="form-control" th:field="*{displayOrder}"
-                                   min="0" step="1" placeholder="1">
+                                   min="0" step="1" placeholder="1" th:readonly="${ratingScaleLockedValues}">
                         </div>
                         <div class="col-12">
                             <div class="form-check form-switch">
-                                <input id="active" type="checkbox" class="form-check-input" th:field="*{active}">
+                                <input id="active" type="checkbox" class="form-check-input" th:field="*{active}"
+                                       th:disabled="${ratingScaleLockedValues}">
                                 <label for="active" class="form-check-label">Active</label>
                             </div>
                         </div>

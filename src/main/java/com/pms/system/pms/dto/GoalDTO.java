@@ -1,6 +1,7 @@
 package com.pms.system.pms.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import com.pms.system.enums.KpiStatus;
 import com.pms.system.enums.GoalReviewStatus;
@@ -95,6 +96,8 @@ public class GoalDTO {
 	private String employeeReviewComments;
 
 	private Double progressPercentage;
+
+	private LocalDateTime employeeCompletionSavedAt;
 
 	private String employeeComments;
 

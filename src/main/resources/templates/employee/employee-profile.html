@@ -40,9 +40,6 @@
                         </a>
                     </div>
                 </div>
-                <a th:if="${canEditEmployee}" class="profile-edit-link" th:href="@{/employees/edit/{id}(id=${employee.id})}">
-                    <i class="bi bi-pencil" aria-hidden="true"></i> Edit Profile
-                </a>
             </header>
 
             <nav class="profile-tabs" role="tablist" aria-label="Employee profile sections">
@@ -229,11 +226,8 @@
         <section class="profile-panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" data-profile-panel="settings" hidden>
             <article class="profile-card profile-settings-card">
                 <h2><i class="bi bi-gear"></i> Profile Settings</h2>
-                <p>Update the employee’s contact and organization details.</p>
-                <a th:if="${canEditEmployee}" class="profile-upload-button" th:href="@{/employees/edit/{id}(id=${employee.id})}">
-                    <i class="bi bi-pencil" aria-hidden="true"></i> Edit Employee Details
-                </a>
-                <p th:if="${!canEditEmployee}" class="profile-muted">Contact HR to update employee details.</p>
+                <p>Employee details are synchronized from the HR directory and cannot be changed here.</p>
+                <p class="profile-muted">Contact HR to update employee details.</p>
             </article>
         </section>
     </main>

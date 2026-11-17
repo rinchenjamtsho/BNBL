@@ -512,6 +512,9 @@ public class GoalServiceImpl implements GoalService {
 		if (feedback != null && feedback.length() > 1000) {
 			throw new IllegalArgumentException("Self-feedback must be 1,000 characters or fewer.");
 		}
+		if (goal.getSelfRatingScaleId() != null) {
+			throw new IllegalStateException("Self-assessment has already been saved and is locked.");
+		}
 		if (goal.getRatingScaleId() != null) {
 			throw new IllegalStateException("Self-assessment is locked after the appraiser has submitted a rating.");
 		}
@@ -555,8 +558,12 @@ public class GoalServiceImpl implements GoalService {
 				|| goal.getStatus() == com.pms.system.enums.KpiStatus.COMPLETED) {
 			throw new IllegalStateException("This goal is locked while completion is under review or approved.");
 		}
+		if (goal.getEmployeeCompletionSavedAt() != null) {
+			throw new IllegalStateException("Completion has already been saved and is locked.");
+		}
 
 		goal.setProgressPercentage(completionPercentage);
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
 		goalRepository.save(goal);
 	}
 
@@ -681,6 +688,9 @@ public class GoalServiceImpl implements GoalService {
 				|| goal.getStatus() == com.pms.system.enums.KpiStatus.COMPLETED) {
 			throw new IllegalStateException("This goal is locked while completion is under review or approved.");
 		}
+		if (goal.getEmployeeCompletionSavedAt() != null) {
+			throw new IllegalStateException("Completion has already been saved and is locked.");
+		}
 		GoalSheet goalSheet = goalSheetRepository.findById(goal.getGoalSheetId())
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
 		if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
@@ -692,6 +702,7 @@ public class GoalServiceImpl implements GoalService {
 		String previousComment = goal.getEmployeeComments();
 		goal.setProgressPercentage(progressPercentage);
 		goal.setEmployeeComments(progressComment);
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
 		goalRepository.save(goal);
 		recordProgressChange(goal, previousProgress, previousComment, progressPercentage, progressComment);
 
@@ -766,6 +777,7 @@ public class GoalServiceImpl implements GoalService {
 		Goal goal = requireSubmittedGoalCompletion(goalId);
 		goal.setSupervisorComments(comments.trim());
 		goal.setStatus(com.pms.system.enums.KpiStatus.IN_PROGRESS);
+		goal.setEmployeeCompletionSavedAt(null);
 		goalRepository.save(goal);
 		GoalSheet sheet = goalSheetRepository.findById(goal.getGoalSheetId())
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));

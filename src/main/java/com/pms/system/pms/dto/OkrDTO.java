@@ -31,8 +31,6 @@ public class OkrDTO {
 
 	private String performanceCycleName;
 
-	private Long departmentId;
-
 	private String departmentCode;
 
 	private String departmentName;

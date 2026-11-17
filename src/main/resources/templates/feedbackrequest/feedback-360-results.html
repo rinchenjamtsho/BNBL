@@ -15,7 +15,7 @@
 <main class="main-container results-container">
     <header class="page-header">
         <div class="page-heading">
-            <span class="title-icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></span>
+            <span class="title-icon" aria-hidden="true"><i class="bi bi-bar-chart-line-fill"></i></span>
             <div>
                 <h1 class="page-title">Annual 360 Feedback Results</h1>
                 <p class="page-description" th:text="${report.cycleName}">Performance cycle</p>
@@ -40,106 +40,108 @@
     <div class="alert results-confidentiality" role="note">
         <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
         <p class="mb-0">
-            Individual 360 responses are confidential. External results combine all non-self evaluators; evaluator names
-            and roles (CEO, Director, Chief, or Branch Manager) are not shown or broken out. Only authorized HR can view
-            assignment details. Self-assessment results are shown separately. While the cycle is in progress, ratings
-            reflect submitted responses so far and may change as more evaluators respond.
+            Individual 360 responses are confidential. Evaluator identities and roles are not displayed. Each
+            evaluator's ratings are retained separately; the PMS does not combine evaluator scores or generate a
+            converged rating. Totals, averages, and percentages are calculated separately for each submitted
+            questionnaire. Only authorized users can view assignment details.
         </p>
     </div>
-
-    <section class="card table-card results-card mb-4" aria-labelledby="benchmarks-title">
-        <div class="table-card-header">
-            <h2 id="benchmarks-title" class="table-card-title">Question benchmarks</h2>
-            <span class="total-pill" th:text="'Total: ' + ${#lists.size(report.questions)} + ' questions'">Total questions</span>
-        </div>
-        <div th:if="${#lists.isEmpty(report.questions)}" class="empty-state empty-content">
-            <div class="empty-icon" aria-hidden="true"><i class="bi bi-inbox"></i></div>
-            <p class="mb-0">No active questions are configured.</p>
-        </div>
-        <div th:unless="${#lists.isEmpty(report.questions)}" class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead>
-                <tr>
-                    <th scope="col">Question</th>
-                    <th scope="col">Category</th>
-                    <th scope="col">P35</th>
-                    <th scope="col">P50</th>
-                    <th scope="col">P75</th>
-                    <th scope="col">P100</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="question : ${report.questions}">
-                    <td th:text="${question.questionText}">Question</td>
-                    <td th:text="${question.category ?: '—'}">Category</td>
-                    <td th:text="${question.percentile35 != null ? #numbers.formatDecimal(question.percentile35, 1, 2) : '—'}">—</td>
-                    <td th:text="${question.percentile50 != null ? #numbers.formatDecimal(question.percentile50, 1, 2) : '—'}">—</td>
-                    <td th:text="${question.percentile75 != null ? #numbers.formatDecimal(question.percentile75, 1, 2) : '—'}">—</td>
-                    <td th:text="${question.percentile100 != null ? #numbers.formatDecimal(question.percentile100, 1, 2) : '—'}">—</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
 
     <section th:each="appraisee : ${report.appraisees}" class="card table-card results-card mb-4"
              th:aria-label="${'360 feedback results for ' + appraisee.employeeName}">
         <div class="table-card-header appraisee-card-header">
             <h2 class="table-card-title" th:text="${appraisee.employeeName}">Appraisee</h2>
             <div class="appraisee-metrics">
-                <span class="result-pill" th:text="${appraisee.responseCount + ' responses'}">0 responses</span>
+                <span class="result-pill" th:text="${appraisee.responseCount + ' evaluator responses'}">
+                    <i class="bi bi-people-fill me-1"></i>0 responses
+                </span>
                 <span class="result-pill result-pill-muted"
-                      th:text="${appraisee.selfResponseCount + ' self responses'}">0 self responses</span>
+                      th:text="${appraisee.selfResponseCount + ' self-assessments'}">
+                    <i class="bi bi-person-fill me-1"></i>0 self-assessments
+                </span>
                 <span class="result-pill result-pill-info"
-                      th:text="${appraisee.selfAverageScore != null ? 'Self average score: ' + #numbers.formatDecimal(appraisee.selfAverageScore, 1, 2) : 'Self assessment pending'}">Self average score</span>
+                      th:text="${appraisee.selfTotalScore != null ? 'Self total: ' + #numbers.formatDecimal(appraisee.selfTotalScore, 1, 2) : 'Self-assessment pending'}">
+                    <i class="bi bi-calculator me-1"></i>Self total
+                </span>
                 <span class="result-pill result-pill-primary"
-                      th:text="${appraisee.pmsRating != null ? 'PMS rating: ' + #numbers.formatDecimal(appraisee.pmsRating, 1, 2) : (appraisee.responseCount > 0 ? 'PMS rating unclassified' : 'PMS rating pending')}">PMS rating</span>
+                      th:if="${appraisee.selfAverageScore != null}"
+                      th:text="${'Self average: ' + #numbers.formatDecimal(appraisee.selfAverageScore, 1, 2)}">
+                    <i class="bi bi-speedometer2 me-1"></i>Self average
+                </span>
+                <span class="result-pill result-pill-primary"
+                      th:if="${appraisee.selfPercentageScore != null}"
+                      th:text="${'Self percentage: ' + #numbers.formatDecimal(appraisee.selfPercentageScore, 1, 2) + '%'}">
+                    <i class="bi bi-percent me-1"></i>Self percentage
+                </span>
             </div>
         </div>
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead>
-                <tr>
-                    <th scope="col">Question</th>
-                    <th scope="col">External average</th>
-                    <th scope="col">External rating</th>
-                    <th scope="col">Self average</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="question, questionStat : ${report.questions}">
-                    <td th:text="${question.questionText}">Question</td>
-                    <td th:text="${appraisee.questionScores[questionStat.index].averageScore != null ? #numbers.formatDecimal(appraisee.questionScores[questionStat.index].averageScore, 1, 2) : '—'}">—</td>
-                    <td th:text="${appraisee.questionScores[questionStat.index].rating != null ? appraisee.questionScores[questionStat.index].rating : (appraisee.questionScores[questionStat.index].averageScore == null ? 'Pending' : 'Unclassified boundary')}">—</td>
-                    <td th:text="${appraisee.selfQuestionScores[questionStat.index].averageScore != null ? #numbers.formatDecimal(appraisee.selfQuestionScores[questionStat.index].averageScore, 1, 2) : '—'}">—</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="table-card-header">
-            <h3 class="table-card-title">Individual evaluator scores (anonymous)</h3>
-        </div>
-        <div class="table-responsive">
-            <table class="table align-middle mb-0">
-                <thead>
-                <tr>
-                    <th scope="col">Question</th>
-                    <th scope="col" th:each="evaluator : ${appraisee.evaluatorScores}"
-                        th:text="${evaluator.label}">Evaluator</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="question, questionStat : ${report.questions}">
-                    <td th:text="${question.questionText}">Question</td>
-                    <td th:each="evaluator : ${appraisee.evaluatorScores}"
-                        th:text="${evaluator.questionScores[questionStat.index].score != null ? evaluator.questionScores[questionStat.index].score : '—'}">—</td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(appraisee.evaluatorScores)}">
-                    <td th:colspan="${#lists.size(appraisee.evaluatorScores) + 1}" class="text-secondary">No external evaluator scores submitted.</td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+
+        <section aria-label="Self-assessment answers">
+            <h3 class="h6">Self-assessment</h3>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 table-hover">
+                    <thead>
+                    <tr>
+                        <th scope="col">Question</th>
+                        <th scope="col" class="text-center">Rating</th>
+                        <th scope="col">Comment</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="question, questionStat : ${report.questions}">
+                        <td>
+                            <span th:text="${question.questionText}">Question</span>
+                            <br>
+                            <small class="category-badge" th:text="${question.category}">Category</small>
+                        </td>
+                        <td class="text-center rating-cell" th:text="${appraisee.selfQuestionScores[questionStat.index].score != null ? #numbers.formatDecimal(appraisee.selfQuestionScores[questionStat.index].score, 1, 2) : '—'}">—</td>
+                        <td class="text-break comment-cell" th:text="${appraisee.selfQuestionScores[questionStat.index].comment ?: '—'}">Comment</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section th:each="evaluator : ${appraisee.evaluatorScores}" class="evaluator-block"
+                 aria-label="Individual evaluator questionnaire">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h3 class="h6 mb-0" th:text="${evaluator.label}">Evaluator</h3>
+                <div class="appraisee-metrics">
+                    <span class="result-pill result-pill-info"
+                          th:text="${'Total: ' + #numbers.formatDecimal(evaluator.totalScore, 1, 2)}">
+                        <i class="bi bi-calculator me-1"></i>Total
+                    </span>
+                    <span class="result-pill" th:if="${evaluator.averageScore != null}"
+                          th:text="${'Average: ' + #numbers.formatDecimal(evaluator.averageScore, 1, 2)}">
+                        <i class="bi bi-speedometer2 me-1"></i>Average
+                    </span>
+                    <span class="result-pill result-pill-primary"
+                          th:text="${#numbers.formatDecimal(evaluator.percentageScore, 1, 2) + '%'}">
+                        <i class="bi bi-percent me-1"></i>Percentage
+                    </span>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 table-hover">
+                    <thead>
+                    <tr>
+                        <th scope="col">Question</th>
+                        <th scope="col" class="text-center">Rating</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="question, questionStat : ${report.questions}">
+                        <td>
+                            <span th:text="${question.questionText}">Question</span>
+                            <br>
+                            <small class="category-badge" th:text="${question.category}">Category</small>
+                        </td>
+                        <td class="text-center rating-cell" th:text="${evaluator.questionScores[questionStat.index].score != null ? #numbers.formatDecimal(evaluator.questionScores[questionStat.index].score, 1, 2) : '—'}">—</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </section>
 
     <div th:if="${#lists.isEmpty(report.appraisees)}" class="card table-card results-card">

@@ -17,7 +17,7 @@
         <div>
             <h1 class="uf-page-title"
                 th:text="${question.id == null ? 'Add questionnaire question' : 'Edit questionnaire question'}">Add questionnaire question</h1>
-            <p class="uf-page-description">Configure a shared or role-specific question for annual 360-degree feedback.</p>
+            <p class="uf-page-description">Configure a shared or authorized-user-group question for annual 360-degree feedback.</p>
         </div>
     </header>
 
@@ -37,12 +37,12 @@
                     <div class="uf-field questionnaire-role-field">
                         <label for="appraiseeRole" class="form-label">Questionnaire set <span class="uf-required">*</span></label>
                         <select id="appraiseeRole" th:field="*{appraiseeRole}" class="form-select" required>
-                            <option value="">Select the appraisee role</option>
+                            <option value="">Select the authorized-user group</option>
                             <option th:each="role : ${appraiseeRoles}" th:value="${role.name()}"
                                     th:text="${role.displayName}"></option>
                         </select>
                         <small class="uf-field-help questionnaire-form-hint">
-                            Choose Shared across all roles for a question used by every appraisee, or select one role for a role-specific question.
+                            Choose Shared across all groups for a question used by every appraisee, or select an authorized-user group for a group-specific question.
                         </small>
                     </div>
                     <div class="uf-field questionnaire-question-text">

@@ -1,5 +1,6 @@
 package com.pms.system.feedback.service.impl;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +18,7 @@ import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.FeedbackAnswer;
 import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
+import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.mapper.FeedbackMapper;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.pms.repository.FeedbackAnswerRepository;
@@ -25,6 +27,7 @@ import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
+import com.pms.system.pms.repository.RatingScaleRepository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,6 +44,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 	private final FeedbackAnswerRepository feedbackAnswerRepository;
 	private final FeedbackQuestionRepository feedbackQuestionRepository;
 	private final FeedbackRequestQuestionRepository feedbackRequestQuestionRepository;
+	private final RatingScaleRepository ratingScaleRepository;
 	private final NotificationService notificationService;
 
 	private final EmployeeRepository employeeRepository;
@@ -78,7 +82,8 @@ public class FeedbackServiceImpl implements FeedbackService {
 				throw new IllegalStateException("You have already submitted feedback for this request.");
 			}
 			if ("360".equalsIgnoreCase(request.getFeedbackType())) {
-				validateQuestionnaireAnswers(dto, request.getId());
+				validateQuestionnaireAnswers(dto, request.getId(),
+						java.util.Objects.equals(dto.getReviewerId(), request.getEmployeeId()));
 				feedback.setFeedbackType("360");
 				feedback.setFeedbackSource("360");
 				feedback.setIsAnonymous(true);
@@ -276,7 +281,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 		return dto;
 	}
 
-	private void validateQuestionnaireAnswers(FeedbackDTO dto, Long requestId) {
+	private void validateQuestionnaireAnswers(FeedbackDTO dto, Long requestId, boolean selfAssessment) {
 		List<FeedbackRequestQuestion> assignedQuestions = feedbackRequestQuestionRepository
 				.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(requestId);
 		if (assignedQuestions.isEmpty()) {
@@ -300,9 +305,21 @@ public class FeedbackServiceImpl implements FeedbackService {
 						.map(FeedbackRequestQuestion::getQuestionId).collect(java.util.stream.Collectors.toSet()))) {
 			throw new IllegalArgumentException("Answer every assigned questionnaire question before submitting.");
 		}
+		List<RatingScale> activeScales = ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc();
+		BigDecimal minimumRating = activeScales.stream().map(RatingScale::getRatingValue)
+				.filter(java.util.Objects::nonNull).map(BigDecimal::valueOf).min(BigDecimal::compareTo)
+				.orElseThrow(() -> new IllegalStateException("Configure an active rating scale before submitting 360 feedback."));
+		BigDecimal maximumRating = activeScales.stream().map(RatingScale::getRatingValue)
+				.filter(java.util.Objects::nonNull).map(BigDecimal::valueOf).max(BigDecimal::compareTo)
+				.orElseThrow(() -> new IllegalStateException("Configure an active rating scale before submitting 360 feedback."));
 		for (var answer : answersByQuestion.values()) {
-			if (scoreForChoice(answer.getAnswerChoice()) == null) {
-				throw new IllegalArgumentException("Select a valid response for every question.");
+			BigDecimal rating = answer.getScore();
+			if (rating == null || rating.stripTrailingZeros().scale() > 2
+					|| rating.compareTo(minimumRating) < 0 || rating.compareTo(maximumRating) > 0) {
+				throw new IllegalArgumentException("Enter a rating with up to two decimal places within the configured rating scale.");
+			}
+			if (selfAssessment && (answer.getComment() == null || answer.getComment().isBlank())) {
+				throw new IllegalArgumentException("Enter a self-assessment comment for every questionnaire question.");
 			}
 		}
 	}
@@ -324,8 +341,9 @@ public class FeedbackServiceImpl implements FeedbackService {
 			FeedbackAnswer entity = new FeedbackAnswer();
 			entity.setFeedback(feedback);
 			entity.setQuestion(question);
-			entity.setAnswerChoice(answer.getAnswerChoice());
-			entity.setScore(scoreForChoice(answer.getAnswerChoice()));
+			entity.setAnswerChoice("MANUAL");
+			entity.setScore(answer.getScore().setScale(2, java.math.RoundingMode.UNNECESSARY));
+			entity.setComment(answer.getComment() == null ? null : answer.getComment().trim());
 			return entity;
 		}).toList();
 		feedbackAnswerRepository.saveAll(entities);

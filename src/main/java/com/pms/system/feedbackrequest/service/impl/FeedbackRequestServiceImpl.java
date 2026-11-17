@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.enums.EmploymentStatus;
 import com.pms.system.enums.PerformanceGroup;
+import com.pms.system.master.repository.DesignationGroupingRepository;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
 import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.notification.service.NotificationService;
@@ -65,6 +66,7 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 	private final NotificationService notificationService;
 
 	private final EmployeeRepository employeeRepository;
+	private final DesignationGroupingRepository designationGroupingRepository;
 
 	private final GoalSheetRepository goalSheetRepository;
 
@@ -521,7 +523,6 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 		options.setSubordinateOnly("A".equals(group));
 		if ("A".equals(group)) {
 			options.setSubordinates(getExecutiveRaterCandidates(subject));
-			prepareNominationCandidates(options.getSubordinates());
 			return options;
 		}
 		List<Employee> reportingLine = getSubordinateCandidates(subject);
@@ -532,9 +533,6 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 			options.setSupervisors(getAdditionalRaterCandidates(subject, reportingLine.stream()
 					.map(Employee::getId).collect(java.util.stream.Collectors.toSet())));
 		}
-		prepareNominationCandidates(options.getPeers());
-		prepareNominationCandidates(options.getSubordinates());
-		prepareNominationCandidates(options.getSupervisors());
 		return options;
 	}
 
@@ -591,7 +589,7 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 				"A".equals(group) ? "active employees" : "relevant active subordinates");
 		validateEligibleIds(supervisors, eligible.getSupervisors(), "additional active evaluators");
 		if ("A".equals(group) && eligible.getSubordinates().size() < EXECUTIVE_EXTERNAL_RATER_COUNT) {
-			throw new IllegalArgumentException("At least 10 eligible active employees must be available for this CEO/Director appraisee.");
+			throw new IllegalArgumentException("At least 10 eligible active employees must be available for this Group A appraisee.");
 		}
 
 		List<ReviewerPick> updated = new ArrayList<>();
@@ -616,8 +614,8 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 			incompleteAssignments.add(describeIncompleteAssignments(request, subject, performanceGroup(subject)));
 		}
 		return new IllegalStateException("The appraisee must have the required evaluator mix before invitations are sent. "
-				+ "CEO/Directors need exactly 10 selected active employees plus self; "
-				+ "Chiefs/Branch Managers need 3 peers, 3 subordinates, 3 additional evaluators, plus self. "
+				+ "Group A appraisees need exactly 10 selected active employees plus self; "
+				+ "Group B appraisees need 3 peers, 3 subordinates, 3 additional evaluators, plus self. "
 				+ "Review nominees for: " + String.join("; ", incompleteAssignments));
 	}
 
@@ -688,17 +686,6 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 				.toList();
 	}
 
-	private void prepareNominationCandidates(List<Employee> candidates) {
-		candidates.forEach(candidate -> {
-			if (candidate.getDepartment() != null) {
-				candidate.getDepartment().getDepartmentName();
-			}
-			if (candidate.getDesignation() != null) {
-				candidate.getDesignation().getDesignationName();
-			}
-		});
-	}
-
 	private List<Employee> getSubordinateCandidates(Employee subject) {
 		Set<Long> visited = new HashSet<>();
 		visited.add(subject.getId());
@@ -755,13 +742,9 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 	}
 
 	private boolean isExecutive(Employee employee) {
-		if (employee.getDesignation() == null) {
-			return false;
-		}
-		String designation = ((employee.getDesignation().getDesignationCode() == null ? ""
-				: employee.getDesignation().getDesignationCode()) + " "
-				+ (employee.getDesignation().getDesignationName() == null ? ""
-						: employee.getDesignation().getDesignationName()))
+		String designation = ((employee.getDesignationCode() == null ? ""
+				: employee.getDesignationCode()) + " "
+				+ (employee.getPositionJobTitle() == null ? "" : employee.getPositionJobTitle()))
 				.toUpperCase(java.util.Locale.ROOT);
 		return designation.contains("CEO") || designation.contains("DIRECTOR");
 	}
@@ -797,10 +780,10 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 		String appraisee = subject.getEmployeeCode() == null || subject.getEmployeeCode().isBlank()
 				? "appraisee " + subject.getId() : subject.getEmployeeCode();
 		if ("A".equals(group)) {
-			return appraisee + " (CEO/Director): " + subordinates + "/10 selected active external raters and "
+			return appraisee + " (Group A): " + subordinates + "/10 selected active external raters and "
 					+ (selfAssessments == 1 ? "self-assessment assigned" : "self-assessment missing");
 		}
-		return appraisee + " (Chief/Branch Manager): peers " + peers + "/3, subordinates " + subordinates
+		return appraisee + " (Group B): peers " + peers + "/3, subordinates " + subordinates
 				+ "/3, additional raters " + additionalRaters + "/3, self-assessment "
 				+ (selfAssessments == 1 ? "assigned" : "missing");
 	}
@@ -814,7 +797,11 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 	private String performanceGroup(Employee employee) {
 		return PerformanceGroup.from(employee.getEmployeeGroup())
 				.map(PerformanceGroup::name)
-				.orElse("");
+				.orElseGet(() -> designationGroupingRepository
+						.findByDesignationCodeAndActiveTrue(employee.getDesignationCode())
+						.flatMap(grouping -> PerformanceGroup.from(grouping.getEmployeeGroup()))
+						.map(PerformanceGroup::name)
+						.orElse(""));
 	}
 
 	private void saveCategorizedReviewers(FeedbackRequest request, List<ReviewerPick> reviewers) {

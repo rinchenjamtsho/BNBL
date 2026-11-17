@@ -64,7 +64,7 @@ public class GoalSheetPermissionController {
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
 		if (!permissionService.canManagePermissions(user)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-					"Only an administrator or HR administrator can manage goal-sheet permissions.");
+					"Only an administrator, HR administrator, or Chief HR can manage goal-sheet permissions.");
 		}
 		return user;
 	}

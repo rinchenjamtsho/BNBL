@@ -49,7 +49,7 @@ public class SecurityConfig {
 
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/goal-sheet-permissions/**")
-						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR")
+						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
 						.requestMatchers("/designation-groupings/**")
 						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers(HttpMethod.PUT, "/feedback/**", "/feedback-requests/**")
@@ -85,7 +85,7 @@ public class SecurityConfig {
 								"/webfonts/**", "/user/openregistrationfrm", "/user/saveuser", "/api/activate",
 								"/user/request-password-reset", "/user/reset-password", "/user/forgot-password", "/error-page",
 								"/bsc-perspectives/**", "/strategic-objectives/**", "/okrs/**", "/performance-cycles/**",
-								"/goal-sheets/**", "/goals/**", "/key-results/**", "/performance-check-ins/**",
+								"/goal-sheets/**", "/goals/**", "/key-results/**", "/measures/**", "/performance-check-ins/**",
 								"/feedback/**", "/appraisal-templates/**", "/performance-plans/**", "/performance-reviews/**",
 								"/feedback-requests/**", "/reports/**", "/analytics/**",
 								"/notifications/**", "/notifications/settings", "/integration-logs/**", "/integration/status/**",

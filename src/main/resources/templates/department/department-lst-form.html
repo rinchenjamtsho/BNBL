@@ -18,28 +18,10 @@
                 <span class="users-page-icon" aria-hidden="true"><i class="bi bi-building"></i></span>
                 <div>
                     <h1 class="users-page-title">Departments</h1>
-                    <p class="users-page-description">View department details and activation status.</p>
+                    <p class="users-page-description">Department names and codes come from the employee directory.</p>
                 </div>
             </div>
-            <a th:href="@{/departments/department-form}" class="btn users-add-button">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Department
-            </a>
         </header>
-
-        <section class="users-summary" aria-label="Department totals">
-            <div class="users-summary-card users-summary-total">
-                <span class="users-summary-label">Total departments</span>
-                <strong class="users-summary-value" th:text="${totalDepartments}">0</strong>
-            </div>
-            <div class="users-summary-card users-summary-active">
-                <span class="users-summary-label">Active</span>
-                <strong class="users-summary-value" th:text="${activeDepartments}">0</strong>
-            </div>
-            <div class="users-summary-card users-summary-inactive">
-                <span class="users-summary-label">Inactive</span>
-                <strong class="users-summary-value" th:text="${inactiveDepartments}">0</strong>
-            </div>
-        </section>
 
         <section class="card table-card admin-data-card users-table-card" aria-labelledby="departments-title">
             <div class="table-card-header">
@@ -57,9 +39,6 @@
                             <tr>
                                 <th scope="col">Department</th>
                                 <th scope="col">Department Code</th>
-                                <th scope="col">Description</th>
-                                <th scope="col">Status</th>
-                                <th scope="col">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -73,20 +52,6 @@
                                     </div>
                                 </td>
                                 <td th:text="${#strings.isEmpty(department.departmentCode) ? '—' : department.departmentCode}"></td>
-                                <td th:text="${#strings.isEmpty(department.description) ? '—' : department.description}"></td>
-                                <td>
-                                    <span th:if="${department.active == true}"
-                                          class="users-status users-status-active">Active</span>
-                                    <span th:if="${department.active == false}"
-                                          class="users-status users-status-inactive">Inactive</span>
-                                    <span th:if="${department.active == null}"
-                                          class="users-status users-status-other">Unknown</span>
-                                </td>
-                                <td>
-                                    <a th:href="@{/departments/edit/{id}(id=${department.id})}" class="users-edit-button">
-                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
-                                    </a>
-                                </td>
                             </tr>
                         </tbody>
                     </table>

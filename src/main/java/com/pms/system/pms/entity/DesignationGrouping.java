@@ -23,16 +23,15 @@ import lombok.Setter;
 @NoArgsConstructor
 @Entity
 @Table(name = "tbl_designation_grouping", uniqueConstraints = @UniqueConstraint(
-		name = "uk_designation_grouping_designation", columnNames = "designation_id"))
+		name = "uk_designation_grouping_designation", columnNames = "designation_code"))
 public class DesignationGrouping {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@ManyToOne(fetch = FetchType.LAZY, optional = false)
-	@JoinColumn(name = "designation_id", nullable = false)
-	private Designation designation;
+	@Column(name = "designation_code", nullable = false, length = 150)
+	private String designationCode;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "employee_group_id", nullable = false)

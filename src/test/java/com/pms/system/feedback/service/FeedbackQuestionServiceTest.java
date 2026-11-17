@@ -13,7 +13,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.pms.system.employee.repository.EmployeeRepository;
-import com.pms.system.pms.entity.Designation;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequest;
@@ -160,9 +159,7 @@ class FeedbackQuestionServiceTest {
 
 	private Employee employee(String designationName) {
 		Employee employee = new Employee();
-		Designation designation = new Designation();
-		designation.setDesignationName(designationName);
-		employee.setDesignation(designation);
+		employee.setPositionJobTitle(designationName);
 		return employee;
 	}
 }

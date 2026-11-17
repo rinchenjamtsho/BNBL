@@ -21,7 +21,7 @@
                 </svg>
                 <span th:text="${request.id} ? 'Edit Feedback Request' : 'New Feedback Request'">New Feedback Request</span>
             </h1>
-            <p class="feedback-page-subtitle" th:text="${request.id} ? 'Update the details and reviewer assignments for this request.' : 'Create a request and assign the employees who will provide feedback.'">Create a request and assign the employees who will provide feedback.</p>
+            <p class="feedback-page-subtitle" th:text="${request.id} ? 'Update the details and reviewer assignments for this request.' : 'Create a request and assign the employees who will provide feedback. Employees cannot initiate ad-hoc requests.'">Create a request and assign the employees who will provide feedback.</p>
         </header>
 
         <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show feedback-alert mb-4" role="alert">
@@ -83,7 +83,7 @@
                                     <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
                                     <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588zM9 4.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/>
                                 </svg>
-                                Select one or more reviewers. Annual 360-degree evaluator assignments are managed by the HR Administrator from Performance Reviews.
+                                Select one or more reviewers. Annual 360-degree evaluator assignments are managed by authorized users.
                             </div>
                         </div>
                         <div class="col-md-6">

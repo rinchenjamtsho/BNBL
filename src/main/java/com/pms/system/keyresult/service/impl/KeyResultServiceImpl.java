@@ -35,7 +35,7 @@ public class KeyResultServiceImpl implements KeyResultService {
 	@Override
 	public KeyResultDTO createKeyResult(KeyResultDTO dto) {
 
-		log.info("Creating key result: {}", dto.getKeyResultCode());
+		log.info("Creating measure: {}", dto.getKeyResultCode());
 
 		if (keyResultRepository.existsByKeyResultCode(dto.getKeyResultCode())) {
 			throw new RuntimeException("Key result code already exists: " + dto.getKeyResultCode());
@@ -142,7 +142,7 @@ public class KeyResultServiceImpl implements KeyResultService {
 
 	@Override
 	public KeyResultDTO updateKeyResult(Long id, KeyResultDTO dto) {
-		log.info("Updating key result ID: {}", id);
+		log.info("Updating measure ID: {}", id);
 
 		KeyResult keyResult = keyResultRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Key result not found with ID: " + id));
@@ -181,7 +181,7 @@ public class KeyResultServiceImpl implements KeyResultService {
 
 	@Override
 	public void updateCurrentValue(Long id, Double currentValue) {
-		log.info("Updating key result current value ID: {}", id);
+		log.info("Updating measure current value ID: {}", id);
 
 		KeyResult keyResult = keyResultRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Key result not found with ID: " + id));
@@ -201,7 +201,7 @@ public class KeyResultServiceImpl implements KeyResultService {
 
 	@Override
 	public void markAsAchieved(Long id) {
-		log.info("Marking key result as achieved ID: {}", id);
+		log.info("Marking measure as achieved ID: {}", id);
 
 		KeyResult keyResult = keyResultRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Key result not found with ID: " + id));
@@ -216,7 +216,7 @@ public class KeyResultServiceImpl implements KeyResultService {
 
 	@Override
 	public void deleteKeyResult(Long id) {
-		log.info("Deleting key result ID: {}", id);
+		log.info("Deleting measure ID: {}", id);
 
 		KeyResult keyResult = keyResultRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Key result not found with ID: " + id));

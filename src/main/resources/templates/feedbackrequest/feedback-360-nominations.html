@@ -29,7 +29,7 @@
                 <div id="nomineeTotal" class="alert alert-primary" role="status" aria-live="polite"></div>
                 <div th:if="${subordinateOnly}" class="nominee-picker mb-4" data-category="subordinateIds"
                      data-required-count="10">
-                    <h2 class="h6">CEO/Director external evaluators: select exactly 10</h2>
+                    <h2 class="h6">Group A external evaluators: select exactly 10</h2>
                     <p class="small text-secondary">Eligible active employees from any department and designation.</p>
                     <div class="row g-2 mb-2">
                         <div class="col-md-6">
@@ -50,14 +50,14 @@
                             <thead><tr><th>Select</th><th>Department</th><th>Designation</th><th>Employee code</th><th>Employee name</th></tr></thead>
                             <tbody>
                             <tr class="nominee-row" th:each="employee : ${subordinateCandidates}"
-                                th:attr="data-department-id=${employee.department != null ? employee.department.id : ''},
-                                         data-designation-id=${employee.designation != null ? employee.designation.id : ''}">
+                                th:attr="data-department-code=${employee.departmentCode},
+                                         data-designation-code=${employee.designationCode}">
                                 <td><input class="form-check-input nominee-checkbox" type="checkbox" name="subordinateIds"
                                            th:id="${'executive-nominee-' + employee.id}" th:value="${employee.id}"
                                            th:checked="${nominations.subordinateIds.contains(employee.id)}"
                                            th:attr="aria-label=${'Select ' + employee.employeeName}"></td>
-                                <td th:text="${employee.department != null ? employee.department.departmentName : 'Unassigned'}">Department</td>
-                                <td th:text="${employee.designation != null ? employee.designation.designationName : 'Unassigned'}">Designation</td>
+                                <td th:text="${employee.department ?: 'Unassigned'}">Department</td>
+                                <td th:text="${employee.positionJobTitle ?: 'Unassigned'}">Designation</td>
                                 <td th:text="${employee.employeeCode}">Employee code</td>
                                 <td th:text="${employee.employeeName}">Employee name</td>
                             </tr>
@@ -80,14 +80,14 @@
                                 <thead><tr><th>Select</th><th>Department</th><th>Designation</th><th>Employee code</th><th>Employee name</th></tr></thead>
                                 <tbody>
                                 <tr class="nominee-row" th:each="employee : ${peerCandidates}"
-                                    th:attr="data-department-id=${employee.department != null ? employee.department.id : ''},
-                                             data-designation-id=${employee.designation != null ? employee.designation.id : ''}">
+                                    th:attr="data-department-code=${employee.departmentCode},
+                                             data-designation-code=${employee.designationCode}">
                                     <td><input class="form-check-input nominee-checkbox" type="checkbox" name="peerIds"
                                                th:id="${'peer-nominee-' + employee.id}" th:value="${employee.id}"
                                                th:checked="${nominations.peerIds.contains(employee.id)}"
                                                th:attr="aria-label=${'Select ' + employee.employeeName}"></td>
-                                    <td th:text="${employee.department != null ? employee.department.departmentName : 'Unassigned'}">Department</td>
-                                    <td th:text="${employee.designation != null ? employee.designation.designationName : 'Unassigned'}">Designation</td>
+                                    <td th:text="${employee.department ?: 'Unassigned'}">Department</td>
+                                    <td th:text="${employee.positionJobTitle ?: 'Unassigned'}">Designation</td>
                                     <td th:text="${employee.employeeCode}">Employee code</td>
                                     <td th:text="${employee.employeeName}">Employee name</td>
                                 </tr>
@@ -109,14 +109,14 @@
                                 <thead><tr><th>Select</th><th>Department</th><th>Designation</th><th>Employee code</th><th>Employee name</th></tr></thead>
                                 <tbody>
                                 <tr class="nominee-row" th:each="employee : ${subordinateCandidates}"
-                                    th:attr="data-department-id=${employee.department != null ? employee.department.id : ''},
-                                             data-designation-id=${employee.designation != null ? employee.designation.id : ''}">
+                                    th:attr="data-department-code=${employee.departmentCode},
+                                             data-designation-code=${employee.designationCode}">
                                     <td><input class="form-check-input nominee-checkbox" type="checkbox" name="subordinateIds"
                                                th:id="${'subordinate-nominee-' + employee.id}" th:value="${employee.id}"
                                                th:checked="${nominations.subordinateIds.contains(employee.id)}"
                                                th:attr="aria-label=${'Select ' + employee.employeeName}"></td>
-                                    <td th:text="${employee.department != null ? employee.department.departmentName : 'Unassigned'}">Department</td>
-                                    <td th:text="${employee.designation != null ? employee.designation.designationName : 'Unassigned'}">Designation</td>
+                                    <td th:text="${employee.department ?: 'Unassigned'}">Department</td>
+                                    <td th:text="${employee.positionJobTitle ?: 'Unassigned'}">Designation</td>
                                     <td th:text="${employee.employeeCode}">Employee code</td>
                                     <td th:text="${employee.employeeName}">Employee name</td>
                                 </tr>
@@ -138,14 +138,14 @@
                                 <thead><tr><th>Select</th><th>Department</th><th>Designation</th><th>Employee code</th><th>Employee name</th></tr></thead>
                                 <tbody>
                                 <tr class="nominee-row" th:each="employee : ${supervisorCandidates}"
-                                    th:attr="data-department-id=${employee.department != null ? employee.department.id : ''},
-                                             data-designation-id=${employee.designation != null ? employee.designation.id : ''}">
+                                    th:attr="data-department-code=${employee.departmentCode},
+                                             data-designation-code=${employee.designationCode}">
                                     <td><input class="form-check-input nominee-checkbox" type="checkbox" name="supervisorIds"
                                                th:id="${'additional-nominee-' + employee.id}" th:value="${employee.id}"
                                                th:checked="${nominations.supervisorIds.contains(employee.id)}"
                                                th:attr="aria-label=${'Select ' + employee.employeeName}"></td>
-                                    <td th:text="${employee.department != null ? employee.department.departmentName : 'Unassigned'}">Department</td>
-                                    <td th:text="${employee.designation != null ? employee.designation.designationName : 'Unassigned'}">Designation</td>
+                                    <td th:text="${employee.department ?: 'Unassigned'}">Department</td>
+                                    <td th:text="${employee.positionJobTitle ?: 'Unassigned'}">Designation</td>
                                     <td th:text="${employee.employeeCode}">Employee code</td>
                                     <td th:text="${employee.employeeName}">Employee name</td>
                                 </tr>
@@ -190,9 +190,9 @@
             rows.forEach(row => {
                 const departmentCell = row.cells[1].textContent.trim();
                 const designationCell = row.cells[2].textContent.trim();
-                departments.set(row.dataset.departmentId || '', departmentCell);
-                if (!departmentSelect.value || row.dataset.departmentId === departmentSelect.value) {
-                    designations.set(row.dataset.designationId || '', designationCell);
+                departments.set(row.dataset.departmentCode || '', departmentCell);
+                if (!departmentSelect.value || row.dataset.departmentCode === departmentSelect.value) {
+                    designations.set(row.dataset.designationCode || '', designationCell);
                 }
             });
             const selectedDesignation = designationSelect.value;
@@ -204,8 +204,8 @@
             if (!designations.has(selectedDesignation)) designationSelect.value = '';
             else designationSelect.value = selectedDesignation;
             rows.forEach(row => {
-                row.hidden = (departmentSelect.value && row.dataset.departmentId !== departmentSelect.value)
-                    || (designationSelect.value && row.dataset.designationId !== designationSelect.value);
+                row.hidden = (departmentSelect.value && row.dataset.departmentCode !== departmentSelect.value)
+                    || (designationSelect.value && row.dataset.designationCode !== designationSelect.value);
             });
         };
 

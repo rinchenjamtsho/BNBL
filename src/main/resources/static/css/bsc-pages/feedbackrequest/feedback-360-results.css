@@ -1,5 +1,68 @@
+/* Fallback variables (will be overridden if defined in your bsc-design.css) */
+:root {
+    --bsc-navy: #1e293b;
+    --bsc-navy-dark: #0f172a;
+    --bsc-red: #ef4444;
+    --bsc-field: #cbd5e1;
+    --bsc-line: #e2e8f0;
+    --bsc-text: #334155;
+    --bsc-muted: #64748b;
+    --bsc-bg: #f8fafc;
+}
+
 .results-container {
     min-height: 100vh;
+    background-color: var(--bsc-bg);
+    padding: 2rem;
+}
+
+/* --- Header Section --- */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.title-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--bsc-navy), var(--bsc-navy-dark));
+    color: #fff;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 6px -1px rgba(30, 41, 59, 0.2);
+}
+
+.page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--bsc-navy);
+    margin-bottom: 0.25rem;
+    line-height: 1.2;
+}
+
+.page-description {
+    color: var(--bsc-muted);
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.results-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
 }
 
 .results-header-actions .btn {
@@ -7,20 +70,14 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-}
-
-.btn-result-export,
-.btn-result-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 16px;
+    padding: 0.625rem 1.25rem;
     border-radius: 8px;
-    font-weight: 700;
+    font-weight: 600;
+    font-size: 0.9rem;
     text-decoration: none;
     white-space: nowrap;
-    transition: background-color .18s ease, color .18s ease, transform .18s ease;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 .btn-result-export {
@@ -32,95 +89,264 @@
 
 .btn-result-export:hover,
 .btn-result-export:focus-visible {
-    transform: translateY(-1px);
+    transform: translateY(-2px);
     background: var(--bsc-navy-dark);
     color: #fff;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.25);
 }
 
 .btn-result-secondary {
-    border: 1px solid var(--bsc-field);
+    border: 1px solid var(--bsc-line);
     background: #fff;
     color: var(--bsc-navy);
 }
 
 .btn-result-secondary:hover,
 .btn-result-secondary:focus-visible {
-    background: #e9ebf5;
+    background: #f1f5f9;
     color: var(--bsc-navy-dark);
+    border-color: var(--bsc-field);
 }
 
+/* --- Confidentiality Alert --- */
 .results-confidentiality {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 24px;
-    padding: 16px 18px;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding: 1.25rem 1.5rem;
     border: 1px solid var(--bsc-line);
-    border-left: 4px solid var(--bsc-navy);
-    border-radius: 9px;
-    background: #e9ebf5;
+    border-left: 4px solid var(--bsc-red);
+    border-radius: 12px;
+    background: #fff;
     color: var(--bsc-text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .results-confidentiality i {
     margin-top: 2px;
     color: var(--bsc-red);
-    font-size: 1.1rem;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.results-confidentiality p {
+    margin: 0;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+/* --- Cards & Layout --- */
+.results-card {
+    border: none;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.results-card:hover {
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
 }
 
 .appraisee-card-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: flex-start;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--bsc-line);
+    background: linear-gradient(to right, #f8fafc, #ffffff);
+}
+
+.table-card-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--bsc-navy);
+    margin: 0;
 }
 
 .appraisee-metrics {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 7px;
+    gap: 0.5rem;
 }
 
+/* --- Metric Pills --- */
 .result-pill {
     display: inline-flex;
     align-items: center;
-    padding: 6px 10px;
+    padding: 0.4rem 0.85rem;
     border-radius: 999px;
-    background: #e9ebf5;
+    background: #f1f5f9;
     color: var(--bsc-navy);
-    font-size: .8rem;
-    font-weight: 700;
+    font-size: 0.8rem;
+    font-weight: 600;
     white-space: nowrap;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.result-pill i {
+    font-size: 0.9rem;
+    opacity: 0.8;
 }
 
 .result-pill-muted {
-    background: #f1f2f7;
+    background: #f8fafc;
     color: var(--bsc-muted);
+    border-color: var(--bsc-line);
 }
 
 .result-pill-info {
     background: #ecfdf5;
-    color: #065f46;
+    color: #059669;
+    border-color: #d1fae5;
 }
 
 .result-pill-primary {
-    background: #e9ebf5;
-    color: var(--bsc-navy);
+    background: #eff6ff;
+    color: #2563eb;
+    border-color: #dbeafe;
+}
+
+/* --- Sections & Tables --- */
+.results-card section {
+    padding: 1.5rem;
+}
+
+.results-card section + section {
+    border-top: 1px dashed var(--bsc-line);
+}
+
+.results-card h3.h6 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--bsc-muted);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.results-card h3.h6::before {
+    content: '';
+    display: block;
+    width: 4px;
+    height: 16px;
+    background: var(--bsc-navy);
+    border-radius: 2px;
+}
+
+.evaluator-block {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin: 1.5rem;
+    margin-top: 0;
+    border: 1px solid var(--bsc-line);
 }
 
 .results-card table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
     min-width: 760px;
+}
+
+.results-card table thead th {
+    background: #f1f5f9;
+    color: var(--bsc-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.85rem 1rem;
+    border-bottom: 2px solid var(--bsc-line);
+    white-space: nowrap;
+}
+
+.results-card table tbody td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--bsc-line);
+    color: var(--bsc-text);
+    font-size: 0.95rem;
+    vertical-align: middle;
+    transition: background-color 0.15s ease;
+}
+
+.results-card table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.results-card table tbody tr:hover td {
+    background: #f1f5f9;
 }
 
 .results-card table td:first-child {
     min-width: 260px;
+    font-weight: 500;
+    color: var(--bsc-navy);
 }
 
+.category-badge {
+    display: inline-block;
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--bsc-muted);
+    background: #e2e8f0;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.rating-cell {
+    font-weight: 700;
+    color: var(--bsc-navy);
+    width: 120px;
+}
+
+.comment-cell {
+    color: var(--bsc-muted);
+    font-style: italic;
+}
+
+/* --- Empty State --- */
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--bsc-muted);
+}
+
+.empty-icon {
+    font-size: 3rem;
+    color: var(--bsc-field);
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    font-size: 1.1rem;
+    font-weight: 500;
+}
+
+/* --- Responsive --- */
 @media (max-width: 767.98px) {
     .results-container {
-        padding: 22px 16px;
+        padding: 1rem;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: stretch;
     }
 
     .results-header-actions {
-        align-items: stretch;
         flex-direction: column;
     }
 
@@ -130,16 +356,29 @@
 
     .appraisee-card-header {
         flex-direction: column;
+        align-items: flex-start;
     }
 
     .appraisee-metrics {
+        width: 100%;
         justify-content: flex-start;
+    }
+    
+    .results-card section {
+        padding: 1rem;
+    }
+    
+    .evaluator-block {
+        margin: 1rem;
+        margin-top: 0;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .btn-result-export,
-    .btn-result-secondary {
+    .btn-result-secondary,
+    .results-card,
+    .result-pill {
         transition: none;
     }
 }

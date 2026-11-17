@@ -24,9 +24,8 @@ import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.enums.EmploymentStatus;
 import com.pms.system.enums.PerformanceGroup;
 import com.pms.system.feedback.service.FeedbackQuestionService;
+import com.pms.system.master.repository.DesignationGroupingRepository;
 import com.pms.system.notification.service.NotificationService;
-import com.pms.system.pms.entity.Designation;
-import com.pms.system.pms.entity.Department;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.EmployeeGroup;
 import com.pms.system.pms.entity.FeedbackCycle;
@@ -55,6 +54,7 @@ class FeedbackRequestServiceIndependent360Test {
 	@Mock private FeedbackQuestionService feedbackQuestionService;
 	@Mock private NotificationService notificationService;
 	@Mock private EmployeeRepository employeeRepository;
+	@Mock private DesignationGroupingRepository designationGroupingRepository;
 	@Mock private GoalSheetRepository goalSheetRepository;
 	@Mock private PerformancePlanRepository performancePlanRepository;
 	@Mock private PerformanceReviewRepository performanceReviewRepository;
@@ -78,7 +78,7 @@ class FeedbackRequestServiceIndependent360Test {
 		EmployeeGroup group = new EmployeeGroup();
 		group.setGroupCode("A");
 		ceo.setEmployeeGroup(group);
-		ceo.setDesignation(designation(1L, "CEO"));
+		ceo.setPositionJobTitle("CEO");
 		List<Employee> subordinates = new java.util.ArrayList<>(java.util.stream.LongStream.rangeClosed(2L, 16L)
 				.mapToObj(id -> employee(id, "Employee " + id)).toList());
 		subordinates.forEach(subordinate -> subordinate.setEmploymentStatus(EmploymentStatus.ACTIVE));
@@ -279,7 +279,7 @@ class FeedbackRequestServiceIndependent360Test {
 				() -> service.openAnnual360Cycle(50L, "hr"));
 
 		assertTrue(exception.getMessage().contains("exactly 10 selected active employees"));
-		assertTrue(exception.getMessage().contains("E1 (CEO/Director): 9/10 selected active external raters"));
+		assertTrue(exception.getMessage().contains("E1 (Group A): 9/10 selected active external raters"));
 		assertEquals("NOMINATIONS", cycle.getStatus());
 		assertEquals("NOMINATIONS", request.getStatus());
 		verify(notificationService, never()).createNotification(any());
@@ -292,14 +292,13 @@ class FeedbackRequestServiceIndependent360Test {
 		groupB.setGroupCode("GROUP_B");
 		Employee subject = employee(1L, "Appraisee");
 		subject.setEmployeeGroup(groupB);
-		Designation subjectDesignation = designation(1L, "Branch Manager");
-		subject.setDesignation(subjectDesignation);
+		subject.setPositionJobTitle("Branch Manager");
 		Employee peerOne = employee(2L, "Peer One");
 		peerOne.setEmployeeGroup(group(2L, "B"));
-		peerOne.setDesignation(designation(2L, "Chief"));
+		peerOne.setPositionJobTitle("Chief");
 		Employee peerTwo = employee(3L, "Peer Two");
 		peerTwo.setEmployeeGroup(group(22L, "GROUP_B"));
-		peerTwo.setDesignation(designation(3L, "Regional Manager"));
+		peerTwo.setPositionJobTitle("Regional Manager");
 		Employee peerThree = employee(6L, "Peer Three");
 		peerThree.setEmployeeGroup(group(23L, "Group B"));
 		Employee inactivePeer = employee(4L, "Inactive Peer");
@@ -341,11 +340,11 @@ class FeedbackRequestServiceIndependent360Test {
 		Employee subject = employee(1L, "Director");
 		subject.setEmployeeGroup(group(1L, "A"));
 		Employee candidate = employee(2L, "Candidate");
-		candidate.setDepartment(department(1L, "Finance"));
-		candidate.setDesignation(designation(1L, "Chief"));
+		candidate.setDepartment("Finance");
+		candidate.setPositionJobTitle("Chief");
 		Employee inactive = employee(3L, "Inactive");
 		inactive.setEmploymentStatus(EmploymentStatus.INACTIVE);
-		inactive.setDepartment(department(2L, "Operations"));
+		inactive.setDepartment("Operations");
 		FeedbackRequest request = new FeedbackRequest();
 		request.setId(100L);
 		request.setEmployeeId(1L);
@@ -359,8 +358,8 @@ class FeedbackRequestServiceIndependent360Test {
 		List<Employee> candidates = service.getAnnual360NominationCandidates(100L).getSubordinates();
 
 		assertEquals(List.of(candidate), candidates);
-		assertEquals("Finance", candidates.get(0).getDepartment().getDepartmentName());
-		assertEquals("Chief", candidates.get(0).getDesignation().getDesignationName());
+		assertEquals("Finance", candidates.get(0).getDepartment());
+		assertEquals("Chief", candidates.get(0).getPositionJobTitle());
 	}
 
 	@Test
@@ -368,20 +367,16 @@ class FeedbackRequestServiceIndependent360Test {
 		EmployeeGroup groupB = group(2L, "B");
 		EmployeeGroup groupC = group(3L, "C");
 		EmployeeGroup groupD = group(4L, "D");
-		Department department = new Department();
-		department.setId(8L);
 		Employee subject = employee(1L, "Branch Manager");
 		subject.setEmployeeGroup(groupB);
-		subject.setDepartment(department);
+		subject.setDepartment("Department 8");
 		Employee directReport = employee(2L, "Direct Report");
 		directReport.setEmployeeGroup(groupC);
 		Employee departmentEmployee = employee(3L, "Department Employee");
 		departmentEmployee.setEmployeeGroup(groupC);
 		Employee secondDepartmentEmployee = employee(4L, "Second Department Employee");
 		secondDepartmentEmployee.setEmployeeGroup(groupD);
-		Department otherDepartment = new Department();
-		otherDepartment.setId(9L);
-		secondDepartmentEmployee.setDepartment(otherDepartment);
+		secondDepartmentEmployee.setDepartment("Department 9");
 		Employee inactiveDepartmentEmployee = employee(5L, "Inactive Employee");
 		inactiveDepartmentEmployee.setEmployeeGroup(groupC);
 		inactiveDepartmentEmployee.setEmploymentStatus(com.pms.system.enums.EmploymentStatus.INACTIVE);
@@ -486,20 +481,6 @@ class FeedbackRequestServiceIndependent360Test {
 		employee.setEmployeeCode("E" + id);
 		employee.setEmployeeName(name);
 		return employee;
-	}
-
-	private Designation designation(Long id, String name) {
-		Designation designation = new Designation();
-		designation.setId(id);
-		designation.setDesignationName(name);
-		return designation;
-	}
-
-	private Department department(Long id, String name) {
-		Department department = new Department();
-		department.setId(id);
-		department.setDepartmentName(name);
-		return department;
 	}
 
 	private EmployeeGroup group(Long id, String code) {

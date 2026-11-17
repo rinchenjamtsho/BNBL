@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -38,6 +39,7 @@ import com.pms.system.goalsheet.GoalAppraiserEligibility;
 import com.pms.system.goal.service.GoalService;
 import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.dto.GoalDTO;
+import com.pms.system.pms.dto.DesignationGroupingDTO;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.PerformanceCycle;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
@@ -253,8 +255,16 @@ public class GoalSheetController {
 	private void populateGoalSheetFormOptions(Model model, Long selectedEmployeeId) {
 		model.addAttribute("performanceCycles", performanceCycleRepository.findAll());
 		model.addAttribute("employeeGroups", employeeGroupService.getPerformanceGroups());
-		model.addAttribute("designationGroupings", designationGroupingService.getAll().stream()
-				.filter(grouping -> Boolean.TRUE.equals(grouping.getActive())).toList());
+		List<DesignationGroupingDTO> activeMappings = designationGroupingService.getAll().stream()
+				.filter(grouping -> Boolean.TRUE.equals(grouping.getActive()))
+				.filter(grouping -> grouping.getDesignationCode() != null && !grouping.getDesignationCode().isBlank())
+				.toList();
+		model.addAttribute("designationGroupings", activeMappings);
+		Map<String, Long> groupIdsByDesignationCode = activeMappings.stream().collect(Collectors.toMap(
+				DesignationGroupingDTO::getDesignationCode,
+				DesignationGroupingDTO::getEmployeeGroupId,
+				(first, duplicate) -> first));
+		model.addAttribute("designationGroupIdByCode", groupIdsByDesignationCode);
 		List<EmployeeDTO> employees = employeeService.getAllEmployees();
 		model.addAttribute("employees", employees);
 		String subjectDesignation = selectedEmployeeId == null ? null
@@ -264,8 +274,9 @@ public class GoalSheetController {
 		model.addAttribute("supervisors", employees);
 		if (selectedEmployeeId != null) {
 			EmployeeDTO selectedEmployee = employeeService.getEmployeeById(selectedEmployeeId);
-			model.addAttribute("selectedEmployeeGroupId", selectedEmployee.getEmployeeGroupId());
-			model.addAttribute("selectedDesignationId", selectedEmployee.getDesignationId());
+			model.addAttribute("selectedEmployeeGroupId",
+					groupIdsByDesignationCode.get(selectedEmployee.getDesignationCode()));
+			model.addAttribute("selectedDesignationCode", selectedEmployee.getDesignationCode());
 		}
 		model.addAttribute("ratingScales", ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc());
 	}
@@ -294,12 +305,8 @@ public class GoalSheetController {
 			Employee employee = employeeRepository.findById(goalSheet.getEmployeeId()).orElse(null);
 			if (employee != null) {
 				goalSheet.setEmployeeName(employee.getEmployeeName());
-				if (employee.getDesignation() != null) {
-					goalSheet.setEmployeeDesignation(employee.getDesignation().getDesignationName());
-				}
-				if (employee.getDepartment() != null) {
-					goalSheet.setDepartmentName(employee.getDepartment().getDepartmentName());
-				}
+				goalSheet.setEmployeeDesignation(employee.getPositionJobTitle());
+				goalSheet.setDepartmentName(employee.getDepartment());
 			}
 		}
 
@@ -307,11 +314,11 @@ public class GoalSheetController {
 			Employee supervisor = employeeRepository.findById(goalSheet.getSupervisorId()).orElse(null);
 			if (supervisor != null) {
 				goalSheet.setSupervisorName(supervisor.getEmployeeName());
-				if (supervisor.getDesignation() != null) {
-					goalSheet.setSupervisorDesignation(supervisor.getDesignation().getDesignationName());
-				}
+				goalSheet.setSupervisorDesignation(supervisor.getPositionJobTitle());
+				goalSheet.setSupervisorDepartmentName(supervisor.getDepartment());
 			}
 		}
+		populateCreatorDetails(goalSheet);
 
 		model.addAttribute("goalSheet", goalSheet);
 		model.addAttribute("exportDate", LocalDate.now());
@@ -416,23 +423,43 @@ public class GoalSheetController {
 		if (sheet.getEmployeeId() != null) {
 			employeeRepository.findById(sheet.getEmployeeId()).ifPresent(employee -> {
 				sheet.setEmployeeName(employee.getEmployeeName());
-				if (employee.getDesignation() != null) {
-					sheet.setEmployeeDesignation(employee.getDesignation().getDesignationName());
-				}
-				if (employee.getDepartment() != null) {
-					sheet.setDepartmentName(employee.getDepartment().getDepartmentName());
-				}
+				sheet.setEmployeeDesignation(employee.getPositionJobTitle());
+				sheet.setDepartmentName(employee.getDepartment());
 			});
 		}
 		if (sheet.getSupervisorId() != null) {
 			employeeRepository.findById(sheet.getSupervisorId()).ifPresent(supervisor -> {
 				sheet.setSupervisorName(supervisor.getEmployeeName());
-				if (supervisor.getDesignation() != null) {
-					sheet.setSupervisorDesignation(supervisor.getDesignation().getDesignationName());
-				}
+				sheet.setSupervisorDesignation(supervisor.getPositionJobTitle());
+				sheet.setSupervisorDepartmentName(supervisor.getDepartment());
 			});
 		}
+		populateCreatorDetails(sheet);
 		return sheet;
+	}
+
+	private void populateCreatorDetails(GoalSheetDTO goalSheet) {
+		if (goalSheet.getCreatedBy() == null || goalSheet.getCreatedBy().isBlank()) {
+			return;
+		}
+
+		String creatorLogin = goalSheet.getCreatedBy().trim();
+		Employee creator = employeeRepository.findByEmployeeCodeIgnoreCase(creatorLogin).orElse(null);
+		if (creator == null) {
+			String email = userRepository.findByUsername(creatorLogin)
+					.map(User::getEmailAddress)
+					.filter(value -> value != null && !value.isBlank())
+					.orElse(null);
+			if (email != null) {
+				creator = employeeRepository.findByEmailIgnoreCase(email.trim()).orElse(null);
+			}
+		}
+
+		if (creator != null) {
+			goalSheet.setCreatorName(creator.getEmployeeName());
+			goalSheet.setCreatorDesignation(creator.getPositionJobTitle());
+			goalSheet.setCreatorDepartmentName(creator.getDepartment());
+		}
 	}
 
 	private boolean canViewAssignedAppraiser(GoalSheetDTO goalSheet, Principal principal) {
@@ -742,11 +769,19 @@ public class GoalSheetController {
 		}
 		User user = userRepository.findByUsername(principal.getName())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
-		if (user.getEmailAddress() == null || user.getEmailAddress().isBlank()) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Your account is not linked to an employee profile.");
+		String username = principal.getName();
+		Employee employee = username == null || username.isBlank() ? null
+				: employeeRepository.findByEmployeeCodeIgnoreCase(username.trim()).orElse(null);
+		if (employee == null && user.getEmailAddress() != null && !user.getEmailAddress().isBlank()) {
+			employee = employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim()).orElse(null);
 		}
-		return employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No employee profile matches your account."));
+		if (employee != null) {
+			return employee;
+		}
+		String message = user.getEmailAddress() == null || user.getEmailAddress().isBlank()
+				? "Your account is not linked to an employee profile."
+				: "No employee profile matches your account.";
+		throw new ResponseStatusException(HttpStatus.FORBIDDEN, message);
 	}
 
 	private GoalSheetDTO getGoalSheet(Long id) {

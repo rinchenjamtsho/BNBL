@@ -57,7 +57,7 @@ public class KeyResult {
 	@Column(name = "measurement_unit", length = 30)
 	private MeasurementUnit measurementUnit;
 
-	// Deadline for this key result
+	// Deadline for this measure
 	@Column(name = "deadline")
 	private LocalDateTime deadline;
 

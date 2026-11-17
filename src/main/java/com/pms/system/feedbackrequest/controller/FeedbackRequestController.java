@@ -35,8 +35,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
 import com.pms.system.feedback.service.Feedback360ReportService;
 import com.pms.system.employee.repository.EmployeeRepository;
-import com.pms.system.pms.entity.Employee;
-import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
 import com.pms.system.pms.dto.FeedbackRequestDTO;
 import com.pms.system.pms.dto.Feedback360NominationDTO;
@@ -67,11 +65,9 @@ public class FeedbackRequestController {
 
 	@GetMapping("/form")
 	public String showFeedbackRequestForm(Model model, Principal principal) {
+		requireFeedbackRequestAdministrator(principal);
 		log.info("Get the feedback request form");
 		FeedbackRequestDTO request = new FeedbackRequestDTO();
-		if (!isAdmin(principal)) {
-			request.setEmployeeId(getCurrentEmployee(principal).getId());
-		}
 		model.addAttribute("employees", employeeRepository.findAll());
 		model.addAttribute("request", request);
 		return DISPLAY_REQUEST_FORM;
@@ -80,6 +76,7 @@ public class FeedbackRequestController {
 	@PostMapping("/save")
 	public String saveFeedbackRequest(@Valid @ModelAttribute("request") FeedbackRequestDTO requestDTO, BindingResult result,
 			Model model, RedirectAttributes redirectAttributes, Principal principal) {
+		requireFeedbackRequestAdministrator(principal);
 
 		if (result.hasErrors()) {
 			populateFormOptions(model);
@@ -88,14 +85,12 @@ public class FeedbackRequestController {
 		}
 
 		try {
-			requireCanRequestForEmployee(requestDTO.getEmployeeId(), principal);
 			if ("360".equalsIgnoreCase(requestDTO.getFeedbackType())) {
 				throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-						"360 evaluator assignments are managed by the annual HR assignment workflow.");
+						"360 evaluator assignments are managed by authorized users through the annual feedback workflow.");
 			}
 			if (requestDTO.getId() != null) {
-				FeedbackRequestDTO existing = feedbackRequestService.getFeedbackRequestById(requestDTO.getId());
-				requireCanRequestForEmployee(existing.getEmployeeId(), principal);
+				feedbackRequestService.getFeedbackRequestById(requestDTO.getId());
 			}
 			if (requestDTO.getId() == null) {
 				feedbackRequestService.createFeedbackRequest(requestDTO);
@@ -122,6 +117,7 @@ public class FeedbackRequestController {
 				.toList();
 		model.addAttribute("requests", requests);
 		model.addAttribute("canManage360", hrAdministrator);
+		model.addAttribute("canManageFeedbackRequests", isHrAdministrator(principal));
 		return DISPLAY_REQUEST_LIST;
 	}
 
@@ -255,7 +251,6 @@ public class FeedbackRequestController {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "360 feedback cycle not found.");
 		}
 		List<FeedbackRequestDTO> cycleRequests = getAnnual360Requests(selectedCycleId);
-		addCurrent360Ratings(cycleRequests);
 		model.addAttribute("cycles", cycles);
 		model.addAttribute("selectedCycleId", selectedCycleId);
 		model.addAttribute("selectedCycle", cycles.stream()
@@ -279,23 +274,6 @@ public class FeedbackRequestController {
 						.filter(request -> "FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType())
 								&& cycleId.equals(request.getContextId()))
 						.toList();
-	}
-
-	private void addCurrent360Ratings(List<FeedbackRequestDTO> requests) {
-		FeedbackRequestDTO openedRequest = requests.stream()
-				.filter(request -> !"NOMINATIONS".equalsIgnoreCase(request.getStatus()))
-				.findFirst().orElse(null);
-		if (openedRequest == null) {
-			return;
-		}
-		var report = feedback360ReportService.getReport(openedRequest.getId());
-		var ratingsByEmployeeId = report.getAppraisees().stream()
-				.filter(appraisee -> appraisee.getPmsRating() != null)
-				.collect(java.util.stream.Collectors.toMap(
-						com.pms.system.pms.dto.Feedback360ReportDTO.AppraiseeResult::getEmployeeId,
-						com.pms.system.pms.dto.Feedback360ReportDTO.AppraiseeResult::getPmsRating,
-						(existingRating, duplicateRating) -> existingRating));
-		requests.forEach(request -> request.setPmsRating(ratingsByEmployeeId.get(request.getEmployeeId())));
 	}
 
 	@GetMapping("/360-nominations/{requestId}")
@@ -350,27 +328,36 @@ public class FeedbackRequestController {
 	public ResponseEntity<byte[]> exportAnnual360Results(@PathVariable Long requestId, Principal principal) {
 		requireHrAdministrator(principal);
 		var report = feedback360ReportService.getReport(requestId);
-		StringBuilder csv = new StringBuilder("Cycle,Appraisee,General responses,Self responses,Self average score,PMS rating,Question,Category,External average score,Self question average,Question rating,P35,P50,P75,P100,Individual evaluator scores\r\n");
+		StringBuilder csv = new StringBuilder("Cycle,Appraisee,Response type,Evaluator,Total score,Average score,Percentage score,Question,Category,Rating,Comment\r\n");
 		for (var appraisee : report.getAppraisees()) {
 			for (int index = 0; index < report.getQuestions().size(); index++) {
 				var question = report.getQuestions().get(index);
-				var score = appraisee.getQuestionScores().get(index);
-				csv.append(csvValue(report.getCycleName())).append(',')
-						.append(csvValue(appraisee.getEmployeeName())).append(',')
-						.append(appraisee.getResponseCount()).append(',')
-								.append(appraisee.getSelfResponseCount()).append(',')
-								.append(csvValue(appraisee.getSelfAverageScore())).append(',')
-								.append(csvValue(appraisee.getPmsRating())).append(',')
-						.append(csvValue(question.getQuestionText())).append(',')
-						.append(csvValue(question.getCategory())).append(',')
-						.append(csvValue(score.getAverageScore())).append(',')
-								.append(csvValue(appraisee.getSelfQuestionScores().get(index).getAverageScore())).append(',')
-								.append(csvValue(score.getRating())).append(',')
-						.append(csvValue(question.getPercentile35())).append(',')
-						.append(csvValue(question.getPercentile50())).append(',')
-						.append(csvValue(question.getPercentile75())).append(',')
-						.append(csvValue(question.getPercentile100())).append(',')
-						.append(csvValue(evaluatorScoreSummary(appraisee, index))).append("\r\n");
+				if (appraisee.getSelfResponseCount() > 0) {
+					var score = appraisee.getSelfQuestionScores().get(index);
+					csv.append(csvValue(report.getCycleName())).append(',')
+							.append(csvValue(appraisee.getEmployeeName())).append(',')
+							.append("Self-assessment,Self-assessment,")
+							.append(csvValue(appraisee.getSelfTotalScore())).append(',')
+							.append(csvValue(appraisee.getSelfAverageScore())).append(',')
+							.append(csvValue(appraisee.getSelfPercentageScore())).append(',')
+							.append(csvValue(question.getQuestionText())).append(',')
+							.append(csvValue(question.getCategory())).append(',')
+							.append(csvValue(score.getScore())).append(',')
+							.append(csvValue(score.getComment())).append("\r\n");
+				}
+				for (var evaluator : appraisee.getEvaluatorScores()) {
+					var score = evaluator.getQuestionScores().get(index);
+					csv.append(csvValue(report.getCycleName())).append(',')
+							.append(csvValue(appraisee.getEmployeeName())).append(',')
+							.append("External,").append(csvValue(evaluator.getLabel())).append(',')
+							.append(csvValue(evaluator.getTotalScore())).append(',')
+							.append(csvValue(evaluator.getAverageScore())).append(',')
+							.append(csvValue(evaluator.getPercentageScore())).append(',')
+							.append(csvValue(question.getQuestionText())).append(',')
+							.append(csvValue(question.getCategory())).append(',')
+							.append(csvValue(score.getScore())).append(',')
+							.append(csvValue(score.getComment())).append("\r\n");
+				}
 			}
 		}
 		return ResponseEntity.ok()
@@ -383,9 +370,8 @@ public class FeedbackRequestController {
 	public ResponseEntity<byte[]> exportAnnual360ResultsExcel(@PathVariable Long requestId, Principal principal) {
 		requireHrAdministrator(principal);
 		var report = feedback360ReportService.getReport(requestId);
-		String[] headers = { "Cycle", "Appraisee", "General responses", "Self responses", "Self average score",
-				"PMS rating", "Question", "Category", "External average score", "Self question average",
-				"Question rating", "P35", "P50", "P75", "P100", "Individual evaluator scores" };
+		String[] headers = { "Cycle", "Appraisee", "Response type", "Evaluator", "Total score",
+				"Average score", "Percentage score", "Question", "Category", "Rating", "Comment" };
 		try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
 			Sheet sheet = workbook.createSheet("360 Feedback");
 			Font headerFont = workbook.createFont();
@@ -403,16 +389,27 @@ public class FeedbackRequestController {
 			for (var appraisee : report.getAppraisees()) {
 				for (int index = 0; index < report.getQuestions().size(); index++) {
 					var question = report.getQuestions().get(index);
-					var score = appraisee.getQuestionScores().get(index);
-					Row row = sheet.createRow(rowNumber++);
-					Object[] values = { report.getCycleName(), appraisee.getEmployeeName(), appraisee.getResponseCount(),
-							appraisee.getSelfResponseCount(), appraisee.getSelfAverageScore(), appraisee.getPmsRating(),
-							question.getQuestionText(), question.getCategory(), score.getAverageScore(),
-							appraisee.getSelfQuestionScores().get(index).getAverageScore(), score.getRating(),
-							question.getPercentile35(), question.getPercentile50(), question.getPercentile75(),
-							question.getPercentile100(), evaluatorScoreSummary(appraisee, index) };
-					for (int column = 0; column < values.length; column++) {
-						setExcelCellValue(row.createCell(column), values[column]);
+					if (appraisee.getSelfResponseCount() > 0) {
+						var score = appraisee.getSelfQuestionScores().get(index);
+						Row row = sheet.createRow(rowNumber++);
+						Object[] values = { report.getCycleName(), appraisee.getEmployeeName(), "Self-assessment",
+								"Self-assessment", appraisee.getSelfTotalScore(), appraisee.getSelfAverageScore(),
+								appraisee.getSelfPercentageScore(), question.getQuestionText(), question.getCategory(),
+								score.getScore(), score.getComment() };
+						for (int column = 0; column < values.length; column++) {
+							setExcelCellValue(row.createCell(column), values[column]);
+						}
+					}
+					for (var evaluator : appraisee.getEvaluatorScores()) {
+						var score = evaluator.getQuestionScores().get(index);
+						Row row = sheet.createRow(rowNumber++);
+						Object[] values = { report.getCycleName(), appraisee.getEmployeeName(), "External",
+								evaluator.getLabel(), evaluator.getTotalScore(), evaluator.getAverageScore(),
+								evaluator.getPercentageScore(), question.getQuestionText(), question.getCategory(),
+								score.getScore(), score.getComment() };
+						for (int column = 0; column < values.length; column++) {
+							setExcelCellValue(row.createCell(column), values[column]);
+						}
 					}
 				}
 			}
@@ -449,18 +446,6 @@ public class FeedbackRequestController {
 		}
 	}
 
-	private String evaluatorScoreSummary(com.pms.system.pms.dto.Feedback360ReportDTO.AppraiseeResult appraisee,
-			int questionIndex) {
-		if (appraisee.getEvaluatorScores() == null) {
-			return "";
-		}
-		return appraisee.getEvaluatorScores().stream()
-				.map(evaluator -> evaluator.getLabel() + ": "
-						+ (evaluator.getQuestionScores().get(questionIndex).getScore() == null
-								? "—" : evaluator.getQuestionScores().get(questionIndex).getScore()))
-				.collect(java.util.stream.Collectors.joining("; "));
-	}
-
 	private String csvValue(Object value) {
 		String text = value == null ? "" : value.toString();
 		if (!text.isEmpty() && "=+-@".indexOf(text.charAt(0)) >= 0) {
@@ -471,6 +456,7 @@ public class FeedbackRequestController {
 
 	@GetMapping("/edit/{id}")
 	public String editFeedbackRequest(@PathVariable Long id, Model model, Principal principal) {
+		requireFeedbackRequestAdministrator(principal);
 		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(id);
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
 			requireHrAdministrator(principal);
@@ -518,11 +504,12 @@ public class FeedbackRequestController {
 	@PutMapping("/{id}")
 	public ResponseEntity<FeedbackRequestDTO> updateFeedbackRequest(@PathVariable Long id,
 			@RequestBody FeedbackRequestDTO dto, Principal principal) {
+		requireFeedbackRequestAdministrator(principal);
 		FeedbackRequestDTO existing = feedbackRequestService.getFeedbackRequestById(id);
 		if ("360".equalsIgnoreCase(existing.getFeedbackType()) || "360".equalsIgnoreCase(dto.getFeedbackType())) {
 			requireHrAdministrator(principal);
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
-					"Annual 360 assignments are managed by the annual HR assignment workflow.");
+					"Annual 360 assignments are managed by authorized users through the annual feedback workflow.");
 		}
 		log.info("Request to update feedback request ID: {}", id);
 		return ResponseEntity.ok(feedbackRequestService.updateFeedbackRequest(id, dto));
@@ -530,6 +517,7 @@ public class FeedbackRequestController {
 
 	@PatchMapping("/{id}/status")
 	public ResponseEntity<Void> updateStatus(@PathVariable Long id, @RequestParam String status, Principal principal) {
+		requireFeedbackRequestAdministrator(principal);
 		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(id);
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
 			requireHrAdministrator(principal);
@@ -541,6 +529,7 @@ public class FeedbackRequestController {
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteFeedbackRequest(@PathVariable Long id, Principal principal) {
+		requireFeedbackRequestAdministrator(principal);
 		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(id);
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
 			requireHrAdministrator(principal);
@@ -554,50 +543,17 @@ public class FeedbackRequestController {
 		model.addAttribute("employees", employeeRepository.findAll());
 	}
 
-	private void requireCanRequestForEmployee(Long employeeId, Principal principal) {
-		if (isAdmin(principal)) {
-			return;
-		}
-		Employee actor = getCurrentEmployee(principal);
-		if (employeeId == null) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Select an employee for this request.");
-		}
-		if (actor.getId().equals(employeeId)) {
-			return;
-		}
-		boolean isDirectReport = employeeRepository.findByManagerId(actor.getId()).stream()
-				.anyMatch(employee -> employee.getId().equals(employeeId));
-		if (!isDirectReport) {
+	private void requireFeedbackRequestAdministrator(Principal principal) {
+		if (!isHrAdministrator(principal)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-					"You can request feedback only for yourself or your direct reports.");
+					"Only an authorized user can create or manage feedback requests.");
 		}
-	}
-
-	private Employee getCurrentEmployee(Principal principal) {
-		if (principal == null) {
-			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in to request feedback.");
-		}
-		User user = userRepository.findByUsername(principal.getName())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
-		if (user.getEmailAddress() == null || user.getEmailAddress().isBlank()) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Your account is not linked to an employee profile.");
-		}
-		return employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No employee profile matches your account."));
-	}
-
-	private boolean isAdmin(Principal principal) {
-		return principal != null && userRepository.findByUsername(principal.getName()).stream()
-				.flatMap(user -> user.getUserRoles().stream())
-				.map(userRole -> userRole.getRole().getRoleName())
-				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
-						|| "APPROVER".equalsIgnoreCase(role) || "ROLE_APPROVER".equalsIgnoreCase(role));
 	}
 
 	private void requireHrAdministrator(Principal principal) {
 		if (!isHrAdministrator(principal)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-					"Only the HR Administrator can manage annual 360-degree feedback.");
+					"Only an authorized user can manage annual 360-degree feedback.");
 		}
 	}
 

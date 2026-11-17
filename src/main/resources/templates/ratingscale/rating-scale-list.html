@@ -260,8 +260,8 @@
                                     <span th:unless="${scale.active}" class="badge-minimal badge-inactive">No</span>
                                 </td>
                                 <td class="text-end">
-                                    <a th:if="${!usedRatingScaleIds.contains(scale.id)}"
-                                       th:href="@{/rating-scales/edit/{id}(id=${scale.id})}" class="btn btn-sm btn-edit btn-action me-1">
+                                    <a th:href="@{/rating-scales/edit/{id}(id=${scale.id})}"
+                                       class="btn btn-sm btn-edit btn-action me-1">
                                         <i class="bi bi-pencil"></i> Edit
                                     </a>
                                     <a th:if="${!usedRatingScaleIds.contains(scale.id)}"
@@ -271,7 +271,7 @@
                                         <i class="bi bi-trash"></i> Delete
                                     </a>
                                     <span th:if="${usedRatingScaleIds.contains(scale.id)}"
-                                          class="text-muted small">Locked: in use</span>
+                                          class="text-muted small">Values locked; guidelines editable</span>
                                 </td>
                             </tr>
                             <!-- Empty State -->

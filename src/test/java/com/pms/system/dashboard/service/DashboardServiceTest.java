@@ -16,7 +16,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.pms.system.employee.repository.EmployeeRepository;
-import com.pms.system.pms.entity.Designation;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
@@ -61,8 +60,7 @@ class DashboardServiceTest {
 	@Test
 	void departmentHeadWithoutDepartmentStillGetsDepartmentScope() {
 		User user = userWithRole("USER");
-		Employee departmentHead = employee(7L, "Department Head",
-				Designation.builder().designationName("Department Head").build());
+		Employee departmentHead = employee(7L, "Department Head", "Department Head");
 		when(userRepository.findByUsername("viewer")).thenReturn(Optional.of(user));
 		when(employeeRepository.findByEmailIgnoreCase("viewer@example.com"))
 				.thenReturn(Optional.of(departmentHead));
@@ -116,11 +114,11 @@ class DashboardServiceTest {
 		return user;
 	}
 
-	private static Employee employee(Long id, String name, Designation designation) {
+	private static Employee employee(Long id, String name, String positionJobTitle) {
 		Employee employee = new Employee();
 		employee.setId(id);
 		employee.setEmployeeName(name);
-		employee.setDesignation(designation);
+		employee.setPositionJobTitle(positionJobTitle);
 		return employee;
 	}
 }

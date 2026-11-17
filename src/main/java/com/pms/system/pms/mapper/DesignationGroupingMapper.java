@@ -9,9 +9,7 @@ import com.pms.system.pms.entity.DesignationGrouping;
 @Mapper(componentModel = "spring")
 public interface DesignationGroupingMapper {
 
-	@Mapping(target = "designationId", source = "designation.id")
-	@Mapping(target = "designationCode", source = "designation.designationCode")
-	@Mapping(target = "designationName", source = "designation.designationName")
+	@Mapping(target = "designationName", ignore = true)
 	@Mapping(target = "employeeGroupId", source = "employeeGroup.id")
 	@Mapping(target = "groupCode", source = "employeeGroup.groupCode")
 	@Mapping(target = "groupName", source = "employeeGroup.groupName")

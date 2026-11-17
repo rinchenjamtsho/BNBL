@@ -16,7 +16,7 @@
         <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
         <div class="annual-360-heading">
             <h1 class="uf-page-title">Annual 360-Degree Feedback</h1>
-            <p class="uf-page-description">Create annual feedback cycles and manage evaluator assignments.</p>
+            <p class="uf-page-description">Authorized users create annual feedback cycles and manage evaluator assignments.</p>
         </div>
         <nav class="annual-360-header-actions" aria-label="Annual feedback links">
             <a class="btn uf-btn-secondary"
@@ -25,6 +25,9 @@
             </a>
             <a class="btn uf-btn-secondary" th:href="@{/feedback-requests/questions}">
                 <i class="bi bi-ui-checks" aria-hidden="true"></i> Manage questionnaire
+            </a>
+            <a class="btn uf-btn-secondary" th:href="@{/rating-scales/all}">
+                <i class="bi bi-sliders" aria-hidden="true"></i> Manage rating guidelines
             </a>
         </nav>
     </header>
@@ -117,8 +120,8 @@
             <div th:if="${selectedCycle != null}" class="alert alert-info assignment-rules mt-3 mb-0">
                 <h3><i class="bi bi-info-circle" aria-hidden="true"></i>Evaluator assignment rules</h3>
                 <ul class="mb-2">
-                    <li><strong>CEO/Directors:</strong> exactly 10 active employees from any department/designation, plus a required separate self-assessment. Generate selects an initial set randomly; HR can review and change nominees.</li>
-                    <li><strong>Chiefs/Branch Managers (Group B):</strong> 9 external raters—3 active same-group peers, 3 relevant active Group C/D employees as subordinates, and 3 additional raters selected by HR from any active employee role—plus a required separate self-assessment.</li>
+                    <li><strong>Authorized users in Group A:</strong> exactly 10 active employees from any department/designation, plus a required separate self-assessment. The system selects an initial set randomly; authorized users can review and change nominees.</li>
+                    <li><strong>Authorized users in Group B:</strong> 9 external raters—3 active same-group peers, 3 relevant active Group C/D employees as subordinates, and 3 additional raters selected by an authorized user from any active employee group—plus a required separate self-assessment.</li>
                 </ul>
             </div>
             <div th:if="${selectedCycle != null}" class="cycle-actions">

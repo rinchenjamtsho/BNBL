@@ -4,14 +4,12 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.Optional;
 
-import com.pms.system.pms.entity.Designation;
-
 public enum FeedbackAppraiseeRole {
-	SHARED("Shared across all roles"),
-	CEO("CEO"),
-	DIRECTOR("Director"),
-	CHIEF("Chief"),
-	BRANCH_MANAGER("Branch Manager");
+	SHARED("Shared across all groups"),
+	CEO("Authorized User - Group A"),
+	DIRECTOR("Authorized User - Group A"),
+	CHIEF("Authorized User - Group B"),
+	BRANCH_MANAGER("Authorized User - Group B");
 
 	private final String displayName;
 
@@ -23,13 +21,9 @@ public enum FeedbackAppraiseeRole {
 		return displayName;
 	}
 
-	public static Optional<FeedbackAppraiseeRole> fromDesignation(Designation designation) {
-		if (designation == null) {
-			return Optional.empty();
-		}
-		String designationText = ((designation.getDesignationCode() == null ? ""
-				: designation.getDesignationCode()) + " " + (designation.getDesignationName() == null ? ""
-						: designation.getDesignationName()))
+	public static Optional<FeedbackAppraiseeRole> fromDesignation(String designationCode, String designationName) {
+		String designationText = ((designationCode == null ? "" : designationCode) + " "
+				+ (designationName == null ? "" : designationName))
 				.toUpperCase(Locale.ROOT).replace('_', ' ').replace('-', ' ');
 		if (designationText.contains("CHIEF EXECUTIVE") || designationText.matches(".*\\bCEO\\b.*")) {
 			return Optional.of(CEO);

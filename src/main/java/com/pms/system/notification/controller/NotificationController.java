@@ -177,10 +177,15 @@ public class NotificationController {
 		}
 		User user = userRepository.findByUsername(principal.getName())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
-		if (user.getEmailAddress() == null || user.getEmailAddress().isBlank()) {
-			return null;
+		String username = principal.getName();
+		Employee employee = username == null || username.isBlank() ? null
+				: employeeRepository.findByEmployeeCodeIgnoreCase(username.trim()).orElse(null);
+		if (employee != null) {
+			return employee;
 		}
-		return employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim()).orElse(null);
+		return user.getEmailAddress() == null || user.getEmailAddress().isBlank()
+				? null
+				: employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim()).orElse(null);
 	}
 
 	private Employee getCurrentEmployee(Principal principal) {
