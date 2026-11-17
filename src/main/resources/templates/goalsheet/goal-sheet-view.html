@@ -37,7 +37,7 @@
                 Goal Sheet of <span th:text="${goalSheet.employeeDesignation}">Designation</span>
                 </span>
                 for the Financial year
-                <span th:text="${goalSheet.performanceYear != null ? goalSheet.performanceYear : goalSheet.performanceCycleName}">2026</span>
+                <span th:text="${financialYear}">2027</span>
             </div>
             <div class="sheet-version">Version No: 1.0</div>
             <div class="sheet-info">
@@ -69,8 +69,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="goal : ${goals}" th:with="goalEditable=${canEditGoalIds.contains(goal.id)},
-                            completionEditable=${canUpdateCompletion and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.employeeCompletionSavedAt == null and (goal.status == null or (goal.status.name() != 'COMPLETION_SUBMITTED' and goal.status.name() != 'COMPLETED'))}">
+                    <tr th:each="goal : ${goals}" th:with="goalEditable=${canEditGoalIds.contains(goal.id)}">
                         <td>
                             <form th:if="${goalEditable}" th:id="|goal-form-${goal.id}|"
                                   th:action="@{/goal-sheets/view/{id}/goals/{goalId}(id=${goalSheet.id},goalId=${goal.id})}" method="post"></form>
@@ -191,7 +190,8 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:each="goal : ${goals}" th:with="goalEditable=${canEditGoalIds.contains(goal.id)}">
+                    <tr th:each="goal : ${goals}" th:with="goalEditable=${canEditGoalIds.contains(goal.id)},
+                            completionEditable=${canUpdateCompletion and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.employeeCompletionSavedAt == null and (goal.status == null or (goal.status.name() != 'COMPLETION_SUBMITTED' and goal.status.name() != 'COMPLETED'))}">
                         <td th:text="${goal.goalCode}">GOAL-2026001</td>
                         <td>
                             <form th:if="${goalEditable}" th:id="|goal-form-${goal.id}|"
@@ -383,6 +383,18 @@
                     </tr>
             </tbody>
             </table>
+        </div>
+        <div th:if="${canSubmitForAppraisal}" class="goal-alert">
+            <p>Completion and self-rating are complete for every objective. Submit this sheet to the appraiser when ready.</p>
+            <form th:action="@{/goal-sheets/view/{id}/submit-for-appraisal(id=${goalSheet.id})}" method="post">
+                <button type="submit" class="goal-save-button">Submit goal sheet for appraisal</button>
+            </form>
+        </div>
+        <div th:if="${showAppraisalSubmissionPrompt}" class="goal-alert">
+            Complete and save the completion percentage and self-rating for every objective before submitting this sheet for appraisal.
+        </div>
+        <div th:if="${goalSheetSubmittedForAppraisal}" class="goal-alert goal-alert-success">
+            This sheet has been submitted for appraisal. Completion and self-ratings are now locked.
         </div>
         <div th:if="${!#strings.isEmpty(goalSheet.supervisorComments)}"
              class="goal-alert">

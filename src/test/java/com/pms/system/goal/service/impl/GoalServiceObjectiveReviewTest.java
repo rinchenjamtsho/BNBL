@@ -214,6 +214,85 @@ class GoalServiceObjectiveReviewTest {
 	}
 
 	@Test
+	void appraiserCannotRateIndividualGoalBeforeSheetSubmission() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		goal.setSelfRatingScaleId(10L);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+
+		assertThrows(IllegalStateException.class, () -> goalService.updateGoalRating(1L, 2L, 11L));
+
+		org.mockito.Mockito.verify(goalRepository, org.mockito.Mockito.never()).save(goal);
+	}
+
+	@Test
+	void appraiserCanRateIndividualGoalAfterSheetSubmission() {
+		GoalSheet sheet = sheet(ApplicationStatus.IN_PROGRESS);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		goal.setSelfRatingScaleId(10L);
+		RatingScale scale = ratingScale();
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(ratingScaleRepository.findById(10L)).thenReturn(Optional.of(scale));
+
+		goalService.updateGoalRating(1L, 2L, 10L);
+
+		assertEquals(10L, goal.getRatingScaleId());
+		verify(goalRepository).save(goal);
+	}
+
+	@Test
+	void submittingForAppraisalRequiresCompletionAndSelfRatingForEveryObjective() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		Goal completedGoal = goal(GoalReviewStatus.ACCEPTED);
+		completedGoal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		completedGoal.setSelfRatingScaleId(10L);
+		Goal incompleteGoal = goal(GoalReviewStatus.ACCEPTED);
+		incompleteGoal.setId(3L);
+		incompleteGoal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		Goal missingCompletionGoal = goal(GoalReviewStatus.ACCEPTED);
+		missingCompletionGoal.setId(4L);
+		incompleteGoal.setSelfRatingScaleId(10L);
+		missingCompletionGoal.setSelfRatingScaleId(10L);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(1L))
+				.thenReturn(List.of(completedGoal, incompleteGoal, missingCompletionGoal));
+
+		assertThrows(IllegalStateException.class, () -> goalService.submitGoalSheetForAppraisal(1L));
+
+		org.mockito.Mockito.verify(goalSheetRepository, org.mockito.Mockito.never()).save(sheet);
+	}
+
+	@Test
+	void submittingCompletedSheetForAppraisalMovesItToProgressAndNotifiesCreator() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		sheet.setCreatedBy("SETTER001");
+		sheet.setSheetTitle("Annual goals");
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		goal.setSelfRatingScaleId(10L);
+		Employee creator = new Employee();
+		creator.setId(7L);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(1L)).thenReturn(List.of(goal));
+		when(employeeRepository.findDesignationNameByEmployeeId(3L)).thenReturn(Optional.of("Analyst"));
+		when(employeeRepository.findByEmployeeCodeIgnoreCase("SETTER001")).thenReturn(Optional.of(creator));
+		when(employeeRepository.findById(7L)).thenReturn(Optional.of(creator));
+		when(employeeRepository.existsById(7L)).thenReturn(true);
+
+		goalService.submitGoalSheetForAppraisal(1L);
+
+		assertEquals(ApplicationStatus.IN_PROGRESS, sheet.getStatus());
+		verify(goalSheetRepository).save(sheet);
+		ArgumentCaptor<NotificationDTO> notificationCaptor = ArgumentCaptor.forClass(NotificationDTO.class);
+		verify(notificationService).createNotification(notificationCaptor.capture());
+		assertEquals(7L, notificationCaptor.getValue().getEmployeeId());
+		assertEquals("Goal sheet ready for appraisal", notificationCaptor.getValue().getSubject());
+	}
+
+	@Test
 	void savingCorporateAssessmentPersistsManualActualScoreAndRationale() {
 		GoalSheet sheet = sheet(ApplicationStatus.DRAFT);
 		Goal goal = goal(GoalReviewStatus.PENDING);

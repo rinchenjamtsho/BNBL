@@ -17,6 +17,7 @@ import com.lowagie.text.pdf.parser.PdfTextExtractor;
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.enums.KpiStatus;
+import com.pms.system.goalsheet.GoalSheetFinancialYear;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.GoalSheetDTO;
 
@@ -34,6 +35,8 @@ class GoalSheetExportServiceTest {
 
 		try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(export))) {
 			var sheet = workbook.getSheet("Goal Sheet");
+			assertTrue(sheet.getRow(0).getCell(1).getStringCellValue()
+					.contains("Financial year " + GoalSheetFinancialYear.nextFinancialYear()));
 			var headers = sheet.getRow(2);
 			assertEquals(SCORECARD_HEADERS.size(), headers.getLastCellNum());
 			for (int column = 0; column < SCORECARD_HEADERS.size(); column++) {
@@ -94,6 +97,7 @@ class GoalSheetExportServiceTest {
 		String pdfText = new PdfTextExtractor(reader).getTextFromPage(1, true);
 		reader.close();
 		assertTrue(pdfText.contains("Objectives"));
+		assertTrue(pdfText.contains("Financial year " + GoalSheetFinancialYear.nextFinancialYear()));
 		assertTrue(pdfText.contains("Loan portfolio growth"));
 		assertTrue(pdfText.contains("Scorecard owned by"));
 		assertTrue(pdfText.contains("Goal Sheet Creator"));

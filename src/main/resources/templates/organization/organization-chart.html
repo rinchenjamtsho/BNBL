@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Chart</title>
+    <link rel="stylesheet" th:href="@{/css/organization-chart.css}">
+</head>
+<body>
+<main class="organization-page">
+    <header class="organization-header">
+        <div>
+            <p class="organization-eyebrow">PEOPLE AND STRUCTURE</p>
+            <h1>Organization Chart</h1>
+            <p class="organization-subtitle">Explore employees by department, position, and reporting line.</p>
+        </div>
+    </header>
+
+    <section class="organization-stats" aria-label="Organization summary">
+        <article class="organization-stat">
+            <span class="stat-label">Employees</span>
+            <strong th:text="${employeeCount}">0</strong>
+        </article>
+        <article class="organization-stat">
+            <span class="stat-label">Departments</span>
+            <strong th:text="${departmentCount}">0</strong>
+        </article>
+        <article class="organization-stat">
+            <span class="stat-label">People managers</span>
+            <strong th:text="${managerCount}">0</strong>
+        </article>
+    </section>
+
+    <section class="organization-controls" aria-label="Filter organization chart">
+        <label class="organization-search">
+            <span>Search employees</span>
+            <input id="organizationSearch" type="search" placeholder="Name, position, or department">
+        </label>
+        <label class="organization-department-filter">
+            <span>Department</span>
+            <select id="organizationDepartment">
+                <option value="">All departments</option>
+                <option th:each="department : ${departments}"
+                        th:value="${department}" th:text="${department}"></option>
+            </select>
+        </label>
+        <button id="organizationReset" class="organization-reset" type="button">Clear filters</button>
+    </section>
+
+    <div th:if="${#lists.isEmpty(organizationRoots)}" class="organization-empty">
+        <h2>No employee records found</h2>
+        <p>Once employee records include a position and department, they will appear here.</p>
+    </div>
+
+    <section th:unless="${#lists.isEmpty(organizationRoots)}" class="organization-chart-panel">
+        <div class="organization-chart-scroll">
+            <ul id="organizationTree" class="organization-tree">
+                <th:block th:each="root : ${organizationRoots}">
+                    <th:block th:replace="~{organization/employee-node :: employeeNode(${root})}"></th:block>
+                </th:block>
+            </ul>
+        </div>
+        <p id="organizationNoResults" class="organization-empty organization-no-results" hidden>
+            No employees match the selected filters.
+        </p>
+    </section>
+</main>
+<script th:src="@{/js/organization-chart.js}" defer></script>
+</body>
+</html>

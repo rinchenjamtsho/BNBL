@@ -38,6 +38,7 @@ import com.lowagie.text.pdf.PdfPCell;
 import com.lowagie.text.pdf.PdfPTable;
 import com.lowagie.text.pdf.PdfWriter;
 import com.pms.system.goalsheet.GoalAppraiserEligibility;
+import com.pms.system.goalsheet.GoalSheetFinancialYear;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.GoalSheetDTO;
 
@@ -442,8 +443,7 @@ public class GoalSheetExportService {
 	}
 
 	private static String scorecardTitle(GoalSheetDTO goalSheet) {
-		String year = goalSheet.getPerformanceYear() == null
-				? blank(goalSheet.getPerformanceCycleName()) : goalSheet.getPerformanceYear().toString();
+		String year = Integer.toString(GoalSheetFinancialYear.nextFinancialYear());
 		if (isCorporateScorecard(goalSheet)) {
 			return "Corporate Scorecard Assessment for the Financial year " + year;
 		}

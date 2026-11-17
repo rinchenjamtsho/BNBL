@@ -40,6 +40,8 @@ public interface GoalService {
 
 	void updateGoalCompletion(Long goalSheetId, Long goalId, Double completionPercentage);
 
+	void submitGoalSheetForAppraisal(Long goalSheetId);
+
 	void submitGoalCompletion(Long goalId);
 
 	void approveGoalCompletion(Long goalId, String comments);

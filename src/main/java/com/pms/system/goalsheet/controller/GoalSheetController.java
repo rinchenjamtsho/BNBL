@@ -33,6 +33,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.goalsheet.GoalSheetFinancialYear;
 import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.goalsheet.service.GoalSheetExportService;
 import com.pms.system.goalsheet.GoalAppraiserEligibility;
@@ -321,6 +322,7 @@ public class GoalSheetController {
 		populateCreatorDetails(goalSheet);
 
 		model.addAttribute("goalSheet", goalSheet);
+		model.addAttribute("financialYear", GoalSheetFinancialYear.nextFinancialYear());
 		model.addAttribute("exportDate", LocalDate.now());
 		model.addAttribute("goals", goals);
 		model.addAttribute("goalCodePreview", goalService.getNextGoalCode());
@@ -336,7 +338,7 @@ public class GoalSheetController {
 		boolean canEditGoals = editableStatus && canEditGoalSheet(goalSheet, principal);
 		model.addAttribute("canEditGoals", canEditGoals);
 		boolean canViewAssignedAppraiser = isAdmin(principal)
-				|| (principal != null && principal.getName().equals(goalSheet.getCreatedBy()))
+				|| isGoalSheetCreator(goalSheet, principal)
 				|| (goalSheet.getCreatedBy() == null && canEditGoalSheet(goalSheet, principal));
 		model.addAttribute("canViewAssignedAppraiser", canViewAssignedAppraiser);
 		model.addAttribute("assignedAppraisers", goals.stream()
@@ -364,9 +366,19 @@ public class GoalSheetController {
 		model.addAttribute("canRateGoalIds", canRateGoalIds);
 		model.addAttribute("requiresAssignedAppraiser",
 				requiresAssignedAppraiser(goalSheet.getEmployeeId(), goalSheet.getTemplateCode()));
-		model.addAttribute("canSelfAssessGoals", isAssignedEmployee(goalSheet, principal));
-		model.addAttribute("canUpdateCompletion",
-				isAssignedEmployee(goalSheet, principal));
+		boolean assignedEmployee = isAssignedEmployee(goalSheet, principal);
+		boolean individualGoalSheet = !"CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode());
+		boolean appraisalInputsComplete = areAppraisalInputsComplete(goals);
+		model.addAttribute("canSelfAssessGoals", assignedEmployee);
+		model.addAttribute("canUpdateCompletion", assignedEmployee);
+		model.addAttribute("canSubmitForAppraisal",
+				individualGoalSheet && assignedEmployee && goalSheet.getStatus() == ApplicationStatus.ACCEPTED
+						&& appraisalInputsComplete);
+		model.addAttribute("showAppraisalSubmissionPrompt",
+				individualGoalSheet && assignedEmployee && goalSheet.getStatus() == ApplicationStatus.ACCEPTED
+						&& !appraisalInputsComplete);
+		model.addAttribute("goalSheetSubmittedForAppraisal",
+				individualGoalSheet && assignedEmployee && goalSheet.getStatus() == ApplicationStatus.IN_PROGRESS);
 		return DISPLAY_GOAL_SHEET_VIEW;
 	}
 
@@ -443,18 +455,7 @@ public class GoalSheetController {
 			return;
 		}
 
-		String creatorLogin = goalSheet.getCreatedBy().trim();
-		Employee creator = employeeRepository.findByEmployeeCodeIgnoreCase(creatorLogin).orElse(null);
-		if (creator == null) {
-			String email = userRepository.findByUsername(creatorLogin)
-					.map(User::getEmailAddress)
-					.filter(value -> value != null && !value.isBlank())
-					.orElse(null);
-			if (email != null) {
-				creator = employeeRepository.findByEmailIgnoreCase(email.trim()).orElse(null);
-			}
-		}
-
+		Employee creator = findGoalSheetCreator(goalSheet.getCreatedBy());
 		if (creator != null) {
 			goalSheet.setCreatorName(creator.getEmployeeName());
 			goalSheet.setCreatorDesignation(creator.getPositionJobTitle());
@@ -464,7 +465,7 @@ public class GoalSheetController {
 
 	private boolean canViewAssignedAppraiser(GoalSheetDTO goalSheet, Principal principal) {
 		return isAdmin(principal)
-				|| (principal != null && principal.getName().equals(goalSheet.getCreatedBy()))
+				|| isGoalSheetCreator(goalSheet, principal)
 				|| (goalSheet.getCreatedBy() == null && canEditGoalSheet(goalSheet, principal));
 	}
 
@@ -500,6 +501,23 @@ public class GoalSheetController {
 		try {
 			goalService.updateGoalSelfAssessment(id, goalId, ratingScaleId, feedback);
 			redirectAttributes.addFlashAttribute("successMessage", "Goal self-assessment saved.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/goal-sheets/view/" + id;
+	}
+
+	@PostMapping("/view/{id}/submit-for-appraisal")
+	public String submitForAppraisal(@PathVariable Long id, Principal principal,
+			RedirectAttributes redirectAttributes) {
+		if (!isAssignedEmployee(getGoalSheet(id), principal)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Only the assigned employee can submit this goal sheet for appraisal.");
+		}
+		try {
+			goalService.submitGoalSheetForAppraisal(id);
+			redirectAttributes.addFlashAttribute("successMessage",
+					"Goal sheet submitted to the appraiser.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
 			redirectAttributes.addFlashAttribute("error", e.getMessage());
 		}
@@ -827,6 +845,41 @@ public class GoalSheetController {
 				.orElse(false);
 	}
 
+	private boolean areAppraisalInputsComplete(List<GoalDTO> goals) {
+		return !goals.isEmpty() && goals.stream().allMatch(goal ->
+				goal.getEmployeeReviewStatus() == GoalReviewStatus.ACCEPTED
+						&& goal.getEmployeeCompletionSavedAt() != null
+						&& goal.getSelfRatingScaleId() != null);
+	}
+
+	private Employee findGoalSheetCreator(String createdBy) {
+		if (createdBy == null || createdBy.isBlank()) {
+			return null;
+		}
+		String creatorLogin = createdBy.trim();
+		Employee creator = employeeRepository.findByEmployeeCodeIgnoreCase(creatorLogin).orElse(null);
+		if (creator != null) {
+			return creator;
+		}
+		return userRepository.findByUsername(creatorLogin)
+				.map(User::getEmailAddress)
+				.filter(email -> email != null && !email.isBlank())
+				.flatMap(email -> employeeRepository.findByEmailIgnoreCase(email.trim()))
+				.orElse(null);
+	}
+
+	private boolean isGoalSheetCreator(GoalSheetDTO goalSheet, Principal principal) {
+		if (principal == null || goalSheet.getCreatedBy() == null || goalSheet.getCreatedBy().isBlank()) {
+			return false;
+		}
+		if (principal.getName().equalsIgnoreCase(goalSheet.getCreatedBy().trim())) {
+			return true;
+		}
+		Employee creator = findGoalSheetCreator(goalSheet.getCreatedBy());
+		return creator != null && creator.getId() != null
+				&& creator.getId().equals(getCurrentEmployee(principal).getId());
+	}
+
 	private void requireCanUpdateCompletion(Long id, Long goalId, Principal principal) {
 		GoalSheetDTO goalSheet = getGoalSheet(id);
 		GoalDTO goal = goalService.getGoalById(goalId);
@@ -914,6 +967,9 @@ public class GoalSheetController {
 				|| actor.getId().equals(goalSheet.getSupervisorId())) {
 			return;
 		}
+		if (isGoalSheetCreator(goalSheet, principal)) {
+			return;
+		}
 		if (goalService.getByGoalSheetId(id).stream()
 				.anyMatch(goal -> actor.getId().equals(goal.getAssignedEmployeeId()))) {
 			return;
@@ -967,8 +1023,15 @@ public class GoalSheetController {
 	}
 
 	private boolean canRateGoal(GoalSheetDTO sheet, GoalDTO goal, Principal principal) {
-		if (sheet.getStatus() != ApplicationStatus.ACCEPTED
-				&& sheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
+		boolean corporateScorecard = "CorporateScorecard_Assessment".equals(sheet.getTemplateCode());
+		if (corporateScorecard) {
+			if (sheet.getStatus() != ApplicationStatus.ACCEPTED
+					&& sheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
+				return false;
+			}
+		} else if (sheet.getStatus() != ApplicationStatus.IN_PROGRESS
+				|| goal.getEmployeeReviewStatus() != GoalReviewStatus.ACCEPTED
+				|| goal.getEmployeeCompletionSavedAt() == null || goal.getSelfRatingScaleId() == null) {
 			return false;
 		}
 		if (requiresAssignedAppraiser(sheet.getEmployeeId(), sheet.getTemplateCode())) {
@@ -983,7 +1046,10 @@ public class GoalSheetController {
 					.map(goal.getAssignedEmployeeId()::equals)
 					.orElse(false);
 		}
-		return isAdmin(principal) || isSupervisorOfSheet(sheet, principal);
+		if (isAdmin(principal) || isGoalSheetCreator(sheet, principal)) {
+			return true;
+		}
+		return findGoalSheetCreator(sheet.getCreatedBy()) == null && isSupervisorOfSheet(sheet, principal);
 	}
 
 	private boolean isSupervisorOfSheet(GoalSheetDTO sheet, Principal principal) {
