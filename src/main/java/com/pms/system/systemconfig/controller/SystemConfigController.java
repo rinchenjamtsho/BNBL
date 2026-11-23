@@ -1,7 +1,9 @@
 package com.pms.system.systemconfig.controller;
 
 import java.util.List;
+import java.security.Principal;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -15,9 +17,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.pms.system.systemconfig.service.SystemConfigService;
+import com.pms.system.pms.dto.ExecutiveAppraisalWeightProposalDTO;
 import com.pms.system.pms.dto.SystemConfigDTO;
 
 import jakarta.validation.Valid;
@@ -105,6 +109,20 @@ public class SystemConfigController {
 		return ResponseEntity.ok(systemConfigService.updateSystemConfig(id, dto));
 	}
 
+	@PostMapping("/executive-weights/proposals")
+	public ResponseEntity<Void> proposeExecutiveAppraisalWeights(
+			@Valid @RequestBody ExecutiveAppraisalWeightProposalDTO proposal, Principal principal) {
+		systemConfigService.proposeExecutiveAppraisalWeights(proposal, requireUsername(principal));
+		return ResponseEntity.accepted().build();
+	}
+
+	@PostMapping("/executive-weights/approve")
+	public ResponseEntity<Void> approveExecutiveAppraisalWeights(
+			@Valid @RequestBody ExecutiveAppraisalWeightProposalDTO proposal, Principal principal) {
+		systemConfigService.approveExecutiveAppraisalWeights(proposal, requireUsername(principal));
+		return ResponseEntity.noContent().build();
+	}
+
 	@PatchMapping("/{id}/deactivate")
 	public ResponseEntity<Void> deactivateSystemConfig(@PathVariable Long id) {
 		log.info("Request to deactivate system config ID: {}", id);
@@ -125,4 +143,12 @@ public class SystemConfigController {
 		systemConfigService.deleteSystemConfig(id);
 		return ResponseEntity.noContent().build();
 	}
+
+	private String requireUsername(Principal principal) {
+		if (principal == null) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in to manage appraisal configuration.");
+		}
+		return principal.getName();
+	}
+
 }

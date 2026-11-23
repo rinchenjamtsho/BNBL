@@ -62,7 +62,7 @@
                     <tr th:each="question : ${questions}">
                         <td>
                             <span class="questionnaire-set"
-                                  th:text="${question.appraiseeRole == null || question.appraiseeRole == 'SHARED' ? 'Shared across all groups' : (question.appraiseeRole == 'BRANCH_MANAGER' || question.appraiseeRole == 'CHIEF' ? 'Authorized User - Group B' : 'Authorized User - Group A')}">Authorized User</span>
+                                  th:text="${question.appraiseeRole == null || question.appraiseeRole == 'SHARED' ? 'Shared across all groups' : question.appraiseeRole == 'GROUP_A' ? 'Group A' : 'Group B'}">Group A</span>
                         </td>
                         <td th:text="${question.displayOrder}">1</td>
                         <td th:text="${question.category != null ? question.category : '-'}">Leadership</td>

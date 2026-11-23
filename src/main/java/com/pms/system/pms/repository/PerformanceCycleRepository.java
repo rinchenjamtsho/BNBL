@@ -19,6 +19,8 @@ public interface PerformanceCycleRepository extends JpaRepository<PerformanceCyc
 
 	List<PerformanceCycle> findByActiveTrueOrderByPerformanceYearDescStartDateDesc();
 
+	List<PerformanceCycle> findAllByOrderByPerformanceYearDescStartDateDesc();
+
 	List<PerformanceCycle> findByPerformanceYearOrderByStartDateDesc(Integer performanceYear);
 
 	Optional<PerformanceCycle> findByStatus(PerformanceCycleStatus status);

@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,8 +24,19 @@ import org.apache.poi.ss.usermodel.VerticalAlignment;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.util.IOUtils;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
+import org.apache.poi.xwpf.usermodel.XWPFRun;
+import org.apache.poi.xwpf.usermodel.XWPFTable;
+import org.apache.poi.xwpf.usermodel.XWPFTableCell;
+import org.apache.poi.xwpf.usermodel.XWPFTableRow;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
+
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPageSz;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTSectPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.STPageOrientation;
 
 import com.lowagie.text.Document;
 import com.lowagie.text.DocumentException;
@@ -46,11 +58,13 @@ import com.pms.system.pms.dto.GoalSheetDTO;
 public class GoalSheetExportService {
 
 	private static final String[] REGULAR_HEADERS = {
-			"Objectives", "Measures", "Target", "Weightage", "Actual", "Rating", "Score",
+			"Objectives", "Measures", "Target", "Baseline / Calculation / Evidence",
+			"Weightage", "Actual", "Rating", "Score",
 			"Rating Guideline", "Rationale", "Rationale Details", "Remarks"
 	};
 	private static final String[] CORPORATE_HEADERS = {
-			"Objectives", "Measures", "Target", "Weightage", "Actual", "Rating", "Score", "Rating Guideline",
+			"Objectives", "Measures", "Target", "Baseline / Calculation / Evidence",
+			"Weightage", "Actual", "Rating", "Score", "Rating Guideline",
 			"Rationale", "Remarks"
 	};
 	private static final short NAVY = IndexedColors.DARK_BLUE.getIndex();
@@ -82,8 +96,8 @@ public class GoalSheetExportService {
 			CellStyle[] headerStyles = new CellStyle[headers.length];
 			for (int column = 0; column < headers.length; column++) {
 				headerStyles[column] = cellStyle(workbook, WHITE,
-						(corporate ? column == 6 || column == 9
-								: column >= 4 && column <= 6 || column == 9)
+						(corporate ? column == 7 || column == 10
+								: column >= 5 && column <= 7 || column == 10)
 								? GREEN : NAVY,
 						true, 9, HorizontalAlignment.CENTER, VerticalAlignment.CENTER);
 			}
@@ -133,14 +147,12 @@ public class GoalSheetExportService {
 			for (GoalDTO goal : goals) {
 				Row row = sheet.createRow(titleRowIndex++);
 				List<Object> values = goalValues(goalSheet, goal, includeAssignedColumn);
-				row.setHeightInPoints(goalRowHeight(values));
+				row.setHeightInPoints(goalRowHeight(values, corporate));
 				for (int column = 0; column < headers.length; column++) {
 					Cell cell = row.createCell(column);
 					writeCell(cell, values.get(column));
-					boolean textColumn = column == 0 || column == 1
-							|| (corporate && column >= 7)
-							|| (!corporate && column >= 7);
-					cell.setCellStyle(!corporate && (column == 3 || column == 4)
+					boolean textColumn = column == 0 || column == 1 || column == 2 || column == 3 || column >= 8;
+					cell.setCellStyle(!corporate && (column == 4 || column == 5)
 							? percentageStyle : textColumn ? textStyle : centerStyle);
 				}
 			}
@@ -149,7 +161,7 @@ public class GoalSheetExportService {
 			Row totalRow = sheet.createRow(totalRowIndex++);
 			totalRow.setHeightInPoints(20);
 			mergeAndSet(sheet, totalRow, 0, 2, "TOTAL", totalLabelStyle);
-			Cell weightTotal = totalRow.createCell(3);
+			Cell weightTotal = totalRow.createCell(4);
 			Double totalWeightage = totalWeightage(goalSheet, goals);
 			if (totalWeightage == null) {
 				weightTotal.setCellValue("");
@@ -157,12 +169,12 @@ public class GoalSheetExportService {
 				weightTotal.setCellValue(totalWeightage);
 			}
 			weightTotal.setCellStyle(totalValueStyle);
-			Cell scoreTotal = totalRow.createCell(6);
+			Cell scoreTotal = totalRow.createCell(7);
 			BigDecimal score = totalWeightedScore(goals);
 			scoreTotal.setCellValue(score.doubleValue());
 			scoreTotal.setCellStyle(totalValueStyle);
-			for (int column = 4; column < headers.length; column++) {
-				if (column == 6) {
+			for (int column = 5; column < headers.length; column++) {
+				if (column == 7) {
 					continue;
 				}
 				Cell cell = totalRow.createCell(column);
@@ -191,8 +203,8 @@ public class GoalSheetExportService {
 			mergeAndSet(sheet, signatureLine, 0, split, "Signature: ______________________________", signatureStyle);
 			mergeAndSet(sheet, signatureLine, split + 1, lastColumn, "Signature: ______________________________", signatureStyle);
 
-			int[] widths = corporate ? new int[] { 28, 24, 21, 12, 24, 12, 12, 31, 32, 26 }
-					: new int[] { 28, 24, 21, 12, 12, 12, 12, 31, 24, 34, 26 };
+			int[] widths = corporate ? new int[] { 28, 24, 21, 30, 12, 12, 12, 12, 31, 32, 26 }
+					: new int[] { 28, 24, 21, 30, 12, 12, 12, 12, 31, 24, 34, 26 };
 			if (includeAssignedColumn) {
 				widths = java.util.Arrays.copyOf(widths, widths.length + 1);
 				widths[widths.length - 1] = 24;
@@ -232,8 +244,8 @@ public class GoalSheetExportService {
 			PdfPTable table = new PdfPTable(headers.length);
 			table.setWidthPercentage(100);
 			float[] columnWidths = corporate
-					? new float[] { 2.4f, 2.1f, 1.8f, 1.0f, 2.0f, 1.0f, 1.0f, 2.6f, 2.8f, 2.1f }
-					: new float[] { 2.4f, 2.1f, 1.8f, 1.0f, 1.0f, 0.9f, 0.9f, 2.6f, 2.4f, 2.8f, 2.1f };
+					? new float[] { 2.4f, 2.1f, 1.8f, 2.4f, 1.0f, 1.0f, 1.0f, 1.0f, 2.6f, 2.8f, 2.1f }
+					: new float[] { 2.4f, 2.1f, 1.8f, 2.4f, 1.0f, 0.9f, 0.9f, 0.9f, 2.6f, 2.4f, 2.8f, 2.1f };
 			if (includeAssignedColumn) {
 				columnWidths = java.util.Arrays.copyOf(columnWidths, columnWidths.length + 1);
 				columnWidths[columnWidths.length - 1] = 2.0f;
@@ -242,8 +254,8 @@ public class GoalSheetExportService {
 			table.setHeaderRows(1);
 			for (int column = 0; column < headers.length; column++) {
 				table.addCell(pdfHeaderCell(headers[column],
-						(corporate ? column == 5 || column == 9
-								: column >= 4 && column <= 6 || column == 9) ? GREEN : NAVY));
+						(corporate ? column == 7 || column == 10
+								: column >= 5 && column <= 7 || column == 10) ? GREEN : NAVY));
 			}
 			List<GoalDTO> goals = goalSheet.getGoals() == null ? List.of() : goalSheet.getGoals();
 			for (GoalDTO goal : goals) {
@@ -265,8 +277,8 @@ public class GoalSheetExportService {
 			totalWeight.setHorizontalAlignment(PdfPCell.ALIGN_CENTER);
 			totalWeight.setPadding(5);
 			table.addCell(totalWeight);
-			for (int column = 4; column < headers.length; column++) {
-				if (column == 6) {
+			for (int column = 5; column < headers.length; column++) {
+				if (column == 7) {
 					PdfPCell scoreTotal = new PdfPCell(new Phrase(totalWeightedScore(goals).stripTrailingZeros().toPlainString(),
 							FontFactory.getFont(FontFactory.HELVETICA_BOLD, 8)));
 					scoreTotal.setBackgroundColor(new java.awt.Color(0, 166, 81));
@@ -295,6 +307,124 @@ public class GoalSheetExportService {
 			document.close();
 			return output.toByteArray();
 		}
+	}
+
+	public byte[] createWord(GoalSheetDTO goalSheet, boolean includeAssignedAppraiser) throws IOException {
+		try (XWPFDocument document = new XWPFDocument();
+				ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+			CTSectPr section = document.getDocument().getBody().isSetSectPr()
+					? document.getDocument().getBody().getSectPr()
+					: document.getDocument().getBody().addNewSectPr();
+			CTPageSz pageSize = section.isSetPgSz() ? section.getPgSz() : section.addNewPgSz();
+			pageSize.setOrient(STPageOrientation.LANDSCAPE);
+			pageSize.setW(BigInteger.valueOf(16838));
+			pageSize.setH(BigInteger.valueOf(11906));
+
+			XWPFParagraph title = document.createParagraph();
+			title.setAlignment(ParagraphAlignment.CENTER);
+			XWPFRun titleRun = title.createRun();
+			titleRun.setText(scorecardTitle(goalSheet));
+			titleRun.setBold(true);
+			titleRun.setFontSize(14);
+			titleRun.setColor("17365D");
+
+			XWPFParagraph metadata = document.createParagraph();
+			metadata.setAlignment(ParagraphAlignment.CENTER);
+			XWPFRun metadataRun = metadata.createRun();
+			metadataRun.setText("Version No: 1.0    Date: " + LocalDate.now()
+					+ "    Assessment Date: " + blank(goalSheet.getApprovedAt()));
+			metadataRun.setFontSize(9);
+
+			boolean corporate = isCorporateScorecard(goalSheet);
+			boolean includeAssignedColumn = includeAssignedAppraiser && requiresAssignedAppraiser(goalSheet);
+			String[] headers = headers(goalSheet, includeAssignedColumn);
+			XWPFTable table = document.createTable(1, headers.length);
+			table.setWidth("100%");
+			setWordTableBorders(table);
+			XWPFTableRow headerRow = table.getRow(0);
+			for (int column = 0; column < headers.length; column++) {
+				String fill = (corporate ? column == 7 || column == 10
+						: column >= 5 && column <= 7 || column == 10) ? "00A651" : "17365D";
+				setWordCell(headerRow.getCell(column), headers[column], true, "FFFFFF", fill,
+						ParagraphAlignment.CENTER, 8);
+			}
+
+			List<GoalDTO> goals = goalSheet.getGoals() == null ? List.of() : goalSheet.getGoals();
+			for (GoalDTO goal : goals) {
+				XWPFTableRow row = table.createRow();
+				List<Object> values = goalValues(goalSheet, goal, includeAssignedColumn);
+				for (int column = 0; column < headers.length; column++) {
+					setWordCell(row.getCell(column),
+							formatColumnValue(goalSheet, column, values.get(column)),
+							false, "000000", "FFFFFF", ParagraphAlignment.LEFT, 8);
+				}
+			}
+
+			XWPFTableRow totalRow = table.createRow();
+			for (int column = 0; column < headers.length; column++) {
+				String text = switch (column) {
+					case 0 -> "TOTAL";
+					case 4 -> {
+						Double total = totalWeightage(goalSheet, goals);
+						yield total == null ? "" : percentage(total);
+					}
+					case 7 -> totalWeightedScore(goals).stripTrailingZeros().toPlainString();
+					default -> "";
+				};
+				setWordCell(totalRow.getCell(column), text, true, "000000",
+						column == 4 || column == 7 ? "00A651" : "FFFFFF",
+						column == 0 ? ParagraphAlignment.LEFT : ParagraphAlignment.CENTER, 8);
+			}
+
+			document.createParagraph();
+			XWPFTable signatures = document.createTable(1, 2);
+			signatures.setWidth("100%");
+			setWordTableBorders(signatures);
+			setWordCell(signatures.getRow(0).getCell(0),
+					"Scorecard owned by:\n\nName of employee\n" + blank(goalSheet.getEmployeeName()) + "\n("
+							+ blank(goalSheet.getEmployeeDesignation()) + ")\n\nSignature: ______________________________",
+					false, "000000", "FFFFFF", ParagraphAlignment.CENTER, 9);
+			setWordCell(signatures.getRow(0).getCell(1),
+					"Approved by:\n\n" + approvalPersonLabel(goalSheet) + "\n"
+							+ blank(approvalPersonName(goalSheet)) + "\n("
+							+ blank(approvalPersonDesignation(goalSheet)) + ")\nDepartment: "
+							+ blank(approvalPersonDepartment(goalSheet))
+							+ "\n\nSignature: ______________________________",
+					false, "000000", "FFFFFF", ParagraphAlignment.CENTER, 9);
+
+			document.write(output);
+			return output.toByteArray();
+		}
+	}
+
+	private static void setWordCell(XWPFTableCell cell, String text, boolean bold, String color, String fill,
+			ParagraphAlignment alignment, int fontSize) {
+		cell.setColor(fill);
+		cell.setVerticalAlignment(XWPFTableCell.XWPFVertAlign.CENTER);
+		XWPFParagraph paragraph = cell.getParagraphs().get(0);
+		paragraph.setAlignment(alignment);
+		XWPFRun run = paragraph.createRun();
+		run.setFontFamily("Arial");
+		run.setFontSize(fontSize);
+		run.setBold(bold);
+		run.setColor(color);
+		String[] lines = text.split("\\R", -1);
+		for (int index = 0; index < lines.length; index++) {
+			if (index > 0) {
+				run.addBreak();
+			}
+			run.setText(lines[index]);
+		}
+	}
+
+	private static void setWordTableBorders(XWPFTable table) {
+		XWPFTable.XWPFBorderType border = XWPFTable.XWPFBorderType.SINGLE;
+		table.setTopBorder(border, 4, 0, "B7C9D6");
+		table.setBottomBorder(border, 4, 0, "B7C9D6");
+		table.setLeftBorder(border, 4, 0, "B7C9D6");
+		table.setRightBorder(border, 4, 0, "B7C9D6");
+		table.setInsideHBorder(border, 4, 0, "B7C9D6");
+		table.setInsideVBorder(border, 4, 0, "B7C9D6");
 	}
 
 	private static String[] headers(GoalSheetDTO goalSheet, boolean includeAssignedAppraiser) {
@@ -345,6 +475,7 @@ public class GoalSheetExportService {
 					blank(goal.getGoalTitle()),
 					blank(goal.getMeasures()),
 					blank(goal.getTarget()),
+					calculationDetails(goal),
 					goal.getWeightage() == null ? "" : goal.getWeightage(),
 					blank(goal.getActualValue()),
 					ratingValue(goal.getRatingDone()),
@@ -357,6 +488,7 @@ public class GoalSheetExportService {
 					blank(goal.getGoalTitle()),
 					blank(goal.getMeasures()),
 					blank(goal.getTarget()),
+					calculationDetails(goal),
 					goal.getWeightage() == null ? "" : goal.getWeightage(),
 					goal.getProgressPercentage() == null ? "" : goal.getProgressPercentage(),
 					ratingValue(goal.getRatingDone()),
@@ -403,6 +535,18 @@ public class GoalSheetExportService {
 		return String.join("\n", details);
 	}
 
+	private static String calculationDetails(GoalDTO goal) {
+		List<String> details = new ArrayList<>();
+		addDetail(details, "Version", goal.getVersionNumber());
+		addDetail(details, "Primary BSC perspective", goal.getBscPerspectiveName());
+		addDetail(details, "Start date", goal.getStartDate());
+		addDetail(details, "Due date", goal.getDeadline());
+		addDetail(details, "Minimum actual-value limit", goal.getActualValueMinimum());
+		addDetail(details, "Maximum actual-value limit", goal.getActualValueMaximum());
+		addDetail(details, "Completion evidence", goal.getCompletionEvidence());
+		return String.join("\n", details);
+	}
+
 	private static void addDetail(List<String> details, String label, Object value) {
 		if (value != null && !value.toString().isBlank()) {
 			details.add(label + ": " + value);
@@ -418,7 +562,7 @@ public class GoalSheetExportService {
 	}
 
 	private static String formatColumnValue(GoalSheetDTO goalSheet, int column, Object value) {
-		if ((column == 3 || (!isCorporateScorecard(goalSheet) && column == 4)) && value instanceof Number number) {
+		if ((column == 4 || (!isCorporateScorecard(goalSheet) && column == 5)) && value instanceof Number number) {
 			return percentage(number);
 		}
 		return value(value);
@@ -451,10 +595,14 @@ public class GoalSheetExportService {
 		return "Goal Sheet of " + designation + " for the Financial year " + year;
 	}
 
-	private static float goalRowHeight(List<Object> values) {
-		int[] columnWidths = values.size() == CORPORATE_HEADERS.length
-				? new int[] { 28, 24, 21, 12, 24, 12, 12, 31, 32, 26 }
-				: new int[] { 28, 24, 21, 12, 12, 12, 12, 31, 24, 34, 26 };
+	private static float goalRowHeight(List<Object> values, boolean corporate) {
+		int[] columnWidths = corporate
+				? new int[] { 28, 24, 21, 30, 12, 12, 12, 12, 31, 32, 26 }
+				: new int[] { 28, 24, 21, 30, 12, 12, 12, 12, 31, 24, 34, 26 };
+		if (values.size() > columnWidths.length) {
+			columnWidths = java.util.Arrays.copyOf(columnWidths, values.size());
+			columnWidths[columnWidths.length - 1] = 24;
+		}
 		int maximumLines = 1;
 		for (int column = 0; column < values.size(); column++) {
 			maximumLines = Math.max(maximumLines, wrappedLineCount(blank(values.get(column)), columnWidths[column]));

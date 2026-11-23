@@ -391,41 +391,15 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 	}
 
 	@Override
-	public void openAnnual360Cycle(Long feedbackCycleId, String openedBy) {
-		FeedbackCycle cycle = getFeedbackCycle(feedbackCycleId);
-		if (!"NOMINATIONS".equals(cycle.getStatus())) {
-			throw new IllegalStateException("Review and prepare evaluator nominations before opening the cycle.");
-		}
-		validateCycleDates(cycle);
-		List<FeedbackRequest> cycleRequests = feedbackRequestRepository
-				.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", cycle.getId(), "360");
-		if (cycleRequests.isEmpty()) {
-			throw new IllegalStateException("Generate evaluator nominations before opening the cycle.");
-		}
-		List<FeedbackRequest> incompleteAssignments = cycleRequests.stream()
-				.filter(request -> !hasRequiredAssignments(request)).toList();
-		if (!incompleteAssignments.isEmpty()) {
-			throw incompleteAssignmentsException(incompleteAssignments);
-		}
-		feedbackQuestionService.snapshotQuestionsForRequests(cycleRequests);
-		for (FeedbackRequest request : cycleRequests) {
-			inviteAnnual360Reviewers(request, openedBy);
-		}
-		cycle.setStatus("OPEN");
-		cycle.setUpdatedBy(openedBy);
-		feedbackCycleRepository.save(cycle);
-	}
-
-	@Override
 	public void openAnnual360Assignment(Long requestId, String openedBy) {
 		FeedbackRequest request = getAnnual360Request(requestId);
+		if (!"NOMINATIONS".equalsIgnoreCase(request.getStatus())) {
+			throw new IllegalStateException("This appraisee's assignment has already been opened or completed.");
+		}
 		FeedbackCycle cycle = getFeedbackCycle(request.getContextId());
 		if (!"NOMINATIONS".equalsIgnoreCase(cycle.getStatus())
 				&& !"OPEN".equalsIgnoreCase(cycle.getStatus())) {
-			throw new IllegalStateException("Prepare evaluator nominations before opening this appraisee's assignment.");
-		}
-		if (!"NOMINATIONS".equalsIgnoreCase(request.getStatus())) {
-			throw new IllegalStateException("This appraisee's assignment has already been opened or completed.");
+			throw new IllegalStateException("Review and prepare evaluator nominations before opening the assignment.");
 		}
 		validateCycleDates(cycle);
 		if (!hasRequiredAssignments(request)) {
@@ -446,11 +420,9 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 		}
 		List<FeedbackRequest> cycleRequests = feedbackRequestRepository.findByContextTypeAndContextIdAndFeedbackType(
 				"FEEDBACK_CYCLE", cycle.getId(), "360");
-		if (cycleRequests.stream().anyMatch(request -> "NOMINATIONS".equalsIgnoreCase(request.getStatus()))) {
-			throw new IllegalStateException("Open and send invitations for every appraisee before closing the cycle.");
-		}
 		cycleRequests.stream()
-				.filter(request -> "PENDING".equalsIgnoreCase(request.getStatus()))
+				.filter(request -> "PENDING".equalsIgnoreCase(request.getStatus())
+						|| "NOMINATIONS".equalsIgnoreCase(request.getStatus()))
 				.forEach(request -> {
 					request.setStatus("EXPIRED");
 					request.setUpdatedBy(closedBy);

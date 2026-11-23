@@ -13,6 +13,8 @@ import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.AuditActionType;
 import com.pms.system.enums.AuditEntityType;
 import com.pms.system.audit.service.AuditLogService;
+import com.pms.system.goalsheet.GoalAppraiserEligibility;
+import com.pms.system.goalsheet.GoalSheetWeightageValidator;
 import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.notification.service.NotificationService;
 import com.pms.system.pms.dto.AuditLogDTO;
@@ -170,6 +172,8 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 				goal.setWeightage(original.getWeightage());
 				goal.setTarget(original.getTarget());
 				goal.setMeasures(original.getMeasures());
+				goal.setActualValueMinimum(original.getActualValueMinimum());
+				goal.setActualValueMaximum(original.getActualValueMaximum());
 				goal.setRatingGuideline(original.getRatingGuideline());
 				goal.setRating1Description(original.getRating1Description());
 				goal.setRating2Description(original.getRating2Description());
@@ -223,6 +227,18 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		GoalSheet goalSheet = goalSheetRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + id));
 		GoalSheetDTO dto = goalSheetMapper.toDTO(goalSheet);
+		if (goalSheet.getCorporateResultsApprovedAt() != null
+				&& goalSheet.getCorporateResultsApprovedBy() != null) {
+			dto.setApprovedBy(goalSheet.getCorporateResultsApprovedBy());
+		}
+		if (goalSheet.getApprovedAt() != null) {
+			auditLogService.getByEntityTypeAndEntityId(AuditEntityType.GOAL_SHEET, id).stream()
+					.filter(audit -> audit.getActionType() == AuditActionType.APPROVED)
+					.map(AuditLogDTO::getUsername)
+					.filter(username -> username != null && !username.isBlank())
+					.findFirst()
+					.ifPresent(dto::setApprovedBy);
+		}
 		if (goalSheet.getPerformanceCycleId() != null) {
 			performanceCycleRepository.findById(goalSheet.getPerformanceCycleId()).ifPresent(cycle -> {
 				dto.setPerformanceCycleName(cycle.getCycleName());
@@ -404,18 +420,10 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		if (goals.isEmpty()) {
 			throw new IllegalStateException("Add at least one goal before submitting the goal sheet.");
 		}
-		BigDecimal totalWeightage = BigDecimal.ZERO;
-		for (Goal goal : goals) {
-			if (goal.getWeightage() == null || !Double.isFinite(goal.getWeightage())
-					|| goal.getWeightage() < 0 || goal.getWeightage() > 100) {
-				throw new IllegalStateException("Every goal must have a weightage between 0% and 100%.");
-			}
-			totalWeightage = totalWeightage.add(BigDecimal.valueOf(goal.getWeightage()));
+		if (isCorporateScorecard(goalSheet.getTemplateCode())) {
+			validateCorporateScorecard(goals);
 		}
-		if (totalWeightage.subtract(BigDecimal.valueOf(100)).abs()
-				.compareTo(new BigDecimal("0.01")) > 0) {
-			throw new IllegalStateException("Goal weightages must total 100% before the goal sheet can be submitted.");
-		}
+		BigDecimal totalWeightage = GoalSheetWeightageValidator.requireOneHundredPercent(goals);
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setTotalWeightage(totalWeightage.doubleValue());
@@ -428,6 +436,166 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 				"Goal sheet " + goalSheet.getSheetTitle() + " is waiting for your review.", "/goal-sheets/all");
 
 		log.info("Goal sheet submitted successfully. ID: {}", id);
+	}
+
+	private void validateCorporateScorecard(List<Goal> goals) {
+		List<Goal> activeGoals = goals.stream()
+				.filter(goal -> !Boolean.FALSE.equals(goal.getActive()))
+				.toList();
+		if (activeGoals.stream().anyMatch(goal -> goal.getTarget() == null || goal.getTarget().isBlank())) {
+			throw new IllegalStateException("Every corporate KPI must have a target.");
+		}
+	}
+
+	@Override
+	public void submitCorporateScorecardResults(Long id) {
+		GoalSheet goalSheet = getCorporateScorecard(id);
+		if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
+				&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
+			throw new IllegalStateException("Corporate scorecard results can only be submitted after the scorecard is accepted.");
+		}
+		if (goalSheet.getCorporateResultsSubmittedAt() != null
+				|| goalSheet.getCorporateResultsApprovedAt() != null) {
+			throw new IllegalStateException("Corporate scorecard results have already been submitted for Board review.");
+		}
+		requireAcceptedCorporateScorecard(goalSheet);
+		List<Goal> goals = getValidatedCorporateResults(goalSheet);
+		goalSheet.setCorporateResultsSubmittedAt(LocalDateTime.now());
+		goalSheetRepository.save(goalSheet);
+		recordGoalSheetChange(goalSheet, AuditActionType.SUBMITTED, "RESULTS_DRAFT", "RESULTS_SUBMITTED",
+				"Corporate Scorecard results submitted for Board review (" + goals.size() + " active KPIs).");
+	}
+
+	@Override
+	public void approveCorporateScorecardResults(Long id, String comments) {
+		GoalSheet goalSheet = getCorporateScorecard(id);
+		if (goalSheet.getCorporateResultsSubmittedAt() == null) {
+			throw new IllegalStateException("Corporate scorecard results must be submitted before Board approval.");
+		}
+		if (goalSheet.getCorporateResultsApprovedAt() != null) {
+			throw new IllegalStateException("Corporate scorecard results have already been approved.");
+		}
+		requireAcceptedCorporateScorecard(goalSheet);
+		if (comments != null && comments.length() > 1000) {
+			throw new IllegalArgumentException("Approval comments must be 1,000 characters or fewer.");
+		}
+		List<Goal> goals = getValidatedCorporateResults(goalSheet);
+		BigDecimal score = calculateCorporateResultsScore(goals);
+		goalSheet.setCorporateResultsApprovedAt(LocalDateTime.now());
+		String approvedBy = GetCurrentUserUtil.getCurrentUsername();
+		goalSheet.setCorporateResultsApprovedBy(approvedBy);
+		goalSheet.setApprovedBy(approvedBy);
+		goalSheet.setCorporateResultsScore(score);
+		goalSheet.setCorporateResultsApprovalComments(comments == null || comments.isBlank() ? null : comments.trim());
+		goalSheet.setStatus(ApplicationStatus.APPROVED);
+		goalSheetRepository.save(goalSheet);
+		recordGoalSheetChange(goalSheet, AuditActionType.UPDATED, null, score.toPlainString(),
+				"Calculated and recorded the weighted Corporate Scorecard result at Board approval.");
+		recordGoalSheetChange(goalSheet, AuditActionType.APPROVED, "RESULTS_SUBMITTED", "RESULTS_APPROVED",
+				"Board approved Corporate Scorecard results (" + goals.size() + " active KPIs).");
+	}
+
+	@Override
+	public void reopenCorporateScorecard(Long id, String reason) {
+		GoalSheet goalSheet = getCorporateScorecard(id);
+		if (reason == null || reason.isBlank()) {
+			throw new IllegalArgumentException("A reason is required to reopen an approved Corporate Scorecard.");
+		}
+		if (reason.length() > 1000) {
+			throw new IllegalArgumentException("The reopening reason must be 1,000 characters or fewer.");
+		}
+		if (goalSheet.getApprovedAt() == null
+				|| (goalSheet.getStatus() != ApplicationStatus.APPROVED
+						&& goalSheet.getStatus() != ApplicationStatus.ACCEPTED
+						&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS
+						&& goalSheet.getStatus() != ApplicationStatus.COMPLETED)) {
+			throw new IllegalStateException("Only an approved Corporate Scorecard can be reopened.");
+		}
+
+		List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(id);
+		if (goals.isEmpty()) {
+			throw new IllegalStateException("The approved Corporate Scorecard has no KPIs to reopen.");
+		}
+		for (Goal goal : goals) {
+			String oldResults = "actual=" + goal.getActualValue()
+					+ "; evidence=" + goal.getCompletionEvidence()
+					+ "; score=" + goal.getManualScore();
+			if (goal.getActualValue() != null || goal.getCompletionEvidence() != null
+					|| goal.getManualScore() != null || goal.getRatingScaleId() != null) {
+				recordGoalSheetChange(goalSheet, AuditActionType.UPDATED, oldResults, null,
+						"Cleared results for KPI " + goal.getId() + " because the Corporate Scorecard was reopened.");
+			}
+			goal.setActualValue(null);
+			goal.setCompletionEvidence(null);
+			goal.setManualScore(null);
+			goal.setRatingScaleId(null);
+			goal.setStatus(com.pms.system.enums.KpiStatus.DRAFT);
+			goal.setEmployeeReviewStatus(com.pms.system.enums.GoalReviewStatus.PENDING);
+			goal.setEmployeeReviewComments(null);
+			goal.setEmployeeReviewedAt(null);
+		}
+		goalRepository.saveAll(goals);
+
+		ApplicationStatus previousStatus = goalSheet.getStatus();
+		goalSheet.setStatus(ApplicationStatus.REVISION_REQUESTED);
+		goalSheet.setSubmittedAt(null);
+		goalSheet.setApprovedAt(null);
+		goalSheet.setApprovedBy(null);
+		goalSheet.setRevisionRequestedAt(LocalDateTime.now());
+		goalSheet.setCorporateResultsSubmittedAt(null);
+		goalSheet.setCorporateResultsApprovedAt(null);
+		goalSheet.setCorporateResultsApprovedBy(null);
+		goalSheet.setCorporateResultsScore(null);
+		goalSheet.setCorporateResultsApprovalComments(null);
+		goalSheetRepository.save(goalSheet);
+		recordGoalSheetChange(goalSheet, AuditActionType.RETURNED, previousStatus.name(),
+				goalSheet.getStatus().name(), "Corporate Scorecard reopened by Board: " + reason.trim());
+	}
+
+	private GoalSheet getCorporateScorecard(Long id) {
+		GoalSheet goalSheet = goalSheetRepository.findById(id)
+				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + id));
+		if (!isCorporateScorecard(goalSheet.getTemplateCode())) {
+			throw new IllegalArgumentException("This action is only available for Corporate Scorecards.");
+		}
+		return goalSheet;
+	}
+
+	private void requireAcceptedCorporateScorecard(GoalSheet goalSheet) {
+		if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
+				&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
+			throw new IllegalStateException("Corporate scorecard results can only be reviewed after the scorecard is accepted.");
+		}
+	}
+
+	private List<Goal> getValidatedCorporateResults(GoalSheet goalSheet) {
+		List<Goal> activeGoals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(goalSheet.getId()).stream()
+				.filter(goal -> !Boolean.FALSE.equals(goal.getActive()))
+				.toList();
+		if (activeGoals.isEmpty()) {
+			throw new IllegalStateException("The Corporate Scorecard has no active KPIs to submit.");
+		}
+		GoalSheetWeightageValidator.requireOneHundredPercent(activeGoals);
+		for (Goal goal : activeGoals) {
+			if (goal.getActualValue() == null || goal.getActualValue().isBlank()) {
+				throw new IllegalStateException("Every active KPI must have a recorded actual result before submission.");
+			}
+			if (goal.getManualScore() == null || goal.getManualScore().compareTo(BigDecimal.ONE) < 0
+					|| goal.getManualScore().compareTo(BigDecimal.valueOf(5)) > 0
+					|| goal.getManualScore().scale() > 2) {
+				throw new IllegalStateException("Every active KPI must have a manual score from 1 to 5 before submission.");
+			}
+		}
+		return activeGoals;
+	}
+
+	private BigDecimal calculateCorporateResultsScore(List<Goal> goals) {
+		return goals.stream()
+				.map(goal -> goal.getManualScore()
+						.multiply(BigDecimal.valueOf(goal.getWeightage()))
+						.divide(BigDecimal.valueOf(100), 8, java.math.RoundingMode.HALF_UP))
+				.reduce(BigDecimal.ZERO, BigDecimal::add)
+				.setScale(2, java.math.RoundingMode.HALF_UP);
 	}
 
 	@Override
@@ -464,17 +632,62 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
-		goalSheet.setStatus(ApplicationStatus.APPROVED);
+		boolean corporateScorecard = isCorporateScorecard(goalSheet.getTemplateCode());
+		goalSheet.setStatus(corporateScorecard ? ApplicationStatus.ACCEPTED : ApplicationStatus.APPROVED);
 		goalSheet.setApprovedAt(LocalDateTime.now());
+		goalSheet.setApprovedBy(GetCurrentUserUtil.getCurrentUsername());
 		goalSheet.setSupervisorComments(comments);
+		if (corporateScorecard) {
+			List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(id);
+			goals.stream().filter(goal -> !Boolean.FALSE.equals(goal.getActive()))
+					.forEach(goal -> goal.setStatus(com.pms.system.enums.KpiStatus.IN_PROGRESS));
+			goalRepository.saveAll(goals);
+		}
 		goalSheetRepository.save(goalSheet);
 		recordGoalSheetChange(goalSheet, AuditActionType.APPROVED, previousStatus.name(),
-				goalSheet.getStatus().name(), "Supervisor approved the goal sheet.");
+				goalSheet.getStatus().name(), corporateScorecard
+						? "Board approved the Corporate Scorecard and opened it for results tracking."
+						: "Supervisor approved the goal sheet.");
 		notifyEmployee(goalSheet.getEmployeeId(), "GOAL_APPROVAL", "Goal sheet approved",
 				"Goal sheet " + goalSheet.getSheetTitle() + " was approved. Please review and accept it.",
 				"/goal-sheets/all");
 
 		log.info("Goal sheet approved successfully. ID: {}", id);
+	}
+
+	@Override
+	public void approveFinalAppraisal(Long id) {
+		GoalSheet goalSheet = goalSheetRepository.findById(id)
+				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
+		boolean executiveGoalSheet = goalSheet.getEmployeeId() != null
+				&& employeeRepository.findDesignationNameByEmployeeId(goalSheet.getEmployeeId())
+						.map(GoalAppraiserEligibility::requiresAssignedAppraiser)
+						.orElse(false);
+		if (isCorporateScorecard(goalSheet.getTemplateCode()) || !executiveGoalSheet) {
+			throw new IllegalStateException("Final appraisal approval is only available for assigned-appraiser goal sheets.");
+		}
+		if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
+				&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
+			throw new IllegalStateException("Only an accepted goal sheet can be finalized after appraisal.");
+		}
+
+		List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(id);
+		if (goals.isEmpty() || goals.stream()
+				.anyMatch(goal -> goal.getAssignedEmployeeId() == null || goal.getRatingScaleId() == null)) {
+			throw new IllegalStateException("Every goal must have an assigned appraiser and a saved rating before approval.");
+		}
+
+		ApplicationStatus previousStatus = goalSheet.getStatus();
+		goalSheet.setStatus(ApplicationStatus.COMPLETED);
+		goalSheet.setApprovedBy(GetCurrentUserUtil.getCurrentUsername());
+		goalSheetRepository.save(goalSheet);
+		recordGoalSheetChange(goalSheet, AuditActionType.APPROVED, previousStatus.name(),
+				goalSheet.getStatus().name(), "Goal sheet creator approved the completed appraiser ratings.");
+		notifyEmployee(goalSheet.getEmployeeId(), "GOAL_APPROVAL", "Goal sheet appraisal approved",
+				"All appraiser ratings for " + goalSheet.getSheetTitle()
+						+ " were approved by the goal sheet creator.",
+				"/goal-sheets/all");
+		log.info("Final appraisal approved for goal sheet ID: {}", id);
 	}
 
 	@Override
@@ -543,6 +756,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		if (goals.isEmpty()) {
 			throw new IllegalStateException("Add at least one goal before accepting the goal sheet.");
 		}
+		GoalSheetWeightageValidator.requireOneHundredPercent(goals);
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.ACCEPTED);

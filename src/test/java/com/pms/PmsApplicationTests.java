@@ -1,13 +1,294 @@
 package com.pms;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+
+import java.time.LocalDate;
+import java.util.Locale;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockServletContext;
+import org.thymeleaf.TemplateEngine;
+import org.thymeleaf.context.WebContext;
+import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+
+import com.pms.system.dashboard.service.DashboardService;
+import com.pms.system.enums.ReviewStatus;
+import com.pms.system.enums.ReviewType;
+import com.pms.system.pms.dto.PerformanceReviewDTO;
+import com.pms.system.pms.dto.RatingDistributionDTO;
+import com.pms.system.pms.dto.RatingConvergenceHistoryDTO;
+import com.pms.system.pms.dto.Feedback360SummaryDTO;
+import com.pms.system.pms.dto.ExecutiveFinalRatingDTO;
+import com.pms.system.pms.dto.Feedback360FinalReportDTO;
+import com.pms.system.pms.entity.PerformanceCycle;
+import com.pms.system.pms.entity.ErpEmployeeEventRecord;
 
 @SpringBootTest
 class PmsApplicationTests {
 
+	@Autowired
+	private TemplateEngine templateEngine;
+
 	@Test
 	void contextLoads() {
+	}
+
+	@Test
+	void rendersRoleScopedReportsAndAnalyticsTemplates() {
+		DashboardService.DashboardData dashboard = new DashboardService.DashboardData("individual", "My performance",
+				"Employee", "Analyst", LocalDate.now(),
+				new DashboardService.Summary(1, 1, 1, 1, 0, 1, 0, 2, 1, 50),
+				List.of(new DashboardService.StatusCount("In Progress", 1)),
+				List.of(new DashboardService.CycleOption(1L, "2026", 2026)),
+				List.of(new DashboardService.CycleStatus(1L, "2026", 2026, "In progress", 1)),
+				List.of(new DashboardService.SheetSummary(1L, "S-1", "Goals", "Employee", "Analyst", "Finance",
+						"2026", "In Progress", 1, 0, 50, "2026-01-01")),
+				List.of(new DashboardService.RatingCount(3.0, "Good", 1)),
+				List.of(new DashboardService.CycleTrend(1L, "2026", 50, 3, 1)), 1L,
+				new DashboardService.DashboardFilters(1L, null, null, null, null, null, null),
+				List.of(new DashboardService.DepartmentOption("FIN", "Finance")),
+				List.of(new DashboardService.CategoryOption("Regular", "Regular")), List.of(),
+				List.of("IN_PROGRESS"));
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("dashboard", dashboard);
+		context.setVariable("generatedAt", "2026-11-17T18:00");
+		context.setVariable("generatedBy", "employee");
+
+		String reports = templateEngine.process("reports/reports", context);
+		String analytics = templateEngine.process("analytics/analytics", context);
+		String performanceDashboard = templateEngine.process("dashboard/dashboard", context);
+
+		assertTrue(reports.contains("Employee Performance Summary"));
+		assertTrue(analytics.contains("Rating Distribution"));
+		assertTrue(reports.contains("Overdue reviews"));
+		assertTrue(analytics.contains("Performance Cycle Status"));
+		assertTrue(performanceDashboard.contains("Performance cycle status"));
+	}
+
+	@Test
+	void rendersRatingConvergenceAndHistoryControls() {
+		PerformanceReviewDTO review = new PerformanceReviewDTO();
+		review.setId(1L);
+		review.setPerformancePlanId(10L);
+		review.setPerformancePlanTitle("Annual review");
+		review.setReviewType(ReviewType.YEAR_END);
+		review.setStatus(ReviewStatus.MANAGER_ASSESSMENT_COMPLETED);
+		review.setEmployeeId(11L);
+		review.setSupervisorId(12L);
+		review.setManagerRating(3.5);
+		review.setConvergedRating(4.0);
+		review.setFinalRatingReleasedAt(java.time.LocalDateTime.now().toString());
+		review.setRatingHistory(List.of(new RatingConvergenceHistoryDTO(
+				3.75, 3.0, "DIRECTOR001", "Vertical Director", "Calibrated rating.", LocalDate.now().atStartOfDay())));
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("reviews", List.of(review));
+		context.setVariable("currentEmployeeId", 12L);
+		context.setVariable("currentUserIsAdmin", false);
+		context.setVariable("convergenceReviewIds", java.util.Set.of(1L));
+		context.setVariable("canReleaseFinalRating", true);
+		context.setVariable("canViewExecutiveFinalRating", false);
+		context.setVariable("canViewRatingDistribution", false);
+
+		String rendered = templateEngine.process("performancereview/performance-review-list", context);
+
+		assertTrue(rendered.contains("Rating convergence"));
+		assertTrue(rendered.contains("Calibrated rating."));
+		assertTrue(rendered.contains("3.50"));
+		assertTrue(rendered.contains("4</span>"));
+	}
+
+	@Test
+	void rendersReleasedRatingDistributionChart() {
+		PerformanceCycle cycle = new PerformanceCycle();
+		cycle.setId(2026L);
+		cycle.setCycleName("2026 Annual Appraisal");
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("ratingDistribution", List.of(
+				new RatingDistributionDTO(1, 2, 66.7),
+				new RatingDistributionDTO(2, 1, 33.3),
+				new RatingDistributionDTO(3, 0, 0.0),
+				new RatingDistributionDTO(4, 0, 0.0),
+				new RatingDistributionDTO(5, 0, 0.0)));
+		context.setVariable("releasedRatingCount", 3L);
+		context.setVariable("cycles", List.of(cycle));
+		context.setVariable("selectedCycleId", 2026L);
+
+		String rendered = templateEngine.process("performancereview/rating-distribution", context);
+
+		assertTrue(rendered.contains("Released Rating Distribution"));
+		assertTrue(rendered.contains("66.7%"));
+		assertTrue(rendered.contains("Rating 5"));
+		assertTrue(rendered.contains("2026 Annual Appraisal"));
+	}
+
+	@Test
+	void rendersErpSynchronizationAuditDetails() {
+		ErpEmployeeEventRecord event = new ErpEmployeeEventRecord();
+		event.setSourceEventId("evt-1");
+		event.setEmployeeCode("E-1");
+		event.setEventType("UPDATE");
+		event.setProcessingStatus("FAILED");
+		event.setAuthenticatedSource("ERPNext");
+		event.setChangedFields("department,managerId");
+		event.setAcknowledgmentStatus(422);
+		event.setPayloadHash("payload-fingerprint");
+		event.setResultMessage("Supervisor mapping is invalid.");
+
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("events", List.of(event));
+		context.setVariable("totalEvents", 1);
+		context.setVariable("processedEvents", 0);
+		context.setVariable("failedEvents", 1);
+		context.setVariable("staleEvents", 0);
+
+		String rendered = templateEngine.process("integration/integration-status", context);
+
+		assertTrue(rendered.contains("Authenticated source"));
+		assertTrue(rendered.contains("department,managerId"));
+		assertTrue(rendered.contains("422"));
+		assertTrue(rendered.contains("payload-fingerprint"));
+		assertTrue(rendered.contains("Supervisor mapping is invalid."));
+	}
+
+	@Test
+	void rendersExecutiveRatingUsingOnlyGoalsheetAndScorecard() {
+		ExecutiveFinalRatingDTO row = new ExecutiveFinalRatingDTO(1L, "Plan", "Annual", 2026,
+				new java.math.BigDecimal("3.00"), new java.math.BigDecimal("4.00"),
+				new java.math.BigDecimal("60.00"), new java.math.BigDecimal("40.00"),
+				new java.math.BigDecimal("1.80"), new java.math.BigDecimal("1.60"),
+				new java.math.BigDecimal("3.40"),
+				true, true, "Final rating saved.");
+		String rendered = renderExecutiveFinalRating(row);
+
+		assertFalse(rendered.contains("Weighted 360"));
+		assertTrue(rendered.contains("Individual GoalSheet Rating (60%)"));
+		assertTrue(rendered.contains("Corporate Scorecard Rating (40%)"));
+		assertTrue(rendered.contains("3.00"));
+		assertTrue(rendered.contains("4.00"));
+		assertTrue(rendered.matches("(?s).*<td class=\"text-end final-score-cell\">\\s*3\\.40\\s*</td>.*"));
+		assertTrue(rendered.contains("Print report"));
+		assertTrue(rendered.contains("Formula: final rating"));
+	}
+
+	@Test
+	void rendersUnreleasedExecutiveScoreBreakdown() {
+		ExecutiveFinalRatingDTO row = new ExecutiveFinalRatingDTO(1L, "Plan", "Annual", 2026,
+				new java.math.BigDecimal("3.00"), new java.math.BigDecimal("4.00"),
+				new java.math.BigDecimal("60.00"), new java.math.BigDecimal("40.00"),
+				new java.math.BigDecimal("1.80"), new java.math.BigDecimal("1.60"),
+				new java.math.BigDecimal("3.40"),
+				true, false, "Ready to calculate.");
+
+		String rendered = renderExecutiveFinalRating(row);
+
+		assertTrue(rendered.contains("3.00"));
+		assertTrue(rendered.contains("4.00"));
+		assertTrue(rendered.matches("(?s).*<td class=\"text-end final-score-cell\">\\s*3\\.40\\s*</td>.*"));
+	}
+
+	@Test
+	void rendersSeparateExecutiveFinal360RatingPage() {
+		Feedback360FinalReportDTO.QuestionResult question = new Feedback360FinalReportDTO.QuestionResult(
+				1, "Leadership", "Provides clear direction", new java.math.BigDecimal("8.00"),
+				new java.math.BigDecimal("8.50"), new java.math.BigDecimal("82.00"),
+				new java.math.BigDecimal("4"), new java.math.BigDecimal("66.67"),
+				new java.math.BigDecimal("70.83"));
+		Feedback360FinalReportDTO report = new Feedback360FinalReportDTO("Annual 2026", 2026, "Director",
+				"Director", "Executive Office", "SR2026-01", true, new java.math.BigDecimal("3.00"),
+				"Calculated from 1 assessment question.",
+				List.of(question),
+				List.of(new Feedback360FinalReportDTO.CompetencyResult("Leadership",
+						new java.math.BigDecimal("8.00"), new java.math.BigDecimal("8.50"),
+						new java.math.BigDecimal("82.00"))),
+				List.of(new Feedback360FinalReportDTO.CompetencyResult("Leadership",
+						new java.math.BigDecimal("8.00"), new java.math.BigDecimal("8.50"),
+						new java.math.BigDecimal("82.00"))),
+				List.of(new Feedback360FinalReportDTO.CompetencyResult("Leadership",
+						new java.math.BigDecimal("8.00"), new java.math.BigDecimal("8.50"),
+						new java.math.BigDecimal("82.00"))),
+				"150.00,63.67 215.00,125.00 150.00,186.33 85.00,125.00",
+				"150.00,59.83 218.00,125.00 150.00,190.17 82.00,125.00");
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("final360Reports", List.of(report));
+
+		String rendered = templateEngine.process("performancereview/executive-final-360-rating", context);
+
+		assertTrue(rendered.contains("My Final 360 Rating"));
+		assertTrue(rendered.contains("3.00 / 4"));
+		assertTrue(rendered.contains("Provides clear direction"));
+		assertTrue(rendered.contains("8.50"));
+		assertTrue(rendered.contains("Percentiles and quartile ratings"));
+		assertTrue(rendered.contains("Distinguishing strengths"));
+		assertTrue(rendered.contains("Development opportunities"));
+		assertTrue(rendered.contains("Stakeholder Engagement"));
+		assertFalse(rendered.contains("Corporate Scorecard"));
+	}
+
+	private String renderExecutiveFinalRating(ExecutiveFinalRatingDTO row) {
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("finalRatings", List.of(row));
+		return templateEngine.process("performancereview/executive-final-rating", context);
+	}
+
+	@Test
+	void rendersApproved360SummaryWithoutEvaluatorDetails() {
+		Feedback360SummaryDTO.QuestionSummary question = new Feedback360SummaryDTO.QuestionSummary();
+		question.setCategory("Leadership");
+		question.setQuestionText("Provides clear direction");
+		question.setAverageScore(new java.math.BigDecimal("8.50"));
+		question.setQuartileRating(new java.math.BigDecimal("3"));
+		Feedback360SummaryDTO summary = new Feedback360SummaryDTO();
+		summary.setEmployeeName("Employee");
+		summary.setCycleName("Annual 360 (2026)");
+		summary.setFinalScore(new java.math.BigDecimal("3.00"));
+		summary.setSummaryNarrative("Approved aggregate score.");
+		summary.setCategorySummaryReleased(true);
+		summary.setQuestionSummaries(List.of(question));
+
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("summaries", List.of(summary));
+		context.setVariable("isSupervisor", true);
+
+		String rendered = templateEngine.process("feedbackrequest/feedback-360-summary", context);
+
+		assertTrue(rendered.contains("Approved 360 Feedback Summary"));
+		assertTrue(rendered.contains("Provides clear direction"));
+		assertTrue(rendered.contains("3.00"));
+		assertTrue(rendered.contains("Individual evaluator responses and comments remain confidential."));
 	}
 
 }

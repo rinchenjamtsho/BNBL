@@ -11,6 +11,7 @@ import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
 import com.pms.system.enums.FeedbackAppraiseeRole;
+import com.pms.system.enums.FeedbackQuestionCategory;
 import com.pms.system.pms.repository.FeedbackAnswerRepository;
 import com.pms.system.pms.repository.FeedbackQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
@@ -91,9 +92,16 @@ public class FeedbackQuestionService {
 
 	private List<FeedbackQuestion> questionsForRole(List<FeedbackQuestion> questions, FeedbackAppraiseeRole role) {
 		return questions.stream()
-				.filter(question -> question.getAppraiseeRole() == null
-						|| FeedbackAppraiseeRole.SHARED.name().equals(question.getAppraiseeRole())
-						|| role.name().equals(question.getAppraiseeRole()))
+				.filter(question -> {
+					String savedRole = question.getAppraiseeRole();
+					if (savedRole == null) {
+						return true;
+					}
+					return FeedbackAppraiseeRole.fromStoredValue(savedRole)
+							.map(questionRole -> questionRole == FeedbackAppraiseeRole.SHARED
+									|| questionRole == role)
+							.orElse(false);
+				})
 				.toList();
 	}
 
@@ -139,10 +147,14 @@ public class FeedbackQuestionService {
 			throw new IllegalStateException("A question with submitted answers cannot be edited.");
 		}
 		question.setQuestionText(dto.getQuestionText().trim());
-		question.setCategory(dto.getCategory() == null || dto.getCategory().isBlank()
-				? null : dto.getCategory().trim());
+		String category = dto.getCategory() == null || dto.getCategory().isBlank()
+				? null : FeedbackQuestionCategory.fromStoredValue(dto.getCategory())
+						.map(FeedbackQuestionCategory::getDisplayName)
+						.orElseThrow(() -> new IllegalArgumentException(
+								"Select a valid question category."));
+		question.setCategory(category);
 		if (!FeedbackAppraiseeRole.contains(dto.getAppraiseeRole())) {
-			throw new IllegalArgumentException("Select a questionnaire role: CEO, Director, Chief, or Branch Manager.");
+			throw new IllegalArgumentException("Select Group A, Group B, or Shared across all groups.");
 		}
 		question.setAppraiseeRole(dto.getAppraiseeRole());
 		question.setDisplayOrder(dto.getDisplayOrder() == null ? 0 : dto.getDisplayOrder());
@@ -186,7 +198,9 @@ public class FeedbackQuestionService {
 		dto.setQuestionText(question.getQuestionText());
 		dto.setCategory(question.getCategory());
 		dto.setAppraiseeRole(question.getAppraiseeRole() == null
-				? FeedbackAppraiseeRole.SHARED.name() : question.getAppraiseeRole());
+				? FeedbackAppraiseeRole.SHARED.name()
+				: FeedbackAppraiseeRole.fromStoredValue(question.getAppraiseeRole())
+						.map(Enum::name).orElse(question.getAppraiseeRole()));
 		dto.setDisplayOrder(question.getDisplayOrder());
 		dto.setActive(question.getActive());
 		return dto;

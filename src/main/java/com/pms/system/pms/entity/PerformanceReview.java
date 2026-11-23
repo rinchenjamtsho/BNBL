@@ -69,6 +69,18 @@ public class PerformanceReview {
 	@Column(name = "individual_goalsheet_score")
 	private BigDecimal individualGoalsheetScore;
 
+	@Column(name = "individual_weight_percent", precision = 9, scale = 6)
+	private BigDecimal individualWeightPercent;
+
+	@Column(name = "corporate_weight_percent", precision = 9, scale = 6)
+	private BigDecimal corporateWeightPercent;
+
+	@Column(name = "feedback_360_score", precision = 5, scale = 2)
+	private BigDecimal feedback360Score;
+
+	@Column(name = "feedback_360_weight_percent", precision = 5, scale = 2)
+	private BigDecimal feedback360WeightPercent;
+
 	// MID_YEAR or YEAR_END
 	@Enumerated(EnumType.STRING)
 	@Column(name = "review_type", nullable = false, length = 30)
@@ -88,6 +100,15 @@ public class PerformanceReview {
 	// Calculated/final review score
 	@Column(name = "final_score")
 	private BigDecimal finalScore;
+
+	@Column(name = "converged_rating", precision = 5, scale = 2)
+	private BigDecimal convergedRating;
+
+	@Column(name = "convergence_finalized_at")
+	private LocalDateTime convergenceFinalizedAt;
+
+	@Column(name = "convergence_finalized_by", length = 100)
+	private String convergenceFinalizedBy;
 
 	@Column(name = "employee_comments", length = 1000)
 	private String employeeComments;

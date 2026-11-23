@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Final 360 Rating</title>
+    <!-- Keeping original resource links as requested -->
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/performancereview/executive-final-rating.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+
+    <style>
+        /* --- THEME VARIABLES BASED ON SCREENSHOT --- */
+        :root {
+            --bnb-dark-bg: #233054;       /* Main background */
+            --bnb-card-bg: #ffffff;       /* Card background (White) */
+            --bnb-text-main: #233054;     /* Dark text */
+            --bnb-text-muted: #6c757d;    /* Grey text */
+            --bnb-accent-blue: #3b82f6;   /* Lighter blue for highlights */
+            --bnb-border-color: #e2e8f0;  /* Light borders */
+            --bnb-table-header-bg: #f8fafc;
+            --bnb-bar-track: #e2e8f0;
+            --bnb-bar-self: #5b7cfa;      /* Blue bar */
+            --bnb-bar-others: #16877a;    /* Teal/Green bar */
+        }
+
+        body {
+            background-color: var(--bnb-dark-bg);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--bnb-text-main);
+        }
+
+        /* --- LAYOUT OVERRIDES --- */
+        .content-area {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Header Styling */
+        .users-page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+        }
+
+        .users-page-heading {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .users-page-icon {
+            background-color: #1a243f;
+            color: #fff;
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .users-page-title {
+            color: #ffffff;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .users-page-description {
+            color: #94a3b8; /* Light grey for subtitle on dark bg */
+            margin: 0.25rem 0 0 0;
+            font-size: 0.95rem;
+        }
+
+        /* Button Styling */
+        .users-edit-button {
+            background-color: #ffffff;
+            color: var(--bnb-text-main);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .users-edit-button:hover {
+            background-color: #f1f5f9;
+            transform: translateY(-1px);
+        }
+
+        /* --- CARD STYLING --- */
+        .card {
+            background-color: var(--bnb-card-bg);
+            border-radius: 8px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border: none;
+            overflow: hidden;
+        }
+
+        .table-card-header {
+            background-color: var(--bnb-dark-bg); /* Dark header like screenshot */
+            color: #ffffff;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 0;
+            color: #ffffff;
+        }
+
+        .text-secondary {
+            color: #cbd5e1 !important; /* Lighter grey for text on dark header */
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .total-pill {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .admin-card-body {
+            padding: 2rem;
+        }
+
+        /* --- META DATA GRID --- */
+        .feedback-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .feedback-meta > div {
+            background-color: #ffffff;
+            border: 1px solid var(--bnb-border-color);
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        .feedback-meta strong {
+            color: var(--bnb-text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .feedback-meta span {
+            font-size: 1.05rem;
+            font-weight: 500;
+            color: var(--bnb-text-main);
+        }
+
+        /* --- SECTIONS & TYPOGRAPHY --- */
+        .feedback-section {
+            margin-top: 2.5rem;
+            border-top: 1px solid var(--bnb-border-color);
+            padding-top: 1.5rem;
+        }
+        
+        .feedback-section:first-of-type {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        h3 {
+            color: var(--bnb-dark-bg);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        p {
+            color: #475569;
+            line-height: 1.6;
+        }
+
+        .feedback-score {
+            font-size: 2rem;
+            color: var(--bnb-dark-bg);
+            font-weight: 800;
+            margin: 1rem 0;
+        }
+
+        /* --- COMPETENCY GRID --- */
+        .competency-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .competency-card {
+            background: #fff;
+            border: 1px solid var(--bnb-border-color);
+            border-radius: 8px;
+            padding: 1.25rem;
+            transition: transform 0.2s;
+        }
+        
+        .competency-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .competency-card h4 {
+            color: var(--bnb-dark-bg);
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0.5rem;
+        }
+
+        /* --- BARS & CHARTS --- */
+        .feedback-question-chart {
+            background-color: #f8fafc;
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--bnb-border-color);
+        }
+
+        .feedback-question-chart strong {
+            display: block;
+            margin-bottom: 1rem;
+            color: var(--bnb-dark-bg);
+        }
+
+        .feedback-bar-row {
+            display: grid;
+            grid-template-columns: 80px 1fr 60px;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feedback-bar-track {
+            height: 10px;
+            background-color: var(--bnb-bar-track);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .feedback-bar {
+            height: 100%;
+            border-radius: 5px;
+        }
+
+        .feedback-bar.self { background-color: var(--bnb-bar-self); }
+        .feedback-bar.others { background-color: var(--bnb-bar-others); }
+
+        /* Radar Chart Adjustments for White Card */
+        .feedback-radar {
+            width: 100%;
+            max-width: 760px;
+            height: 420px;
+            display: block;
+            margin: 1.25rem auto;
+            overflow: visible;
+        }
+        .feedback-radar text {
+            fill: #334155;
+            font-size: 15px;
+            font-weight: 700;
+            paint-order: stroke;
+            stroke: #ffffff;
+            stroke-width: 5px;
+            stroke-linejoin: round;
+        }
+        .feedback-radar-grid {
+            fill: rgba(148, 163, 184, 0.04);
+            stroke: #94a3b8;
+            stroke-width: 1.25;
+        }
+        .feedback-radar-axis {
+            stroke: #cbd5e1;
+            stroke-width: 1;
+        }
+        .feedback-radar-scale {
+            fill: #64748b;
+            font-size: 11px;
+            font-weight: 600;
+            stroke: none;
+        }
+        .feedback-radar-self {
+            fill: rgba(91, 124, 250, 0.24);
+            stroke: #5b7cfa;
+            stroke-width: 4;
+            stroke-linejoin: round;
+        }
+        .feedback-radar-others {
+            fill: rgba(22, 135, 122, 0.18);
+            stroke: #16877a;
+            stroke-width: 4;
+            stroke-linejoin: round;
+        }
+        
+        .feedback-legend {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+        .feedback-legend span::before {
+            content: "";
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        .self-legend::before { background-color: var(--bnb-bar-self); }
+        .others-legend::before { background-color: var(--bnb-bar-others); }
+
+        /* --- TABLES --- */
+        .table-responsive {
+            border-radius: 8px;
+            border: 1px solid var(--bnb-border-color);
+            overflow: hidden;
+        }
+
+        .table {
+            margin-bottom: 0;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table thead {
+            background-color: var(--bnb-table-header-bg);
+        }
+
+        .table th {
+            padding: 1rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: var(--bnb-text-muted);
+            font-weight: 700;
+            border-bottom: 2px solid var(--bnb-border-color);
+        }
+
+        .table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--bnb-border-color);
+            color: var(--bnb-text-main);
+            font-size: 0.95rem;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Alerts */
+        .alert-info {
+            background-color: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background-color: #fff; color: #000; }
+            .content-area { padding: 0; max-width: 100%; }
+            .users-page-header { border-bottom: 2px solid #000; margin-bottom: 1rem; }
+            .users-page-title, h3, .table-card-title { color: #000 !important; }
+            .users-page-description, .text-secondary { color: #444 !important; }
+            .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+            .table-card-header { background-color: #eee !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+            .table-card-title, .total-pill { color: #000 !important; border-color: #000; }
+            .print-hidden { display: none !important; }
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/performancereview/executive-final-360-rating.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page executive-final-rating-page feedback-report">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
+                <div>
+                    <h1 class="users-page-title">My Final 360 Rating</h1>
+                    <p class="users-page-description">
+                        A confidential overview of your self-assessment and aggregated evaluator feedback.
+                    </p>
+                </div>
+            </div>
+            <div class="executive-final-rating-actions print-hidden">
+                <a class="users-edit-button" th:href="@{/performance-reviews/my-final-rating}">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Final rating
+                </a>
+                <button type="button" class="users-edit-button" onclick="window.print()">
+                    <i class="bi bi-printer" aria-hidden="true"></i> Print report
+                </button>
+            </div>
+        </header>
+
+        <section th:each="report : ${final360Reports}" class="card table-card admin-data-card users-table-card mb-4">
+            <div class="table-card-header">
+                <div class="report-cycle-heading">
+                    <span class="report-eyebrow">Annual feedback cycle</span>
+                    <h2 class="table-card-title" th:text="${'360 Degree Feedback Report for ' + report.cycleYear}">360 Degree Feedback Report</h2>
+                    <p class="mb-0 text-secondary" th:text="${report.cycleName}">Annual 360 cycle</p>
+                </div>
+                <div th:if="${report.scoreReleased}" class="total-pill" aria-label="Released 360 rating">
+                    <span>360 rating</span>
+                    <strong th:text="${#numbers.formatDecimal(report.finalScore, 1, 2) + ' / 4'}">3.00 / 4</strong>
+                </div>
+                <span th:unless="${report.scoreReleased}" class="report-status-pill">
+                    <i class="bi bi-hourglass-split" aria-hidden="true"></i> Score unavailable
+                </span>
+            </div>
+            <div class="admin-card-body">
+                <section class="feedback-meta" aria-label="Appraisee and feedback details">
+                    <div><strong>Employee</strong><span th:text="${report.employeeName}">Employee</span></div>
+                    <div><strong>Designation</strong><span th:text="${report.designation != null ? report.designation : '—'}">Designation</span></div>
+                    <div><strong>Department</strong><span th:text="${report.department != null ? report.department : '—'}">Department</span></div>
+                    <div><strong>Report reference</strong><span th:text="${report.feedbackCode != null ? report.feedbackCode : '—'}">Feedback code</span></div>
+                </section>
+
+                <div th:unless="${report.scoreReleased}" class="alert alert-info mt-3" role="status"
+                     th:text="${report.unavailableMessage}">
+                    The 360 score is unavailable because question responses are incomplete.
+                </div>
+                <th:block th:if="${report.scoreReleased}">
+                    <section class="feedback-section" aria-labelledby="feedback-process-title">
+                        <div class="section-heading">
+                            <span class="section-icon" aria-hidden="true"><i class="bi bi-info-circle"></i></span>
+                            <div>
+                                <span class="section-eyebrow">At a glance</span>
+                                <h3 id="feedback-process-title">How to read this report</h3>
+                            </div>
+                        </div>
+                        <p>
+                            The score is the average of question-level quartile ratings. It is a feedback input,
+                            not your final appraisal rating. Other-rater scores are aggregated; individual evaluator
+                            identities and responses are confidential.
+                        </p>
+                    </section>
+
+                    <section class="feedback-section" aria-labelledby="feedback-scale-title">
+                        <div class="section-heading">
+                            <span class="section-icon" aria-hidden="true"><i class="bi bi-list-ol"></i></span>
+                            <div>
+                                <span class="section-eyebrow">Reference</span>
+                                <h3 id="feedback-scale-title">Response scale</h3>
+                            </div>
+                        </div>
+                        <p class="section-description">Evaluator answer values used to calculate question means.</p>
+                        <div class="table-responsive">
+                            <table class="table users-table executive-final-rating-table align-middle">
+                                <thead><tr><th scope="col">Response option</th><th scope="col" class="text-end">Score</th></tr></thead>
+                                <tbody>
+                                <tr><td>Almost always / Expert level / Highly effective</td><td class="text-end">12</td></tr>
+                                <tr><td>Often / Proficient / Effective</td><td class="text-end">7</td></tr>
+                                <tr><td>Sometimes / Adequately knowledgeable / Moderately effective</td><td class="text-end">4</td></tr>
+                                <tr><td>Rarely / Partially knowledgeable / Partially effective</td><td class="text-end">2</td></tr>
+                                <tr><td>Never / Insufficient knowledge / Minimally effective</td><td class="text-end">0</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="feedback-section" aria-labelledby="feedback-cluster-title">
+                        <div class="section-heading">
+                            <span class="section-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+                            <div>
+                                <span class="section-eyebrow">Competency breakdown</span>
+                                <h3 id="feedback-cluster-title">Self and evaluator comparison</h3>
+                            </div>
+                        </div>
+                        <p class="section-description">Mean response scores from 0 to 12, grouped by competency.</p>
+                        <div class="competency-grid">
+                            <article th:each="competency : ${report.competencies}" class="competency-card">
+                                <h4 th:text="${competency.category}">Competency</h4>
+                                <p class="mb-1">
+                                    <strong>Self:</strong>
+                                    <span th:text="${competency.selfAverageScore != null ? #numbers.formatDecimal(competency.selfAverageScore, 1, 2) : '—'}">—</span>
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Others:</strong>
+                                    <span th:text="${competency.othersAverageScore != null ? #numbers.formatDecimal(competency.othersAverageScore, 1, 2) : '—'}">—</span>
+                                </p>
+                            </article>
+                        </div>
+                        <div class="feedback-legend mt-3" aria-label="Chart legend">
+                            <span class="self-legend">Self</span><span class="others-legend">Others</span>
+                        </div>
+                        <svg class="feedback-radar mt-2" viewBox="0 0 520 420" role="img"
+                             aria-label="Radar chart comparing self and others across four competencies">
+                            <title>Average of Self and Others by Competency</title>
+                            <polygon class="feedback-radar-grid" points="260,60 410,210 260,360 110,210"></polygon>
+                            <polygon class="feedback-radar-grid" points="260,97.5 372.5,210 260,322.5 147.5,210"></polygon>
+                            <polygon class="feedback-radar-grid" points="260,135 335,210 260,285 185,210"></polygon>
+                            <polygon class="feedback-radar-grid" points="260,172.5 297.5,210 260,247.5 222.5,210"></polygon>
+                            <line class="feedback-radar-axis" x1="260" y1="210" x2="260" y2="60"></line>
+                            <line class="feedback-radar-axis" x1="260" y1="210" x2="410" y2="210"></line>
+                            <line class="feedback-radar-axis" x1="260" y1="210" x2="260" y2="360"></line>
+                            <line class="feedback-radar-axis" x1="260" y1="210" x2="110" y2="210"></line>
+                            <text class="feedback-radar-scale" x="268" y="58">12</text>
+                            <text class="feedback-radar-scale" x="268" y="98">9</text>
+                            <text class="feedback-radar-scale" x="268" y="136">6</text>
+                            <text class="feedback-radar-scale" x="268" y="173">3</text>
+                            <polygon class="feedback-radar-self" th:attr="points=${report.selfRadarPoints}"></polygon>
+                            <polygon class="feedback-radar-others" th:attr="points=${report.othersRadarPoints}"></polygon>
+                            <text x="260" y="34" text-anchor="middle">Leadership</text>
+                            <text x="424" y="216" text-anchor="start">Adaptability</text>
+                            <text x="260" y="405" text-anchor="middle">Collaboration</text>
+                            <text x="96" y="216" text-anchor="end">Stakeholder Engagement</text>
+                        </svg>
+                    </section>
+
+                    <section class="feedback-section" aria-labelledby="feedback-question-chart-title">
+                        <div class="section-heading">
+                            <span class="section-icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></span>
+                            <div>
+                                <span class="section-eyebrow">Question detail</span>
+                                <h3 id="feedback-question-chart-title">Response averages</h3>
+                            </div>
+                        </div>
+                        <p class="section-description">Question mean scores from 0 to 12. “Others” is the average across evaluators.</p>
+                        <div th:each="question : ${report.questions}" class="feedback-question-chart mb-3">
+                            <strong th:text="${'Q' + question.questionNumber + ': ' + question.questionText}">Question</strong>
+                            <div class="feedback-bar-row">
+                                <span>Self</span>
+                                <div class="feedback-bar-track" role="img" aria-label="Self average score">
+                                    <div class="feedback-bar self" th:style="${'width:' + question.selfBarWidthPercent + '%'}"></div>
+                                </div>
+                                <span class="text-end"
+                                      th:text="${question.selfAverageScore != null ? #numbers.formatDecimal(question.selfAverageScore, 1, 2) : '—'}">—</span>
+                            </div>
+                            <div class="feedback-bar-row">
+                                <span>Others</span>
+                                <div class="feedback-bar-track" role="img" aria-label="Others average score">
+                                    <div class="feedback-bar others" th:style="${'width:' + question.othersBarWidthPercent + '%'}"></div>
+                                </div>
+                                <span class="text-end" th:text="${#numbers.formatDecimal(question.othersAverageScore, 1, 2)}">0.00</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="feedback-section" aria-labelledby="feedback-question-results-title">
+                        <div class="section-heading">
+                            <span class="section-icon" aria-hidden="true"><i class="bi bi-table"></i></span>
+                            <div>
+                                <span class="section-eyebrow">Relative results</span>
+                                <h3 id="feedback-question-results-title">Percentiles and quartile ratings</h3>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table users-table executive-final-rating-table align-middle">
+                                <thead>
+                                <tr>
+                                    <th scope="col">#</th>
+                                    <th scope="col">Competency</th>
+                                    <th scope="col">Assessment question</th>
+                                    <th scope="col" class="text-end">Others mean (0-12)</th>
+                                    <th scope="col" class="text-end">Percentile</th>
+                                    <th scope="col" class="text-end">Quartile (1-4)</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="question : ${report.questions}">
+                                    <td th:text="${question.questionNumber}">1</td>
+                                    <td th:text="${question.category}">Leadership</td>
+                                    <td th:text="${question.questionText}">Assessment question</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(question.othersAverageScore, 1, 2)}">0.00</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(question.percentileRank, 1, 1) + '%'}">0%</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(question.quartileRating, 1, 0)}">1</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="scoring-note">
+                            Quartile boundaries: top tier at or above the 75th percentile; medium tier at or above
+                            the 50th; lower tier at or above the configured lower threshold (35th percentile by
+                            default); otherwise lowest tier.
+                        </p>
+                    </section>
+
+                    <div class="insight-grid">
+                        <section class="feedback-section insight-card insight-strengths" aria-labelledby="feedback-strengths-title">
+                            <div class="section-heading">
+                                <span class="section-icon" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
+                                <div>
+                                    <span class="section-eyebrow">Competency recognition</span>
+                                    <h3 id="feedback-strengths-title">Distinguishing strengths</h3>
+                                </div>
+                            </div>
+                            <p class="section-description">Competency mean across its questions of at least 8 and at or above the 75th percentile.</p>
+                            <ul th:if="${!#lists.isEmpty(report.strengths)}" class="insight-list">
+                                <li th:each="competency : ${report.strengths}"
+                                    th:text="${competency.category + ' — mean ' + #numbers.formatDecimal(competency.othersAverageScore, 1, 2) + ', percentile ' + #numbers.formatDecimal(competency.percentileRank, 1, 1) + '%'}">
+                                    Leadership strength
+                                </li>
+                            </ul>
+                            <p th:if="${#lists.isEmpty(report.strengths)}" class="insight-empty">
+                                No competencies meet the distinguishing-strength criteria.
+                            </p>
+                        </section>
+
+                        <section class="feedback-section insight-card insight-development" aria-labelledby="feedback-development-title">
+                            <div class="section-heading">
+                                <span class="section-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
+                                <div>
+                                    <span class="section-eyebrow">Competency growth focus</span>
+                                    <h3 id="feedback-development-title">Development opportunities</h3>
+                                </div>
+                            </div>
+                            <p class="section-description">Competency mean across its questions of at most 6 and below the 50th percentile.</p>
+                            <ul th:if="${!#lists.isEmpty(report.developmentNeeds)}" class="insight-list">
+                                <li th:each="competency : ${report.developmentNeeds}"
+                                    th:text="${competency.category + ' — mean ' + #numbers.formatDecimal(competency.othersAverageScore, 1, 2) + ', percentile ' + #numbers.formatDecimal(competency.percentileRank, 1, 1) + '%'}">
+                                    Leadership development opportunity
+                                </li>
+                            </ul>
+                            <p th:if="${#lists.isEmpty(report.developmentNeeds)}" class="insight-empty">
+                                No competencies meet the development-opportunity criteria.
+                            </p>
+                        </section>
+                    </div>
+                </th:block>
+            </div>
+        </section>
+        <div th:if="${#lists.isEmpty(final360Reports)}" class="empty-state" role="status">
+            <span class="empty-state-icon" aria-hidden="true"><i class="bi bi-clipboard2-check"></i></span>
+            <div>
+                <h2>No approved 360 reports yet</h2>
+                <p>No approved 360 feedback report is currently available for your employee profile.</p>
+            </div>
+        </div>
+    </main>
+</section>
+</body>
+</html>

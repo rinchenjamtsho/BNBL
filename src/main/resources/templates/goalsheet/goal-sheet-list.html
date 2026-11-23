@@ -78,7 +78,7 @@
                                 <td>
                                     <span th:if="${goalSheet.status != null and (goalSheet.status.name() == 'APPROVED' or goalSheet.status.name() == 'ACCEPTED' or goalSheet.status.name() == 'COMPLETED' or goalSheet.status.name() == 'FINALIZED')}"
                                           class="users-status users-status-active"
-                                          th:text="${goalSheet.status}"></span>
+                                          th:text="${goalSheet.templateCode == 'CorporateScorecard_Assessment' and goalSheet.approvedAt != null ? 'APPROVED' : goalSheet.status}"></span>
                                     <span th:if="${goalSheet.status != null and (goalSheet.status.name() == 'DRAFT' or goalSheet.status.name() == 'PENDING' or goalSheet.status.name() == 'IN_PROGRESS')}"
                                           class="users-status goal-sheet-status-pending"
                                           th:text="${goalSheet.status}"></span>

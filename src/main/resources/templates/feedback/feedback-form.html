@@ -337,45 +337,35 @@
                             Your responses are confidential. Enter a rating for every statement. Ratings from different
                             evaluators are retained separately and are not combined.
                         </p>
-                        <div class="table-responsive mb-3">
-                            <table class="table table-sm table-bordered align-middle mb-0">
-                                <caption class="caption-top">Configured rating guidelines</caption>
-                                <thead>
-                                <tr><th scope="col">Rating</th><th scope="col">Guideline</th></tr>
-                                </thead>
-                                <tbody>
-                                <tr th:each="scale : ${ratingScales}">
-                                    <td th:text="${scale.ratingValue + ' - ' + scale.ratingName}">Rating</td>
-                                    <td th:text="${scale.description ?: 'No guideline configured'}">Guideline</td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div th:each="answer, answerStat : *{questionnaireAnswers}" class="border rounded p-3 mb-3">
-                            <input type="hidden"
-                                   th:field="*{questionnaireAnswers[__${answerStat.index}__].questionId}">
-                            <div class="fw-semibold mb-2">
-                                <span class="text-muted me-2" th:text="${answerStat.count + '.'}">1.</span>
-                                <span th:text="${answer.questionText}">Question text</span>
-                                <span th:if="${answer.category != null and !answer.category.isBlank()}"
-                                      class="badge text-bg-light ms-2" th:text="${answer.category}">Leadership</span>
-                            </div>
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <label class="form-label"
-                                           th:for="${'answer-rating-' + answerStat.index}">Rating</label>
-                                    <input class="form-control" type="number" step="0.01" required
-                                           th:id="${'answer-rating-' + answerStat.index}"
-                                           th:field="*{questionnaireAnswers[__${answerStat.index}__].score}"
-                                           th:attr="min=${minimumFeedbackRating},max=${maximumFeedbackRating}">
+                        <div th:each="section : ${questionnaireSections}" class="mb-4">
+                            <h3 class="h5 fw-bold mt-3 mb-3" th:text="${section.category}">Leadership</h3>
+                            <div th:each="item : ${section.answers}" class="border rounded p-3 mb-3">
+                                <input type="hidden"
+                                       th:field="*{questionnaireAnswers[__${item.index}__].questionId}">
+                                <div class="fw-semibold mb-2">
+                                    <span th:text="${item.answer.questionText}">Question text</span>
                                 </div>
-                                <div class="col-12" th:if="${isSelfAssessment}">
-                                    <label class="form-label"
-                                           th:for="${'answer-comment-' + answerStat.index}">Self-assessment comment</label>
-                                    <textarea class="form-control" rows="3" maxlength="2000" required
-                                              th:id="${'answer-comment-' + answerStat.index}"
-                                              th:field="*{questionnaireAnswers[__${answerStat.index}__].comment}"
-                                              placeholder="Describe your assessment for this statement."></textarea>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label"
+                                               th:for="${'answer-rating-' + item.index}">Rating</label>
+                                        <select class="form-select" required
+                                                th:id="${'answer-rating-' + item.index}"
+                                                th:field="*{questionnaireAnswers[__${item.index}__].score}">
+                                            <option value="">Select a rating</option>
+                                            <option th:each="scale : ${ratingScales}"
+                                                    th:value="${scale.ratingValue}"
+                                                    th:text="${scale.ratingValue + ' - ' + scale.ratingName}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12" th:if="${isSelfAssessment}">
+                                        <label class="form-label"
+                                               th:for="${'answer-comment-' + item.index}">Self-assessment comment</label>
+                                        <textarea class="form-control" rows="3" maxlength="2000" required
+                                                  th:id="${'answer-comment-' + item.index}"
+                                                  th:field="*{questionnaireAnswers[__${item.index}__].comment}"
+                                                  placeholder="Describe your assessment for this statement."></textarea>
+                                    </div>
                                 </div>
                             </div>
                         </div>

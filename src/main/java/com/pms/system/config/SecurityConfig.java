@@ -16,9 +16,15 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.session.SessionInformationExpiredStrategy;
 
 import com.pms.system.component.CustomAuthenticationFailureHandler;
+import com.pms.system.component.CustomAuthenticationSuccessHandler;
+import com.pms.system.audit.service.AuditLogService;
+import com.pms.system.enums.AuditActionType;
+import com.pms.system.enums.AuditEntityType;
+import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.user.service.UserService;
 
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.UUID;
 
 @Configuration
 @EnableWebSecurity
@@ -33,7 +39,9 @@ public class SecurityConfig {
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationManager authenticationManager,
-			CustomAuthenticationFailureHandler failureHandler) throws Exception {
+			CustomAuthenticationFailureHandler failureHandler,
+			CustomAuthenticationSuccessHandler successHandler,
+			AuditLogService auditLogService) throws Exception {
 
 		http.headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives("frame-ancestors 'self';"))
 				.frameOptions(frame -> frame.sameOrigin()).addHeaderWriter((request, response) -> {
@@ -50,8 +58,13 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/goal-sheet-permissions/**")
 						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
+						.requestMatchers("/rmp/**", "/user/registration-form", "/user/save", "/user/listusers",
+								"/user/edit/**")
+						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
 						.requestMatchers("/designation-groupings/**")
 						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR")
+						.requestMatchers("/system-config/executive-weights/**")
+						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
 						.requestMatchers(HttpMethod.PUT, "/feedback/**", "/feedback-requests/**")
 						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers(HttpMethod.DELETE, "/feedback/**", "/feedback-requests/**")
@@ -72,33 +85,46 @@ public class SecurityConfig {
 						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers("/admin/**", "/appraisal-templates", "/appraisal-templates/**",
 								"/calibration/**", "/workflow-config/**",
-								"/system-config/**", "/notifications/settings/**", "/notifications/all", "/notifications/form",
+								"/system-config/**", "/notifications/settings", "/notifications/settings/**",
+								"/notifications/deliveries", "/notifications/deliveries/**",
+								"/notifications/all", "/notifications/form",
 								"/notifications/edit/**", "/notifications/type/**", "/notifications/priority/**",
-							"/audit-logs/**", "/audit/access-logs/**",
+								"/audit-logs/**", "/audit/access-logs/**",
 								"/audit/change-history/**", "/integration-logs/**", "/integration/status/**")
-						.hasAnyRole("ADMIN", "APPROVER")
+						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers("/feedback/my", "/feedback/request/**", "/performance-reviews/**",
 								"/notifications/my", "/notifications/my/**", "/notifications/employee/**",
 								"/notifications/unread/**").authenticated()
 						.requestMatchers("/dashboard", "/dashboard/**").authenticated()
+						.requestMatchers("/api/integrations/erpnext/employees")
+						.permitAll()
 						.requestMatchers("/", "/user/login", "/validateUser", "/css/**", "/images/**", "/js/**",
-								"/webfonts/**", "/user/openregistrationfrm", "/user/saveuser", "/api/activate",
-								"/user/request-password-reset", "/user/reset-password", "/user/forgot-password", "/error-page",
-								"/bsc-perspectives/**", "/strategic-objectives/**", "/okrs/**", "/performance-cycles/**",
-								"/goal-sheets/**", "/goals/**", "/key-results/**", "/measures/**", "/performance-check-ins/**",
-								"/feedback/**", "/appraisal-templates/**", "/performance-plans/**", "/performance-reviews/**",
-								"/feedback-requests/**", "/reports/**", "/analytics/**",
-								"/notifications/**", "/notifications/settings", "/integration-logs/**", "/integration/status/**",
-								"/audit-logs/**", "/audit/access-logs/**", "/audit/change-history/**",
-								"/system-config/**", "/rating-scales/**", "/competencies/**", "/calibration/**", "/workflow-config/**","/user/permission-config-form")			
+								"/webfonts/**", "/api/activate",
+								"/user/request-password-reset", "/user/reset-password", "/user/forgot-password",
+								"/error-page")
 						.permitAll().anyRequest().authenticated())
 
 				.formLogin(form -> form.loginPage("/user/login").loginProcessingUrl("/validateUser")
 						// VERY IMPORTANT
 						.usernameParameter("username").passwordParameter("password").failureHandler(failureHandler)
+								.successHandler(successHandler)
 						.defaultSuccessUrl("/dashboard", true).permitAll())
 
-				.logout(logout -> logout.logoutUrl("/logout").logoutSuccessUrl("/user/login?logout")
+				.logout(logout -> logout.logoutUrl("/logout").logoutSuccessHandler((request, response, authentication) -> {
+							if (authentication != null) {
+								auditLogService.createAuditLog(AuditLogDTO.builder()
+										.logCode("AUD-" + UUID.randomUUID().toString().replace("-", "")
+												.substring(0, 16).toUpperCase())
+										.username(authentication.getName())
+										.actionType(AuditActionType.LOGGED_OUT)
+										.entityType(AuditEntityType.USER)
+										.ipAddress(request.getRemoteAddr())
+										.userAgent(request.getHeader("User-Agent"))
+										.details("User logged out.")
+										.build());
+							}
+							response.sendRedirect(request.getContextPath() + "/user/login?logout");
+						})
 						.invalidateHttpSession(true).clearAuthentication(true).deleteCookies("JSESSIONID"))
 
 				.sessionManagement(session -> session.invalidSessionUrl("/user/login?expired=true").maximumSessions(1)

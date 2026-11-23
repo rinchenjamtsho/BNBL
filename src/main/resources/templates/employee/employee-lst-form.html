@@ -48,6 +48,40 @@
                      th:text="${successMessage}"></div>
                 <div th:if="${error}" class="alert alert-danger" role="alert"
                      th:text="${error}"></div>
+                <form method="get" th:action="@{/employees/all}" class="row g-2 align-items-end mb-3"
+                      aria-label="Filter employees">
+                    <div class="col-md-3">
+                        <label class="form-label" for="employee-query">Employee ID or name</label>
+                        <input id="employee-query" class="form-control" name="q" th:value="${q}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="employee-department">Department</label>
+                        <input id="employee-department" class="form-control" name="department"
+                               th:value="${departmentFilter}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="employee-branch">Branch</label>
+                        <input id="employee-branch" class="form-control" name="branch" th:value="${branchFilter}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="employee-category">Category / Band</label>
+                        <input id="employee-category" class="form-control" name="category"
+                               th:value="${categoryFilter}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="employee-status">Status</label>
+                        <input id="employee-status" class="form-control" name="status" th:value="${statusFilter}">
+                    </div>
+                    <div class="col-md-1 d-grid">
+                        <button class="btn btn-primary" type="submit">Filter</button>
+                    </div>
+                    <div class="col-12">
+                        <a class="btn btn-outline-secondary btn-sm"
+                           th:href="@{/employees/export(q=${q},department=${departmentFilter},branch=${branchFilter},category=${categoryFilter},status=${statusFilter})}">
+                            Export authorized results (CSV)
+                        </a>
+                    </div>
+                </form>
                 <div class="table-responsive">
                     <table id="employeeTable" class="table users-table employee-table align-middle">
                         <thead>

@@ -13,13 +13,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.audit.service.AuditLogService;
 import com.pms.system.goalsheet.GoalAppraiserEligibility;
+import com.pms.system.goalsheet.GoalSheetWeightageValidator;
 import com.pms.system.enums.AuditActionType;
 import com.pms.system.enums.AuditEntityType;
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.goal.service.GoalService;
+import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.AuditLogDTO;
+import com.pms.system.pms.dto.BscPerspectiveDTO;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
@@ -92,6 +95,8 @@ public class GoalServiceImpl implements GoalService {
 		if (dto.getGoalSheetId() == null) {
 			throw new IllegalArgumentException("Select a goal sheet for this goal.");
 		}
+		dto.setCalculationMethod(normalizeCalculationMethod(dto.getCalculationMethod()));
+		validateGoalSheetEntry(dto);
 
 		Goal goal = goalMapper.toEntity(dto);
 
@@ -128,6 +133,17 @@ public class GoalServiceImpl implements GoalService {
 
 	@Override
 	@Transactional(readOnly = true)
+	public List<BscPerspectiveDTO> getActiveBscPerspectives() {
+		return bscPerspectiveRepository.findByActiveTrueOrderByDisplayOrderAsc().stream()
+		.map(perspective -> BscPerspectiveDTO.builder()
+				.id(perspective.getId())
+				.perspectiveName(perspective.getPerspectiveName())
+				.build())
+		.toList();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public List<GoalDTO> getActiveGoals() {
 		return goalRepository.findByActiveTrueOrderByGoalTitleAsc().stream().map(goal -> {
 			GoalDTO dto = goalMapper.toDTO(goal);
@@ -158,10 +174,13 @@ public class GoalServiceImpl implements GoalService {
 	@Override
 	@Transactional(readOnly = true)
 	public List<GoalDTO> getByGoalSheetId(Long goalSheetId) {
+		boolean corporateScorecard = goalSheetRepository.findById(goalSheetId)
+				.map(sheet -> "CorporateScorecard_Assessment".equals(sheet.getTemplateCode()))
+				.orElse(false);
 		return goalRepository.findAllForGoalSheet(goalSheetId).stream().map(goal -> {
 			GoalDTO dto = goalMapper.toDTO(goal);
 			populateWeightageBreakdown(goal, dto);
-			populateDisplayNames(goal, dto);
+			populateDisplayNames(goal, dto, corporateScorecard);
 			return dto;
 		}).toList();
 	}
@@ -199,6 +218,10 @@ public class GoalServiceImpl implements GoalService {
 	}
 
 	private void populateDisplayNames(Goal goal, GoalDTO dto) {
+		populateDisplayNames(goal, dto, false);
+	}
+
+	private void populateDisplayNames(Goal goal, GoalDTO dto, boolean corporateScorecard) {
 		if (goal.getGoalSheetId() != null) {
 			goalSheetRepository.findById(goal.getGoalSheetId()).ifPresent(sheet -> {
 				dto.setGoalSheetTitle(sheet.getSheetTitle());
@@ -223,7 +246,18 @@ public class GoalServiceImpl implements GoalService {
 			employeeRepository.findById(goal.getAssignedEmployeeId())
 					.ifPresent(employee -> dto.setAssignedEmployeeName(employee.getEmployeeName()));
 		}
-		if (goal.getRatingScaleId() != null) {
+		if (corporateScorecard) {
+			dto.setAchievementPercentage(calculateAchievementPercentage(goal.getTarget(), goal.getActualValue()));
+		}
+		if (corporateScorecard && goal.getManualScore() != null) {
+			dto.setRatingDone(goal.getManualScore().stripTrailingZeros().toPlainString());
+			if (goal.getWeightage() != null) {
+				dto.setWeightedScore(goal.getManualScore()
+						.multiply(BigDecimal.valueOf(goal.getWeightage()))
+						.divide(BigDecimal.valueOf(100), 8, java.math.RoundingMode.HALF_UP)
+						.doubleValue());
+			}
+		} else if (!corporateScorecard && goal.getRatingScaleId() != null) {
 			ratingScaleRepository.findById(goal.getRatingScaleId())
 					.ifPresent(scale -> {
 						dto.setRatingGuideline(formatRatingGuideline(scale));
@@ -240,6 +274,30 @@ public class GoalServiceImpl implements GoalService {
 			ratingScaleRepository.findById(goal.getSelfRatingScaleId())
 					.ifPresent(scale -> dto.setSelfRatingDone(formatGoalRating(scale, goal)));
 		}
+	}
+
+	private BigDecimal calculateAchievementPercentage(String target, String actual) {
+		BigDecimal targetValue = parseNumericResult(target);
+		BigDecimal actualValue = parseNumericResult(actual);
+		if (targetValue == null || actualValue == null || targetValue.signum() == 0) {
+			return null;
+		}
+		return actualValue.multiply(BigDecimal.valueOf(100))
+				.divide(targetValue, 2, java.math.RoundingMode.HALF_UP);
+	}
+
+	private BigDecimal parseNumericResult(String value) {
+		if (value == null || value.isBlank()) {
+			return null;
+		}
+		String numericValue = value.trim();
+		if (numericValue.endsWith("%")) {
+			numericValue = numericValue.substring(0, numericValue.length() - 1).trim();
+		}
+		if (!numericValue.matches("[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)")) {
+			return null;
+		}
+		return new BigDecimal(numericValue);
 	}
 
 	private String formatGoalRating(RatingScale scale, Goal goal) {
@@ -282,15 +340,22 @@ public class GoalServiceImpl implements GoalService {
 		dto.setBscPerspectiveId(goal.getBscPerspectiveId());
 		dto.setStrategicObjectiveId(goal.getStrategicObjectiveId());
 		dto.setOkrId(goal.getOkrId());
+		requireActiveBscPerspective(dto.getBscPerspectiveId());
+		validateGoalSheetEntry(dto);
+		preserveAssignedAppraiser(goalSheet, goal, dto);
 		validateAppraiserAssignment(goalSheet, dto);
 
 		if (dto.getDeadline() != null) {
-			goal.setDeadline(dto.getDeadline().isBlank() ? null
-					: LocalDateTime.parse(dto.getDeadline(), DATE_FORMATTER));
+			goal.setDeadline(parseGoalDate(dto.getDeadline(), "due date"));
+		}
+		if (dto.getStartDate() != null) {
+			goal.setStartDate(parseGoalDate(dto.getStartDate(), "start date"));
 		}
 
+		dto.setCalculationMethod(normalizeCalculationMethod(dto.getCalculationMethod()));
 		goalMapper.updateEntity(dto, goal);
 		goal.setAssignedEmployeeId(dto.getAssignedEmployeeId());
+		validateActualValueBounds(goal, goal.getActualValue());
 
 		Goal updatedGoal = goalRepository.save(goal);
 
@@ -307,6 +372,7 @@ public class GoalServiceImpl implements GoalService {
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
 		boolean sheetEditable = goalSheet.getStatus() == ApplicationStatus.DRAFT
 				|| goalSheet.getStatus() == ApplicationStatus.REVISION_REQUESTED;
+		boolean corporateScorecard = "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode());
 		Goal goal = null;
 		if (dto.getId() != null) {
 			goal = goalRepository.findById(dto.getId())
@@ -324,7 +390,10 @@ public class GoalServiceImpl implements GoalService {
 			throw new IllegalStateException(
 					"Only draft goalsheets or objectives returned for revision can be changed.");
 		}
-		validateGoalSheetEntry(dto);
+		if (goal != null) {
+			preserveAssignedAppraiser(goalSheet, goal, dto);
+		}
+		validateGoalSheetEntry(dto, !corporateScorecard);
 
 		if (dto.getId() == null) {
 			goal = new Goal();
@@ -332,20 +401,39 @@ public class GoalServiceImpl implements GoalService {
 			goal.setGoalCode(getNextGoalCode());
 			goal.setStatus(com.pms.system.enums.KpiStatus.DRAFT);
 			goal.setActive(true);
+			goal.setVersionNumber(1);
+		} else if (returnedObjective) {
+			capturePreviousGoalVersion(goal);
 		}
 
 		List<String> measures = nonBlankLines(dto.getMeasures());
 		List<String> targets = nonBlankLines(dto.getTarget());
 		List<BigDecimal> weightages = parseWeightages(dto);
 		goal.setGoalTitle(dto.getGoalTitle().trim());
+		if (!corporateScorecard) {
+			goal.setBscPerspectiveId(dto.getBscPerspectiveId());
+			goal.setStartDate(parseGoalDate(dto.getStartDate(), "start date"));
+			goal.setDeadline(parseGoalDate(dto.getDeadline(), "due date"));
+		}
 		goal.setMeasures(String.join("\n", measures));
 		goal.setTarget(String.join("\n", targets));
+		if (!corporateScorecard) {
+			goal.setUnit(dto.getUnit());
+			goal.setSubMilestones(dto.getSubMilestones());
+			goal.setBaseline(dto.getBaseline());
+			goal.setCalculationMethod(normalizeCalculationMethod(dto.getCalculationMethod()));
+			goal.setEvidenceSource(dto.getEvidenceSource());
+			goal.setBlockers(dto.getBlockers());
+			goal.setActualValueMinimum(dto.getActualValueMinimum());
+			goal.setActualValueMaximum(dto.getActualValueMaximum());
+		}
 		goal.setWeightage(weightages.isEmpty() ? null
 				: weightages.stream().reduce(BigDecimal.ZERO, BigDecimal::add).doubleValue());
 		goal.setWeightageBreakdown(weightages.isEmpty() ? null
 				: weightages.stream().map(weightage -> weightage.stripTrailingZeros().toPlainString() + "%")
 						.collect(java.util.stream.Collectors.joining("\n")));
 		goal.setActualValue(dto.getActualValue());
+		validateActualValueBounds(goal, goal.getActualValue());
 		goal.setManualScore(dto.getManualScore());
 		goal.setRationale(dto.getRationale());
 		goal.setRating1Description(dto.getRating1Description());
@@ -372,6 +460,74 @@ public class GoalServiceImpl implements GoalService {
 		return result;
 	}
 
+	private void capturePreviousGoalVersion(Goal goal) {
+		int currentVersion = goal.getVersionNumber() == null ? 1 : goal.getVersionNumber();
+		String username = GetCurrentUserUtil.getCurrentUsername();
+		StringBuilder snapshot = new StringBuilder()
+				.append("Version ").append(currentVersion)
+				.append(" | ").append(LocalDateTime.now())
+				.append(" | revised by ").append(username == null ? "unknown user" : username)
+				.append("\nRevision reason: ").append(blank(goal.getEmployeeReviewComments()))
+				.append("\nObjective: ").append(blank(goal.getGoalTitle()))
+				.append("\nBSC perspective ID: ").append(blank(goal.getBscPerspectiveId()))
+				.append("\nStart date: ").append(blank(goal.getStartDate()))
+				.append("\nDue date: ").append(blank(goal.getDeadline()))
+				.append("\nMeasures: ").append(blank(goal.getMeasures()))
+				.append("\nTarget: ").append(blank(goal.getTarget()))
+				.append("\nActual-value limits: ").append(blank(goal.getActualValueMinimum()))
+				.append(" to ").append(blank(goal.getActualValueMaximum()))
+				.append("\nUnit: ").append(blank(goal.getUnit()))
+				.append("\nSub-milestones: ").append(blank(goal.getSubMilestones()))
+				.append("\nBaseline: ").append(blank(goal.getBaseline()))
+				.append("\nCalculation method: ").append(blank(goal.getCalculationMethod()))
+				.append("\nEvidence source: ").append(blank(goal.getEvidenceSource()))
+				.append("\nBlockers: ").append(blank(goal.getBlockers()))
+				.append("\nWeightage: ").append(blank(goal.getWeightage()))
+				.append("\nProgress: ").append(blank(goal.getProgressPercentage()))
+				.append("\nCompletion evidence: ").append(blank(goal.getCompletionEvidence()))
+				.append("\nEmployee comments: ").append(blank(goal.getEmployeeComments()));
+		String previousHistory = goal.getRevisionHistory();
+		goal.setRevisionHistory(previousHistory == null || previousHistory.isBlank()
+				? snapshot.toString()
+				: previousHistory + "\n\n" + snapshot);
+		goal.setVersionNumber(currentVersion + 1);
+	}
+
+	private String blank(Object value) {
+		return value == null ? "" : value.toString();
+	}
+
+	private String normalizeCalculationMethod(String method) {
+		if (method == null || method.isBlank()) {
+			return null;
+		}
+		String normalized = method.trim().toUpperCase(Locale.ROOT);
+		if (!java.util.Set.of("MANUAL", "HIGHER_IS_BETTER", "LOWER_IS_BETTER", "THRESHOLD",
+				"DEADLINE", "MILESTONE").contains(normalized)) {
+			throw new IllegalArgumentException("Select a supported goal calculation method.");
+		}
+		return normalized;
+	}
+
+	private LocalDateTime parseGoalDate(String value, String fieldName) {
+		if (value == null || value.isBlank()) {
+			return null;
+		}
+		try {
+			return LocalDateTime.parse(value, DATE_FORMATTER);
+		} catch (java.time.format.DateTimeParseException exception) {
+			throw new IllegalArgumentException("Enter a valid goal " + fieldName + ".", exception);
+		}
+	}
+
+	private void requireActiveBscPerspective(Long bscPerspectiveId) {
+		if (bscPerspectiveId == null
+				|| bscPerspectiveRepository.findById(bscPerspectiveId)
+						.filter(perspective -> Boolean.TRUE.equals(perspective.getActive())).isEmpty()) {
+			throw new IllegalArgumentException("Select an active primary BSC perspective for this goal.");
+		}
+	}
+
 	@Override
 	public void acceptGoalObjective(Long goalSheetId, Long goalId) {
 		GoalSheet sheet = requireGoalSheetAwaitingEmployeeReview(goalSheetId);
@@ -382,13 +538,23 @@ public class GoalServiceImpl implements GoalService {
 		if (goal.getEmployeeReviewStatus() == GoalReviewStatus.REVISION_REQUESTED) {
 			throw new IllegalStateException("This objective is awaiting supervisor revision.");
 		}
+		if (Boolean.FALSE.equals(goal.getActive())) {
+			throw new IllegalStateException("An inactive objective cannot be accepted.");
+		}
+		List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(goalSheetId);
+		List<Goal> activeGoals = GoalSheetWeightageValidator.activeGoals(goals);
+		boolean finalObjective = !activeGoals.isEmpty() && activeGoals.stream()
+				.filter(item -> !item.getId().equals(goalId))
+				.allMatch(item -> item.getEmployeeReviewStatus() == GoalReviewStatus.ACCEPTED);
+		if (finalObjective) {
+			GoalSheetWeightageValidator.requireOneHundredPercent(activeGoals);
+		}
 		goal.setEmployeeReviewStatus(GoalReviewStatus.ACCEPTED);
 		goal.setEmployeeReviewComments(null);
 		goal.setEmployeeReviewedAt(LocalDateTime.now());
 		goalRepository.save(goal);
 
-		List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(goalSheetId);
-		if (!goals.isEmpty() && goals.stream()
+		if (!activeGoals.isEmpty() && activeGoals.stream()
 				.allMatch(item -> item.getEmployeeReviewStatus() == GoalReviewStatus.ACCEPTED)) {
 			sheet.setStatus(ApplicationStatus.ACCEPTED);
 			sheet.setApprovedAt(LocalDateTime.now());
@@ -451,8 +617,20 @@ public class GoalServiceImpl implements GoalService {
 	}
 
 	private void validateAppraiserAssignment(GoalSheet goalSheet, GoalDTO dto) {
-		boolean requiresAssignedAppraiser = "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())
-				|| goalSheet.getEmployeeId() != null && employeeRepository
+		if ("CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())) {
+			Long assignedEmployeeId = dto.getAssignedEmployeeId();
+			if (assignedEmployeeId == null) {
+				throw new IllegalArgumentException("Select the KPI owner in Assigned To before saving this objective.");
+			}
+			String appraiserDesignation = employeeRepository.findDesignationNameByEmployeeId(assignedEmployeeId)
+					.orElse(null);
+			if (!employeeRepository.existsById(assignedEmployeeId)
+					|| !GoalAppraiserEligibility.isEligible(appraiserDesignation, null)) {
+				throw new IllegalArgumentException("Assign a valid CEO, Chief, Director, or OSM KPI owner.");
+			}
+			return;
+		}
+		boolean requiresAssignedAppraiser = goalSheet.getEmployeeId() != null && employeeRepository
 						.findDesignationNameByEmployeeId(goalSheet.getEmployeeId())
 						.map(GoalAppraiserEligibility::requiresAssignedAppraiser).orElse(false);
 		if (!requiresAssignedAppraiser) {
@@ -478,13 +656,20 @@ public class GoalServiceImpl implements GoalService {
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
 		boolean corporateScorecard = "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode());
 		if (corporateScorecard) {
+			if (goalSheet.getCorporateResultsSubmittedAt() != null
+					|| goalSheet.getCorporateResultsApprovedAt() != null) {
+				throw new IllegalStateException("KPI ratings are locked after Corporate Scorecard results are submitted.");
+			}
 			if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
 					&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
 				throw new IllegalStateException("Goals can only be rated after the employee accepts the goal sheet.");
 			}
-		} else if (goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
+			throw new IllegalStateException("Corporate KPI scores must be entered as manual scores from 1 to 5.");
+		} else if (goalSheet.getStatus() != ApplicationStatus.APPROVED
+				&& goalSheet.getStatus() != ApplicationStatus.ACCEPTED
+				&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
 			throw new IllegalStateException(
-					"The employee must save completion and self-ratings, then submit the goal sheet before appraisal.");
+					"The employee must accept the goal sheet before appraisal.");
 		}
 
 		Goal goal = goalRepository.findById(goalId)
@@ -493,15 +678,69 @@ public class GoalServiceImpl implements GoalService {
 			throw new IllegalArgumentException("The selected goal does not belong to this goal sheet.");
 		}
 		if (!corporateScorecard && (goal.getEmployeeReviewStatus() != GoalReviewStatus.ACCEPTED
-				|| goal.getEmployeeCompletionSavedAt() == null || goal.getSelfRatingScaleId() == null)) {
+				|| goal.getEmployeeCompletionSavedAt() == null
+						&& goal.getStatus() != com.pms.system.enums.KpiStatus.COMPLETED)) {
 			throw new IllegalStateException(
-					"The employee must save completion and self-rating before the appraiser rates this goal.");
+					"The employee must accept the objective and save its completion before the appraiser rates it.");
 		}
 
 		RatingScale ratingScale = getLikertRatingScale(ratingScaleId);
 		goal.setRatingScaleId(ratingScale.getId());
 		goal.setRatingGuideline(formatRatingGuideline(ratingScale));
 		goalRepository.save(goal);
+	}
+
+	@Override
+	public void updateCorporateGoalResult(Long goalSheetId, Long goalId, String actualValue, String evidence,
+			BigDecimal manualScore) {
+		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
+				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
+		if (!"CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())) {
+			throw new IllegalArgumentException("KPI results can only be updated on a Corporate Scorecard.");
+		}
+		if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
+				&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
+			throw new IllegalStateException("Corporate KPI results can only be updated after the scorecard is accepted.");
+		}
+		if (goalSheet.getCorporateResultsSubmittedAt() != null
+				|| goalSheet.getCorporateResultsApprovedAt() != null) {
+			throw new IllegalStateException("Corporate KPI results are locked after submission for Board review.");
+		}
+		if (actualValue != null && actualValue.length() > 1000
+				|| evidence != null && evidence.length() > 1000) {
+			throw new IllegalArgumentException("Actual results and supporting evidence must be 1,000 characters or fewer.");
+		}
+		if (manualScore != null && (manualScore.compareTo(BigDecimal.ONE) < 0
+				|| manualScore.compareTo(BigDecimal.valueOf(5)) > 0
+				|| manualScore.scale() > 2)) {
+			throw new IllegalArgumentException("Corporate KPI scores must be between 1 and 5 with at most two decimal places.");
+		}
+		Goal goal = goalRepository.findById(goalId)
+				.orElseThrow(() -> new IllegalArgumentException("Goal not found."));
+		if (!goalSheetId.equals(goal.getGoalSheetId()) || Boolean.FALSE.equals(goal.getActive())) {
+			throw new IllegalArgumentException("Select an active KPI from this Corporate Scorecard.");
+		}
+		if (actualValue != null) {
+			validateActualValueBounds(goal, actualValue);
+		}
+		if (actualValue == null && evidence == null && manualScore == null) {
+			throw new IllegalArgumentException("Provide an actual result, supporting evidence, or manual KPI score.");
+		}
+		String previousValue = "actual=" + goal.getActualValue() + "; evidence=" + goal.getCompletionEvidence()
+				+ "; score=" + goal.getManualScore();
+		if (actualValue != null) {
+			goal.setActualValue(normalizeCorporateResult(actualValue));
+		}
+		if (evidence != null) {
+			goal.setCompletionEvidence(normalizeCorporateResult(evidence));
+		}
+		if (manualScore != null) {
+			goal.setManualScore(manualScore);
+		}
+		goalRepository.save(goal);
+		recordCorporateResultChange(goal, previousValue,
+				"actual=" + goal.getActualValue() + "; evidence=" + goal.getCompletionEvidence()
+						+ "; score=" + goal.getManualScore());
 	}
 
 	@Override
@@ -523,6 +762,13 @@ public class GoalServiceImpl implements GoalService {
 				|| goal.getEmployeeCompletionSavedAt() == null || goal.getSelfRatingScaleId() == null)) {
 			throw new IllegalStateException(
 					"Save completion and self-rating for every accepted objective before submitting this goal sheet.");
+		}
+		if (goals.stream().anyMatch(goal -> goal.getProgressPercentage() != null
+				&& goal.getProgressPercentage() >= 100
+				&& (goal.getEmployeeComments() == null || goal.getEmployeeComments().isBlank())
+				&& (goal.getCompletionEvidence() == null || goal.getCompletionEvidence().isBlank()))) {
+			throw new IllegalStateException(
+					"Provide evidence or an employee comment for every completed goal before appraisal submission.");
 		}
 		if (requiresAssignedAppraiser(goalSheet)
 				&& goals.stream().anyMatch(goal -> goal.getAssignedEmployeeId() == null
@@ -560,9 +806,6 @@ public class GoalServiceImpl implements GoalService {
 		if (goal.getSelfRatingScaleId() != null) {
 			throw new IllegalStateException("Self-assessment has already been saved and is locked.");
 		}
-		if (goal.getRatingScaleId() != null) {
-			throw new IllegalStateException("Self-assessment is locked after the appraiser has submitted a rating.");
-		}
 		RatingScale ratingScale = getLikertRatingScale(ratingScaleId);
 		goal.setSelfRatingScaleId(ratingScale.getId());
 		goal.setSelfFeedback(feedback == null ? null : feedback.trim());
@@ -583,8 +826,23 @@ public class GoalServiceImpl implements GoalService {
 
 	@Override
 	public void updateGoalCompletion(Long goalSheetId, Long goalId, Double completionPercentage) {
+		updateGoalCompletion(goalSheetId, goalId, completionPercentage, null, null);
+	}
+
+	@Override
+	public void updateGoalCompletion(Long goalSheetId, Long goalId, Double completionPercentage,
+			String completionComment, String completionEvidence) {
 		if (completionPercentage == null || completionPercentage < 0 || completionPercentage > 100) {
 			throw new IllegalArgumentException("Completion must be between 0 and 100.");
+		}
+		if (completionPercentage == 100
+				&& (completionComment == null || completionComment.isBlank())
+				&& (completionEvidence == null || completionEvidence.isBlank())) {
+			throw new IllegalArgumentException("Provide completion evidence or a comment when marking a goal complete.");
+		}
+		if (completionComment != null && completionComment.length() > 500
+				|| completionEvidence != null && completionEvidence.length() > 1000) {
+			throw new IllegalArgumentException("Completion comments must be 500 characters and evidence 1,000 characters or fewer.");
 		}
 
 		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
@@ -608,6 +866,12 @@ public class GoalServiceImpl implements GoalService {
 		}
 
 		goal.setProgressPercentage(completionPercentage);
+		if (completionComment != null) {
+			goal.setEmployeeComments(completionComment.trim());
+		}
+		if (completionEvidence != null) {
+			goal.setCompletionEvidence(completionEvidence.trim());
+		}
 		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
 		goalRepository.save(goal);
 	}
@@ -621,11 +885,26 @@ public class GoalServiceImpl implements GoalService {
 	}
 
 	private void validateGoalSheetEntry(GoalDTO dto) {
+		validateGoalSheetEntry(dto, true);
+	}
+
+	private void validateGoalSheetEntry(GoalDTO dto, boolean requireScheduleAndPerspective) {
 		if (dto.getGoalTitle() == null || dto.getGoalTitle().isBlank()) {
 			throw new IllegalArgumentException("Enter an objective.");
 		}
+		if (requireScheduleAndPerspective && (dto.getDeadline() == null || dto.getDeadline().isBlank())) {
+			throw new IllegalArgumentException("Enter a due date for this goal.");
+		}
+		LocalDateTime startDate = parseGoalDate(dto.getStartDate(), "start date");
+		LocalDateTime deadline = parseGoalDate(dto.getDeadline(), "due date");
+		if (startDate != null && deadline != null && deadline.isBefore(startDate)) {
+			throw new IllegalArgumentException("The due date cannot be before the start date.");
+		}
 		List<String> measures = nonBlankLines(dto.getMeasures());
 		List<String> targets = nonBlankLines(dto.getTarget());
+		if (requireScheduleAndPerspective) {
+			requireActiveBscPerspective(dto.getBscPerspectiveId());
+		}
 		if (measures.isEmpty()) {
 			throw new IllegalArgumentException("Enter the measures for this objective.");
 		}
@@ -641,10 +920,16 @@ public class GoalServiceImpl implements GoalService {
 		}
 		if (dto.getGoalTitle().length() > 200 || dto.getMeasures().length() > 500
 				|| dto.getTarget().length() > 500
+				|| (dto.getUnit() != null && dto.getUnit().length() > 100)
+				|| (dto.getSubMilestones() != null && dto.getSubMilestones().length() > 2000)
+				|| (dto.getBaseline() != null && dto.getBaseline().length() > 500)
+				|| (dto.getEvidenceSource() != null && dto.getEvidenceSource().length() > 500)
+				|| (dto.getBlockers() != null && dto.getBlockers().length() > 1000)
 				|| (dto.getWeightageBreakdown() != null && dto.getWeightageBreakdown().length() > 500)
 				|| (dto.getRemarks() != null && dto.getRemarks().length() > 1000)) {
 			throw new IllegalArgumentException("One or more goal fields exceed the allowed length.");
 		}
+		validateActualValueBounds(dto.getActualValueMinimum(), dto.getActualValueMaximum());
 		BigDecimal totalWeightage = BigDecimal.ZERO;
 		for (BigDecimal weightage : weightages) {
 			if (weightage.signum() < 0 || weightage.compareTo(BigDecimal.valueOf(100)) > 0) {
@@ -668,6 +953,40 @@ public class GoalServiceImpl implements GoalService {
 		}
 		if (dto.getAssignedEmployeeId() != null && !employeeRepository.existsById(dto.getAssignedEmployeeId())) {
 			throw new IllegalArgumentException("Select a valid employee for this objective.");
+		}
+	}
+
+	private void validateActualValueBounds(BigDecimal minimum, BigDecimal maximum) {
+		validateActualValueBound(minimum);
+		validateActualValueBound(maximum);
+		if (minimum != null && maximum != null && minimum.compareTo(maximum) > 0) {
+			throw new IllegalArgumentException("The minimum actual-value limit cannot exceed the maximum.");
+		}
+	}
+
+	private void validateActualValueBound(BigDecimal bound) {
+		if (bound != null) {
+			BigDecimal normalized = bound.stripTrailingZeros();
+			int integerDigits = Math.max(normalized.precision() - normalized.scale(), 0);
+			if (normalized.scale() <= 4 && integerDigits <= 14) {
+				return;
+			}
+			throw new IllegalArgumentException("Actual-value limits must fit within 18 digits and 4 decimal places.");
+		}
+	}
+
+	private void validateActualValueBounds(Goal goal, String actualValue) {
+		if (goal.getActualValueMinimum() == null && goal.getActualValueMaximum() == null) {
+			return;
+		}
+		BigDecimal actual = parseNumericResult(actualValue);
+		if (actual == null) {
+			throw new IllegalArgumentException(
+					"Enter a numeric actual result when minimum or maximum data-entry limits are configured.");
+		}
+		if (goal.getActualValueMinimum() != null && actual.compareTo(goal.getActualValueMinimum()) < 0
+				|| goal.getActualValueMaximum() != null && actual.compareTo(goal.getActualValueMaximum()) > 0) {
+			throw new IllegalArgumentException("The actual result is outside the configured KPI data-entry limits.");
 		}
 	}
 
@@ -892,20 +1211,22 @@ public class GoalServiceImpl implements GoalService {
 						.map(GoalAppraiserEligibility::requiresAssignedAppraiser).orElse(false);
 	}
 
+	private void preserveAssignedAppraiser(GoalSheet goalSheet, Goal goal, GoalDTO dto) {
+		if (dto.getAssignedEmployeeId() == null
+				&& ("CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())
+						|| requiresAssignedAppraiser(goalSheet))) {
+			dto.setAssignedEmployeeId(goal.getAssignedEmployeeId());
+		}
+	}
+
 	private Employee findGoalSheetCreator(String createdBy) {
 		if (createdBy == null || createdBy.isBlank()) {
 			return null;
 		}
 		String creatorLogin = createdBy.trim();
-		Employee creator = employeeRepository.findByEmployeeCodeIgnoreCase(creatorLogin).orElse(null);
-		if (creator != null) {
-			return creator;
-		}
-		return userRepository.findByUsername(creatorLogin)
-				.map(user -> user.getEmailAddress())
-				.filter(email -> email != null && !email.isBlank())
-				.flatMap(email -> employeeRepository.findByEmailIgnoreCase(email.trim()))
-				.orElse(null);
+		String creatorEmail = userRepository.findByUsername(creatorLogin)
+				.map(user -> user.getEmailAddress()).orElse(null);
+		return EmployeeIdentityResolver.resolve(employeeRepository, creatorLogin, creatorEmail).orElse(null);
 	}
 
 	@Override
@@ -948,5 +1269,24 @@ public class GoalServiceImpl implements GoalService {
 		audit.setNewValue("progress=" + progressPercentage + "; comment=" + progressComment);
 		audit.setDetails("Goal progress update with employee justification.");
 		auditLogService.createAuditLog(audit);
+	}
+
+	private void recordCorporateResultChange(Goal goal, String oldValue, String newValue) {
+		String username = GetCurrentUserUtil.getCurrentUsername();
+		AuditLogDTO audit = new AuditLogDTO();
+		audit.setLogCode("AUD" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
+		audit.setUserId(userRepository.findByUsername(username).map(user -> user.getId()).orElse(null));
+		audit.setUsername(username);
+		audit.setActionType(AuditActionType.UPDATED);
+		audit.setEntityType(AuditEntityType.GOAL);
+		audit.setEntityId(goal.getId());
+		audit.setOldValue(oldValue);
+		audit.setNewValue(newValue);
+		audit.setDetails("Corporate Scorecard KPI actual result and supporting evidence updated.");
+		auditLogService.createAuditLog(audit);
+	}
+
+	private String normalizeCorporateResult(String value) {
+		return value == null || value.isBlank() ? null : value.trim();
 	}
 }

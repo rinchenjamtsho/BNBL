@@ -51,6 +51,12 @@ public class Goal {
 	@Column(name = "goal_sheet_id", nullable = false)
 	private Long goalSheetId;
 
+	@Column(name = "version_number", nullable = false)
+	private Integer versionNumber = 1;
+
+	@Column(name = "revision_history", columnDefinition = "TEXT")
+	private String revisionHistory;
+
 	// Link to strategic objective/OKR for alignment
 	@Column(name = "strategic_objective_id")
 	private Long strategicObjectiveId;
@@ -73,8 +79,32 @@ public class Goal {
 	@Column(name = "target", length = 500)
 	private String target;
 
+	@Column(name = "unit", length = 100)
+	private String unit;
+
+	@Column(name = "sub_milestones", columnDefinition = "TEXT")
+	private String subMilestones;
+
+	@Column(name = "baseline", length = 500)
+	private String baseline;
+
+	@Column(name = "calculation_method", length = 40)
+	private String calculationMethod;
+
+	@Column(name = "evidence_source", length = 500)
+	private String evidenceSource;
+
+	@Column(name = "blockers", length = 1000)
+	private String blockers;
+
 	@Column(name = "actual_value", length = 1000)
 	private String actualValue;
+
+	@Column(name = "actual_value_minimum", precision = 18, scale = 4)
+	private BigDecimal actualValueMinimum;
+
+	@Column(name = "actual_value_maximum", precision = 18, scale = 4)
+	private BigDecimal actualValueMaximum;
 
 	@Column(name = "manual_score", precision = 10, scale = 2)
 	private BigDecimal manualScore;
@@ -122,6 +152,9 @@ public class Goal {
 	private String remarks;
 
 	// Deadline for this goal
+	@Column(name = "start_date")
+	private LocalDateTime startDate;
+
 	@Column(name = "deadline")
 	private LocalDateTime deadline;
 
@@ -137,6 +170,9 @@ public class Goal {
 
 	@Column(name = "employee_comments", length = 500)
 	private String employeeComments;
+
+	@Column(name = "completion_evidence", length = 1000)
+	private String completionEvidence;
 
 	@Column(name = "supervisor_comments", length = 500)
 	private String supervisorComments;

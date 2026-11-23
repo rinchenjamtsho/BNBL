@@ -12,9 +12,13 @@ import com.pms.system.pms.entity.PerformanceReview;
 @Mapper(componentModel = "spring")
 public interface PerformanceReviewMapper {
 
+	@Mapping(target = "ratingHistory", ignore = true)
 	PerformanceReviewDTO toDTO(PerformanceReview entity);
 
 	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "convergedRating", ignore = true)
+	@Mapping(target = "convergenceFinalizedAt", ignore = true)
+	@Mapping(target = "convergenceFinalizedBy", ignore = true)
 	@Mapping(target = "finalScore", ignore = true)
 	@Mapping(target = "status", ignore = true)
 	@Mapping(target = "selfRating", ignore = true)
@@ -25,6 +29,8 @@ public interface PerformanceReviewMapper {
 	@Mapping(target = "hrChiefComments", ignore = true)
 	@Mapping(target = "corporateScore", ignore = true)
 	@Mapping(target = "individualGoalsheetScore", ignore = true)
+	@Mapping(target = "feedback360Score", ignore = true)
+	@Mapping(target = "feedback360WeightPercent", ignore = true)
 	@Mapping(target = "employeeSignedOffAt", ignore = true)
 	@Mapping(target = "employeeSignedOffBy", ignore = true)
 	@Mapping(target = "supervisorSignedOffAt", ignore = true)
@@ -35,6 +41,9 @@ public interface PerformanceReviewMapper {
 
 	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "convergedRating", ignore = true)
+	@Mapping(target = "convergenceFinalizedAt", ignore = true)
+	@Mapping(target = "convergenceFinalizedBy", ignore = true)
 	@Mapping(target = "finalScore", ignore = true)
 	@Mapping(target = "status", ignore = true)
 	@Mapping(target = "selfRating", ignore = true)
@@ -45,6 +54,8 @@ public interface PerformanceReviewMapper {
 	@Mapping(target = "hrChiefComments", ignore = true)
 	@Mapping(target = "corporateScore", ignore = true)
 	@Mapping(target = "individualGoalsheetScore", ignore = true)
+	@Mapping(target = "feedback360Score", ignore = true)
+	@Mapping(target = "feedback360WeightPercent", ignore = true)
 	@Mapping(target = "employeeSignedOffAt", ignore = true)
 	@Mapping(target = "employeeSignedOffBy", ignore = true)
 	@Mapping(target = "supervisorSignedOffAt", ignore = true)

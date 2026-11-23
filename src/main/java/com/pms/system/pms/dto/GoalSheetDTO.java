@@ -1,6 +1,7 @@
 package com.pms.system.pms.dto;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import com.pms.system.enums.ApplicationStatus;
 
@@ -58,6 +59,24 @@ public class GoalSheetDTO {
 	private String submittedAt;
 
 	private String approvedAt;
+
+	private String approvedBy;
+
+	private String approverName;
+
+	private String approverDesignation;
+
+	private String approverDepartmentName;
+
+	private LocalDateTime corporateResultsSubmittedAt;
+
+	private LocalDateTime corporateResultsApprovedAt;
+
+	private String corporateResultsApprovedBy;
+
+	private BigDecimal corporateResultsScore;
+
+	private String corporateResultsApprovalComments;
 
 	private String revisionRequestedAt;
 

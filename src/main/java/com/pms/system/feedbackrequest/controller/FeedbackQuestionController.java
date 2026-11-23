@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
 import com.pms.system.enums.FeedbackAppraiseeRole;
+import com.pms.system.enums.FeedbackQuestionCategory;
 import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.pms.dto.FeedbackQuestionDTO;
 import com.pms.system.user.repository.UserRepository;
@@ -43,6 +44,7 @@ public class FeedbackQuestionController {
 		requireHrAdministrator(principal);
 		model.addAttribute("question", new FeedbackQuestionDTO());
 		model.addAttribute("appraiseeRoles", FeedbackAppraiseeRole.values());
+		model.addAttribute("questionCategories", FeedbackQuestionCategory.values());
 		return "feedbackrequest/feedback-question-form";
 	}
 
@@ -51,6 +53,7 @@ public class FeedbackQuestionController {
 		requireHrAdministrator(principal);
 		model.addAttribute("question", questionService.getQuestion(id));
 		model.addAttribute("appraiseeRoles", FeedbackAppraiseeRole.values());
+		model.addAttribute("questionCategories", FeedbackQuestionCategory.values());
 		return "feedbackrequest/feedback-question-form";
 	}
 

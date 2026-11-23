@@ -3,6 +3,8 @@ package com.pms.system.performancereview.service;
 import java.util.List;
 
 import com.pms.system.pms.dto.PerformanceReviewDTO;
+import com.pms.system.pms.dto.RatingDistributionDTO;
+import com.pms.system.pms.dto.RatingConvergenceHistoryDTO;
 
 public interface PerformanceReviewService {
 
@@ -27,11 +29,19 @@ public interface PerformanceReviewService {
 	void submitSupervisorAssessment(Long id, Long supervisorId, Double rating, Double corporateScore,
 			String comments, String username);
 
+	boolean canConvergeRating(Long id, Long reviewerId, String username);
+
+	void convergeRating(Long id, Long reviewerId, Double rating, String remarks, String username);
+
+	List<RatingConvergenceHistoryDTO> getRatingConvergenceHistory(Long id);
+
+	List<RatingDistributionDTO> getReleasedRatingDistribution(Long performanceCycleId);
+
 	void signOffByEmployee(Long id, Long employeeId, String username);
 
 	void signOffBySupervisor(Long id, Long supervisorId, String username);
 
-	void releaseFinalRating(Long id, Long supervisorId, String username);
+	void releaseFinalRating(Long id, String username);
 
 	void deletePerformanceReview(Long id);
 

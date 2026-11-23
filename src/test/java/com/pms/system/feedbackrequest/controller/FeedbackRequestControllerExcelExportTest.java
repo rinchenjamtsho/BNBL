@@ -1,6 +1,7 @@
 package com.pms.system.feedbackrequest.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -53,13 +54,13 @@ class FeedbackRequestControllerExcelExportTest {
 		FeedbackRequestDTO assignment = new FeedbackRequestDTO();
 		assignment.setContextId(1L);
 		when(requestService.getFeedbackRequestById(57L)).thenReturn(assignment);
-		when(reportService.getReport(57L)).thenReturn(new Feedback360ReportDTO());
+		when(reportService.getDetailedReport(57L)).thenReturn(new Feedback360ReportDTO());
 		assertEquals("feedbackrequest/feedback-360-results",
 				controller.showAnnual360Results(57L, new org.springframework.ui.ExtendedModelMap(), () -> "approver"));
 	}
 
 	@Test
-	void restrictsAggregateResultsPageToHrAdministrators() {
+	void restrictsDetailedResultsPageToHrAdministrators() {
 		UserRepository userRepository = mock(UserRepository.class);
 		FeedbackRequestController controller = new FeedbackRequestController(
 				mock(FeedbackRequestService.class), mock(Feedback360ReportService.class),
@@ -81,7 +82,7 @@ class FeedbackRequestControllerExcelExportTest {
 		FeedbackRequestController controller = new FeedbackRequestController(feedbackRequestService, reportService,
 				mock(EmployeeRepository.class), userRepository);
 		Feedback360ReportDTO report = sampleReport();
-		when(reportService.getReport(44L)).thenReturn(report);
+		when(reportService.getDetailedReport(44L)).thenReturn(report);
 		User hr = new User();
 		Role role = new Role();
 		role.setRoleName("HR_ADMIN");
@@ -98,21 +99,23 @@ class FeedbackRequestControllerExcelExportTest {
 			var sheet = workbook.getSheet("360 Feedback");
 			assertEquals("Cycle", sheet.getRow(0).getCell(0).getStringCellValue());
 			assertEquals("Question", sheet.getRow(1).getCell(7).getStringCellValue());
-			assertEquals(7.0, sheet.getRow(1).getCell(9).getNumericCellValue());
-			assertEquals("Self-assessment", sheet.getRow(1).getCell(2).getStringCellValue());
-			assertEquals(12.0, sheet.getRow(2).getCell(9).getNumericCellValue());
-			assertEquals("Evaluator 1", sheet.getRow(2).getCell(3).getStringCellValue());
+			assertEquals("External evaluator", sheet.getRow(1).getCell(2).getStringCellValue());
+			assertEquals("Evaluator 1", sheet.getRow(1).getCell(3).getStringCellValue());
+			assertEquals(12.0, sheet.getRow(1).getCell(9).getNumericCellValue());
+			assertEquals("Self-assessment", sheet.getRow(2).getCell(2).getStringCellValue());
+			assertEquals(10.0, sheet.getRow(2).getCell(9).getNumericCellValue());
+			assertEquals(3, sheet.getPhysicalNumberOfRows());
 		}
 	}
 
 	@Test
-	void exportsIndividualEvaluatorScoresToCsv() {
+	void exportsIndividualEvaluatorAndSelfScoresWithoutCommentsToCsv() {
 		FeedbackRequestService feedbackRequestService = mock(FeedbackRequestService.class);
 		Feedback360ReportService reportService = mock(Feedback360ReportService.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		FeedbackRequestController controller = new FeedbackRequestController(feedbackRequestService, reportService,
 				mock(EmployeeRepository.class), userRepository);
-		when(reportService.getReport(44L)).thenReturn(sampleReport());
+		when(reportService.getDetailedReport(44L)).thenReturn(sampleReport());
 		User hr = new User();
 		Role role = new Role();
 		role.setRoleName("HR_ADMIN");
@@ -123,29 +126,57 @@ class FeedbackRequestControllerExcelExportTest {
 		String csv = new String(response.getBody(), StandardCharsets.UTF_8);
 
 		assertTrue(csv.contains("Response type,Evaluator,Total score,Average score,Percentage score"));
-		assertTrue(csv.contains("External,\"Evaluator 1\""));
-		assertTrue(csv.contains("Self-assessment"));
+		assertTrue(csv.contains("\"External evaluator\",\"Evaluator 1\""));
+		assertTrue(csv.contains("\"Self-assessment\",\"Self-assessment\""));
+		assertFalse(csv.contains("External comment"));
+		assertFalse(csv.contains("Self comment"));
+	}
+
+	@Test
+	void exportsSingleEvaluatorResponseWithoutThresholdWithholding() {
+		FeedbackRequestService feedbackRequestService = mock(FeedbackRequestService.class);
+		Feedback360ReportService reportService = mock(Feedback360ReportService.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		FeedbackRequestController controller = new FeedbackRequestController(feedbackRequestService, reportService,
+				mock(EmployeeRepository.class), userRepository);
+		Feedback360ReportDTO report = sampleReport();
+		report.getAppraisees().get(0).setResponseCount(1);
+		report.getAppraisees().get(0).setSelfResponseCount(0);
+		when(reportService.getDetailedReport(44L)).thenReturn(report);
+		User hr = new User();
+		Role role = new Role();
+		role.setRoleName("HR_ADMIN");
+		hr.addRole(role);
+		when(userRepository.findByUsername("hr")).thenReturn(Optional.of(hr));
+
+		var response = controller.exportAnnual360Results(44L, () -> "hr");
+		String csv = new String(response.getBody(), StandardCharsets.UTF_8);
+
+		assertTrue(csv.contains("\"External evaluator\",\"Evaluator 1\""));
+		assertTrue(csv.contains("12.00"));
+		assertFalse(csv.contains("threshold"));
 	}
 
 	private Feedback360ReportDTO sampleReport() {
 		Feedback360ReportDTO.QuestionResult question = new Feedback360ReportDTO.QuestionResult();
 		question.setQuestionText("Question");
 		question.setCategory("Leadership");
-		Feedback360ReportDTO.QuestionScore selfScore = new Feedback360ReportDTO.QuestionScore();
-		selfScore.setScore(new BigDecimal("7.00"));
-		selfScore.setComment("Self comment");
 		Feedback360ReportDTO.AppraiseeResult appraisee = new Feedback360ReportDTO.AppraiseeResult();
 		appraisee.setEmployeeName("Appraisee");
-		appraisee.setResponseCount(3);
+		appraisee.setResponseCount(1);
 		appraisee.setSelfResponseCount(1);
-		appraisee.setSelfTotalScore(new BigDecimal("7.00"));
-		appraisee.setSelfAverageScore(new BigDecimal("7.00"));
-		appraisee.setSelfPercentageScore(new BigDecimal("58.33"));
-		appraisee.setSelfQuestionScores(List.of(selfScore));
+		appraisee.setSelfTotalScore(new BigDecimal("10.00"));
+		appraisee.setSelfAverageScore(new BigDecimal("10.00"));
+		appraisee.setSelfPercentageScore(new BigDecimal("83.33"));
+		Feedback360ReportDTO.QuestionScore selfQuestionScore = new Feedback360ReportDTO.QuestionScore();
+		selfQuestionScore.setQuestionId(1L);
+		selfQuestionScore.setScore(new BigDecimal("10.00"));
+		appraisee.setSelfQuestionScores(List.of(selfQuestionScore));
 		Feedback360ReportDTO.EvaluatorQuestionScore evaluatorQuestionScore =
 				new Feedback360ReportDTO.EvaluatorQuestionScore();
 		evaluatorQuestionScore.setQuestionId(1L);
 		evaluatorQuestionScore.setScore(new BigDecimal("12.00"));
+		evaluatorQuestionScore.setComment("External comment");
 		Feedback360ReportDTO.EvaluatorResult evaluator = new Feedback360ReportDTO.EvaluatorResult();
 		evaluator.setLabel("Evaluator 1");
 		evaluator.setTotalScore(new BigDecimal("12.00"));

@@ -22,6 +22,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.pms.system.notification.service.NotificationService;
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.user.entity.User;
@@ -177,15 +178,8 @@ public class NotificationController {
 		}
 		User user = userRepository.findByUsername(principal.getName())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
-		String username = principal.getName();
-		Employee employee = username == null || username.isBlank() ? null
-				: employeeRepository.findByEmployeeCodeIgnoreCase(username.trim()).orElse(null);
-		if (employee != null) {
-			return employee;
-		}
-		return user.getEmailAddress() == null || user.getEmailAddress().isBlank()
-				? null
-				: employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim()).orElse(null);
+		return EmployeeIdentityResolver.resolve(employeeRepository, principal.getName(), user.getEmailAddress())
+				.orElse(null);
 	}
 
 	private Employee getCurrentEmployee(Principal principal) {

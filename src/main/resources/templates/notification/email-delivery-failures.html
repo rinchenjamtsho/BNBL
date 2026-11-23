@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Delivery Failures</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1>Email Delivery Failures</h1>
+            <p class="text-muted mb-0">Review delivery errors and retry failed notification emails.</p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/notifications/settings}">Notification settings</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th scope="col">Notification</th>
+                <th scope="col">Attempts</th>
+                <th scope="col">Last attempt</th>
+                <th scope="col">Failure</th>
+                <th scope="col">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="delivery : ${deliveries}">
+                <td th:text="${delivery.notificationId}"></td>
+                <td th:text="${delivery.attemptCount}"></td>
+                <td th:text="${delivery.lastAttemptAt != null ? delivery.lastAttemptAt : 'Not attempted'}"></td>
+                <td class="text-break" th:text="${delivery.lastError}"></td>
+                <td>
+                    <form method="post" th:action="@{/notifications/deliveries/{id}/retry(id=${delivery.id})}">
+                        <button class="btn btn-sm btn-primary" type="submit">Retry</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(deliveries)}">
+                <td colspan="5" class="text-center text-muted py-4">No failed email deliveries.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

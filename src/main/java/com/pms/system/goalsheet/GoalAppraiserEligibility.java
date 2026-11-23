@@ -21,6 +21,11 @@ public final class GoalAppraiserEligibility {
 		return "ceo".equals(role) || "director".equals(role);
 	}
 
+	public static boolean isFinalRatingEligible(String designation) {
+		String role = roleCategory(designation);
+		return "ceo".equals(role) || "director".equals(role) || "chief".equals(role);
+	}
+
 	private static String roleCategory(String designation) {
 		if (designation == null || designation.isBlank()) {
 			return null;

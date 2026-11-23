@@ -76,9 +76,9 @@ public class GlobalControllerAdvice {
 		if (user == null || user.getEmailAddress() == null || user.getEmailAddress().isBlank()) {
 			return 0;
 		}
-		return employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim())
-				.map(employee -> notificationRepository.countByEmployeeIdAndIsReadFalse(employee.getId()))
-				.orElse(0L);
+		Employee employee = resolveEmployee(user, principal.getName());
+		return employee == null ? 0
+				: notificationRepository.countByEmployeeIdAndInAppVisibleTrueAndIsReadFalse(employee.getId());
 	}
 
 	private Employee resolveEmployee(User user, String username) {
@@ -87,7 +87,14 @@ public class GlobalControllerAdvice {
 			return employee;
 		}
 		if (user.getEmailAddress() != null && !user.getEmailAddress().isBlank()) {
-			return employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim()).orElse(null);
+			List<Employee> emailMatches = employeeRepository.findAllByEmailIgnoreCase(user.getEmailAddress().trim());
+			if (emailMatches.size() == 1) {
+				return emailMatches.get(0);
+			}
+			if (emailMatches.size() > 1) {
+				log.warn("Cannot uniquely resolve an employee for user '{}': the email matches {} employee records.",
+						username, emailMatches.size());
+			}
 		}
 		return null;
 	}

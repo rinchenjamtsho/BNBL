@@ -29,6 +29,8 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
 	Optional<Employee> findByEmailIgnoreCase(String email);
 
+	List<Employee> findAllByEmailIgnoreCase(String email);
+
 	@Query("select employee.positionJobTitle from Employee employee where employee.id = :employeeId")
 	Optional<String> findDesignationNameByEmployeeId(@Param("employeeId") Long employeeId);
 

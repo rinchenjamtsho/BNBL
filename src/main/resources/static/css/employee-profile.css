@@ -464,6 +464,62 @@ main.employee-profile-page > section {
     font-size: 13px;
 }
 
+.profile-org-card .org-chart {
+    min-width: 0;
+}
+
+.profile-org-card .org-chart-empty {
+    margin-bottom: 8px;
+}
+
+.profile-org-card .org-ancestors {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 10px;
+}
+
+.profile-org-card .org-ancestor {
+    text-decoration: none;
+}
+
+.profile-org-card .org-node {
+    min-width: 0;
+}
+
+.profile-org-card .org-children {
+    margin: 10px 0 0;
+    padding: 0 0 0 18px;
+    border-left: 2px solid #e8e5e0;
+    list-style: none;
+}
+
+.profile-org-card .org-children > li {
+    position: relative;
+    margin-top: 8px;
+}
+
+.profile-org-card .org-children > li::before {
+    position: absolute;
+    top: 33px;
+    left: -18px;
+    width: 16px;
+    height: 2px;
+    background: #e8e5e0;
+    content: "";
+}
+
+.profile-org-card a.org-person {
+    color: inherit;
+    text-decoration: none;
+}
+
+.profile-org-card a.org-person:hover,
+.profile-org-card a.org-person:focus-visible {
+    border-color: #9bc9bb;
+    background: #f7fbfa;
+}
+
 .profile-document-card {
     max-width: 920px;
 }

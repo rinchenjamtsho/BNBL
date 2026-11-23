@@ -31,6 +31,10 @@ public class GoalDTO {
 
 	private String goalSheetTitle;
 
+	private Integer versionNumber;
+
+	private String revisionHistory;
+
 	private Long strategicObjectiveId;
 
 	private String strategicObjectiveName;
@@ -49,7 +53,25 @@ public class GoalDTO {
 
 	private String target;
 
+	private String unit;
+
+	private String subMilestones;
+
+	private String baseline;
+
+	private String calculationMethod;
+
+	private String evidenceSource;
+
+	private String blockers;
+
 	private String actualValue;
+
+	private BigDecimal actualValueMinimum;
+
+	private BigDecimal actualValueMaximum;
+
+	private BigDecimal achievementPercentage;
 
 	private BigDecimal manualScore;
 
@@ -87,6 +109,8 @@ public class GoalDTO {
 
 	private String remarks;
 
+	private String startDate;
+
 	private String deadline;
 
 	private KpiStatus status;
@@ -100,6 +124,8 @@ public class GoalDTO {
 	private LocalDateTime employeeCompletionSavedAt;
 
 	private String employeeComments;
+
+	private String completionEvidence;
 
 	private String supervisorComments;
 }

@@ -24,6 +24,7 @@ import com.pms.system.goal.service.GoalService;
 import com.pms.system.feedback.service.FeedbackService;
 import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
+import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.pms.dto.GoalDTO;
@@ -85,11 +86,8 @@ public class FeedbackController {
 			return "feedback/my-feedback";
 		}
 
-		var employee = user.getEmailAddress() == null || user.getEmailAddress().isBlank()
-				? null : employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim()).orElse(null);
-		if (employee == null) {
-			employee = employeeRepository.findByEmployeeCodeIgnoreCase(principal.getName().trim()).orElse(null);
-		}
+		Employee employee = EmployeeIdentityResolver
+				.resolve(employeeRepository, principal.getName(), user.getEmailAddress()).orElse(null);
 		if (employee == null) {
 			model.addAttribute("feedbackList", List.of());
 			model.addAttribute("assignedRequests", List.of());
@@ -111,9 +109,12 @@ public class FeedbackController {
 				.findByReviewerIdWithFeedbackRequest(employeeId).stream()
 				.filter(assignment -> assignment.getFeedbackRequest() != null)
 				.map(assignment -> feedbackRequestService.getFeedbackRequestById(assignment.getFeedbackRequest().getId()))
-				.filter(request -> "PENDING".equalsIgnoreCase(request.getStatus()))
-				.filter(request -> request.getDeadline() == null || !java.time.LocalDateTime.parse(request.getDeadline())
-						.isBefore(java.time.LocalDateTime.now()))
+				.filter(request -> "PENDING".equalsIgnoreCase(request.getStatus())
+						|| ("NOMINATIONS".equalsIgnoreCase(request.getStatus())
+								&& "360".equalsIgnoreCase(request.getFeedbackType())))
+				.filter(request -> !"PENDING".equalsIgnoreCase(request.getStatus())
+						|| request.getDeadline() == null
+						|| !java.time.LocalDateTime.parse(request.getDeadline()).isBefore(java.time.LocalDateTime.now()))
 				.filter(request -> !feedbackRepository.existsByFeedbackRequestIdAndReviewerId(request.getId(), employeeId))
 				.toList();
 		model.addAttribute("assignedRequests", assignedRequests);
@@ -174,6 +175,7 @@ public class FeedbackController {
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
 			model.addAttribute("isSelfAssessment", employee.getId().equals(request.getEmployeeId()));
 			add360RatingScaleModel(model);
+			addQuestionnaireSectionsModel(model, feedback);
 			model.addAttribute("appraiseeName", employeeRepository.findById(request.getEmployeeId())
 					.map(Employee::getEmployeeName).orElse("Appraisee"));
 			model.addAttribute("appraiseeCode", request.getRequestCode());
@@ -371,15 +373,9 @@ public class FeedbackController {
 			return null;
 		}
 		java.util.Optional<User> user = userRepository.findByUsername(principal.getName());
-		if (user.isPresent() && user.get().getEmailAddress() != null
-				&& !user.get().getEmailAddress().isBlank()) {
-			java.util.Optional<Employee> byEmail = employeeRepository
-					.findByEmailIgnoreCase(user.get().getEmailAddress().trim());
-			if (byEmail.isPresent()) {
-				return byEmail.get();
-			}
-		}
-		return employeeRepository.findByEmployeeCodeIgnoreCase(principal.getName().trim()).orElse(null);
+		return user.map(account -> EmployeeIdentityResolver
+				.resolve(employeeRepository, principal.getName(), account.getEmailAddress()).orElse(null))
+				.orElse(null);
 	}
 
 	private void prepareFeedbackFormModel(Model model, Principal principal, FeedbackDTO feedback) {
@@ -399,6 +395,7 @@ public class FeedbackController {
 						model.addAttribute("isSelfAssessment", employee.getId().equals(request.getEmployeeId()));
 						add360RatingScaleModel(model);
 						initializeQuestionnaireAnswers(feedback, request.getId());
+						addQuestionnaireSectionsModel(model, feedback);
 					});
 			return;
 		}
@@ -455,6 +452,27 @@ public class FeedbackController {
 		model.addAttribute("maximumFeedbackRating", scales.stream()
 				.map(com.pms.system.pms.entity.RatingScale::getRatingValue)
 				.filter(java.util.Objects::nonNull).max(Double::compareTo).orElse(5.0));
+	}
+
+	private record IndexedQuestionnaireAnswer(int index, FeedbackAnswerDTO answer) {}
+
+	private record QuestionnaireSection(String category, List<IndexedQuestionnaireAnswer> answers) {}
+
+	private void addQuestionnaireSectionsModel(Model model, FeedbackDTO feedback) {
+		java.util.Map<String, List<IndexedQuestionnaireAnswer>> grouped = new java.util.LinkedHashMap<>();
+		if (feedback.getQuestionnaireAnswers() != null) {
+			for (int index = 0; index < feedback.getQuestionnaireAnswers().size(); index++) {
+				FeedbackAnswerDTO answer = feedback.getQuestionnaireAnswers().get(index);
+				String category = answer.getCategory() == null || answer.getCategory().isBlank()
+						? "General"
+						: answer.getCategory().trim();
+				grouped.computeIfAbsent(category, ignored -> new java.util.ArrayList<>())
+						.add(new IndexedQuestionnaireAnswer(index, answer));
+			}
+		}
+		model.addAttribute("questionnaireSections", grouped.entrySet().stream()
+				.map(entry -> new QuestionnaireSection(entry.getKey(), entry.getValue()))
+				.toList());
 	}
 
 	private boolean isAdmin(Principal principal) {

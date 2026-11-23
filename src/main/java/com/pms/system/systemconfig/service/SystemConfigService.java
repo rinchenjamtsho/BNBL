@@ -3,6 +3,7 @@ package com.pms.system.systemconfig.service;
 import java.util.List;
 
 import com.pms.system.pms.dto.SystemConfigDTO;
+import com.pms.system.pms.dto.ExecutiveAppraisalWeightProposalDTO;
 
 public interface SystemConfigService {
 
@@ -25,4 +26,8 @@ public interface SystemConfigService {
 	void activateSystemConfig(Long id);
 
 	void deleteSystemConfig(Long id);
+
+	void proposeExecutiveAppraisalWeights(ExecutiveAppraisalWeightProposalDTO proposal, String username);
+
+	void approveExecutiveAppraisalWeights(ExecutiveAppraisalWeightProposalDTO proposal, String username);
 }

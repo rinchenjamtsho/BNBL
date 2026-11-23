@@ -52,7 +52,12 @@
                     </div>
                     <div class="uf-field">
                         <label for="category" class="form-label">Category (optional)</label>
-                        <input id="category" th:field="*{category}" maxlength="100" class="form-control">
+                        <select id="category" th:field="*{category}" class="form-select">
+                            <option value="">Select a category</option>
+                            <option th:each="category : ${questionCategories}"
+                                    th:value="${category.displayName}"
+                                    th:text="${category.displayName}"></option>
+                        </select>
                     </div>
                     <div class="uf-field">
                         <label for="displayOrder" class="form-label">Display order</label>

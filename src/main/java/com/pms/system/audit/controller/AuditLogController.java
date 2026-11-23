@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import com.pms.system.audit.service.AuditLogService;
+import com.pms.system.enums.AuditEntityType;
 import com.pms.system.pms.dto.AuditLogDTO;
 
 import lombok.RequiredArgsConstructor;
@@ -63,12 +64,12 @@ public class AuditLogController {
 	}
 
 	@GetMapping("/entity/{entityType}")
-	public ResponseEntity<List<AuditLogDTO>> getByEntityType(@PathVariable String entityType) {
+	public ResponseEntity<List<AuditLogDTO>> getByEntityType(@PathVariable AuditEntityType entityType) {
 		return ResponseEntity.ok(auditLogService.getByEntityType(entityType));
 	}
 
 	@GetMapping("/entity/{entityType}/{entityId}")
-	public ResponseEntity<List<AuditLogDTO>> getByEntityTypeAndEntityId(@PathVariable String entityType,
+	public ResponseEntity<List<AuditLogDTO>> getByEntityTypeAndEntityId(@PathVariable AuditEntityType entityType,
 			@PathVariable Long entityId) {
 		return ResponseEntity.ok(auditLogService.getByEntityTypeAndEntityId(entityType, entityId));
 	}

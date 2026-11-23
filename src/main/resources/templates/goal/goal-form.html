@@ -15,14 +15,14 @@
     <main class="uf-content goal-form-content">
         <header class="uf-page-header" th:unless="${canAcceptGoalSheet}">
             <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
-            <div>
+            <!-- <div>
                 <h1 class="uf-page-title"
                     th:text="${goal.id != null ? 'Edit Goal' : 'Add New Goal'}">Add New Goal</h1>
                 <p class="uf-page-description"
                    th:text="${goal.id != null ? 'Update the goal details and success criteria.' : 'Define a goal and the criteria used to measure its success.'}">
                     Define a goal and the criteria used to measure its success.
                 </p>
-            </div>
+            </div> -->
         </header>
 
         <div class="card uf-card form-card">

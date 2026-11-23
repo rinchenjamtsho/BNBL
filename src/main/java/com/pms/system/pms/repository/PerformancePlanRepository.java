@@ -1,5 +1,6 @@
 package com.pms.system.pms.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +18,9 @@ public interface PerformancePlanRepository extends JpaRepository<PerformancePlan
 	List<PerformancePlan> findByPerformanceCycleIdOrderByCreatedAtDesc(Long performanceCycleId);
 
 	Optional<PerformancePlan> findByEmployeeIdAndPerformanceCycleId(Long employeeId, Long performanceCycleId);
+
+	List<PerformancePlan> findByEmployeeIdInAndPerformanceCycleIdIn(
+			Collection<Long> employeeIds, Collection<Long> performanceCycleIds);
 
 	List<PerformancePlan> findByStatusOrderByCreatedAtDesc(PerformancePlanStatus status);
 }
