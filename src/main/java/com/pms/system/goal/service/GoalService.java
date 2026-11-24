@@ -1,7 +1,9 @@
 package com.pms.system.goal.service;
 
 import java.util.List;
+import java.math.BigDecimal;
 
+import com.pms.system.pms.dto.BscPerspectiveDTO;
 import com.pms.system.pms.dto.GoalDTO;
 
 public interface GoalService {
@@ -26,6 +28,8 @@ public interface GoalService {
 
 	List<GoalDTO> getByBscPerspectiveId(Long bscPerspectiveId);
 
+	List<BscPerspectiveDTO> getActiveBscPerspectives();
+
 	GoalDTO updateGoal(Long id, GoalDTO dto);
 
 	GoalDTO saveGoalSheetGoal(Long goalSheetId, GoalDTO dto);
@@ -36,9 +40,17 @@ public interface GoalService {
 
 	void updateGoalRating(Long goalSheetId, Long goalId, Long ratingScaleId);
 
+	void updateCorporateGoalResult(Long goalSheetId, Long goalId, String actualValue, String evidence,
+			BigDecimal manualScore);
+
 	void updateGoalSelfAssessment(Long goalSheetId, Long goalId, Long ratingScaleId, String feedback);
 
 	void updateGoalCompletion(Long goalSheetId, Long goalId, Double completionPercentage);
+
+	void updateGoalCompletion(Long goalSheetId, Long goalId, Double completionPercentage,
+			String completionComment, String completionEvidence);
+
+	void submitGoalSheetForAppraisal(Long goalSheetId);
 
 	void submitGoalCompletion(Long goalId);
 

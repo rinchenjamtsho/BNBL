@@ -1,0 +1,31 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="employeeNode(employee)">
+    <li class="organization-node"
+        th:attr="data-search=|${employee.employeeName} ${employee.employeeCode} ${employee.designation} ${employee.department}|,data-department=${employee.department}">
+        <article class="organization-card">
+            <div class="organization-card-top">
+                <span class="organization-avatar" th:text="${employee.initials}">AB</span>
+                <span class="organization-report-count"
+                      th:if="${employee.directReportCount != null and employee.directReportCount > 0}"
+                      th:text="|${employee.directReportCount} direct reports|">0 direct reports</span>
+            </div>
+            <h2 th:text="${employee.employeeName != null ? employee.employeeName : 'Name unavailable'}">Employee Name</h2>
+            <p class="organization-position">
+                <span class="organization-field-label">Position / Job Title</span>
+                <strong th:text="${employee.designation != null and !#strings.isEmpty(employee.designation) ? employee.designation : 'Position not set'}">Position</strong>
+            </p>
+            <p class="organization-department">
+                <span class="organization-field-label">Department</span>
+                <span th:text="${employee.department != null and !#strings.isEmpty(employee.department) ? employee.department : 'Department not set'}">Department</span>
+            </p>
+            <span class="organization-employee-code"
+                  th:if="${employee.employeeCode != null and !#strings.isEmpty(employee.employeeCode)}"
+                  th:text="${employee.employeeCode}">Employee code</span>
+        </article>
+        <ul class="organization-tree organization-children"
+            th:if="${employee.children != null and !#lists.isEmpty(employee.children)}">
+            <th:block th:each="child : ${employee.children}">
+                <th:block th:replace="~{organization/employee-node :: employeeNode(${child})}"></th:block>
+            </th:block>
+        </ul>
+    </li>
+</th:block>

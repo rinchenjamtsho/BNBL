@@ -11,6 +11,11 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.stereotype.Component;
 
 import com.pms.system.user.service.LoginAttemptService;
+import com.pms.system.audit.service.AuditLogService;
+import com.pms.system.enums.AuditActionType;
+import com.pms.system.enums.AuditEntityType;
+import com.pms.system.pms.dto.AuditLogDTO;
+import java.util.UUID;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -29,6 +34,7 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
 
 	//call the Repo and Service
 	private final LoginAttemptService loginAttemptService;
+	private final AuditLogService auditLogService;
 
 
 	@Override
@@ -38,6 +44,15 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
 		String username = request.getParameter("username");
 
 		log.warn("Login failed for user: {} | Reason: {}", username, exception.getClass().getSimpleName());
+		auditLogService.createAuditLog(AuditLogDTO.builder()
+				.logCode("AUD-" + UUID.randomUUID().toString().replace("-", "").substring(0, 16).toUpperCase())
+				.username(username)
+				.actionType(AuditActionType.LOGIN_FAILED)
+				.entityType(AuditEntityType.USER)
+				.ipAddress(request.getRemoteAddr())
+				.userAgent(request.getHeader("User-Agent"))
+				.details("Authentication failed: " + exception.getClass().getSimpleName())
+				.build());
 
 		// =====================================================
 		// USER ALREADY TEMPORARILY BLOCKED

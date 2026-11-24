@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.audit.service.AuditLogService;
+import com.pms.system.enums.AuditEntityType;
 import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.entity.AuditLog;
 import com.pms.system.pms.mapper.AuditLogMapper;
@@ -80,14 +81,14 @@ public class AuditLogServiceImpl implements AuditLogService {
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<AuditLogDTO> getByEntityType(String entityType) {
+	public List<AuditLogDTO> getByEntityType(AuditEntityType entityType) {
 		return auditLogRepository.findByEntityTypeOrderByCreatedAtDesc(entityType).stream().map(auditLogMapper::toDTO)
 				.toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
-	public List<AuditLogDTO> getByEntityTypeAndEntityId(String entityType, Long entityId) {
+	public List<AuditLogDTO> getByEntityTypeAndEntityId(AuditEntityType entityType, Long entityId) {
 		return auditLogRepository.findByEntityTypeAndEntityIdOrderByCreatedAtDesc(entityType, entityId).stream()
 				.map(auditLogMapper::toDTO).toList();
 	}

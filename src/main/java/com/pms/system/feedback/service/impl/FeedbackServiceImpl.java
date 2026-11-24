@@ -306,17 +306,15 @@ public class FeedbackServiceImpl implements FeedbackService {
 			throw new IllegalArgumentException("Answer every assigned questionnaire question before submitting.");
 		}
 		List<RatingScale> activeScales = ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc();
-		BigDecimal minimumRating = activeScales.stream().map(RatingScale::getRatingValue)
-				.filter(java.util.Objects::nonNull).map(BigDecimal::valueOf).min(BigDecimal::compareTo)
-				.orElseThrow(() -> new IllegalStateException("Configure an active rating scale before submitting 360 feedback."));
-		BigDecimal maximumRating = activeScales.stream().map(RatingScale::getRatingValue)
-				.filter(java.util.Objects::nonNull).map(BigDecimal::valueOf).max(BigDecimal::compareTo)
-				.orElseThrow(() -> new IllegalStateException("Configure an active rating scale before submitting 360 feedback."));
+		java.util.Set<BigDecimal> allowedRatings = activeScales.stream().map(RatingScale::getRatingValue)
+				.filter(java.util.Objects::nonNull).map(BigDecimal::valueOf).collect(java.util.stream.Collectors.toSet());
+		if (allowedRatings.isEmpty()) {
+			throw new IllegalStateException("Configure an active rating scale before submitting 360 feedback.");
+		}
 		for (var answer : answersByQuestion.values()) {
 			BigDecimal rating = answer.getScore();
-			if (rating == null || rating.stripTrailingZeros().scale() > 2
-					|| rating.compareTo(minimumRating) < 0 || rating.compareTo(maximumRating) > 0) {
-				throw new IllegalArgumentException("Enter a rating with up to two decimal places within the configured rating scale.");
+			if (rating == null || !allowedRatings.contains(rating)) {
+				throw new IllegalArgumentException("Select a rating from the available rating scale.");
 			}
 			if (selfAssessment && (answer.getComment() == null || answer.getComment().isBlank())) {
 				throw new IllegalArgumentException("Enter a self-assessment comment for every questionnaire question.");
@@ -342,11 +340,34 @@ public class FeedbackServiceImpl implements FeedbackService {
 			entity.setFeedback(feedback);
 			entity.setQuestion(question);
 			entity.setAnswerChoice("MANUAL");
-			entity.setScore(answer.getScore().setScale(2, java.math.RoundingMode.UNNECESSARY));
+			entity.setScore(scoreForRating(answer.getScore()).setScale(2, java.math.RoundingMode.HALF_UP));
 			entity.setComment(answer.getComment() == null ? null : answer.getComment().trim());
 			return entity;
 		}).toList();
 		feedbackAnswerRepository.saveAll(entities);
+	}
+
+	static BigDecimal scoreForRating(BigDecimal rating) {
+		if (rating == null) {
+			return null;
+		}
+		BigDecimal normalized = rating.stripTrailingZeros();
+		if (normalized.compareTo(BigDecimal.ONE) == 0) {
+			return BigDecimal.valueOf(12);
+		}
+		if (normalized.compareTo(BigDecimal.valueOf(2)) == 0) {
+			return BigDecimal.valueOf(7);
+		}
+		if (normalized.compareTo(BigDecimal.valueOf(3)) == 0) {
+			return BigDecimal.valueOf(4);
+		}
+		if (normalized.compareTo(BigDecimal.valueOf(4)) == 0) {
+			return BigDecimal.valueOf(2);
+		}
+		if (normalized.compareTo(BigDecimal.valueOf(5)) == 0) {
+			return BigDecimal.ZERO;
+		}
+		return rating;
 	}
 
 	static Integer scoreForChoice(String choice) {

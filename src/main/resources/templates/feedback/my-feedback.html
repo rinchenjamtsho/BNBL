@@ -22,6 +22,9 @@
                     <p class="users-page-description">Individual 360-degree responses, ratings, and comments are confidential and are not shown here.</p>
                 </div>
             </div>
+            <a class="btn-outline-edit" th:href="@{/feedback-requests/my-360-summary}">
+                View approved 360 summaries
+            </a>
         </header>
 
         <div th:if="${privacyError}" class="alert alert-warning privacy-alert" role="alert" th:text="${privacyError}"></div>
@@ -34,11 +37,11 @@
                 <span class="total-pill" th:text="${#lists.size(assignedRequests)} + ' requests'"></span>
             </header>
             <div class="admin-card-body">
-                <p class="section-description">Open requests appear here after HR opens the 360 cycle. Select Respond to rate the appraisee using their assigned questionnaire.</p>
+                <p class="section-description">Your 360 assignments appear here once HR nominates you. You can respond after HR opens the cycle.</p>
                 <div class="table-responsive">
                 <table class="table users-table feedback-table align-middle">
                     <thead>
-                        <tr><th scope="col">Request</th><th scope="col">Type</th><th scope="col">Deadline</th><th scope="col" class="text-end">Action</th></tr>
+                        <tr><th scope="col">Request</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Deadline</th><th scope="col" class="text-end">Action</th></tr>
                     </thead>
                     <tbody>
                         <tr th:each="request : ${assignedRequests}">
@@ -47,9 +50,12 @@
                                 <small class="d-block secondary-text" th:text="${'Feedback code: ' + request.requestCode}">Feedback code</small>
                             </td>
                             <td><span class="feedback-type-chip" th:text="${request.feedbackType}">360</span></td>
+                            <td th:text="${request.status == 'NOMINATIONS' ? 'Waiting for HR to open' : 'Open'}">Open</td>
                             <td th:text="${request.deadline != null ? request.deadline : 'No deadline'}">Deadline</td>
                             <td class="feedback-action-cell">
-                                <a th:href="@{/feedback/request/{id}(id=${request.id})}" class="btn-outline-edit">Respond</a>
+                                <a th:if="${request.status == 'PENDING'}"
+                                   th:href="@{/feedback/request/{id}(id=${request.id})}" class="btn-outline-edit">Respond</a>
+                                <span th:unless="${request.status == 'PENDING'}" class="text-muted">Not open yet</span>
                             </td>
                         </tr>
                     </tbody>
@@ -59,7 +65,7 @@
         </section>
         <div th:if="${assignedRequests != null and assignedRequests.isEmpty() and privacyError == null}"
              class="alert alert-info assigned-empty-alert" role="status">
-            You have no open feedback requests to rate. Assigned 360 requests appear here after HR opens the cycle.
+            You have no feedback requests assigned to you.
         </div>
 
         <section class="card table-card admin-data-card users-table-card feedback-table-card feedback-records-card"

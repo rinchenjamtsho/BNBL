@@ -6,10 +6,8 @@ import java.util.Optional;
 
 public enum FeedbackAppraiseeRole {
 	SHARED("Shared across all groups"),
-	CEO("Authorized User - Group A"),
-	DIRECTOR("Authorized User - Group A"),
-	CHIEF("Authorized User - Group B"),
-	BRANCH_MANAGER("Authorized User - Group B");
+	GROUP_A("Group A"),
+	GROUP_B("Group B");
 
 	private final String displayName;
 
@@ -26,18 +24,30 @@ public enum FeedbackAppraiseeRole {
 				+ (designationName == null ? "" : designationName))
 				.toUpperCase(Locale.ROOT).replace('_', ' ').replace('-', ' ');
 		if (designationText.contains("CHIEF EXECUTIVE") || designationText.matches(".*\\bCEO\\b.*")) {
-			return Optional.of(CEO);
+			return Optional.of(GROUP_A);
 		}
 		if (designationText.contains("DIRECTOR")) {
-			return Optional.of(DIRECTOR);
+			return Optional.of(GROUP_A);
 		}
 		if (designationText.contains("BRANCH MANAGER")) {
-			return Optional.of(BRANCH_MANAGER);
+			return Optional.of(GROUP_B);
 		}
 		if (designationText.matches(".*\\bCHIEF\\b.*")) {
-			return Optional.of(CHIEF);
+			return Optional.of(GROUP_B);
 		}
 		return Optional.empty();
+	}
+
+	public static Optional<FeedbackAppraiseeRole> fromStoredValue(String role) {
+		if (role == null || role.isBlank()) {
+			return Optional.empty();
+		}
+		return switch (role.trim().toUpperCase(Locale.ROOT)) {
+			case "SHARED" -> Optional.of(SHARED);
+			case "GROUP_A", "CEO", "DIRECTOR" -> Optional.of(GROUP_A);
+			case "GROUP_B", "CHIEF", "BRANCH_MANAGER" -> Optional.of(GROUP_B);
+			default -> Optional.empty();
+		};
 	}
 
 	public static boolean contains(String role) {

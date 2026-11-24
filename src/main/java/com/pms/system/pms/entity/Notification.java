@@ -1,6 +1,7 @@
 package com.pms.system.pms.entity;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -20,6 +21,8 @@ import lombok.Setter;
 @Entity
 @Table(name = "tbl_notification")
 public class Notification {
+
+	private static final ZoneId BUSINESS_TIME_ZONE = ZoneId.of("Asia/Thimphu");
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -52,6 +55,9 @@ public class Notification {
 	@Column(name = "is_read")
 	private Boolean isRead = false;
 
+	@Column(name = "in_app_visible", nullable = false, columnDefinition = "boolean not null default true")
+	private Boolean inAppVisible = true;
+
 	@Column(name = "read_at")
 	private LocalDateTime readAt;
 
@@ -73,11 +79,11 @@ public class Notification {
 
 	@PrePersist
 	protected void onCreate() {
-		createdAt = LocalDateTime.now();
+		createdAt = LocalDateTime.now(BUSINESS_TIME_ZONE);
 	}
 
 	@PreUpdate
 	protected void onUpdate() {
-		updatedAt = LocalDateTime.now();
+		updatedAt = LocalDateTime.now(BUSINESS_TIME_ZONE);
 	}
 }

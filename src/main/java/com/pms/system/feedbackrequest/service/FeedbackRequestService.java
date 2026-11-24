@@ -35,8 +35,6 @@ public interface FeedbackRequestService {
 
 	String assignAnnual360ForCycle(Long feedbackCycleId, String assignedBy);
 
-	void openAnnual360Cycle(Long feedbackCycleId, String openedBy);
-
 	void openAnnual360Assignment(Long requestId, String openedBy);
 
 	void closeAnnual360Cycle(Long feedbackCycleId, String closedBy);

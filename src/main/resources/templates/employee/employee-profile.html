@@ -75,53 +75,70 @@
                 <article class="profile-card profile-org-card">
                     <h2><span class="profile-section-icon"><i class="bi bi-diagram-3"></i></span> Organization Chart</h2>
                     <div class="org-tree">
-                        <div class="org-timeline">
-                            <!-- Manager -->
-                            <div th:if="${manager != null}" class="org-timeline-item">
-                                <div class="org-timeline-marker">M</div>
-                                <div class="org-person org-manager">
-                                    <span class="org-person-copy">
-                                        <strong th:text="${manager.employeeName}">Manager</strong>
-                                        <small th:text="${manager.designationName ?: 'Manager'}">Title</small>
-                                    </span>
-                                    <span class="org-badge">Manager</span>
-                                </div>
+                        <div class="org-chart">
+                            <div th:if="${#lists.isEmpty(reportingChain)}" class="org-empty org-chart-empty">
+                                Top of reporting structure
                             </div>
-                            <div th:if="${manager == null}" class="org-timeline-item">
-                                <div class="org-timeline-marker empty"></div>
-                                <div class="org-empty">No reporting manager assigned.</div>
-                            </div>
-                            
-                            <!-- Current Employee -->
-                            <div class="org-timeline-item org-timeline-item-current">
-                                <div class="org-timeline-marker current">You</div>
-                                <div class="org-person org-current-person">
+                            <div th:unless="${#lists.isEmpty(reportingChain)}" class="org-ancestors">
+                                <a th:each="ancestor : ${reportingChain}"
+                                   th:href="@{/employees/{id}/profile(id=${ancestor.id})}"
+                                   class="org-person org-ancestor">
                                     <span class="org-person-copy">
-                                        <strong th:text="${employee.employeeName}">Employee</strong>
-                                        <small th:text="${employee.designationName ?: 'Employee'}">Title</small>
+                                        <strong th:text="${ancestor.employeeName}">Manager</strong>
+                                        <small th:text="${ancestor.designationName ?: 'Employee'}">Title</small>
                                     </span>
-                                </div>
+                                </a>
                             </div>
 
-                            <!-- Direct Reports -->
-                            <div th:if="${!#lists.isEmpty(directReports)}" class="org-timeline-reports">
-                                <div class="org-timeline-label">Direct Reports · <span th:text="${#lists.size(directReports)}">0</span></div>
-                                <div class="org-timeline-item" th:each="report : ${directReports}">
-                                    <div class="org-timeline-marker">R</div>
-                                    <div class="org-person org-report">
-                                        <span class="org-person-copy">
-                                            <strong th:text="${report.employeeName}">Report</strong>
-                                            <small th:text="${report.designationName ?: 'Employee'}">Title</small>
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div th:if="${#lists.isEmpty(directReports)}" class="org-timeline-item">
-                                <div class="org-timeline-marker empty"></div>
-                                <div class="org-empty">No direct reports.</div>
-                            </div>
+                            <th:block th:replace="~{employee/profile-org-node :: profileOrgNode(${orgChart})}"></th:block>
                         </div>
+                    </div>
+                </article>
+
+                <article class="profile-card">
+                    <h2><span class="profile-section-icon"><i class="bi bi-clock-history"></i></span> Employment History</h2>
+                    <div th:if="${#lists.isEmpty(lifecycleHistory)}" class="profile-empty-docs">
+                        No ERP lifecycle events have been recorded.
+                    </div>
+                    <div class="table-responsive" th:if="${!#lists.isEmpty(lifecycleHistory)}">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th scope="col">Effective</th>
+                                <th scope="col">Change</th>
+                                <th scope="col">Department</th>
+                                <th scope="col">Position</th>
+                                <th scope="col">Branch</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="change : ${lifecycleHistory}">
+                                <td th:text="${#temporals.format(change.sourceChangedAt, 'dd MMM yyyy')}">Date</td>
+                                <td th:text="${change.eventType}">UPDATE</td>
+                                <td>
+                                    <span th:text="${change.previousDepartment ?: '-'}">Previous</span>
+                                    <span aria-hidden="true"> → </span>
+                                    <span th:text="${change.newDepartment ?: '-'}">Current</span>
+                                </td>
+                                <td>
+                                    <span th:text="${change.previousPosition ?: '-'}">Previous</span>
+                                    <span aria-hidden="true"> → </span>
+                                    <span th:text="${change.newPosition ?: '-'}">Current</span>
+                                </td>
+                                <td>
+                                    <span th:text="${change.previousBranch ?: '-'}">Previous</span>
+                                    <span aria-hidden="true"> → </span>
+                                    <span th:text="${change.newBranch ?: '-'}">Current</span>
+                                </td>
+                                <td>
+                                    <span th:text="${change.previousEmploymentStatus ?: '-'}">Previous</span>
+                                    <span aria-hidden="true"> → </span>
+                                    <span th:text="${change.newEmploymentStatus ?: '-'}">Current</span>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </article>
             </div>

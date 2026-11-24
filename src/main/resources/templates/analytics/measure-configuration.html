@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Analytics Measure Configuration</title>
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5f6fa; color: #20243a; }
+        main { max-width: 900px; margin: 24px auto; padding: 0 18px; }
+        section { background: #fff; border: 1px solid #e1e4ed; border-radius: 10px; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #e1e4ed; text-align: left; }
+        th { background: #252c5b; color: #fff; }
+        input[type="text"] { box-sizing: border-box; width: 100%; min-width: 220px; padding: 8px; }
+        .muted { color: #5e6476; font-size: 13px; }
+        .actions { display: flex; gap: 14px; align-items: center; margin-top: 18px; }
+        .table-wrap { overflow-x: auto; }
+    </style>
+</head>
+<body>
+<main>
+    <section>
+        <h1>Approved Analytics Measures</h1>
+        <p class="muted">
+            HR administrators can enable approved measure calculations and change their dashboard labels.
+            Calculations are fixed and allowlisted; custom formulas and anonymous 360 data are not accepted.
+        </p>
+        <p th:if="${successMessage}" th:text="${successMessage}"></p>
+        <form method="post" th:action="@{/analytics/measures/configuration}">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr><th>Enabled</th><th>Approved calculation</th><th>Dashboard label</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="measure : ${measures}">
+                        <td>
+                            <input type="checkbox" th:name="|enabled_${measure.key}|"
+                                   th:checked="${measure.enabled}">
+                        </td>
+                        <td>
+                            <strong th:text="${measure.defaultLabel}"></strong>
+                            <span class="muted" th:if="${measure.defaultEnabled}"> (enabled by default)</span>
+                        </td>
+                        <td>
+                            <input type="text" maxlength="80" required
+                                   th:name="|label_${measure.key}|" th:value="${measure.label}">
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="actions">
+                <button type="submit">Save measures</button>
+                <a th:href="@{/analytics}">Back to analytics</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

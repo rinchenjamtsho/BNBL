@@ -60,6 +60,16 @@ class FeedbackServiceImplTest {
 	}
 
 	@Test
+	void numericRatingsMapToThe360ScoreScale() {
+		assertEquals(new BigDecimal("12"), FeedbackServiceImpl.scoreForRating(new BigDecimal("1")));
+		assertEquals(new BigDecimal("7"), FeedbackServiceImpl.scoreForRating(new BigDecimal("2")));
+		assertEquals(new BigDecimal("4"), FeedbackServiceImpl.scoreForRating(new BigDecimal("3")));
+		assertEquals(new BigDecimal("2"), FeedbackServiceImpl.scoreForRating(new BigDecimal("4")));
+		assertEquals(new BigDecimal("0"), FeedbackServiceImpl.scoreForRating(new BigDecimal("5")));
+		assertEquals(new BigDecimal("2.3"), FeedbackServiceImpl.scoreForRating(new BigDecimal("2.3")));
+	}
+
+	@Test
 	void savesDecimalSelfRatingsAndRequiredQuestionComments() {
 		FeedbackDTO dto = new FeedbackDTO();
 		dto.setFeedbackCode("FB-SELF-360");
@@ -91,6 +101,8 @@ class FeedbackServiceImplTest {
 		minimum.setRatingValue(1.0);
 		RatingScale maximum = new RatingScale();
 		maximum.setRatingValue(5.0);
+		RatingScale decimalRating = new RatingScale();
+		decimalRating.setRatingValue(2.3);
 
 		when(feedbackRepository.existsByFeedbackCode("FB-SELF-360")).thenReturn(false);
 		when(feedbackMapper.toEntity(dto)).thenReturn(feedback);
@@ -99,7 +111,8 @@ class FeedbackServiceImplTest {
 		when(feedbackRepository.existsByFeedbackRequestIdAndReviewerId(31L, 22L)).thenReturn(false);
 		when(feedbackRequestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(31L))
 				.thenReturn(List.of(assignedQuestion));
-		when(ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc()).thenReturn(List.of(minimum, maximum));
+		when(ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc())
+				.thenReturn(List.of(minimum, decimalRating, maximum));
 		when(employeeRepository.findById(22L)).thenReturn(Optional.of(employee));
 		when(feedbackRepository.save(feedback)).thenReturn(feedback);
 		when(feedbackQuestionRepository.findById(51L)).thenReturn(Optional.of(question));

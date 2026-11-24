@@ -146,7 +146,7 @@
         .chart-empty { padding: 28px 10px; color: var(--muted); text-align: center; font-size: 12px; }
 
         /* Workflow Grid */
-        .workflow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+        .workflow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 16px; }
         .workflow-tile {
             border: 1px solid var(--line); border-top: 2px solid var(--navy); border-radius: 6px; padding: 14px 12px;
             background: var(--bg-body);
@@ -223,6 +223,7 @@
         .status-badge.completed, .status-badge.finalized, .status-badge.accepted { color: var(--ok); background: var(--ok-bg); border-color: #a7f3d0; }
         .status-badge.in-progress { color: var(--navy); background: var(--line-light); border-color: var(--line); }
         .status-badge.revision-requested, .status-badge.rejected { color: var(--err); background: var(--err-bg); border-color: #fecaca; }
+        .status-badge.overdue, .status-badge.cancelled { color: var(--err); background: var(--err-bg); border-color: #fecaca; }
         
         .completion-cell { min-width: 140px; }
         .completion-caption { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-bottom: 6px; font-weight: 600; }
@@ -324,7 +325,7 @@
         </article>
         <article class="card kpi">
             <div class="kpi-head"><span>Goalsheets</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M9 13h6m-6 4h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></div>
-            <div class="kpi-value" id="sheet-count">—</div><div class="kpi-caption">Active goalsheets in scope</div>
+            <div class="kpi-value" id="sheet-count">—</div><div class="kpi-caption">Goal sheets in scope</div>
         </article>
         <article class="card kpi">
             <div class="kpi-head"><span>Average completion</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7h4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
@@ -364,6 +365,17 @@
                 <div class="loading">Loading performance trends…</div>
             </div>
         </article>
+        <article class="card panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Performance cycle status</h2>
+                    <div class="panel-subtitle">Cycle state and review volume in your scope</div>
+                </div>
+            </div>
+            <div class="chart-list" id="cycle-statuses" aria-live="polite">
+                <div class="loading">Loading cycle status…</div>
+            </div>
+        </article>
     </section>
 
     <section class="two-col">
@@ -377,6 +389,8 @@
                 <div class="workflow-tile"><div class="workflow-number" id="completed-count">—</div><div class="workflow-label">Completed goalsheets</div></div>
                 <div class="workflow-tile"><div class="workflow-number" id="in-progress-count">—</div><div class="workflow-label">In progress</div></div>
                 <div class="workflow-tile"><div class="workflow-number" id="awaiting-count">—</div><div class="workflow-label">Awaiting action</div></div>
+                <div class="workflow-tile"><div class="workflow-number" id="overdue-count">—</div><div class="workflow-label">Overdue reviews</div></div>
+                <div class="workflow-tile"><div class="workflow-number" id="cancelled-count">—</div><div class="workflow-label">Cancelled reviews</div></div>
             </div>
         </article>
     </section>
@@ -524,6 +538,28 @@
             valueLabel.className = 'chart-value';
             valueLabel.textContent = value.toFixed(1) + (isRating ? ' / 5' : '%');
             row.append(label, track, valueLabel);
+            root.append(row);
+        });
+    }
+
+    function renderCycleStatuses(cycles) {
+        const root = document.getElementById('cycle-statuses');
+        root.replaceChildren();
+        if (!cycles.length) {
+            root.append(Object.assign(document.createElement('div'), {
+                className: 'chart-empty',
+                textContent: 'No cycle status data is available in this scope.'
+            }));
+            return;
+        }
+        cycles.forEach(cycle => {
+            const row = document.createElement('div');
+            row.className = 'status-head';
+            const cycleName = document.createElement('span');
+            cycleName.textContent = [cycle.name, cycle.year].filter(Boolean).join(' · ');
+            const detail = document.createElement('strong');
+            detail.textContent = cycle.status + ' · ' + cycle.goalSheetCount + ' goal sheets';
+            row.append(cycleName, detail);
             root.append(row);
         });
     }
@@ -678,11 +714,14 @@
             document.getElementById('completed-count').textContent = summary.completedSheets;
             document.getElementById('in-progress-count').textContent = summary.inProgressSheets;
             document.getElementById('awaiting-count').textContent = summary.awaitingActionSheets;
+            document.getElementById('overdue-count').textContent = summary.overdueSheets;
+            document.getElementById('cancelled-count').textContent = summary.cancelledSheets;
             renderStatuses(data.statuses || [], summary.goalSheetCount);
             renderRatingDistribution(data.ratingDistribution || []);
             const trendRoot = document.getElementById('cycle-trends');
             trendRoot.dataset.trends = JSON.stringify(data.trends || []);
             renderCycleTrends(data.trends || []);
+            renderCycleStatuses(data.cycleStatuses || []);
             renderSheets(data.goalSheets || []);
             updateCycleOptions(data.cycles || [], data.selectedCycleId);
         } catch (error) {

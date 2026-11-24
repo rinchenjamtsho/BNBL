@@ -1,5 +1,7 @@
 package com.pms.system.pms.dto;
 
+import java.util.List;
+
 import com.pms.system.enums.ReviewStatus;
 import com.pms.system.enums.ReviewType;
 
@@ -50,6 +52,10 @@ public class PerformanceReviewDTO {
 
 	private Double individualGoalsheetScore;
 
+	private Double feedback360Score;
+
+	private Double feedback360WeightPercent;
+
 	@NotNull(message = "Select a review type")
 	private ReviewType reviewType;
 
@@ -64,6 +70,14 @@ public class PerformanceReviewDTO {
 	private Double managerRating;
 
 	private Double finalScore;
+
+	private Double convergedRating;
+
+	private String convergenceFinalizedAt;
+
+	private String convergenceFinalizedBy;
+
+	private List<RatingConvergenceHistoryDTO> ratingHistory;
 
 	private String employeeComments;
 

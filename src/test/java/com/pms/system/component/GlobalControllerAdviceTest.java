@@ -50,4 +50,43 @@ class GlobalControllerAdviceTest {
 		assertEquals("/employees/42/profile", menus.get(0).getChildren().get(0).getMenuUrl());
 		assertEquals("/employees/42/profile", model.getAttribute("currentEmployeeProfileUrl"));
 	}
+
+	@Test
+	void unreadNotificationCountResolvesEmployeeByUsernameBeforeEmail() {
+		MenuService menuService = mock(MenuService.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		NotificationRepository notificationRepository = mock(NotificationRepository.class);
+		GlobalControllerAdvice advice = new GlobalControllerAdvice(
+				menuService, userRepository, employeeRepository, notificationRepository);
+
+		User user = new User();
+		user.setEmailAddress("shared@example.com");
+		when(userRepository.findByUsername("employee01")).thenReturn(Optional.of(user));
+		Employee employee = new Employee();
+		employee.setId(42L);
+		when(employeeRepository.findByEmployeeCodeIgnoreCase("employee01")).thenReturn(Optional.of(employee));
+		when(notificationRepository.countByEmployeeIdAndInAppVisibleTrueAndIsReadFalse(42L)).thenReturn(3L);
+
+		assertEquals(3L, advice.unreadNotificationCount(() -> "employee01"));
+	}
+
+	@Test
+	void unreadNotificationCountDoesNotFailWhenEmailMatchesMultipleEmployees() {
+		MenuService menuService = mock(MenuService.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		NotificationRepository notificationRepository = mock(NotificationRepository.class);
+		GlobalControllerAdvice advice = new GlobalControllerAdvice(
+				menuService, userRepository, employeeRepository, notificationRepository);
+
+		User user = new User();
+		user.setEmailAddress("shared@example.com");
+		when(userRepository.findByUsername("unlinked-user")).thenReturn(Optional.of(user));
+		when(employeeRepository.findByEmployeeCodeIgnoreCase("unlinked-user")).thenReturn(Optional.empty());
+		when(employeeRepository.findAllByEmailIgnoreCase("shared@example.com"))
+				.thenReturn(List.of(new Employee(), new Employee()));
+
+		assertEquals(0L, advice.unreadNotificationCount(() -> "unlinked-user"));
+	}
 }

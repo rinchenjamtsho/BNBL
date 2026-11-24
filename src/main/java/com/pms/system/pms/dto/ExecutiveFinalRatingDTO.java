@@ -9,6 +9,8 @@ public record ExecutiveFinalRatingDTO(
 		Integer performanceYear,
 		BigDecimal individualGoalsheetScore,
 		BigDecimal corporateScore,
+		BigDecimal individualWeightPercent,
+		BigDecimal corporateWeightPercent,
 		BigDecimal individualWeightedScore,
 		BigDecimal corporateWeightedScore,
 		BigDecimal finalScore,

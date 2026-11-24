@@ -29,10 +29,22 @@
                     </p>
                 </div>
             </div>
-            <a class="btn users-add-button"
-               th:href="${selectedCycleId != null ? '/feedback-requests/annual-360?cycleId=' + selectedCycleId : '/feedback-requests/annual-360'}">
-                <i class="bi bi-gear" aria-hidden="true"></i> Create / manage cycles
-            </a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn users-add-button"
+                   th:href="${selectedCycleId != null ? '/feedback-requests/annual-360?cycleId=' + selectedCycleId : '/feedback-requests/annual-360'}">
+                    <i class="bi bi-gear" aria-hidden="true"></i> Create / manage cycles
+                </a>
+                <form th:if="${selectedCycle != null and selectedCycle.status == 'OPEN'}"
+                      th:action="@{/feedback-requests/annual-360/{id}/close(id=${selectedCycle.id})}"
+                      method="post">
+                    <button class="btn users-add-button" type="submit">Close cycle</button>
+                </form>
+                <form th:if="${selectedCycle != null and selectedCycle.status == 'CLOSED'}"
+                      th:action="@{/feedback-requests/annual-360/{id}/approve(id=${selectedCycle.id})}"
+                      method="post">
+                    <button class="btn users-add-button" type="submit">Approve results</button>
+                </form>
+            </div>
         </header>
 
         <section class="card table-card admin-data-card users-table-card feedback-cycle-filter-card"
@@ -112,10 +124,13 @@
                                            th:href="@{/feedback-requests/360-nominations/{id}(id=${request.id})}">
                                             Review nominees
                                         </a>
-                                        <form th:if="${request.status == 'NOMINATIONS'}"
+                                        <form th:if="${request.status == 'NOMINATIONS' and (selectedCycle.status == 'NOMINATIONS' or selectedCycle.status == 'OPEN')}"
                                               th:action="@{/feedback-requests/annual-360/{cycleId}/requests/{requestId}/open(cycleId=${selectedCycle.id},requestId=${request.id})}"
                                               method="post">
-                                            <button class="btn feedback-action-primary" type="submit">Approve &amp; invite</button>
+                                            <button class="btn feedback-action-primary" type="submit"
+                                                    th:text="${selectedCycle.status == 'OPEN' ? 'Invite nominees' : 'Open and invite'}">
+                                                Open and invite
+                                            </button>
                                         </form>
                                         <a class="btn feedback-action-secondary"
                                            th:if="${request.status != 'NOMINATIONS'}"

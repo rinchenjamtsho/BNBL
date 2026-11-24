@@ -9,7 +9,34 @@
 <body>
     <div class="container mt-4">
         <h2>Integration Status</h2>
-        <p>Integration status content coming soon...</p>
+        <h3 class="h5 mt-4">ERPNext employee synchronization</h3>
+        <div class="row g-3 my-2">
+            <div class="col-md-3"><div class="border rounded p-3"><strong th:text="${totalEvents}">0</strong><div>Received</div></div></div>
+            <div class="col-md-3"><div class="border rounded p-3"><strong th:text="${processedEvents}">0</strong><div>Processed</div></div></div>
+            <div class="col-md-3"><div class="border rounded p-3"><strong th:text="${failedEvents}">0</strong><div>Failed</div></div></div>
+            <div class="col-md-3"><div class="border rounded p-3"><strong th:text="${staleEvents}">0</strong><div>Stale</div></div></div>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead><tr><th scope="col">Event ID</th><th scope="col">Employee</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Source changed</th><th scope="col">Received</th><th scope="col">Authenticated source</th><th scope="col">Changed fields</th><th scope="col">Acknowledgment</th><th scope="col">Payload reference</th><th scope="col">Message / failure reason</th></tr></thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(events)}"><td colspan="11" class="text-muted">No ERP employee events received.</td></tr>
+                <tr th:each="event : ${events}">
+                    <td th:text="${event.sourceEventId}">Event</td>
+                    <td th:text="${event.employeeCode}">Employee</td>
+                    <td th:text="${event.eventType}">Type</td>
+                    <td th:text="${event.processingStatus}">Status</td>
+                    <td th:text="${event.sourceChangedAt}">Source</td>
+                    <td th:text="${event.receivedAt}">Received</td>
+                    <td th:text="${event.authenticatedSource ?: '-'}">ERPNext</td>
+                    <td th:text="${event.changedFields ?: '-'}">employeeName</td>
+                    <td th:text="${event.acknowledgmentStatus ?: '-'}">200</td>
+                    <td th:text="${event.payloadHash ?: '-'}">SHA-256</td>
+                    <td th:text="${event.resultMessage ?: '-'}">Message</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </body>
 </html>

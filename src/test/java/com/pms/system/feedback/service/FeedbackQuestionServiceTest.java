@@ -13,6 +13,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.pms.dto.FeedbackQuestionDTO;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequest;
@@ -71,30 +72,31 @@ class FeedbackQuestionServiceTest {
 	}
 
 	@Test
-	void snapshotsOnlyQuestionsForEachAppraiseeRole() {
-		FeedbackRequest ceoRequest = request(41L, 11L);
-		FeedbackRequest directorRequest = request(42L, 12L);
-		FeedbackQuestion ceoQuestion = question(1L, "Sets organizational direction", "CEO");
-		FeedbackQuestion directorQuestion = question(2L, "Guides the directorate", "DIRECTOR");
+	void snapshotsQuestionsByGroupAndIncludesSharedQuestionsInBothGroups() {
+		FeedbackRequest groupARequest = request(41L, 11L);
+		FeedbackRequest groupBRequest = request(42L, 12L);
+		FeedbackQuestion groupAQuestion = question(1L, "Sets organizational direction", "GROUP_A");
+		FeedbackQuestion groupBQuestion = question(2L, "Supports the branch team", "GROUP_B");
 		FeedbackQuestion sharedQuestion = question(3L, "Acts with integrity", "SHARED");
-		when(employeeRepository.findById(11L)).thenReturn(Optional.of(employee("Chief Executive Officer")));
-		when(employeeRepository.findById(12L)).thenReturn(Optional.of(employee("Director")));
+		FeedbackQuestion legacyDirectorQuestion = question(4L, "Guides the directorate", "DIRECTOR");
+		when(employeeRepository.findById(11L)).thenReturn(Optional.of(employee("Director")));
+		when(employeeRepository.findById(12L)).thenReturn(Optional.of(employee("Chief Financial Officer")));
 		when(requestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(41L)).thenReturn(List.of());
 		when(requestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(42L)).thenReturn(List.of());
 		when(questionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc())
-				.thenReturn(List.of(ceoQuestion, directorQuestion, sharedQuestion));
+				.thenReturn(List.of(groupAQuestion, groupBQuestion, sharedQuestion, legacyDirectorQuestion));
 		when(requestQuestionRepository.saveAll(
 				org.mockito.ArgumentMatchers.<FeedbackRequestQuestion>anyList()))
 				.thenAnswer(invocation -> invocation.getArgument(0));
 
 		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
 				requestQuestionRepository, feedbackRequestRepository, feedbackRepository, employeeRepository);
-		service.snapshotQuestionsForRequests(List.of(ceoRequest, directorRequest));
+		service.snapshotQuestionsForRequests(List.of(groupARequest, groupBRequest));
 
 		org.mockito.ArgumentCaptor<List<FeedbackRequestQuestion>> snapshots =
 				org.mockito.ArgumentCaptor.forClass(List.class);
 		verify(requestQuestionRepository, org.mockito.Mockito.times(2)).saveAll(snapshots.capture());
-		assertEquals(List.of(1L, 3L), snapshots.getAllValues().get(0).stream()
+		assertEquals(List.of(1L, 3L, 4L), snapshots.getAllValues().get(0).stream()
 				.map(FeedbackRequestQuestion::getQuestionId).toList());
 		assertEquals(List.of(2L, 3L), snapshots.getAllValues().get(1).stream()
 				.map(FeedbackRequestQuestion::getQuestionId).toList());
@@ -103,10 +105,10 @@ class FeedbackQuestionServiceTest {
 	@Test
 	void blocksSnapshotWhenAnAppraiseeRoleHasNoActiveQuestions() {
 		FeedbackRequest request = request(41L, 11L);
-		FeedbackQuestion directorQuestion = question(2L, "Guides the directorate", "DIRECTOR");
+		FeedbackQuestion groupBQuestion = question(2L, "Supports the branch team", "GROUP_B");
 		when(employeeRepository.findById(11L)).thenReturn(Optional.of(employee("CEO")));
 		when(requestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(41L)).thenReturn(List.of());
-		when(questionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc()).thenReturn(List.of(directorQuestion));
+		when(questionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc()).thenReturn(List.of(groupBQuestion));
 
 		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
 				requestQuestionRepository, feedbackRequestRepository, feedbackRepository, employeeRepository);
@@ -139,6 +141,42 @@ class FeedbackQuestionServiceTest {
 		verify(requestQuestionRepository).saveAll(snapshots.capture());
 		assertEquals(List.of(3L, 4L), snapshots.getValue().stream()
 				.map(FeedbackRequestQuestion::getQuestionId).toList());
+	}
+
+	@Test
+	void savesOnlyGroupSelectionsRatherThanDesignationSelections() {
+		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
+				requestQuestionRepository, feedbackRequestRepository, feedbackRepository, employeeRepository);
+		FeedbackQuestionDTO groupA = new FeedbackQuestionDTO();
+		groupA.setQuestionText("Guides the organization");
+		groupA.setAppraiseeRole("GROUP_A");
+		groupA.setCategory("Leadership");
+		service.saveQuestion(groupA);
+
+		org.mockito.ArgumentCaptor<FeedbackQuestion> savedQuestion =
+				org.mockito.ArgumentCaptor.forClass(FeedbackQuestion.class);
+		verify(questionRepository).save(savedQuestion.capture());
+		assertEquals("GROUP_A", savedQuestion.getValue().getAppraiseeRole());
+		assertEquals("Leadership", savedQuestion.getValue().getCategory());
+
+		FeedbackQuestionDTO designationSpecific = new FeedbackQuestionDTO();
+		designationSpecific.setQuestionText("Guides a directorate");
+		designationSpecific.setAppraiseeRole("DIRECTOR");
+		org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+				() -> service.saveQuestion(designationSpecific));
+	}
+
+	@Test
+	void rejectsCategoriesOutsideTheFour360Options() {
+		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
+				requestQuestionRepository, feedbackRequestRepository, feedbackRepository, employeeRepository);
+		FeedbackQuestionDTO question = new FeedbackQuestionDTO();
+		question.setQuestionText("Uses the correct category");
+		question.setAppraiseeRole("SHARED");
+		question.setCategory("Communication");
+
+		org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+				() -> service.saveQuestion(question));
 	}
 
 	private FeedbackRequest request(Long id, Long employeeId) {

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Released Rating Distribution</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-bar-chart"></i></span>
+                <div>
+                    <h1 class="users-page-title">Released Rating Distribution</h1>
+                    <p class="users-page-description">
+                        Bank-wide distribution of final ratings formally released to employees.
+                        No employee-level details are shown.
+                    </p>
+                </div>
+            </div>
+            <a th:href="@{/performance-reviews/all}" class="users-edit-button">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to reviews
+            </a>
+        </header>
+
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="distribution-title">
+            <div class="table-card-header">
+                <h2 id="distribution-title" class="table-card-title">Ratings 1–5</h2>
+                <span class="total-pill" th:text="${releasedRatingCount} + ' released ratings'">0 released ratings</span>
+            </div>
+            <div class="admin-card-body">
+                <form method="get" th:action="@{/performance-reviews/rating-distribution}" class="mb-3">
+                    <label for="cycleId">Performance cycle</label>
+                    <select id="cycleId" name="cycleId">
+                        <option value="">All cycles</option>
+                        <option th:each="cycle : ${cycles}" th:value="${cycle.id}"
+                                th:selected="${cycle.id == selectedCycleId}"
+                                th:text="${cycle.cycleName}"></option>
+                    </select>
+                    <button type="submit" class="users-edit-button">Apply</button>
+                </form>
+                <p class="text-secondary">
+                    Applied filter: <strong th:text="${appliedCycleFilter}">All cycles</strong><br>
+                    Generated at <span th:text="${generatedAt}"></span> by
+                    <span th:text="${generatedBy}"></span>
+                </p>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <a class="users-edit-button"
+                       th:href="@{/performance-reviews/rating-distribution/export.xlsx(cycleId=${selectedCycleId})}">
+                        Export Excel
+                    </a>
+                    <a class="users-edit-button"
+                       th:href="@{/performance-reviews/rating-distribution/export.pdf(cycleId=${selectedCycleId})}">
+                        Export PDF
+                    </a>
+                    <a class="users-edit-button"
+                       th:href="@{/performance-reviews/rating-distribution/export.docx(cycleId=${selectedCycleId})}">
+                        Export Word
+                    </a>
+                </div>
+                <p th:if="${releasedRatingCount == 0}" class="text-secondary" role="status">
+                    No final ratings have been released yet.
+                </p>
+                <div th:each="bucket : ${ratingDistribution}" class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong th:text="|Rating ${bucket.rating}|">Rating 1</strong>
+                        <span th:text="|${bucket.count} (${#numbers.formatDecimal(bucket.percentage, 1, 1)}%)|">0 (0.0%)</span>
+                    </div>
+                    <progress class="w-100" th:value="${bucket.count}"
+                              th:max="${releasedRatingCount > 0 ? releasedRatingCount : 1}"
+                              th:aria-label="|Rating ${bucket.rating}: ${bucket.count} ratings|"></progress>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+</body>
+</html>

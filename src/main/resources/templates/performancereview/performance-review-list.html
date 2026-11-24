@@ -153,9 +153,17 @@
                 </div>
             </div>
             <div class="performance-review-page-actions">
+                <a th:if="${canViewRatingDistribution}" th:href="@{/performance-reviews/rating-distribution}"
+                   class="btn users-edit-button">
+                    <i class="bi bi-bar-chart" aria-hidden="true"></i> Rating Distribution
+                </a>
                 <a th:if="${canViewExecutiveFinalRating}" th:href="@{/performance-reviews/my-final-rating}"
                    class="btn users-edit-button">
                     <i class="bi bi-calculator" aria-hidden="true"></i> My Final Rating
+                </a>
+                <a th:if="${canViewExecutiveFinal360Rating}" th:href="@{/performance-reviews/my-final-360-rating}"
+                   class="btn users-edit-button">
+                    <i class="bi bi-people" aria-hidden="true"></i> My Final 360 Rating
                 </a>
                 <a th:href="@{/performance-reviews/form}" class="btn users-add-button">
                     <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Review
@@ -179,8 +187,9 @@
                             <th scope="col">Type</th>
                             <th scope="col">Date</th>
                             <th scope="col">Self Rating</th>
-                            <th scope="col">Manager Rating</th>
-                            <th scope="col">Final Score</th>
+                            <th scope="col">Preliminary Manager Rating</th>
+                            <th scope="col">360 Component</th>
+                            <th scope="col">Final Rating</th>
                             <th scope="col">Status</th>
                             <th scope="col">Actions</th>
                         </tr>
@@ -191,9 +200,11 @@
                             <td th:text="${review.reviewType == null ? '—' : review.reviewType}">Self Assessment</td>
                             <td th:text="${review.reviewDate == null ? '—' : review.reviewDate}">2026-09-30</td>
                             <td th:text="${review.selfRating == null ? '—' : review.selfRating}">4.0</td>
-                            <td th:text="${review.managerRating == null ? '—' : review.managerRating}">4.5</td>
+                            <td th:text="${review.managerRating == null ? '—' : #numbers.formatDecimal(review.managerRating, 1, 2)}">4.50</td>
+                            <td th:text="${review.feedback360Score == null or review.feedback360WeightPercent == null ? '—' : #numbers.formatDecimal(review.feedback360Score, 1, 2) + ' @ ' + #numbers.formatDecimal(review.feedback360WeightPercent, 1, 2) + '%'}">—</td>
                             <td>
-                                <span th:if="${review.finalRatingReleasedAt != null}" class="review-score" th:text="${review.finalScore}">4.25</span>
+                                <span th:if="${review.finalRatingReleasedAt != null}" class="review-score"
+                                      th:text="${#numbers.formatDecimal(review.convergedRating, 1, 0)}">4</span>
                                 <span th:unless="${review.finalRatingReleasedAt != null}" class="users-status users-status-other">Pending release</span>
                             </td>
                             <td>
@@ -217,7 +228,7 @@
                                         <div class="embedded-form">
                                             <form th:action="@{/performance-reviews/{id}/self-assessment(id=${review.id})}" method="post">
                                                 <label class="form-label">Self-rating (1 highest, 5 lowest)</label>
-                                                <input type="number" name="rating" min="1" max="5" step="0.1"
+                                                <input type="number" name="rating" min="1" max="5" step="0.01"
                                                        class="form-control mb-2" required>
                                                 <label class="form-label">Comments</label>
                                                 <textarea name="comments" rows="2" class="form-control mb-2"></textarea>
@@ -276,6 +287,44 @@
                                         </div>
                                     </details>
 
+                                    <details th:if="${convergenceReviewIds.contains(review.id)}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="Rating convergence">
+                                            <i class="bi bi-arrow-left-right"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/converge(id=${review.id})}" method="post">
+                                                <label class="form-label">Converged rating (1–5, up to 2 decimals)</label>
+                                                <input type="number" name="rating" min="1" max="5" step="0.01"
+                                                       class="form-control mb-2" required>
+                                                <div class="small text-muted mb-2">
+                                                    Complete the assigned review stage. The CEO’s rating is rounded to a whole number and finalizes the rating.
+                                                </div>
+                                                <label class="form-label">Mandatory remarks</label>
+                                                <textarea name="remarks" rows="3" maxlength="1000"
+                                                          class="form-control mb-2" required></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">
+                                                    Submit convergence rating
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <details th:if="${review.ratingHistory != null and !#lists.isEmpty(review.ratingHistory)}"
+                                             class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="Rating history">
+                                            <i class="bi bi-clock-history"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <div th:each="change : ${review.ratingHistory}" class="small mb-2">
+                                                <strong th:text="${change.previousRating == null ? 'Initial rating' : change.previousRating + ' → ' + change.newRating}">3.25 → 3</strong>
+                                                <div th:text="${change.actorDesignation != null ? change.actorDesignation : change.actorUsername}">Reviewer</div>
+                                                <div th:text="${change.remarks}">Remarks</div>
+                                                <time th:if="${change.createdAt != null}"
+                                                      th:text="${#temporals.format(change.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-17 10:00</time>
+                                            </div>
+                                        </div>
+                                    </details>
+
                                     <!-- Employee Sign-off -->
                                     <form th:if="${review.employeeId == currentEmployeeId and (review.status.name() == 'MANAGER_ASSESSMENT_COMPLETED' or review.status.name() == 'FEEDBACK_360_PENDING') and review.employeeSignedOffAt == null}"
                                           th:action="@{/performance-reviews/{id}/employee-sign-off(id=${review.id})}" method="post" class="d-inline">
@@ -293,9 +342,9 @@
                                     </form>
 
                                     <!-- Release Rating -->
-                                    <form th:if="${review.supervisorId == currentEmployeeId and review.employeeSignedOffAt != null and review.supervisorSignedOffAt != null and review.finalRatingReleasedAt == null}"
+                                    <form th:if="${canReleaseFinalRating and review.employeeSignedOffAt != null and review.supervisorSignedOffAt != null and review.convergenceFinalizedAt != null and review.finalRatingReleasedAt == null}"
                                           th:action="@{/performance-reviews/{id}/release-rating(id=${review.id})}" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-action btn-edit" title="Release rating">
+                                        <button type="submit" class="btn btn-sm btn-action btn-edit" title="HR release rating">
                                             <i class="bi bi-unlock"></i>
                                         </button>
                                     </form>

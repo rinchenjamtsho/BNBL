@@ -133,7 +133,7 @@ class FeedbackRequestServiceIndependent360Test {
 	}
 
 	@Test
-	void sendsInvitationsOnlyWhenTheNominationsAreOpened() {
+	void opensAndInvitesOnlyTheSelectedAssignmentFromNominations() {
 		FeedbackCycle cycle = new FeedbackCycle();
 		cycle.setId(50L);
 		cycle.setCycleName("2026 Annual Cycle");
@@ -149,50 +149,6 @@ class FeedbackRequestServiceIndependent360Test {
 		List<Employee> directReports = java.util.stream.LongStream.rangeClosed(2L, 10L)
 				.mapToObj(id -> employee(id, "Direct report " + id)).toList();
 		List<Employee> indirectReports = List.of(employee(11L, "Indirect report"));
-		FeedbackRequest request = new FeedbackRequest();
-		request.setId(100L);
-		request.setEmployeeId(1L);
-		request.setStatus("NOMINATIONS");
-		List<FeedbackRequestReviewer> assignments = new java.util.ArrayList<>();
-		java.util.stream.LongStream.rangeClosed(2L, 10L)
-				.mapToObj(id -> assignment(request, id, "SUBORDINATE")).forEach(assignments::add);
-		assignments.add(assignment(request, 11L, "SUBORDINATE"));
-		assignments.add(assignment(request, 1L, "SELF"));
-
-		when(feedbackCycleRepository.findById(50L)).thenReturn(Optional.of(cycle));
-		when(feedbackQuestionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc())
-				.thenReturn(List.of(new FeedbackQuestion()));
-		when(feedbackRequestRepository.findByContextTypeAndContextIdAndFeedbackType(
-				"FEEDBACK_CYCLE", 50L, "360")).thenReturn(List.of(request));
-		when(reviewerRepository.findByFeedbackRequestId(100L)).thenReturn(assignments);
-		when(employeeRepository.findById(1L)).thenReturn(Optional.of(ceo));
-		List<Employee> allEmployees = new java.util.ArrayList<>(directReports);
-		allEmployees.addAll(indirectReports);
-		when(employeeRepository.findAll()).thenReturn(allEmployees);
-
-		service.openAnnual360Cycle(50L, "hr");
-
-		assertEquals("OPEN", cycle.getStatus());
-		assertEquals("PENDING", request.getStatus());
-		verify(feedbackQuestionService).snapshotQuestionsForRequests(List.of(request));
-		verify(feedbackCycleRepository).save(cycle);
-		verify(notificationService, org.mockito.Mockito.times(11)).createNotification(any());
-	}
-
-	@Test
-	void opensOnlyTheSelectedAppraiseeAndSendsTheirInvitations() {
-		FeedbackCycle cycle = new FeedbackCycle();
-		cycle.setId(50L);
-		cycle.setCycleName("2026 Annual Cycle");
-		cycle.setStartDate(LocalDate.now().minusDays(1));
-		cycle.setSubmissionDeadline(LocalDate.now().plusDays(10));
-		cycle.setStatus("NOMINATIONS");
-
-		Employee ceo = employee(1L, "CEO");
-		ceo.setEmployeeGroup(group(1L, "A"));
-		List<Employee> directReports = java.util.stream.LongStream.rangeClosed(2L, 10L)
-				.mapToObj(id -> employee(id, "Direct report " + id)).toList();
-		Employee indirectReport = employee(11L, "Indirect report");
 		FeedbackRequest request = new FeedbackRequest();
 		request.setId(100L);
 		request.setEmployeeId(1L);
@@ -213,7 +169,7 @@ class FeedbackRequestServiceIndependent360Test {
 		when(reviewerRepository.findByFeedbackRequestId(100L)).thenReturn(assignments);
 		when(employeeRepository.findById(1L)).thenReturn(Optional.of(ceo));
 		List<Employee> allEmployees = new java.util.ArrayList<>(directReports);
-		allEmployees.add(indirectReport);
+		allEmployees.addAll(indirectReports);
 		when(employeeRepository.findAll()).thenReturn(allEmployees);
 
 		service.openAnnual360Assignment(100L, "hr");
@@ -221,11 +177,66 @@ class FeedbackRequestServiceIndependent360Test {
 		assertEquals("OPEN", cycle.getStatus());
 		assertEquals("PENDING", request.getStatus());
 		verify(feedbackQuestionService).snapshotQuestionsForRequests(List.of(request));
+		verify(feedbackCycleRepository).save(cycle);
 		verify(notificationService, org.mockito.Mockito.times(11)).createNotification(any());
 	}
 
 	@Test
-	void cannotCloseCycleWhileAnAppraiseeIsStillAwaitingAnInvitation() {
+	void openingAnAssignmentInvitesOnlyTheSelectedAppraiseeInAnAlreadyOpenCycle() {
+		FeedbackCycle cycle = new FeedbackCycle();
+		cycle.setId(50L);
+		cycle.setCycleName("2026 Annual Cycle");
+		cycle.setStartDate(LocalDate.now().minusDays(1));
+		cycle.setSubmissionDeadline(LocalDate.now().plusDays(10));
+		cycle.setStatus("OPEN");
+
+		Employee ceo = employee(1L, "CEO");
+		ceo.setEmployeeGroup(group(1L, "A"));
+		List<Employee> directReports = java.util.stream.LongStream.rangeClosed(2L, 10L)
+				.mapToObj(id -> employee(id, "Direct report " + id)).toList();
+		Employee indirectReport = employee(11L, "Indirect report");
+		FeedbackRequest request = new FeedbackRequest();
+		request.setId(100L);
+		request.setEmployeeId(1L);
+		request.setContextType("FEEDBACK_CYCLE");
+		request.setContextId(50L);
+		request.setFeedbackType("360");
+		request.setStatus("NOMINATIONS");
+		List<FeedbackRequestReviewer> assignments = new java.util.ArrayList<>();
+		java.util.stream.LongStream.rangeClosed(2L, 10L)
+				.mapToObj(id -> assignment(request, id, "SUBORDINATE")).forEach(assignments::add);
+		assignments.add(assignment(request, 11L, "SUBORDINATE"));
+		assignments.add(assignment(request, 1L, "SELF"));
+
+		FeedbackRequest remainingRequest = new FeedbackRequest();
+		remainingRequest.setId(101L);
+		remainingRequest.setEmployeeId(12L);
+		remainingRequest.setContextType("FEEDBACK_CYCLE");
+		remainingRequest.setContextId(50L);
+		remainingRequest.setFeedbackType("360");
+		remainingRequest.setStatus("NOMINATIONS");
+
+		when(feedbackCycleRepository.findById(50L)).thenReturn(Optional.of(cycle));
+		when(feedbackRequestRepository.findById(100L)).thenReturn(Optional.of(request));
+		when(feedbackQuestionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc())
+				.thenReturn(List.of(new FeedbackQuestion()));
+		when(reviewerRepository.findByFeedbackRequestId(100L)).thenReturn(assignments);
+		when(employeeRepository.findById(1L)).thenReturn(Optional.of(ceo));
+		List<Employee> allEmployees = new java.util.ArrayList<>(directReports);
+		allEmployees.add(indirectReport);
+		when(employeeRepository.findAll()).thenReturn(allEmployees);
+
+		service.openAnnual360Assignment(100L, "hr");
+
+		assertEquals("OPEN", cycle.getStatus());
+		assertEquals("PENDING", request.getStatus());
+		assertEquals("NOMINATIONS", remainingRequest.getStatus());
+		verify(feedbackQuestionService).snapshotQuestionsForRequests(List.of(request));
+		verify(notificationService, org.mockito.Mockito.times(11)).createNotification(any());
+	}
+
+	@Test
+	void closesCycleAndExpiresAssignmentsThatWereNeverOpened() {
 		FeedbackCycle cycle = new FeedbackCycle();
 		cycle.setId(50L);
 		cycle.setStatus("OPEN");
@@ -236,16 +247,16 @@ class FeedbackRequestServiceIndependent360Test {
 		when(feedbackRequestRepository.findByContextTypeAndContextIdAndFeedbackType(
 				"FEEDBACK_CYCLE", 50L, "360")).thenReturn(List.of(request));
 
-		IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> service.closeAnnual360Cycle(50L, "hr"));
+		service.closeAnnual360Cycle(50L, "hr");
 
-		assertTrue(exception.getMessage().contains("every appraisee"));
-		verify(feedbackCycleRepository, never()).save(cycle);
-		verify(feedbackRequestRepository, never()).save(request);
+		assertEquals("CLOSED", cycle.getStatus());
+		assertEquals("EXPIRED", request.getStatus());
+		verify(feedbackCycleRepository).save(cycle);
+		verify(feedbackRequestRepository).save(request);
 	}
 
 	@Test
-	void doesNotOpenExecutiveCycleWithoutTenEligibleActiveEmployees() {
+	void doesNotOpenAssignmentWithoutTenEligibleActiveEmployees() {
 		FeedbackCycle cycle = new FeedbackCycle();
 		cycle.setId(50L);
 		cycle.setCycleName("2026 Annual Cycle");
@@ -260,6 +271,9 @@ class FeedbackRequestServiceIndependent360Test {
 		FeedbackRequest request = new FeedbackRequest();
 		request.setId(100L);
 		request.setEmployeeId(1L);
+		request.setContextType("FEEDBACK_CYCLE");
+		request.setContextId(50L);
+		request.setFeedbackType("360");
 		request.setStatus("NOMINATIONS");
 		List<FeedbackRequestReviewer> assignments = new java.util.ArrayList<>();
 		directReports.stream().map(report -> assignment(request, report.getId(), "SUBORDINATE"))
@@ -267,16 +281,15 @@ class FeedbackRequestServiceIndependent360Test {
 		assignments.add(assignment(request, 1L, "SELF"));
 
 		when(feedbackCycleRepository.findById(50L)).thenReturn(Optional.of(cycle));
+		when(feedbackRequestRepository.findById(100L)).thenReturn(Optional.of(request));
 		when(feedbackQuestionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc())
 				.thenReturn(List.of(new FeedbackQuestion()));
-		when(feedbackRequestRepository.findByContextTypeAndContextIdAndFeedbackType(
-				"FEEDBACK_CYCLE", 50L, "360")).thenReturn(List.of(request));
 		when(reviewerRepository.findByFeedbackRequestId(100L)).thenReturn(assignments);
 		when(employeeRepository.findById(1L)).thenReturn(Optional.of(ceo));
 		when(employeeRepository.findAll()).thenReturn(directReports);
 
 		IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> service.openAnnual360Cycle(50L, "hr"));
+				() -> service.openAnnual360Assignment(100L, "hr"));
 
 		assertTrue(exception.getMessage().contains("exactly 10 selected active employees"));
 		assertTrue(exception.getMessage().contains("E1 (Group A): 9/10 selected active external raters"));

@@ -22,9 +22,9 @@
                     <p class="users-page-description">Manage goals, objectives, and performance measures across your organization.</p>
                 </div>
             </div>
-            <a th:href="@{/goals/form}" class="btn users-add-button">
+            <!-- <a th:href="@{/goals/form}" class="btn users-add-button">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Goal
-            </a>
+            </a> -->
         </header>
 
         <section class="card table-card admin-data-card users-table-card goals-table-card"
@@ -40,7 +40,7 @@
                      th:text="${error}"></div>
                 <div th:if="${#lists.isEmpty(goals)}" class="goals-empty">
                     <i class="bi bi-inbox" aria-hidden="true"></i>
-                    <p>No goals found. <a th:href="@{/goals/form}">Create one?</a></p>
+                    <p>No goals found.Please Add the Goal from Goal Sheet</a></p>
                 </div>
                 <div th:unless="${#lists.isEmpty(goals)}" class="table-responsive">
                     <table id="goalsTable" class="table users-table goals-table align-middle">
@@ -53,6 +53,7 @@
                                 <th scope="col">Weightage</th>
                                 <th scope="col">Target</th>
                                 <th scope="col">Measures</th>
+                                <th scope="col">Achievement update</th>
                                 <th scope="col">Rating Guideline</th>
                                 <th scope="col">Status</th>
                                 <th scope="col">Action</th>
@@ -67,6 +68,20 @@
                                 <td th:text="${goal.weightage}">0.0</td>
                                 <td><span class="goals-truncate" th:title="${goal.target}" th:text="${goal.target}">Target</span></td>
                                 <td><span class="goals-truncate" th:title="${goal.measures}" th:text="${goal.measures}">Measures</span></td>
+                                <td>
+                                    <div><strong>Completion:</strong>
+                                        <span th:text="${goal.progressPercentage != null ? goal.progressPercentage : 0}">0</span>%
+                                    </div>
+                                    <div th:if="${!#strings.isEmpty(goal.employeeComments)}">
+                                        <strong>Update:</strong> <span th:text="${goal.employeeComments}"></span>
+                                    </div>
+                                    <div th:if="${!#strings.isEmpty(goal.completionEvidence)}">
+                                        <strong>Evidence:</strong> <span th:text="${goal.completionEvidence}"></span>
+                                    </div>
+                                    <span th:if="${goal.employeeCompletionSavedAt == null}" class="text-muted">
+                                        No completion update saved yet
+                                    </span>
+                                </td>
                                 <td><span class="goals-truncate" th:title="${goal.ratingGuideline}" th:text="${goal.ratingGuideline}">Rating Guideline</span></td>
                                 <td>
                                     <span th:if="${goal.status != null and goal.status.name() == 'COMPLETED'}"
@@ -81,7 +96,12 @@
                                           class="users-status users-status-other">Unknown</span>
                                 </td>
                                 <td>
-                                    <a th:href="@{/goals/edit/{id}(id=${goal.id})}" class="users-edit-button">
+                                    <a th:if="${assignedAppraiserGoalIds.contains(goal.id)}"
+                                       th:href="@{/goal-sheets/view/{id}(id=${goal.goalSheetId})}" class="users-edit-button">
+                                        <i class="bi bi-eye" aria-hidden="true"></i> View in Goal Sheet
+                                    </a>
+                                    <a th:unless="${assignedAppraiserGoalIds.contains(goal.id)}"
+                                       th:href="@{/goals/edit/{id}(id=${goal.id})}" class="users-edit-button">
                                         <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                                     </a>
                                 </td>

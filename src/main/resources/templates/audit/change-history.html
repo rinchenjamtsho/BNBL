@@ -9,7 +9,36 @@
 <body>
     <div class="container mt-4">
         <h2>Change History</h2>
-        <p>Change history content coming soon...</p>
+        <p class="text-muted">Controlled business changes recorded by the PMS audit trail.</p>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Object</th>
+                    <th>Record ID</th>
+                    <th>Old value</th>
+                    <th>New value</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(logs)}">
+                    <td colspan="7" class="text-muted">No recorded changes.</td>
+                </tr>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${log.createdAt}">Time</td>
+                    <td th:text="${log.username ?: 'System'}">User</td>
+                    <td th:text="${log.actionType}">Action</td>
+                    <td th:text="${log.entityType ?: '-'}">Object</td>
+                    <td th:text="${log.entityId ?: '-'}">ID</td>
+                    <td th:text="${log.oldValue ?: '-'}">Old</td>
+                    <td th:text="${log.newValue ?: '-'}">New</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </body>
 </html>

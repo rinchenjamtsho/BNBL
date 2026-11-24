@@ -1,5 +1,6 @@
 package com.pms.system.pms.entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.pms.system.enums.ApplicationStatus;
@@ -42,7 +43,7 @@ public class GoalSheet {
 	private String templateCode;
 
 	// Employee whose goal sheet this is
-	@Column(name = "employee_id")
+	@Column(name = "employee_id", nullable = true)
 	private Long employeeId;
 
 	// Performance cycle for this goal sheet
@@ -68,6 +69,24 @@ public class GoalSheet {
 
 	@Column(name = "approved_at")
 	private LocalDateTime approvedAt;
+
+	@Column(name = "approved_by", length = 100)
+	private String approvedBy;
+
+	@Column(name = "corporate_results_submitted_at")
+	private LocalDateTime corporateResultsSubmittedAt;
+
+	@Column(name = "corporate_results_approved_at")
+	private LocalDateTime corporateResultsApprovedAt;
+
+	@Column(name = "corporate_results_approved_by", length = 100)
+	private String corporateResultsApprovedBy;
+
+	@Column(name = "corporate_results_score", precision = 10, scale = 2)
+	private BigDecimal corporateResultsScore;
+
+	@Column(name = "corporate_results_approval_comments", length = 1000)
+	private String corporateResultsApprovalComments;
 
 	@Column(name = "revision_requested_at")
 	private LocalDateTime revisionRequestedAt;

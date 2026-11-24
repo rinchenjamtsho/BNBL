@@ -1,0 +1,28 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="profileOrgNode(node)">
+    <div class="org-node">
+        <div th:if="${node.employeeId != employee.id}"
+             th:with="profileUrl=@{/employees/{id}/profile(id=${node.employeeId})}">
+            <a th:href="${profileUrl}" class="org-person org-report">
+                <span class="org-person-copy">
+                    <strong th:text="${node.employeeName}">Employee</strong>
+                    <small th:text="${node.designation ?: 'Employee'}">Title</small>
+                </span>
+                <span th:if="${node.directReportCount != null and node.directReportCount > 0}"
+                      class="org-badge"
+                      th:text="${node.directReportCount + ' report' + (node.directReportCount == 1 ? '' : 's')}">Reports</span>
+            </a>
+        </div>
+        <div th:if="${node.employeeId == employee.id}" class="org-person org-current-person">
+            <span class="org-person-copy">
+                <strong th:text="${node.employeeName}">Employee</strong>
+                <small th:text="${node.designation ?: 'Employee'}">Title</small>
+            </span>
+            <span class="org-badge">You</span>
+        </div>
+        <ul th:if="${node.children != null and !#lists.isEmpty(node.children)}" class="org-children">
+            <li th:each="child : ${node.children}">
+                <th:block th:replace="~{employee/profile-org-node :: profileOrgNode(${child})}"></th:block>
+            </li>
+        </ul>
+    </div>
+</th:block>

@@ -1,6 +1,7 @@
 package com.pms.system.feedback.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -92,7 +93,7 @@ class FeedbackControllerPrivacyTest {
 		goal.setGoalSheetId(31L);
 		goal.setGoalTitle("Improve service quality");
 		when(userRepository.findByUsername("author")).thenReturn(Optional.of(authorUser));
-		when(employeeRepository.findByEmailIgnoreCase("author@example.com")).thenReturn(Optional.of(author));
+		when(employeeRepository.findAllByEmailIgnoreCase("author@example.com")).thenReturn(List.of(author));
 		when(goalSheetService.getActiveGoalSheets()).thenReturn(List.of(sheet));
 		when(goalService.getByGoalSheetId(31L)).thenReturn(List.of(goal));
 
@@ -114,7 +115,7 @@ class FeedbackControllerPrivacyTest {
 		Employee employee = new Employee();
 		employee.setId(17L);
 		when(userRepository.findByUsername("EMP017")).thenReturn(Optional.of(user));
-		when(employeeRepository.findByEmailIgnoreCase("unmatched@example.com")).thenReturn(Optional.empty());
+		when(employeeRepository.findAllByEmailIgnoreCase("unmatched@example.com")).thenReturn(List.of());
 		when(employeeRepository.findByEmployeeCodeIgnoreCase("EMP017")).thenReturn(Optional.of(employee));
 
 		ExtendedModelMap model = new ExtendedModelMap();
@@ -130,7 +131,7 @@ class FeedbackControllerPrivacyTest {
 		User user = new User();
 		user.setEmailAddress("admin@example.com");
 		when(userRepository.findByUsername("admin")).thenReturn(Optional.of(user));
-		when(employeeRepository.findByEmailIgnoreCase("admin@example.com")).thenReturn(Optional.empty());
+		when(employeeRepository.findAllByEmailIgnoreCase("admin@example.com")).thenReturn(List.of());
 		when(employeeRepository.findByEmployeeCodeIgnoreCase("admin")).thenReturn(Optional.empty());
 
 		ExtendedModelMap model = new ExtendedModelMap();
@@ -155,7 +156,7 @@ class FeedbackControllerPrivacyTest {
 		goal.setGoalSheetId(31L);
 		goal.setGoalTitle("Improve service quality");
 		when(userRepository.findByUsername("author")).thenReturn(Optional.of(authorUser));
-		when(employeeRepository.findByEmailIgnoreCase("author@example.com")).thenReturn(Optional.of(author));
+		when(employeeRepository.findAllByEmailIgnoreCase("author@example.com")).thenReturn(List.of(author));
 		when(goalSheetService.getGoalSheetById(31L)).thenReturn(sheet);
 		when(goalService.getByGoalSheetId(31L)).thenReturn(List.of(goal));
 		FeedbackDTO submitted = new FeedbackDTO();
@@ -197,7 +198,7 @@ class FeedbackControllerPrivacyTest {
 		ordinaryFeedback.setFeedbackSource("Peer");
 
 		when(userRepository.findByUsername("employee")).thenReturn(Optional.of(user));
-		when(employeeRepository.findByEmailIgnoreCase("employee@example.com")).thenReturn(Optional.of(employee));
+		when(employeeRepository.findAllByEmailIgnoreCase("employee@example.com")).thenReturn(List.of(employee));
 		when(feedbackService.getByEmployeeId(7L)).thenReturn(List.of(confidential, ordinaryFeedback));
 		when(reviewerRepository.findByReviewerIdWithFeedbackRequest(7L)).thenReturn(List.of());
 
@@ -211,7 +212,27 @@ class FeedbackControllerPrivacyTest {
 	}
 
 	@Test
-	void assigned360RequestAppearsForReviewerLoggedInWithEmployeeCode() {
+	void myFeedbackResolvesEmployeeCodeWhenAccountEmailIsDuplicated() {
+		User user = new User();
+		user.setEmailAddress("shared@example.com");
+		Employee employee = new Employee();
+		employee.setId(7L);
+		when(userRepository.findByUsername("EMP007")).thenReturn(Optional.of(user));
+		when(employeeRepository.findAllByEmailIgnoreCase("shared@example.com"))
+				.thenReturn(List.of(new Employee(), new Employee()));
+		when(employeeRepository.findByEmployeeCodeIgnoreCase("EMP007")).thenReturn(Optional.of(employee));
+		when(feedbackService.getByEmployeeId(7L)).thenReturn(List.of());
+		when(reviewerRepository.findByReviewerIdWithFeedbackRequest(7L)).thenReturn(List.of());
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.myFeedback(model, () -> "EMP007");
+
+		assertEquals(null, model.getAttribute("privacyError"));
+		verify(employeeRepository, never()).findByEmailIgnoreCase("shared@example.com");
+	}
+
+	@Test
+	void assigned360RequestsAppearBeforeAndAfterCycleOpensForReviewerLoggedInWithEmployeeCode() {
 		User user = new User();
 		user.setEmailAddress("reviewer@example.com");
 		Employee reviewer = new Employee();
@@ -221,26 +242,37 @@ class FeedbackControllerPrivacyTest {
 		FeedbackRequestReviewer assignment = new FeedbackRequestReviewer();
 		assignment.setReviewerId(7L);
 		assignment.setFeedbackRequest(requestEntity);
-		FeedbackRequestDTO request = new FeedbackRequestDTO();
-		request.setId(12L);
-		request.setStatus("PENDING");
-		request.setFeedbackType("360");
-		request.setDeadline(null);
+		FeedbackRequest preOpenRequestEntity = new FeedbackRequest();
+		preOpenRequestEntity.setId(13L);
+		FeedbackRequestReviewer preOpenAssignment = new FeedbackRequestReviewer();
+		preOpenAssignment.setReviewerId(7L);
+		preOpenAssignment.setFeedbackRequest(preOpenRequestEntity);
+		FeedbackRequestDTO openRequest = new FeedbackRequestDTO();
+		openRequest.setId(12L);
+		openRequest.setStatus("PENDING");
+		openRequest.setFeedbackType("360");
+		FeedbackRequestDTO preOpenRequest = new FeedbackRequestDTO();
+		preOpenRequest.setId(13L);
+		preOpenRequest.setStatus("NOMINATIONS");
+		preOpenRequest.setFeedbackType("360");
 
 		when(userRepository.findByUsername("EMP007")).thenReturn(Optional.of(user));
-		when(employeeRepository.findByEmailIgnoreCase("reviewer@example.com")).thenReturn(Optional.empty());
+		when(employeeRepository.findAllByEmailIgnoreCase("reviewer@example.com")).thenReturn(List.of());
 		when(employeeRepository.findByEmployeeCodeIgnoreCase("EMP007")).thenReturn(Optional.of(reviewer));
 		when(feedbackService.getByEmployeeId(7L)).thenReturn(List.of());
-		when(reviewerRepository.findByReviewerIdWithFeedbackRequest(7L)).thenReturn(List.of(assignment));
-		when(feedbackRequestService.getFeedbackRequestById(12L)).thenReturn(request);
+		when(reviewerRepository.findByReviewerIdWithFeedbackRequest(7L))
+				.thenReturn(List.of(assignment, preOpenAssignment));
+		when(feedbackRequestService.getFeedbackRequestById(12L)).thenReturn(openRequest);
+		when(feedbackRequestService.getFeedbackRequestById(13L)).thenReturn(preOpenRequest);
 		when(feedbackRepository.existsByFeedbackRequestIdAndReviewerId(12L, 7L)).thenReturn(false);
+		when(feedbackRepository.existsByFeedbackRequestIdAndReviewerId(13L, 7L)).thenReturn(false);
 
 		ExtendedModelMap model = new ExtendedModelMap();
 		controller.myFeedback(model, () -> "EMP007");
 
 		@SuppressWarnings("unchecked")
 		List<FeedbackRequestDTO> assignedRequests = (List<FeedbackRequestDTO>) model.getAttribute("assignedRequests");
-		assertEquals(List.of(request), assignedRequests);
+		assertEquals(List.of(openRequest, preOpenRequest), assignedRequests);
 	}
 
 	@Test
@@ -313,7 +345,7 @@ class FeedbackControllerPrivacyTest {
 		question.setId(4L);
 		question.setQuestionText("Provides clear direction");
 		when(userRepository.findByUsername("reviewer")).thenReturn(Optional.of(user));
-		when(employeeRepository.findByEmailIgnoreCase("reviewer@example.com")).thenReturn(Optional.of(reviewer));
+		when(employeeRepository.findAllByEmailIgnoreCase("reviewer@example.com")).thenReturn(List.of(reviewer));
 		when(reviewerRepository.existsByFeedbackRequestIdAndReviewerId(12L, 7L)).thenReturn(true);
 		when(feedbackRequestRepository.findById(12L)).thenReturn(Optional.of(request));
 		when(feedbackRepository.existsByFeedbackRequestIdAndReviewerId(12L, 7L)).thenReturn(false);

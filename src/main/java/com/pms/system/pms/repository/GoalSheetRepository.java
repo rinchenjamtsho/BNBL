@@ -27,5 +27,8 @@ public interface GoalSheetRepository extends JpaRepository<GoalSheet, Long> {
 
 	List<GoalSheet> findByEmployeeIdAndPerformanceCycleId(Long employeeId, Long performanceCycleId);
 
+	List<GoalSheet> findByPerformanceCycleIdAndTemplateCodeAndActiveTrueOrderByCreatedAtDesc(
+			Long performanceCycleId, String templateCode);
+
 	List<GoalSheet> findByStatusOrderByCreatedAtDesc(ApplicationStatus status);
 }

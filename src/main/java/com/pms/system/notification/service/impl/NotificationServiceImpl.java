@@ -1,16 +1,14 @@
 package com.pms.system.notification.service.impl;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.core.env.Environment;
-import org.springframework.mail.MailException;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.context.ApplicationEventPublisher;
 
+import com.pms.system.notification.event.NotificationCreatedEvent;
 import com.pms.system.notification.service.NotificationService;
 import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.entity.Employee;
@@ -29,14 +27,15 @@ import lombok.extern.slf4j.Slf4j;
 @Transactional
 public class NotificationServiceImpl implements NotificationService {
 
+	private static final ZoneId BUSINESS_TIME_ZONE = ZoneId.of("Asia/Thimphu");
+
 	private final NotificationRepository notificationRepository;
 
 	private final EmployeeRepository employeeRepository;
 
 	private final NotificationMapper notificationMapper;
+	private final ApplicationEventPublisher eventPublisher;
 	private final SystemConfigRepository systemConfigRepository;
-	private final ObjectProvider<JavaMailSender> mailSenderProvider;
-	private final Environment environment;
 
 	@Override
 	public NotificationDTO createNotification(NotificationDTO dto) {
@@ -62,9 +61,13 @@ public class NotificationServiceImpl implements NotificationService {
 		if (notification.getPriority() == null) {
 			notification.setPriority("MEDIUM");
 		}
+		boolean mandatoryRatingRelease = "FINAL_RATING_RELEASED".equals(notification.getNotificationType());
+		boolean inAppEnabled = Boolean.parseBoolean(getConfigValue("notification.in_app.enabled", "true"));
+		boolean notificationTypeEnabled = isNotificationTypeEnabled(notification);
+		notification.setInAppVisible(mandatoryRatingRelease || (inAppEnabled && notificationTypeEnabled));
 
 		Notification savedNotification = notificationRepository.save(notification);
-		sendEmailNotification(savedNotification);
+		eventPublisher.publishEvent(new NotificationCreatedEvent(savedNotification));
 
 		log.info("Notification created successfully. ID: {}", savedNotification.getId());
 
@@ -88,14 +91,15 @@ public class NotificationServiceImpl implements NotificationService {
 	@Override
 	@Transactional(readOnly = true)
 	public List<NotificationDTO> getByEmployeeId(Long employeeId) {
-		return notificationRepository.findByEmployeeIdOrderByCreatedAtDesc(employeeId).stream()
+		return notificationRepository.findByEmployeeIdAndInAppVisibleTrueOrderByCreatedAtDesc(employeeId).stream()
 				.map(notificationMapper::toDTO).toList();
 	}
 
 	@Override
 	@Transactional(readOnly = true)
 	public List<NotificationDTO> getUnreadNotifications(Long employeeId) {
-		return notificationRepository.findByEmployeeIdAndIsReadFalseOrderByCreatedAtDesc(employeeId).stream()
+		return notificationRepository.findByEmployeeIdAndInAppVisibleTrueAndIsReadFalseOrderByCreatedAtDesc(employeeId)
+				.stream()
 				.map(notificationMapper::toDTO).toList();
 	}
 
@@ -121,7 +125,7 @@ public class NotificationServiceImpl implements NotificationService {
 				.orElseThrow(() -> new RuntimeException("Notification not found with ID: " + id));
 
 		notification.setIsRead(true);
-		notification.setReadAt(LocalDateTime.now());
+		notification.setReadAt(LocalDateTime.now(BUSINESS_TIME_ZONE));
 		notificationRepository.save(notification);
 
 		log.info("Notification marked as read successfully. ID: {}", id);
@@ -131,12 +135,12 @@ public class NotificationServiceImpl implements NotificationService {
 	public void markAllAsRead(Long employeeId) {
 		log.info("Marking all notifications as read for employee ID: {}", employeeId);
 
-		List<Notification> notifications = notificationRepository.findByEmployeeIdAndIsReadFalseOrderByCreatedAtDesc(
-				employeeId);
+		List<Notification> notifications = notificationRepository
+				.findByEmployeeIdAndInAppVisibleTrueAndIsReadFalseOrderByCreatedAtDesc(employeeId);
 
 		for (Notification notification : notifications) {
 			notification.setIsRead(true);
-			notification.setReadAt(LocalDateTime.now());
+			notification.setReadAt(LocalDateTime.now(BUSINESS_TIME_ZONE));
 		}
 
 		notificationRepository.saveAll(notifications);
@@ -156,42 +160,28 @@ public class NotificationServiceImpl implements NotificationService {
 		log.info("Notification deleted successfully. ID: {}", id);
 	}
 
-	private void sendEmailNotification(Notification notification) {
-		boolean enabled = systemConfigRepository.findByConfigKey("notification.email.enabled")
-				.map(config -> Boolean.parseBoolean(config.getConfigValue())).orElse(true);
-		if (!enabled) {
-			return;
+	private boolean isNotificationTypeEnabled(Notification notification) {
+		String type = notification.getNotificationType();
+		if ("FINAL_RATING_RELEASED".equals(type)) {
+			return true;
 		}
-		JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
-		if (mailSender == null) {
-			log.warn("Email notifications are enabled but no SMTP sender is configured.");
-			return;
+		if (type != null && (type.startsWith("GOAL_"))) {
+			return Boolean.parseBoolean(getConfigValue("notification.goal_approval.enabled", "true"));
 		}
-		Employee recipient = employeeRepository.findById(notification.getEmployeeId()).orElse(null);
-		if (recipient == null || recipient.getEmail() == null || recipient.getEmail().isBlank()) {
-			log.warn("Skipping email notification {} because employee {} has no email address.", notification.getId(),
-					notification.getEmployeeId());
-			return;
+		if (type != null && (type.startsWith("FEEDBACK_"))) {
+			return Boolean.parseBoolean(getConfigValue("notification.feedback_request.enabled", "true"));
 		}
-		String from = systemConfigRepository.findByConfigKey("notification.email.from")
-				.map(config -> config.getConfigValue()).filter(value -> !value.isBlank())
-				.orElse(environment.getProperty("app.mail.from",
-						environment.getProperty("SES_FROM_ADDRESS", "system_notification@bnb.bt")));
-		if (from.isBlank()) {
-			log.warn("Email notifications are enabled but no sender address is configured.");
-			return;
+		if (type != null && type.startsWith("APPRAISAL_")) {
+			return Boolean.parseBoolean(getConfigValue("notification.appraisal_deadline.enabled", "true"));
 		}
+		if (type != null && type.startsWith("CHECK_IN_")) {
+			return Boolean.parseBoolean(getConfigValue("notification.check_in_reminder.enabled", "true"));
+		}
+		return true;
+	}
 
-		SimpleMailMessage message = new SimpleMailMessage();
-		message.setFrom(from);
-		message.setTo(recipient.getEmail());
-		message.setSubject(notification.getSubject());
-		message.setText(notification.getMessage());
-		try {
-			mailSender.send(message);
-		} catch (MailException e) {
-			log.error("Failed to send email notification {} to employee {}", notification.getId(),
-					notification.getEmployeeId(), e);
-		}
+	private String getConfigValue(String key, String defaultValue) {
+		return systemConfigRepository.findByConfigKey(key)
+				.map(config -> config.getConfigValue()).orElse(defaultValue);
 	}
 }

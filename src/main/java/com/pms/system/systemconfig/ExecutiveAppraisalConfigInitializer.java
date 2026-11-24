@@ -20,9 +20,9 @@ public class ExecutiveAppraisalConfigInitializer implements CommandLineRunner {
 	public void run(String... args) {
 		List<SystemConfig> defaults = List.of(
 				createConfig("appraisal.executive.individual-weight-percent", "60",
-						"Percentage weight for the individual goalsheet score in executive final ratings."),
+						"Fallback individual goalsheet weight. Year/designation overrides use the approval workflow."),
 				createConfig("appraisal.executive.corporate-weight-percent", "40",
-						"Percentage weight for the corporate scorecard score in executive final ratings."));
+						"Fallback corporate scorecard weight. Year/designation overrides use the approval workflow."));
 
 		for (SystemConfig config : defaults) {
 			if (systemConfigRepository.findByConfigKey(config.getConfigKey()).isEmpty()) {

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
@@ -13,7 +14,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.pms.dto.Feedback360FinalReportDTO;
 import com.pms.system.pms.dto.Feedback360ReportDTO;
+import com.pms.system.pms.dto.Feedback360SummaryDTO;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Feedback;
 import com.pms.system.pms.entity.FeedbackAnswer;
@@ -22,6 +25,7 @@ import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
 import com.pms.system.pms.entity.RatingScale;
+import com.pms.system.pms.entity.SystemConfig;
 import com.pms.system.pms.repository.FeedbackAnswerRepository;
 import com.pms.system.pms.repository.FeedbackCycleRepository;
 import com.pms.system.pms.repository.FeedbackQuestionRepository;
@@ -29,6 +33,7 @@ import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
+import com.pms.system.pms.repository.SystemConfigRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -47,8 +52,17 @@ public class Feedback360ReportService {
 	private final FeedbackCycleRepository feedbackCycleRepository;
 	private final EmployeeRepository employeeRepository;
 	private final RatingScaleRepository ratingScaleRepository;
+	private final SystemConfigRepository systemConfigRepository;
 
 	public Feedback360ReportDTO getReport(Long requestId) {
+		return aggregateReport(getDetailedReport(requestId));
+	}
+
+	public Feedback360ReportDTO getDetailedReport(Long requestId) {
+		return getDetailedReport(requestId, false);
+	}
+
+	private Feedback360ReportDTO getDetailedReport(Long requestId, boolean includeSelectedWithCompletedAssignments) {
 		FeedbackRequest selectedRequest = feedbackRequestRepository.findById(requestId)
 				.filter(request -> "360".equalsIgnoreCase(request.getFeedbackType()))
 				.orElseThrow(() -> new IllegalArgumentException("360 feedback assignment not found."));
@@ -60,6 +74,12 @@ public class Feedback360ReportService {
 		Long cycleId = selectedRequest.getContextId();
 		List<FeedbackRequest> cycleRequests = feedbackRequestRepository
 				.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", cycleId, "360");
+		if (includeSelectedWithCompletedAssignments) {
+			cycleRequests = cycleRequests.stream()
+					.filter(request -> "COMPLETED".equalsIgnoreCase(request.getStatus())
+							|| requestId.equals(request.getId()))
+					.toList();
+		}
 		Map<Long, FeedbackRequestQuestion> questionsById = new HashMap<>();
 		Map<Long, List<Feedback>> responsesByEmployeeId = new HashMap<>();
 		Map<Long, Integer> responseCounts = new HashMap<>();
@@ -120,6 +140,433 @@ public class Feedback360ReportService {
 						String.CASE_INSENSITIVE_ORDER))
 				.toList());
 		return report;
+	}
+
+	private Feedback360ReportDTO aggregateReport(Feedback360ReportDTO report) {
+		Map<Long, Map<Long, BigDecimal>> questionAverages = getQuestionAverages(report);
+		for (Feedback360ReportDTO.AppraiseeResult appraisee : report.getAppraisees()) {
+			clearSelfDetails(appraisee);
+
+			Map<Long, BigDecimal> averages = questionAverages.getOrDefault(appraisee.getEmployeeId(), Map.of());
+			List<Feedback360ReportDTO.EvaluatorQuestionScore> questionScores = report.getQuestions().stream()
+					.map(question -> {
+						Feedback360ReportDTO.EvaluatorQuestionScore score =
+								new Feedback360ReportDTO.EvaluatorQuestionScore();
+						score.setQuestionId(question.getQuestionId());
+						score.setScore(averages.get(question.getQuestionId()));
+						return score;
+					})
+					.toList();
+			List<BigDecimal> scoredAverages = questionScores.stream().map(
+					Feedback360ReportDTO.EvaluatorQuestionScore::getScore).filter(Objects::nonNull).toList();
+			Feedback360ReportDTO.EvaluatorResult aggregate = new Feedback360ReportDTO.EvaluatorResult();
+			aggregate.setLabel("External evaluator aggregate");
+			aggregate.setAverageScore(scoredAverages.isEmpty() ? null
+					: scoredAverages.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+							.divide(BigDecimal.valueOf(scoredAverages.size()), 2, RoundingMode.HALF_UP));
+			aggregate.setQuestionScores(questionScores);
+			appraisee.setEvaluatorScores(List.of(aggregate));
+		}
+		return report;
+	}
+
+	public BigDecimal getApprovedRating(Long employeeId, Integer appraisalYear) {
+		if (employeeId == null || appraisalYear == null) {
+			throw new IllegalArgumentException("Employee and appraisal year are required for 360 scoring.");
+		}
+		List<FeedbackCycle> matchingCycles = feedbackCycleRepository.findAllByOrderByCycleYearDescStartDateDesc()
+				.stream().filter(cycle -> appraisalYear.equals(cycle.getCycleYear())).toList();
+		if (matchingCycles.size() != 1) {
+			throw new IllegalStateException("Exactly one annual 360 cycle must exist for appraisal year "
+					+ appraisalYear + ".");
+		}
+		FeedbackCycle cycle = matchingCycles.get(0);
+		if (!"RESULTS_APPROVED".equalsIgnoreCase(cycle.getStatus())
+				&& !"ARCHIVED".equalsIgnoreCase(cycle.getStatus())) {
+			throw new IllegalStateException("Annual 360 results must be approved before appraisal scoring.");
+		}
+		List<FeedbackRequest> matchingRequests = feedbackRequestRepository
+				.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", cycle.getId(), "360")
+				.stream().filter(request -> employeeId.equals(request.getEmployeeId())).toList();
+		if (matchingRequests.size() != 1) {
+			throw new IllegalStateException("Exactly one annual 360 assignment must exist for this employee and year.");
+		}
+		FeedbackRequest request = matchingRequests.get(0);
+		if (!"COMPLETED".equalsIgnoreCase(request.getStatus())) {
+			throw new IllegalStateException("The employee's annual 360 assignment must be completed before scoring.");
+		}
+
+		Feedback360ReportDTO report = getDetailedReport(request.getId(), true);
+		Feedback360ReportDTO.AppraiseeResult appraisee = report.getAppraisees().stream()
+				.filter(result -> employeeId.equals(result.getEmployeeId()))
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException("No 360 results were found for the employee."));
+		Map<Long, Map<Long, BigDecimal>> questionAverages = getQuestionAverages(report);
+		if (!hasQuestionAveragesForEveryQuestion(report, questionAverages, employeeId)) {
+			throw new IllegalStateException(
+					"At least one external response is required for every 360 question before scoring.");
+		}
+		Map<Long, BigDecimal> questionRatings = getQuestionQuartileRatings(report, questionAverages, employeeId,
+				getPercentileThresholds());
+		return averageRatings(questionRatings, report.getQuestions().size());
+	}
+
+	public List<Feedback360FinalReportDTO> getApprovedFinalReportsForEmployee(Long employeeId) {
+		if (employeeId == null) {
+			throw new IllegalArgumentException("An employee is required to retrieve approved 360 summaries.");
+		}
+		return feedbackRequestRepository.findByEmployeeIdOrderByCreatedAtDesc(employeeId).stream()
+				.filter(request -> "360".equalsIgnoreCase(request.getFeedbackType())
+						&& "FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType())
+						&& request.getContextId() != null
+						&& ("COMPLETED".equalsIgnoreCase(request.getStatus())
+								|| "EXPIRED".equalsIgnoreCase(request.getStatus())))
+				.filter(request -> feedbackCycleRepository.findById(request.getContextId())
+						.map(cycle -> "RESULTS_APPROVED".equalsIgnoreCase(cycle.getStatus())
+								|| "ARCHIVED".equalsIgnoreCase(cycle.getStatus()))
+						.orElse(false))
+				.map(request -> buildApprovedFinalReport(request, employeeId))
+				.toList();
+	}
+
+	private Feedback360FinalReportDTO buildApprovedFinalReport(FeedbackRequest request, Long employeeId) {
+		Feedback360ReportDTO report = getDetailedReport(request.getId(), true);
+		Feedback360ReportDTO.AppraiseeResult appraisee = report.getAppraisees().stream()
+				.filter(result -> employeeId.equals(result.getEmployeeId()))
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException("No 360 results were found for the employee."));
+		FeedbackCycle cycle = feedbackCycleRepository.findById(request.getContextId())
+				.orElseThrow(() -> new IllegalStateException("360 feedback cycle not found."));
+		Employee employee = employeeRepository.findById(employeeId)
+				.orElseThrow(() -> new IllegalStateException("The 360 appraisee's employee profile was not found."));
+		String designation = employee.getPositionJobTitle();
+		String employeeName = appraisee.getEmployeeName() == null
+				? employee.getEmployeeName() : appraisee.getEmployeeName();
+		String cycleName = cycle.getCycleName();
+		Map<Long, Map<Long, BigDecimal>> questionAverages = getQuestionAverages(report);
+		if (!hasQuestionAveragesForEveryQuestion(report, questionAverages, employeeId)) {
+			return new Feedback360FinalReportDTO(cycleName, cycle.getCycleYear(), employeeName, designation,
+					employee.getDepartment(), request.getRequestCode(), false, null,
+					"The 360 score is unavailable until at least one external response is submitted for every question.",
+					List.of(), List.of(), List.of(), List.of(), "", "");
+		}
+
+		Map<Long, BigDecimal> averages = questionAverages.get(employeeId);
+		Map<Long, BigDecimal> percentileRanks = getQuestionPercentileRanks(report, questionAverages, employeeId);
+		PercentileThresholds thresholds = getPercentileThresholds();
+		Map<Long, BigDecimal> ratings = new HashMap<>();
+		percentileRanks.forEach((questionId, percentile) ->
+				ratings.put(questionId, quartileRating(percentile, thresholds)));
+		BigDecimal finalScore = averageRatings(ratings, report.getQuestions().size());
+
+		List<Feedback360FinalReportDTO.QuestionResult> questionResults = new ArrayList<>();
+		for (int index = 0; index < report.getQuestions().size(); index++) {
+			Feedback360ReportDTO.QuestionResult question = report.getQuestions().get(index);
+			Long questionId = question.getQuestionId();
+			BigDecimal othersAverage = averages.get(questionId);
+			BigDecimal selfAverage = appraisee.getSelfQuestionScores().stream()
+					.filter(score -> questionId.equals(score.getQuestionId()))
+					.map(Feedback360ReportDTO.QuestionScore::getScore)
+					.filter(Objects::nonNull)
+					.findFirst()
+					.orElse(null);
+			BigDecimal percentile = percentileRanks.get(questionId);
+			Feedback360FinalReportDTO.QuestionResult result = new Feedback360FinalReportDTO.QuestionResult(
+					index + 1, question.getCategory(), question.getQuestionText(), selfAverage, othersAverage,
+					percentile, ratings.get(questionId), scorePercent(selfAverage), scorePercent(othersAverage));
+			questionResults.add(result);
+		}
+
+		List<Feedback360FinalReportDTO.CompetencyResult> competencies = buildCompetencies(
+				questionResults, report.getQuestions(), questionAverages);
+		List<Feedback360FinalReportDTO.CompetencyResult> strengths = competencies.stream()
+				.filter(competency -> meetsStrengthCriteria(competency)).toList();
+		List<Feedback360FinalReportDTO.CompetencyResult> developmentNeeds = competencies.stream()
+				.filter(competency -> meetsDevelopmentCriteria(competency)).toList();
+		return new Feedback360FinalReportDTO(cycleName, cycle.getCycleYear(), employeeName, designation,
+				employee.getDepartment(), request.getRequestCode(), true, finalScore,
+				"The approved 360 score is the average quartile rating across "
+						+ questionResults.size() + " assessment questions.",
+				questionResults, competencies, strengths, developmentNeeds,
+				radarPoints(competencies, true), radarPoints(competencies, false));
+	}
+
+	public Feedback360SummaryDTO getApprovedSummary(Long requestId, Long employeeId) {
+		FeedbackRequest request = feedbackRequestRepository.findById(requestId)
+				.filter(value -> "360".equalsIgnoreCase(value.getFeedbackType()))
+				.orElseThrow(() -> new IllegalArgumentException("360 feedback assignment not found."));
+		if (!"FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType()) || request.getContextId() == null) {
+			throw new IllegalStateException("This 360 assignment is not linked to an annual feedback cycle.");
+		}
+		if (!Objects.equals(request.getEmployeeId(), employeeId)) {
+			throw new IllegalArgumentException("The 360 assignment does not belong to this employee.");
+		}
+		FeedbackCycle cycle = feedbackCycleRepository.findById(request.getContextId())
+				.orElseThrow(() -> new IllegalStateException("360 feedback cycle not found."));
+		if (!"RESULTS_APPROVED".equalsIgnoreCase(cycle.getStatus())
+				&& !"ARCHIVED".equalsIgnoreCase(cycle.getStatus())) {
+			throw new IllegalStateException("360 results are not approved for release.");
+		}
+		if (!"COMPLETED".equalsIgnoreCase(request.getStatus())) {
+			throw new IllegalStateException("The employee's annual 360 assignment is not complete.");
+		}
+
+		Feedback360ReportDTO report = getDetailedReport(requestId, true);
+		Feedback360ReportDTO.AppraiseeResult appraisee = report.getAppraisees().stream()
+				.filter(result -> employeeId.equals(result.getEmployeeId()))
+				.findFirst()
+				.orElseThrow(() -> new IllegalStateException("No 360 results were found for the employee."));
+		Feedback360SummaryDTO summary = new Feedback360SummaryDTO();
+		summary.setCycleName(report.getCycleName());
+		summary.setEmployeeName(appraisee.getEmployeeName());
+		Map<Long, Map<Long, BigDecimal>> questionAverages = getQuestionAverages(report);
+		if (!hasQuestionAveragesForEveryQuestion(report, questionAverages, employeeId)) {
+			summary.setCategorySummaryReleased(false);
+			summary.setSummaryNarrative(
+					"The 360 score is unavailable until at least one external response is submitted for every question.");
+			summary.setQuestionSummaries(List.of());
+			return summary;
+		}
+		summary.setCategorySummaryReleased(true);
+
+		Map<Long, BigDecimal> ratings = getQuestionQuartileRatings(report, questionAverages, employeeId,
+				getPercentileThresholds());
+		BigDecimal finalScore = averageRatings(ratings, report.getQuestions().size());
+		summary.setFinalScore(finalScore);
+		summary.setSummaryNarrative("The approved 360 score is " + finalScore.toPlainString()
+				+ " out of 4, calculated from the average quartile rating across "
+				+ report.getQuestions().size() + " assessment questions.");
+		Map<Long, BigDecimal> averages = questionAverages.get(employeeId);
+		summary.setQuestionSummaries(report.getQuestions().stream().map(question -> {
+			Feedback360SummaryDTO.QuestionSummary questionSummary = new Feedback360SummaryDTO.QuestionSummary();
+			questionSummary.setQuestionText(question.getQuestionText());
+			questionSummary.setCategory(question.getCategory());
+			questionSummary.setAverageScore(averages.get(question.getQuestionId()));
+			questionSummary.setQuartileRating(ratings.get(question.getQuestionId()));
+			return questionSummary;
+		}).toList());
+		return summary;
+	}
+
+	private Map<Long, BigDecimal> getQuestionQuartileRatings(Feedback360ReportDTO report,
+			Map<Long, Map<Long, BigDecimal>> questionAverages, Long employeeId,
+			PercentileThresholds percentiles) {
+		Map<Long, BigDecimal> percentileRanks = getQuestionPercentileRanks(report, questionAverages, employeeId);
+		Map<Long, BigDecimal> ratings = new HashMap<>();
+		percentileRanks.forEach((questionId, rank) -> ratings.put(questionId, quartileRating(rank, percentiles)));
+		return ratings;
+	}
+
+	private Map<Long, BigDecimal> getQuestionPercentileRanks(Feedback360ReportDTO report,
+			Map<Long, Map<Long, BigDecimal>> questionAverages, Long employeeId) {
+		Map<Long, BigDecimal> targetAverages = questionAverages.get(employeeId);
+		if (targetAverages == null || report.getQuestions().isEmpty()) {
+			throw new IllegalStateException("No 360 question results were found for the employee.");
+		}
+		Map<Long, BigDecimal> percentileRanks = new HashMap<>();
+		for (Feedback360ReportDTO.QuestionResult question : report.getQuestions()) {
+			Long questionId = question.getQuestionId();
+			BigDecimal targetScore = targetAverages.get(questionId);
+			if (targetScore == null) {
+				throw new IllegalStateException("The employee has no numeric 360 response for question "
+						+ questionId + ".");
+			}
+			List<BigDecimal> peerScores = questionAverages.values().stream()
+					.map(averages -> averages.get(questionId))
+					.filter(Objects::nonNull)
+					.sorted()
+					.toList();
+			if (peerScores.isEmpty()) {
+				throw new IllegalStateException("No comparable 360 scores were found for question " + questionId + ".");
+			}
+			percentileRanks.put(questionId, percentileRank(peerScores, targetScore));
+		}
+		return percentileRanks;
+	}
+
+	private List<Feedback360FinalReportDTO.CompetencyResult> buildCompetencies(
+			List<Feedback360FinalReportDTO.QuestionResult> questions,
+			List<Feedback360ReportDTO.QuestionResult> reportQuestions,
+			Map<Long, Map<Long, BigDecimal>> questionAverages) {
+		List<String> categories = List.of("Leadership", "Adaptability", "Collaboration", "Stakeholder Engagement");
+		return categories.stream().map(category -> {
+			List<Feedback360FinalReportDTO.QuestionResult> matchingQuestions = questions.stream()
+					.filter(question -> normalizeCategory(category).equals(normalizeCategory(question.category())))
+					.toList();
+			List<Long> questionIds = reportQuestions.stream()
+					.filter(question -> normalizeCategory(category).equals(normalizeCategory(question.getCategory())))
+					.map(Feedback360ReportDTO.QuestionResult::getQuestionId)
+					.toList();
+			BigDecimal othersAverage = averageScores(matchingQuestions.stream()
+					.map(Feedback360FinalReportDTO.QuestionResult::othersAverageScore).toList());
+			List<BigDecimal> peerCompetencyAverages = questionAverages.values().stream()
+					.map(averages -> averageScores(questionIds.stream().map(averages::get).toList()))
+					.filter(Objects::nonNull)
+					.sorted()
+					.toList();
+			BigDecimal percentileRank = othersAverage == null || peerCompetencyAverages.isEmpty()
+					? null : percentileRank(peerCompetencyAverages, othersAverage);
+			return new Feedback360FinalReportDTO.CompetencyResult(category,
+					averageScores(matchingQuestions.stream()
+							.map(Feedback360FinalReportDTO.QuestionResult::selfAverageScore).toList()),
+					othersAverage, percentileRank);
+		}).toList();
+	}
+
+	private boolean meetsStrengthCriteria(Feedback360FinalReportDTO.CompetencyResult competency) {
+		return competency.othersAverageScore() != null && competency.percentileRank() != null
+				&& competency.othersAverageScore().compareTo(BigDecimal.valueOf(8)) >= 0
+				&& competency.percentileRank().compareTo(BigDecimal.valueOf(75)) >= 0;
+	}
+
+	private boolean meetsDevelopmentCriteria(Feedback360FinalReportDTO.CompetencyResult competency) {
+		return competency.othersAverageScore() != null && competency.percentileRank() != null
+				&& competency.othersAverageScore().compareTo(BigDecimal.valueOf(6)) <= 0
+				&& competency.percentileRank().compareTo(BigDecimal.valueOf(50)) < 0;
+	}
+
+	private String normalizeCategory(String category) {
+		return category == null ? "" : category.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
+	}
+
+	private BigDecimal averageScores(List<BigDecimal> scores) {
+		List<BigDecimal> presentScores = scores.stream().filter(Objects::nonNull).toList();
+		if (presentScores.isEmpty()) {
+			return null;
+		}
+		return presentScores.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+				.divide(BigDecimal.valueOf(presentScores.size()), 2, RoundingMode.HALF_UP);
+	}
+
+	private BigDecimal scorePercent(BigDecimal score) {
+		if (score == null) {
+			return BigDecimal.ZERO;
+		}
+		return score.multiply(PERCENT).divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP)
+				.max(BigDecimal.ZERO).min(PERCENT);
+	}
+
+	private String radarPoints(List<Feedback360FinalReportDTO.CompetencyResult> competencies, boolean self) {
+		double centerX = 260;
+		double centerY = 210;
+		double radius = 150;
+		StringBuilder points = new StringBuilder();
+		for (int index = 0; index < competencies.size(); index++) {
+			Feedback360FinalReportDTO.CompetencyResult competency = competencies.get(index);
+			BigDecimal score = self ? competency.selfAverageScore() : competency.othersAverageScore();
+			double scaledRadius = score == null ? 0 : score.doubleValue() / 12 * radius;
+			double angle = Math.toRadians(-90 + index * 90);
+			double x = centerX + Math.cos(angle) * scaledRadius;
+			double y = centerY + Math.sin(angle) * scaledRadius;
+			if (index > 0) {
+				points.append(' ');
+			}
+			points.append(String.format(Locale.ROOT, "%.2f,%.2f", x, y));
+		}
+		return points.toString();
+	}
+
+	private BigDecimal averageRatings(Map<Long, BigDecimal> ratings, int questionCount) {
+		if (questionCount == 0 || ratings.size() != questionCount) {
+			throw new IllegalStateException("The employee's 360 question scores are incomplete.");
+		}
+		return ratings.values().stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+				.divide(BigDecimal.valueOf(questionCount), 2, RoundingMode.HALF_UP);
+	}
+
+	private void clearSelfDetails(Feedback360ReportDTO.AppraiseeResult appraisee) {
+		appraisee.setSelfResponseCount(0);
+		appraisee.setSelfTotalScore(null);
+		appraisee.setSelfAverageScore(null);
+		appraisee.setSelfPercentageScore(null);
+		appraisee.setSelfQuestionScores(List.of());
+	}
+
+	private Map<Long, Map<Long, BigDecimal>> getQuestionAverages(Feedback360ReportDTO report) {
+		Map<Long, Map<Long, BigDecimal>> averagesByEmployee = new HashMap<>();
+		for (Feedback360ReportDTO.AppraiseeResult appraisee : report.getAppraisees()) {
+			Map<Long, List<BigDecimal>> scoresByQuestion = new HashMap<>();
+			for (Feedback360ReportDTO.EvaluatorResult evaluator : appraisee.getEvaluatorScores()) {
+				for (Feedback360ReportDTO.EvaluatorQuestionScore questionScore : evaluator.getQuestionScores()) {
+					if (questionScore.getScore() != null) {
+						scoresByQuestion.computeIfAbsent(questionScore.getQuestionId(), ignored -> new ArrayList<>())
+								.add(questionScore.getScore());
+					}
+				}
+			}
+			Map<Long, BigDecimal> averages = new HashMap<>();
+			scoresByQuestion.forEach((questionId, scores) -> averages.put(questionId,
+					scores.stream().reduce(BigDecimal.ZERO, BigDecimal::add)
+							.divide(BigDecimal.valueOf(scores.size()), 4, RoundingMode.HALF_UP)));
+			averagesByEmployee.put(appraisee.getEmployeeId(), averages);
+		}
+		return averagesByEmployee;
+	}
+
+	private boolean hasQuestionAveragesForEveryQuestion(Feedback360ReportDTO report,
+			Map<Long, Map<Long, BigDecimal>> questionAverages, Long employeeId) {
+		Map<Long, BigDecimal> averages = questionAverages.get(employeeId);
+		return averages != null && !report.getQuestions().isEmpty()
+				&& report.getQuestions().stream()
+						.allMatch(question -> averages.get(question.getQuestionId()) != null);
+	}
+
+	private PercentileThresholds getPercentileThresholds() {
+		BigDecimal lower = configuredPercentile("feedback.360.percentile.lower", BigDecimal.valueOf(35));
+		BigDecimal median = configuredPercentile("feedback.360.percentile.median", BigDecimal.valueOf(50));
+		BigDecimal upper = configuredPercentile("feedback.360.percentile.upper", BigDecimal.valueOf(75));
+		if (lower.signum() <= 0 || lower.compareTo(median) >= 0 || median.compareTo(upper) >= 0
+				|| upper.compareTo(PERCENT) >= 0) {
+			throw new IllegalStateException("Configure 360 percentile thresholds in increasing order between 0 and 100.");
+		}
+		return new PercentileThresholds(lower, median, upper);
+	}
+
+	private BigDecimal configuredPercentile(String key, BigDecimal defaultValue) {
+		SystemConfig config = systemConfigRepository.findByConfigKey(key).orElse(null);
+		if (config == null) {
+			return defaultValue;
+		}
+		if (!Boolean.TRUE.equals(config.getActive())) {
+			throw new IllegalStateException("Activate the 360 percentile threshold " + key + " before scoring.");
+		}
+		try {
+			BigDecimal percentile = new BigDecimal(config.getConfigValue().trim());
+			if (percentile.signum() < 0 || percentile.compareTo(PERCENT) > 0) {
+				throw new IllegalStateException("The 360 percentile threshold " + key + " must be between 0 and 100.");
+			}
+			return percentile;
+		} catch (NullPointerException | NumberFormatException e) {
+			throw new IllegalStateException("The 360 percentile threshold " + key + " is not a valid number.", e);
+		}
+	}
+
+	private BigDecimal percentileRank(List<BigDecimal> sortedScores, BigDecimal score) {
+		if (sortedScores.size() == 1) {
+			return BigDecimal.valueOf(50);
+		}
+		long lowerCount = sortedScores.stream().filter(value -> value.compareTo(score) < 0).count();
+		long equalCount = sortedScores.stream().filter(value -> value.compareTo(score) == 0).count();
+		BigDecimal averageRank = BigDecimal.valueOf(lowerCount)
+				.add(BigDecimal.valueOf(equalCount - 1).divide(BigDecimal.valueOf(2), 8, RoundingMode.HALF_UP));
+		return averageRank.multiply(PERCENT)
+				.divide(BigDecimal.valueOf(sortedScores.size() - 1), 8, RoundingMode.HALF_UP);
+	}
+
+	private BigDecimal quartileRating(BigDecimal percentileRank, PercentileThresholds percentiles) {
+		if (percentileRank.compareTo(percentiles.upper()) >= 0) {
+			return BigDecimal.valueOf(4);
+		}
+		if (percentileRank.compareTo(percentiles.median()) >= 0) {
+			return BigDecimal.valueOf(3);
+		}
+		if (percentileRank.compareTo(percentiles.lower()) >= 0) {
+			return BigDecimal.valueOf(2);
+		}
+		return BigDecimal.ONE;
+	}
+
+	private record PercentileThresholds(BigDecimal lower, BigDecimal median, BigDecimal upper) {
 	}
 
 	private Feedback360ReportDTO.AppraiseeResult createAppraiseeResult(Employee employee, List<Feedback> responses,
@@ -227,7 +674,7 @@ public class Feedback360ReportService {
 		}
 		BigDecimal maximumPossible = scoredAnswers.stream()
 				.map(answer -> "MANUAL".equalsIgnoreCase(answer.getAnswerChoice())
-						? maximumRating : BigDecimal.valueOf(12))
+						? BigDecimal.valueOf(12) : BigDecimal.valueOf(12))
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
 		return total(scoredAnswers.stream().map(FeedbackAnswer::getScore).toList())
 				.multiply(PERCENT).divide(maximumPossible, 2, RoundingMode.HALF_UP);

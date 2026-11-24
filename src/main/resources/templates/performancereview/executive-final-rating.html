@@ -19,17 +19,24 @@
             <div>
                 <h1 class="users-page-title">My Final Rating</h1>
                 <p class="users-page-description">
-                Individual goalsheet contributes
-                <strong th:text="${#numbers.formatDecimal(weights.individualWeightPercent(), 1, 0) + '%'}">60%</strong>;
-                corporate scorecard contributes
-                <strong th:text="${#numbers.formatDecimal(weights.corporateWeightPercent(), 1, 0) + '%'}">40%</strong>.
+                For the CEO, Chiefs, and Directors, the final rating uses only the individual goalsheet score at 60%
+                and the Corporate Scorecard score at 40%. 360-degree feedback is calculated separately.
                 Ratings use a scale of 1 (highest) to 5 (lowest).
                 </p>
             </div>
         </div>
-        <a th:href="@{/performance-reviews/all}" class="users-edit-button">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to reviews
-        </a>
+        <div class="executive-final-rating-actions print-hidden">
+            <a th:if="${canViewFinal360Rating}" th:href="@{/performance-reviews/my-final-360-rating}"
+               class="users-edit-button">
+                <i class="bi bi-people" aria-hidden="true"></i> Final 360 Rating
+            </a>
+            <button type="button" class="users-edit-button" onclick="window.print()">
+                <i class="bi bi-printer" aria-hidden="true"></i> Print report
+            </button>
+            <a th:href="@{/performance-reviews/all}" class="users-edit-button">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to reviews
+            </a>
+        </div>
     </header>
 
     <section class="card table-card admin-data-card users-table-card" aria-labelledby="final-ratings-title">
@@ -45,10 +52,8 @@
                     <thead>
                     <tr>
                         <th scope="col">Performance cycle</th>
-                        <th scope="col" class="text-end">Individual goalsheet score</th>
-                        <th scope="col" class="text-end">Weighted individual</th>
-                        <th scope="col" class="text-end">Corporate scorecard score</th>
-                        <th scope="col" class="text-end">Weighted corporate</th>
+                        <th scope="col" class="text-end">Individual GoalSheet Rating (60%)</th>
+                        <th scope="col" class="text-end">Corporate Scorecard Rating (40%)</th>
                         <th scope="col" class="text-end">Final rating</th>
                         <th scope="col">Status</th>
                         <th scope="col">Action</th>
@@ -65,16 +70,12 @@
                         <td class="text-end"
                             th:text="${row.individualGoalsheetScore() != null ? #numbers.formatDecimal(row.individualGoalsheetScore(), 1, 2) : '-'}">-</td>
                         <td class="text-end"
-                            th:text="${row.individualWeightedScore() != null ? #numbers.formatDecimal(row.individualWeightedScore(), 1, 2) : '-'}">-</td>
-                        <td class="text-end"
                             th:text="${row.corporateScore() != null ? #numbers.formatDecimal(row.corporateScore(), 1, 2) : '-'}">-</td>
-                        <td class="text-end"
-                            th:text="${row.corporateWeightedScore() != null ? #numbers.formatDecimal(row.corporateWeightedScore(), 1, 2) : '-'}">-</td>
                         <td class="text-end final-score-cell"
                             th:text="${row.finalScore() != null ? #numbers.formatDecimal(row.finalScore(), 1, 2) : '-'}">-</td>
                         <td><span class="users-status users-status-other" th:text="${row.statusMessage()}">Awaiting scorecard ratings</span></td>
                         <td>
-                            <form th:if="${row.readyToFinalize() and !row.finalRatingReleased()}"
+                            <form th:if="${row.performanceReviewId() != null and row.readyToFinalize() and !row.finalRatingReleased()}"
                                   th:action="@{/performance-reviews/my-final-rating/{id}/calculate(id=${row.performanceReviewId()})}"
                                   method="post">
                                 <button type="submit" class="users-edit-button"
@@ -86,8 +87,8 @@
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(finalRatings)}">
-                        <td colspan="8" class="text-center text-secondary py-5">
-                            No year-end performance reviews are available for your account yet.
+                        <td colspan="6" class="text-center text-secondary py-5">
+                            No goal sheets or year-end performance reviews are available for your account yet.
                         </td>
                     </tr>
                     </tbody>
@@ -97,6 +98,9 @@
     </section>
     <p class="small text-secondary mt-3 mb-0 executive-final-rating-note">
         Scores use the weighted ratings on your active goal sheets. Ratings must be complete and each sheet's goal weights must total 100%.
+    </p>
+    <p class="small text-secondary mt-2 mb-0 executive-final-rating-formula">
+        Formula: final rating = (individual goalsheet rating score × 60%) + (Corporate Scorecard rating score × 40%).
     </p>
 </main>
 </section>

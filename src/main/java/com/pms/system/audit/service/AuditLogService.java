@@ -2,6 +2,7 @@ package com.pms.system.audit.service;
 
 import java.util.List;
 
+import com.pms.system.enums.AuditEntityType;
 import com.pms.system.pms.dto.AuditLogDTO;
 
 public interface AuditLogService {
@@ -18,9 +19,9 @@ public interface AuditLogService {
 
 	List<AuditLogDTO> getByUsername(String username);
 
-	List<AuditLogDTO> getByEntityType(String entityType);
+	List<AuditLogDTO> getByEntityType(AuditEntityType entityType);
 
-	List<AuditLogDTO> getByEntityTypeAndEntityId(String entityType, Long entityId);
+	List<AuditLogDTO> getByEntityTypeAndEntityId(AuditEntityType entityType, Long entityId);
 
 	void deleteAuditLog(Long id);
 }

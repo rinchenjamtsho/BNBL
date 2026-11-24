@@ -17,9 +17,15 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
 
 	List<Notification> findByEmployeeIdOrderByCreatedAtDesc(Long employeeId);
 
+	List<Notification> findByEmployeeIdAndInAppVisibleTrueOrderByCreatedAtDesc(Long employeeId);
+
 	List<Notification> findByEmployeeIdAndIsReadFalseOrderByCreatedAtDesc(Long employeeId);
 
+	List<Notification> findByEmployeeIdAndInAppVisibleTrueAndIsReadFalseOrderByCreatedAtDesc(Long employeeId);
+
 	long countByEmployeeIdAndIsReadFalse(Long employeeId);
+
+	long countByEmployeeIdAndInAppVisibleTrueAndIsReadFalse(Long employeeId);
 
 	List<Notification> findByNotificationTypeOrderByCreatedAtDesc(String notificationType);
 

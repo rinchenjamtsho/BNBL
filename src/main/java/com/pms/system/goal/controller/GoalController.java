@@ -1,6 +1,7 @@
 package com.pms.system.goal.controller;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -32,6 +33,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.pms.system.goal.service.GoalService;
 import com.pms.system.goal.service.TaskService;
 import com.pms.system.goalsheet.service.GoalSheetService;
+import com.pms.system.goalsheet.GoalSheetApprovalPolicy;
+import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.TaskDTO;
 import com.pms.system.pms.entity.GoalSheet;
@@ -41,6 +44,8 @@ import com.pms.system.pms.entity.StrategicObjective;
 import com.pms.system.pms.entity.Okr;
 import com.pms.system.pms.entity.BscPerspective;
 import com.pms.system.pms.entity.Employee;
+import com.pms.system.pms.entity.Goal;
+import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.StrategicObjectiveRepository;
 import com.pms.system.pms.repository.OkrRepository;
@@ -65,6 +70,7 @@ public class GoalController {
 	private final EmployeeRepository employeeRepository;
 	private final UserRepository userRepository;
 	private final GoalSheetRepository goalSheetRepository;
+	private final GoalRepository goalRepository;
 	private final StrategicObjectiveRepository strategicObjectiveRepository;
 	private final OkrRepository okrRepository;
 	private final BscPerspectiveRepository bscPerspectiveRepository;
@@ -145,14 +151,37 @@ public class GoalController {
 	public String showAllGoals(Model model, Principal principal) {
 		log.info("Show all goals");
 		List<GoalDTO> goals;
+		Set<Long> assignedAppraiserGoalIds = Set.of();
 		if (isAdmin(principal)) {
 			goals = goalService.getAllGoals();
 		} else {
-			Set<Long> visibleSheetIds = getVisibleGoalSheetIds(principal);
-			goals = visibleSheetIds.stream().flatMap(sheetId -> goalService.getByGoalSheetId(sheetId).stream())
-					.collect(Collectors.toMap(GoalDTO::getId, goal -> goal, (first, ignored) -> first)).values().stream().toList();
+			Employee employee = getCurrentEmployee(principal);
+			Set<Long> visibleSheetIds = getVisibleGoalSheetIds(employee);
+			List<GoalDTO> visibleGoals = visibleSheetIds.stream()
+					.flatMap(sheetId -> goalService.getByGoalSheetId(sheetId).stream())
+					.collect(Collectors.toMap(GoalDTO::getId, goal -> goal, (first, ignored) -> first))
+					.values().stream().toList();
+			List<Goal> assignedGoals = goalRepository.findByAssignedEmployeeId(employee.getId());
+			assignedAppraiserGoalIds = assignedGoals.stream()
+					.map(Goal::getId)
+					.collect(Collectors.toSet());
+			Set<Long> assignedOnlySheetIds = assignedGoals.stream()
+					.map(Goal::getGoalSheetId)
+					.filter(sheetId -> sheetId != null && !visibleSheetIds.contains(sheetId))
+					.collect(Collectors.toSet());
+			Set<Long> listedGoalIds = visibleGoals.stream()
+					.map(GoalDTO::getId)
+					.collect(Collectors.toSet());
+			goals = new ArrayList<>(visibleGoals);
+			for (Long sheetId : assignedOnlySheetIds) {
+				goalService.getByGoalSheetId(sheetId).stream()
+						.filter(goal -> employee.getId().equals(goal.getAssignedEmployeeId()))
+						.filter(goal -> listedGoalIds.add(goal.getId()))
+						.forEach(goals::add);
+			}
 		}
 		model.addAttribute("goals", goals);
+		model.addAttribute("assignedAppraiserGoalIds", assignedAppraiserGoalIds);
 		return DISPLAY_GOAL_LIST;
 	}
 
@@ -403,28 +432,32 @@ public class GoalController {
 	}
 
 	private boolean canReviewGoalSheet(GoalSheet sheet, Principal principal) {
-		if (isAdmin(principal)) {
-			return true;
+		if (principal == null) {
+			return false;
 		}
-		Employee actor = getCurrentEmployee(principal);
-		if (actor.getId().equals(sheet.getSupervisorId())) {
-			return true;
-		}
-		return employeeRepository.findById(sheet.getEmployeeId())
-				.map(employee -> employee.getManager() != null && actor.getId().equals(employee.getManager().getId()))
-				.orElse(false);
+		Employee subject = sheet.getEmployeeId() == null ? null
+				: employeeRepository.findById(sheet.getEmployeeId()).orElse(null);
+		User user = userRepository.findByUsername(principal.getName()).orElse(null);
+		Employee actor = user == null ? null
+				: EmployeeIdentityResolver.resolve(employeeRepository, principal.getName(), user.getEmailAddress())
+						.orElse(null);
+		Set<String> roles = user == null ? Set.of() : user.getUserRoles().stream()
+				.map(userRole -> userRole.getRole().getRoleName())
+				.filter(java.util.Objects::nonNull)
+				.collect(Collectors.toSet());
+		return GoalSheetApprovalPolicy.canApprove(sheet.getTemplateCode(), sheet.getSupervisorId(),
+				subject, actor, roles);
 	}
 
 	private boolean canAcceptGoalSheet(GoalSheet sheet, Principal principal) {
 		if (principal == null) {
 			return false;
 		}
-		return userRepository.findByUsername(principal.getName())
-				.map(User::getEmailAddress)
-				.filter(email -> email != null && !email.isBlank())
-				.flatMap(email -> employeeRepository.findByEmailIgnoreCase(email.trim()))
-				.map(employee -> employee.getId().equals(sheet.getEmployeeId()))
-				.orElse(false);
+		User user = userRepository.findByUsername(principal.getName()).orElse(null);
+		Employee employee = user == null ? null
+				: EmployeeIdentityResolver.resolve(employeeRepository, principal.getName(), user.getEmailAddress())
+						.orElse(null);
+		return employee != null && employee.getId().equals(sheet.getEmployeeId());
 	}
 
 	private void requireGoalSheetReviewer(Long goalSheetId, Principal principal) {
@@ -450,11 +483,15 @@ public class GoalController {
 		}
 		User user = userRepository.findByUsername(principal.getName())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
-		if (user.getEmailAddress() == null || user.getEmailAddress().isBlank()) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Your account is not linked to an employee profile.");
+		Employee employee = EmployeeIdentityResolver
+				.resolve(employeeRepository, principal.getName(), user.getEmailAddress()).orElse(null);
+		if (employee != null) {
+			return employee;
 		}
-		return employeeRepository.findByEmailIgnoreCase(user.getEmailAddress().trim())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No employee profile matches your account."));
+		String message = user.getEmailAddress() == null || user.getEmailAddress().isBlank()
+				? "Your account is not linked to an employee profile."
+				: "No unique employee profile matches your account. Use your employee code as the login ID or contact an administrator.";
+		throw new ResponseStatusException(HttpStatus.FORBIDDEN, message);
 	}
 
 	private boolean isAdmin(Principal principal) {
@@ -465,8 +502,7 @@ public class GoalController {
 						|| "APPROVER".equalsIgnoreCase(role) || "ROLE_APPROVER".equalsIgnoreCase(role));
 	}
 
-	    private Set<Long> getVisibleGoalSheetIds(Principal principal) {
-		Employee employee = getCurrentEmployee(principal);
+	private Set<Long> getVisibleGoalSheetIds(Employee employee) {
 		Set<Long> employeeIds = employeeRepository.findByManagerId(employee.getId()).stream()
 			.map(Employee::getId).collect(Collectors.toSet());
 		employeeIds.add(employee.getId());
@@ -476,7 +512,7 @@ public class GoalController {
 		goalSheetRepository.findBySupervisorIdOrderByCreatedAtDesc(employee.getId()).stream()
 			.map(sheet -> sheet.getId()).forEach(sheetIds::add);
 		return sheetIds;
-	    }
+	}
 
 	@PostMapping("/{goalId}/tasks/add")
 	public String addTask(@PathVariable Long goalId, @ModelAttribute TaskDTO task,
