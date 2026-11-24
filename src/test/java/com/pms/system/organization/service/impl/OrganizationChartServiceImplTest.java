@@ -7,12 +7,13 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.organization.service.ReportingHierarchyResolver;
 import com.pms.system.pms.dto.OrgChartDTO;
 import com.pms.system.pms.entity.Employee;
 
@@ -22,8 +23,13 @@ class OrganizationChartServiceImplTest {
 	@Mock
 	private EmployeeRepository employeeRepository;
 
-	@InjectMocks
 	private OrganizationChartServiceImpl organizationChartService;
+
+	@BeforeEach
+	void setUp() {
+		organizationChartService = new OrganizationChartServiceImpl(employeeRepository,
+				new ReportingHierarchyResolver());
+	}
 
 	@Test
 	void buildsDepartmentAndPositionHierarchyAcrossEveryOrganizationRoot() {

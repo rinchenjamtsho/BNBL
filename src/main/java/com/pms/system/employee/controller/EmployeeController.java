@@ -3,11 +3,8 @@ package com.pms.system.employee.controller;
 import java.security.Principal;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.http.CacheControl;
@@ -39,10 +36,9 @@ import com.pms.system.audit.service.AuditLogService;
 import com.pms.system.enums.AuditActionType;
 import com.pms.system.enums.AuditEntityType;
 import com.pms.system.enums.EmploymentStatus;
-import com.pms.system.organization.service.OrganizationHierarchyService;
+import com.pms.system.organization.service.ReportingHierarchyService;
 import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.dto.EmployeeDTO;
-import com.pms.system.pms.dto.OrgChartDTO;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
 
@@ -60,7 +56,7 @@ public class EmployeeController {
 	private final EmployeeLifecycleHistoryRepository lifecycleHistoryRepository;
 	private final UserRepository userRepository;
 	private final AuditLogService auditLogService;
-	private final OrganizationHierarchyService organizationHierarchyService;
+	private final ReportingHierarchyService reportingHierarchyService;
 
 	// set the form to variable
 	private static String DISPLAY_EMPLOYEE_LIST_FROM = "employee/employee-lst-form";
@@ -172,35 +168,10 @@ public class EmployeeController {
 		User user = requireProfileAccess(employeeId, principal);
 		recordEmployeeAccess(user, employeeId, AuditActionType.VIEWED, "Viewed employee profile.", request);
 		EmployeeDTO employee = employeeService.getEmployeeById(employeeId);
-		List<EmployeeDTO> employees = employeeService.getAllEmployees();
-		List<EmployeeDTO> scopedEmployees = applyEmployeeScope(user, employees);
-		EmployeeDTO manager = employee.getManagerId() == null ? null
-				: employees.stream().filter(candidate -> employee.getManagerId().equals(candidate.getId()))
-						.findFirst().orElse(null);
-		List<EmployeeDTO> directReports = scopedEmployees.stream()
-				.filter(candidate -> employeeId.equals(candidate.getManagerId()))
-				.toList();
-		List<EmployeeDTO> reportingChain = new ArrayList<>();
-		Set<Long> reportingChainIds = new HashSet<>();
-		EmployeeDTO reportingManager = manager;
-		while (reportingManager != null && reportingChainIds.add(reportingManager.getId())) {
-			reportingChain.add(0, reportingManager);
-			if (reportingManager.getManagerId() == null) {
-				break;
-			}
-			Long nextManagerId = reportingManager.getManagerId();
-			reportingManager = employees.stream()
-					.filter(candidate -> nextManagerId.equals(candidate.getId()))
-					.findFirst()
-					.orElse(null);
-		}
-		OrgChartDTO orgChart = organizationHierarchyService.getOrganizationTree(employeeId);
+		var reportingHierarchy = reportingHierarchyService.getReportingHierarchy(employeeId);
 
 		model.addAttribute("employee", employee);
-		model.addAttribute("manager", manager);
-		model.addAttribute("directReports", directReports);
-		model.addAttribute("reportingChain", reportingChain);
-		model.addAttribute("orgChart", orgChart);
+		model.addAttribute("reportingHierarchy", reportingHierarchy);
 		model.addAttribute("lifecycleHistory",
 				lifecycleHistoryRepository.findByEmployeeIdOrderBySourceChangedAtDescIdDesc(employeeId));
 		model.addAttribute("resumes", employeeDocumentService.getDocuments(employeeId, EmployeeDocumentType.RESUME));

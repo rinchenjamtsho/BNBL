@@ -63,6 +63,7 @@ body {
 .organization-stat,
 .organization-controls,
 .organization-chart-panel,
+.organization-editor,
 .organization-empty {
     border: 1px solid #e1e7f1;
     border-radius: 14px;
@@ -94,6 +95,110 @@ body {
     gap: 14px;
     padding: 16px;
     margin-bottom: 18px;
+}
+
+.organization-editor {
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.organization-editor-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 16px;
+}
+
+.organization-editor-heading h2 {
+    margin: 0 0 5px;
+    color: var(--org-navy);
+    font-size: 1.15rem;
+}
+
+.organization-editor-heading p {
+    margin: 0;
+    color: var(--org-muted);
+    font-size: 0.88rem;
+}
+
+.organization-assignment-form {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.3fr) minmax(160px, 0.8fr) minmax(180px, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.organization-assignment-form label {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--org-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.organization-assignment-form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid var(--org-line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--org-ink);
+    font: inherit;
+}
+
+.organization-save,
+.organization-remove {
+    min-height: 42px;
+    padding: 8px 15px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--org-navy);
+    color: #fff;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.organization-save:hover {
+    background: #1c2452;
+}
+
+.organization-remove-form {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.organization-remove {
+    min-height: 36px;
+    padding: 6px 12px;
+    background: #fff;
+    color: #a3202c;
+    border: 1px solid #efb8bd;
+}
+
+.organization-remove:hover {
+    background: #fff4f4;
+}
+
+.organization-message {
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.organization-message-success {
+    background: #e7f6ed;
+    color: #185c35;
+}
+
+.organization-message-error {
+    background: #fff0f0;
+    color: #8d1e27;
 }
 
 .organization-controls label {
@@ -281,6 +386,50 @@ body {
     font-size: 0.72rem;
 }
 
+.organization-level {
+    display: inline-flex;
+    margin-bottom: 8px;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #e9edfb;
+    color: var(--org-navy);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.organization-node[data-level="CEO"] .organization-card {
+    border-top-color: #122f2f;
+}
+
+.organization-node[data-level="DIRECTOR"] .organization-card {
+    border-top-color: #3785dc;
+}
+
+.organization-node[data-level="DIVISION_CHIEF"] .organization-card {
+    border-top-color: #20a879;
+}
+
+.organization-node[data-level="MANAGER"] .organization-card {
+    border-top-color: #ba8c27;
+}
+
+.organization-node[data-level="EMPLOYEE"] .organization-card {
+    border-top-color: #d65b92;
+}
+
+.organization-edit-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--org-navy);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.organization-edit-link:hover {
+    text-decoration: underline;
+}
+
 .organization-empty {
     padding: 34px 20px;
     color: var(--org-muted);
@@ -320,6 +469,14 @@ body {
 
     .organization-controls {
         align-items: stretch;
+        flex-direction: column;
+    }
+
+    .organization-assignment-form {
+        grid-template-columns: 1fr;
+    }
+
+    .organization-editor-heading {
         flex-direction: column;
     }
 

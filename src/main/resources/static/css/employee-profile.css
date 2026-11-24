@@ -335,6 +335,7 @@ main.employee-profile-page > section {
 .profile-org-card .org-timeline {
     position: relative;
     padding-left: 44px;
+    list-style: none;
 }
 
 .profile-org-card .org-timeline::before {
@@ -450,6 +451,151 @@ main.employee-profile-page > section {
     margin: 0;
     padding: 1px 0 0;
     border: 0;
+}
+
+.profile-org-card .org-hierarchy-message {
+    margin: -7px 0 14px;
+    padding: 10px 12px;
+    border: 1px solid #e8e5e0;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--profile-muted);
+    font-size: 13px;
+}
+
+.profile-org-card .org-hierarchy-message.is-warning {
+    border-color: #efc7a6;
+    background: #fff;
+    color: #88511f;
+}
+
+.employee-profile-page .profile-org-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.employee-profile-page .profile-org-heading h2 {
+    margin-bottom: 0;
+}
+
+.profile-org-card .org-full-chart {
+    flex: 0 0 auto;
+    color: #267c70;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.profile-org-card .org-full-chart:hover,
+.profile-org-card .org-full-chart:focus-visible {
+    color: #185e55;
+    text-decoration: underline;
+}
+
+.profile-org-card .org-hierarchy-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.profile-org-card .org-hierarchy-item {
+    min-width: 0;
+    margin-left: clamp(0px, var(--hierarchy-indent), 96px);
+}
+
+.profile-org-card .org-hierarchy-person {
+    display: flex;
+    min-width: 0;
+    min-height: 58px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border: 1px solid var(--profile-line);
+    border-radius: 10px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+}
+
+.profile-org-card a.org-hierarchy-person:hover {
+    border-color: #c8dcd8;
+    background: #fff;
+}
+
+.profile-org-card a.org-hierarchy-person:focus-visible {
+    outline: 2px solid #267c70;
+    outline-offset: 2px;
+}
+
+.profile-org-card .org-hierarchy-item.is-current .org-hierarchy-person {
+    border-color: #78aa9f;
+    box-shadow: inset 3px 0 #267c70;
+}
+
+.profile-org-card .org-hierarchy-avatar {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    place-items: center;
+    border: 1px solid #dfe8e6;
+    border-radius: 7px;
+    background: #fff;
+    color: #267c70;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.profile-org-card .org-hierarchy-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.profile-org-card .org-hierarchy-copy strong {
+    overflow: hidden;
+    color: var(--profile-ink);
+    font-size: 13px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-org-card .org-hierarchy-copy small {
+    overflow: hidden;
+    color: var(--profile-muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-org-card .org-hierarchy-copy .org-hierarchy-position {
+    color: #515c5a;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.profile-org-card .org-hierarchy-arrow {
+    flex: 0 0 auto;
+    color: #87918f;
+    font-size: 12px;
+}
+
+.profile-org-card .org-current-label {
+    flex: 0 0 auto;
+    color: #267c70;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
 }
 
 .profile-org-card .org-timeline-label {
@@ -801,20 +947,17 @@ main.employee-profile-page > section {
         margin-left: 39px;
     }
 
-    .profile-org-card .org-timeline {
-        padding-left: 38px;
+    .employee-profile-page .profile-org-heading {
+        align-items: flex-start;
+        flex-wrap: wrap;
     }
 
-    .profile-org-card .org-timeline-marker {
-        left: -38px;
+    .profile-org-card .org-hierarchy-item {
+        margin-left: min(var(--hierarchy-indent), 48px);
     }
 
-    .profile-org-card .org-person {
-        padding: 10px;
-    }
-
-    .profile-org-card .org-person-copy strong {
-        font-size: 13px;
+    .profile-org-card .org-hierarchy-person {
+        padding: 9px;
     }
 
     .profile-document-list li {

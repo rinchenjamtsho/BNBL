@@ -73,26 +73,53 @@
                 </article>
 
                 <article class="profile-card profile-org-card">
-                    <h2><span class="profile-section-icon"><i class="bi bi-diagram-3"></i></span> Organization Chart</h2>
-                    <div class="org-tree">
-                        <div class="org-chart">
-                            <div th:if="${#lists.isEmpty(reportingChain)}" class="org-empty org-chart-empty">
-                                Top of reporting structure
+                    <header class="profile-org-heading">
+                        <h2><span class="profile-section-icon"><i class="bi bi-diagram-3"></i></span> Reporting Hierarchy</h2>
+                        <a th:href="@{/organization-chart}" class="org-full-chart">
+                            Full chart <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                    </header>
+                    <p th:if="${reportingHierarchy.message != null}"
+                       class="org-hierarchy-message"
+                       th:classappend="${reportingHierarchy.circularReference} ? ' is-warning' : ''"
+                       role="status" th:text="${reportingHierarchy.message}">Reporting information is unavailable.</p>
+                    <ol class="org-hierarchy-list" th:if="${!#lists.isEmpty(reportingHierarchy.members)}">
+                        <li class="org-hierarchy-item" th:each="member, memberStat : ${reportingHierarchy.members}"
+                            th:classappend="${member.currentEmployee} ? ' is-current' : ''"
+                            th:style="|--hierarchy-indent: ${memberStat.index * 16}px|">
+                            <a th:if="${!member.currentEmployee}"
+                               th:href="@{/employees/{id}/profile(id=${member.employeeId})}"
+                               class="org-hierarchy-person">
+                                <span class="org-hierarchy-avatar" aria-hidden="true"
+                                      th:text="${member.employeeName != null and !#strings.isEmpty(member.employeeName) ? #strings.substring(member.employeeName, 0, 1).toUpperCase() : '?'}">A</span>
+                                <span class="org-hierarchy-copy">
+                                    <strong th:text="${member.employeeName ?: 'Name unavailable'}">Employee Name</strong>
+                                    <small class="org-hierarchy-position"
+                                           th:text="${member.positionJobTitle ?: 'Position not assigned'}">Position</small>
+                                    <small class="org-hierarchy-details"
+                                           th:text="|${member.employeeCode ?: 'Code unavailable'} · ${member.department ?: 'Department not provided'}|">Code · Department</small>
+                                    <small class="org-hierarchy-details"
+                                           th:if="${member.branch != null and !#strings.isEmpty(member.branch)}"
+                                           th:text="|Branch: ${member.branch}|">Branch</small>
+                                </span>
+                                <i class="bi bi-chevron-right org-hierarchy-arrow" aria-hidden="true"></i>
+                            </a>
+                            <div th:if="${member.currentEmployee}" class="org-hierarchy-person">
+                                <span class="org-hierarchy-avatar" aria-hidden="true"
+                                      th:text="${member.employeeName != null and !#strings.isEmpty(member.employeeName) ? #strings.substring(member.employeeName, 0, 1).toUpperCase() : '?'}">A</span>
+                                <span class="org-hierarchy-copy">
+                                    <strong th:text="${member.employeeName ?: 'Name unavailable'}">Employee Name</strong>
+                                    <small class="org-hierarchy-position"
+                                           th:text="${member.positionJobTitle ?: 'Position not assigned'}">Position</small>
+                                    <small class="org-hierarchy-details"
+                                           th:text="|${member.employeeCode ?: 'Code unavailable'} · ${member.department ?: 'Department not provided'}|">Code · Department</small>
+                                    <small th:if="${member.branch != null and !#strings.isEmpty(member.branch)}"
+                                           th:text="|Branch: ${member.branch}|">Branch</small>
+                                </span>
+                                <span class="org-current-label">Current</span>
                             </div>
-                            <div th:unless="${#lists.isEmpty(reportingChain)}" class="org-ancestors">
-                                <a th:each="ancestor : ${reportingChain}"
-                                   th:href="@{/employees/{id}/profile(id=${ancestor.id})}"
-                                   class="org-person org-ancestor">
-                                    <span class="org-person-copy">
-                                        <strong th:text="${ancestor.employeeName}">Manager</strong>
-                                        <small th:text="${ancestor.designationName ?: 'Employee'}">Title</small>
-                                    </span>
-                                </a>
-                            </div>
-
-                            <th:block th:replace="~{employee/profile-org-node :: profileOrgNode(${orgChart})}"></th:block>
-                        </div>
-                    </div>
+                        </li>
+                    </ol>
                 </article>
 
                 <article class="profile-card">
