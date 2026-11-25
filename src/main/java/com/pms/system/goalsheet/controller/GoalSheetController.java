@@ -37,6 +37,7 @@ import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.goalsheet.GoalSheetFinancialYear;
 import com.pms.system.goalsheet.GoalSheetApprovalPolicy;
+import com.pms.system.goalsheet.GoalSheetWeightageValidator;
 import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.goalsheet.service.GoalSheetExportService;
 import com.pms.system.goalsheet.GoalAppraiserEligibility;
@@ -230,6 +231,9 @@ public class GoalSheetController {
 		model.addAttribute("canSubmitCorporateScorecardForApproval",
 				"CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())
 						&& canSubmitCorporateScorecard(goalSheet, principal));
+		if ("CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())) {
+			addCorporateScorecardWeightageStatus(model, id);
+		}
 		populateGoalSheetFormOptions(model, goalSheet.getEmployeeId());
 		model.addAttribute("requiresAssignedAppraiser",
 				requiresAssignedAppraiser(goalSheet.getEmployeeId(), goalSheet.getTemplateCode()));
@@ -239,6 +243,30 @@ public class GoalSheetController {
 		model.addAttribute("showNewObjectiveRow", goals.isEmpty() || addObjective);
 		model.addAttribute("goalCodePreview", goalService.getNextGoalCode());
 		return DISPLAY_GOAL_SHEET_FORM;
+	}
+
+	private void addCorporateScorecardWeightageStatus(Model model, Long goalSheetId) {
+		List<Goal> activeGoals = GoalSheetWeightageValidator.activeGoals(
+				goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(goalSheetId));
+		BigDecimal total = BigDecimal.ZERO;
+		boolean valuesValid = !activeGoals.isEmpty();
+		for (Goal goal : activeGoals) {
+			Double weightage = goal.getWeightage();
+			if (weightage == null || !Double.isFinite(weightage)) {
+				valuesValid = false;
+				continue;
+			}
+			total = total.add(BigDecimal.valueOf(weightage));
+			if (weightage < 0 || weightage > 100) {
+				valuesValid = false;
+			}
+		}
+		boolean complete = valuesValid && total.compareTo(BigDecimal.valueOf(100)) == 0;
+		model.addAttribute("corporateScorecardWeightageTotal",
+				total.stripTrailingZeros().toPlainString());
+		model.addAttribute("corporateScorecardWeightageValuesValid", valuesValid);
+		model.addAttribute("corporateScorecardActiveGoalCount", activeGoals.size());
+		model.addAttribute("corporateScorecardWeightageComplete", complete);
 	}
 
 	private void populateGoalSheetFormOptions(Model model, Long selectedEmployeeId) {

@@ -33,10 +33,17 @@ class GoalSheetExportServiceTest {
 
 	@Test
 	void excelUsesScorecardLayoutAndExportsGoalDataWithoutInternalFields() throws Exception {
-		byte[] export = exportService.createExcel(goalSheet(), false);
+		GoalSheetDTO source = goalSheet();
+		source.setApprovedAt("2026-11-25T09:37:24");
+		byte[] export = exportService.createExcel(source, false);
 
 		try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(export))) {
 			var sheet = workbook.getSheet("Goal Sheet");
+			String assessmentDate = sheet.getRow(1).getCell(sheet.getRow(1).getLastCellNum() - 2)
+					.getStringCellValue();
+			assertEquals("2026-11-25", assessmentDate);
+			assertFalse(assessmentDate.contains("T"));
+			assertEquals("2026-11-25T09:37:24", source.getApprovedAt());
 			assertTrue(sheet.getRow(0).getCell(1).getStringCellValue()
 					.contains("Financial year " + GoalSheetFinancialYear.nextFinancialYear()));
 			var headers = sheet.getRow(2);
@@ -101,7 +108,9 @@ class GoalSheetExportServiceTest {
 
 	@Test
 	void pdfExportProducesPdfWithScorecardLayoutContent() throws Exception {
-		byte[] export = exportService.createPdf(goalSheet(), true);
+		GoalSheetDTO source = goalSheet();
+		source.setApprovedAt("2026-11-25T09:37:24");
+		byte[] export = exportService.createPdf(source, true);
 
 		assertTrue(export.length > 100);
 		assertTrue(new String(export, 0, 5, java.nio.charset.StandardCharsets.US_ASCII).startsWith("%PDF-"));
@@ -110,6 +119,8 @@ class GoalSheetExportServiceTest {
 		String pdfText = new PdfTextExtractor(reader).getTextFromPage(1, true);
 		reader.close();
 		assertTrue(pdfText.contains("Objectives"));
+		assertTrue(pdfText.contains("Assessment Date: 2026-11-25"));
+		assertFalse(pdfText.contains("2026-11-25T09:37:24"));
 		assertTrue(pdfText.contains("Financial year " + GoalSheetFinancialYear.nextFinancialYear()));
 		assertTrue(pdfText.contains("Loan portfolio growth"));
 		assertTrue(pdfText.contains("Scorecard owned by"));

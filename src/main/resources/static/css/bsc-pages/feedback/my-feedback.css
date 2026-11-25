@@ -19,6 +19,14 @@
     margin-bottom: 0;
 }
 
+.my-feedback-content .feedback-records-heading {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
 .my-feedback-content .feedback-table-card .admin-card-body {
     padding: 0;
 }

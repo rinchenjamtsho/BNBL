@@ -39,33 +39,21 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .app-shell { width: 100%; max-width: none; margin: 0 auto; padding: 22px 44px 30px; }
-
-        /* Topbar */
-        .topbar { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 20px; }
-        .date-chip, .role-chip { 
-            display: inline-flex; align-items: center; gap: 8px; 
-            border: 1px solid var(--line); background: var(--bg-card); 
-            border-radius: 999px; padding: 5px 12px;
-            color: var(--muted); font-size: 11px; font-weight: 600;
-            box-shadow: var(--shadow-sm); transition: var(--transition);
-        }
-        .role-chip { background: var(--navy); color: white; border-color: var(--navy); border-bottom: 2px solid var(--red); }
+        .app-shell { width: 100%; max-width: none; margin: 0 auto; padding: 16px 30px 24px; }
 
         /* Intro Section */
-        .intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 28px; }
-        .eyebrow { color: var(--navy); font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
-        .eyebrow::before { content: ""; display: inline-block; width: 3px; height: 9px; margin-right: 7px; background: var(--red); }
+        .intro { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 12px; }
+        .eyebrow { color: var(--red); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 3px; }
         h1 { margin: 0; font: 700 clamp(24px, 3vw, 30px) "Segoe UI", Arial, sans-serif; letter-spacing: -0.02em; color: var(--navy); }
-        .subtitle { color: var(--muted); margin: 6px 0 0; font-size: 13px; max-width: 600px; }
+        .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 13px; max-width: 600px; }
         
-        .filters { display: flex; gap: 10px; align-items: center; }
+        .filters { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
         .filters label { color: var(--muted); font-size: 12px; font-weight: 700; }
         select { 
             border: 1px solid var(--field); border-radius: 6px;
             background: var(--bg-card); color: var(--ink); font: inherit; 
-            padding: 10px 36px 10px 14px; min-width: 190px;
-            box-shadow: var(--shadow-sm); cursor: pointer; appearance: none;
+            padding: 7px 32px 7px 10px; min-width: 190px;
+            box-shadow: none; cursor: pointer; appearance: none;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d6385' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
             background-repeat: no-repeat; background-position: right 12px center;
             transition: var(--transition);
@@ -74,20 +62,21 @@
         select:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgb(244 0 0 / 16%); }
 
         /* Scope Note */
-        .scope-note { 
-            display: flex; gap: 12px; align-items: center; 
-            padding: 14px 18px; margin: 0 0 28px; 
+        .scope-note {
+            display: inline-flex; gap: 8px; align-items: center;
+            padding: 5px 9px; margin: 7px 0 0;
             color: var(--navy); background: var(--line-light);
-            border: 0; border-left: 3px solid var(--navy); border-radius: 6px;
+            border: 0; border-radius: 999px;
             font-size: 12px; font-weight: 600;
         }
-        .scope-dot { width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgb(244 0 0 / 15%); }
+        .scope-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgb(244 0 0 / 10%); }
 
         /* KPIs */
-        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
-        .card { background: var(--bg-card); border: 1px solid var(--line-light); border-radius: 10px; box-shadow: var(--shadow-sm), var(--shadow-md); }
+        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+        .card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 9px; box-shadow: var(--shadow-sm); }
         .kpi {
-            padding: 16px; min-height: 100px; position: relative; overflow: hidden; border-left: 3px solid var(--navy);
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 14px; min-height: 88px; position: relative; overflow: hidden;
             transition: var(--transition); animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0;
         }
         .kpi:nth-child(1) { animation-delay: 0.05s; }
@@ -95,46 +84,60 @@
         .kpi:nth-child(3) { animation-delay: 0.15s; }
         .kpi:nth-child(4) { animation-delay: 0.2s; }
         
-        .kpi:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-        
-        .kpi-head { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 12px; font-weight: 700; margin-bottom: 16px; }
-        .kpi-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-sm); color: var(--navy); background: var(--line-light); }
+        .kpi:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+        .kpi-copy { min-width: 0; }
+        .kpi-head { display: block; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.25; }
+        .kpi-icon { display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; border-radius: 7px; color: #fff; background: var(--navy); }
         .kpi-icon svg { width: 18px; height: 18px; }
-        .kpi-value { margin: 0; font: 700 28px "Segoe UI", Arial, sans-serif; letter-spacing: -0.02em; color: var(--navy); font-feature-settings: "tnum" on, "lnum" on; }
-        .kpi-caption { color: var(--muted); font-size: 12px; margin-top: 6px; font-weight: 500; }
+        .kpi-icon--blue { background: #1f67b5; }
+        .kpi-icon--green { background: #19824e; }
+        .kpi-icon--amber { background: #c98200; }
+        .kpi-value { margin: 0; font: 700 28px "Segoe UI", Arial, sans-serif; letter-spacing: -0.02em; color: var(--navy); font-feature-settings: "tnum" on, "lnum" on; line-height: 1.1; }
+        .kpi-caption { color: var(--muted); font-size: 12px; margin-top: 3px; font-weight: 500; white-space: normal; }
 
-        /* Two Column Layout */
-        .two-col { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 12px; margin-bottom: 12px; }
-        .panel { padding: 16px; animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards; opacity: 0; }
-        .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 16px; }
-        h2 { display: flex; align-items: center; gap: 7px; font: 700 15px "Segoe UI", Arial, sans-serif; letter-spacing: -0.01em; margin: 0; color: var(--navy); }
+        /* Dashboard panels */
+        .workflow-strip { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: stretch; margin-bottom: 10px; overflow: hidden; }
+        .workflow-heading { display: flex; flex-direction: column; justify-content: center; padding: 9px 12px; background: #fafbfe; border-right: 1px solid var(--line-light); }
+        .workflow-heading h2 { font-size: 15px; }
+        .workflow-heading .panel-subtitle { font-size: 11px; }
+        .workflow-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .workflow-tile { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 8px 10px; border-right: 1px solid var(--line-light); }
+        .workflow-tile:last-child { border-right: 0; }
+        .workflow-dot { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: var(--navy); }
+        .workflow-tile:nth-child(1) .workflow-dot { background: var(--ok-line); }
+        .workflow-tile:nth-child(2) .workflow-dot { background: #2768b5; }
+        .workflow-tile:nth-child(3) .workflow-dot { background: var(--warn-line); }
+        .workflow-tile:nth-child(4) .workflow-dot { background: var(--err); }
+        .workflow-tile:nth-child(5) .workflow-dot { background: #9aa0b5; }
+        .workflow-number { font: 700 28px "Segoe UI", Arial, sans-serif; color: var(--navy); font-feature-settings: "tnum" on, "lnum" on; line-height: 1.1; }
+        .workflow-label { color: var(--muted); font-size: 12px; line-height: 1.3; font-weight: 600; }
+        .panel { min-width: 0; padding: 12px; animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards; opacity: 0; }
+        .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+        h2 { display: flex; align-items: center; gap: 6px; font: 700 15px "Segoe UI", Arial, sans-serif; letter-spacing: -0.01em; margin: 0; color: var(--navy); }
         h2::before { content: ""; display: inline-block; width: 3px; height: 12px; flex: 0 0 3px; background: var(--red); }
         .panel-subtitle { color: var(--muted); font-size: 11px; margin-top: 3px; font-weight: 500; }
 
         /* Status List */
-        .status-list { display: grid; gap: 18px; }
-        .status-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+        .status-list { display: grid; gap: 8px; }
+        .status-row { min-width: 0; }
+        .status-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; color: var(--muted); font-size: 12px; font-weight: 600; }
         .status-head strong { color: var(--ink); font-weight: 700; }
-        .bar-track { height: 6px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
+        .bar-track { height: 5px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
         .bar-fill { 
             height: 100%; min-width: 0; border-radius: inherit; 
             background: linear-gradient(90deg, var(--navy-light), var(--navy));
             transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
         }
-        .bar-fill::after {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-            animation: shimmer 2s infinite;
-        }
-        @keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        .bar-fill.accepted, .bar-fill.completed, .bar-fill.finalized { background: var(--ok-line); }
+        .bar-fill.draft { background: #969caf; }
+        .bar-fill.rejected, .bar-fill.revision-requested, .bar-fill.overdue { background: var(--err); }
 
-        .chart-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.2fr); gap: 12px; margin-bottom: 12px; }
-        .chart-list { display: grid; gap: 10px; }
-        .chart-row, .trend-row { display: grid; grid-template-columns: minmax(90px, 0.8fr) minmax(80px, 2fr) 58px; gap: 12px; align-items: center; }
-        .chart-label, .chart-value { color: var(--muted); font-size: 12px; font-weight: 600; }
+        .chart-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; align-items: stretch; }
+        .chart-list { display: grid; gap: 8px; }
+        .chart-row, .trend-row { display: grid; grid-template-columns: minmax(52px, 0.8fr) minmax(50px, 2fr) 26px; gap: 8px; align-items: center; }
+        .chart-label, .chart-value { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
         .chart-value { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
-        .chart-track, .trend-track { height: 10px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
+        .chart-track, .trend-track { height: 5px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
         .chart-fill, .trend-fill { height: 100%; min-width: 0; border-radius: inherit; transition: width 0.5s ease; }
         .chart-fill { background: #c40000; }
         .rating-row:nth-child(2) .chart-fill { background: #f59e0b; }
@@ -142,53 +145,40 @@
         .rating-row:nth-child(4) .chart-fill { background: #34a06a; }
         .rating-row:nth-child(5) .chart-fill { background: #065f46; }
         .trend-fill { background: linear-gradient(90deg, var(--navy-light), var(--navy)); }
-        .chart-filter { min-width: 125px; padding: 7px 30px 7px 10px; font-size: 12px; }
-        .chart-empty { padding: 28px 10px; color: var(--muted); text-align: center; font-size: 12px; }
-
-        /* Workflow Grid */
-        .workflow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 16px; }
-        .workflow-tile {
-            border: 1px solid var(--line); border-top: 2px solid var(--navy); border-radius: 6px; padding: 14px 12px;
-            background: var(--bg-body);
-            transition: var(--transition); text-align: center;
-        }
-        .workflow-tile:hover { border-color: var(--navy); transform: translateY(-2px); box-shadow: var(--shadow-md); }
-        .workflow-tile:nth-child(1) { border-top-color: var(--ok-line); }
-        .workflow-tile:nth-child(2) { border-top-color: var(--navy); }
-        .workflow-tile:nth-child(3) { border-top-color: var(--warn-line); }
-        .workflow-number { font: 700 28px "Segoe UI", Arial, sans-serif; letter-spacing: -0.02em; color: var(--navy); font-feature-settings: "tnum" on, "lnum" on; }
-        .workflow-label { color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 6px; font-weight: 600; }
+        .chart-filter { min-width: 110px; padding: 6px 26px 6px 8px; font-size: 12px; }
+        .chart-empty { padding: 18px 8px; color: var(--muted); text-align: center; font-size: 12px; }
+        .cycle-status-block { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line-light); }
+        .cycle-status-title { margin: 0 0 6px; color: var(--navy); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+        .cycle-status-list { display: grid; gap: 4px; }
+        .cycle-status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 4px; background: var(--line-light); color: var(--muted); font-size: 10px; }
+        .cycle-status-row strong { color: var(--navy); font-size: 10px; text-align: right; }
 
         /* Table */
         .table-panel { padding: 0; overflow: hidden; animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
         .table-panel .panel-head {
-            display: flex; align-items: center; min-height: 76px; margin: 0;
-            padding: 16px 20px; border-bottom: 1px solid var(--line);
-            background: linear-gradient(110deg, #fff 0%, #f6f7fb 100%);
+            display: flex; align-items: center; min-height: 50px; margin: 0;
+            padding: 10px 14px; border-bottom: 1px solid var(--line-light);
+            background: #fff;
         }
-        .table-panel .panel-head h2 {
-            gap: 10px; font-size: 16px; letter-spacing: 0;
-        }
-        .table-panel .panel-head h2::before {
-            width: 4px; height: 22px; flex-basis: 4px; border-radius: 2px;
-        }
+        .table-panel .panel-head h2 { gap: 6px; font-size: 16px; letter-spacing: 0; }
+        .table-panel .panel-head h2::before { width: 3px; height: 12px; flex-basis: 3px; border-radius: 1px; }
         .table-panel .panel-subtitle {
-            margin: 5px 0 0 14px; color: var(--muted); font-size: 11px; line-height: 1.4;
+            margin: 3px 0 0 9px; color: var(--muted); font-size: 11px; line-height: 1.4;
         }
-        .table-controls, .table-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; color: var(--muted); font-size: 11px; }
+        .table-controls, .table-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; color: var(--muted); font-size: 11px; }
         .table-controls label { display: inline-flex; align-items: center; gap: 6px; }
         .table-controls select, .table-controls input {
-            min-width: 0; min-height: 32px; padding: 5px 8px; border: 1px solid var(--field);
+            min-width: 0; min-height: 30px; padding: 5px 8px; border: 1px solid var(--field);
             border-radius: 5px; background: var(--bg-card); color: var(--ink); font: inherit;
         }
         .table-controls select { min-width: 64px; }
-        .table-controls input { width: 220px; }
+        .table-controls input { width: 220px; padding-left: 9px; }
         .table-controls input:focus, .table-controls select:focus { outline: 2px solid rgb(244 0 0 / 20%); outline-offset: 1px; border-color: var(--navy); }
-        .table-footer { min-height: 52px; }
+        .table-footer { min-height: 38px; }
         .table-info { margin: 0; }
         .table-pagination { display: flex; align-items: center; gap: 5px; }
         .table-pagination button {
-            min-height: 30px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 5px;
+            min-height: 25px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px;
             background: var(--bg-card); color: var(--navy); font: inherit; cursor: pointer;
         }
         .table-pagination button:hover:not(:disabled) { border-color: var(--navy); background: var(--line-light); }
@@ -197,12 +187,12 @@
         .table-wrap { overflow-x: auto; }
         .table-panel table { border-collapse: collapse; border: 1px solid var(--line); width: 100%; min-width: 790px; }
         .table-panel thead th {
-            padding: 10px 14px; text-align: left; color: #fff; background: var(--navy);
+            padding: 9px 12px; text-align: left; color: #fff; background: var(--navy);
             border: 1px solid var(--line); border-bottom: 2px solid var(--red); font-size: 10px; font-weight: 700;
             letter-spacing: 0.05em; text-transform: uppercase; position: sticky; top: 0; z-index: 10;
         }
         .table-panel tbody td {
-            padding: 9px 14px; border: 1px solid var(--line); vertical-align: middle;
+            padding: 8px 12px; border: 1px solid var(--line); vertical-align: middle;
             color: var(--ink); font-size: 12px; transition: background 0.15s ease;
         }
         .table-panel tbody tr { transition: background 0.15s ease; }
@@ -215,27 +205,28 @@
         .employee-detail { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
         
         .status-badge {
-            display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px;
+            display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 999px;
             background: var(--warn-bg); color: var(--warn); font-size: 11px; font-weight: 700;
-            white-space: nowrap; border: 1px solid var(--line); transition: var(--transition);
+            white-space: nowrap; border: 1px solid transparent; transition: var(--transition);
         }
         .status-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
         .status-badge.completed, .status-badge.finalized, .status-badge.accepted { color: var(--ok); background: var(--ok-bg); border-color: #a7f3d0; }
+        .status-badge.draft { color: #626a80; background: #f0f1f5; border-color: #dfe2ea; }
         .status-badge.in-progress { color: var(--navy); background: var(--line-light); border-color: var(--line); }
         .status-badge.revision-requested, .status-badge.rejected { color: var(--err); background: var(--err-bg); border-color: #fecaca; }
         .status-badge.overdue, .status-badge.cancelled { color: var(--err); background: var(--err-bg); border-color: #fecaca; }
         
-        .completion-cell { min-width: 140px; }
-        .completion-caption { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-bottom: 6px; font-weight: 600; }
-        .table-progress { height: 5px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
+        .completion-cell { min-width: 105px; }
+        .completion-caption { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-bottom: 4px; font-weight: 600; }
+        .table-progress { height: 4px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
         .table-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--navy-light), var(--navy)); transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
         
         .open-link { 
-            color: var(--navy); font-weight: 600; text-decoration: none; white-space: nowrap;
-            display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px;
-            border: 1px solid var(--navy); border-radius: 5px; transition: var(--transition);
+            color: #fff; background: var(--navy); font-weight: 700; text-decoration: none; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+            border: 1px solid var(--navy); border-bottom: 2px solid var(--red); border-radius: 5px; transition: var(--transition);
         }
-        .open-link:hover { color: var(--bg-card); background: var(--navy); }
+        .open-link:hover { color: #fff; background: var(--navy-dark, #171c40); }
 
         /* States */
         .empty, .loading, .error { 
@@ -255,28 +246,38 @@
         }
         .retry:hover { background: var(--line-light); border-color: var(--muted); }
         
-        .footer-note { color: var(--muted); text-align: center; font-size: 12px; margin-top: 32px; opacity: 0.8; }
+        .footer-note { color: var(--muted); text-align: center; font-size: 12px; margin-top: 12px; opacity: 0.8; }
 
         /* Responsive */
         @media (max-width: 1024px) {
             .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .two-col { grid-template-columns: 1fr; }
-            .chart-grid { grid-template-columns: 1fr; }
+            .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .chart-grid > .panel:last-child { grid-column: 1 / -1; }
         }
-        @media (max-width: 640px) {
-            .app-shell { padding: 20px 16px 32px; }
-            .topbar { margin-bottom: 24px; }
-            .date-chip { display: none; }
-            .intro { align-items: stretch; flex-direction: column; gap: 16px; }
-            .filters { justify-content: space-between; width: 100%; }
+        @media (max-width: 760px) {
+            .app-shell { padding: 16px 18px 24px; }
+            .intro { align-items: stretch; flex-direction: column; gap: 10px; }
+            .filters { align-items: flex-start; }
             .filters select { flex: 1; }
-            .kpis { gap: 12px; }
-            .kpi { min-height: 130px; padding: 20px; }
+            .workflow-strip { grid-template-columns: 1fr; }
+            .workflow-heading { border-right: 0; border-bottom: 1px solid var(--line-light); }
+            .workflow-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .workflow-tile:nth-child(3) { border-right: 0; }
+            .chart-grid { grid-template-columns: 1fr; }
+            .chart-grid > .panel:last-child { grid-column: auto; }
+        }
+        @media (max-width: 520px) {
+            .app-shell { padding: 14px 12px 20px; }
+            .kpis { grid-template-columns: 1fr 1fr; gap: 7px; }
+            .kpi { padding: 8px; gap: 7px; }
             .kpi-value { font-size: 26px; }
-            .panel { padding: 20px; }
-            .workflow-grid { gap: 12px; }
-            .workflow-tile { padding: 16px 12px; }
-            .workflow-number { font-size: 24px; }
+            .kpi-caption { font-size: 10px; white-space: normal; }
+            .workflow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .workflow-tile:nth-child(3) { border-right: 1px solid var(--line-light); }
+            .workflow-tile:nth-child(even) { border-right: 0; }
+            .panel { padding: 10px; }
+            .chart-label, .chart-value { font-size: 11px; }
+            .chart-row, .trend-row { grid-template-columns: minmax(70px, 0.8fr) minmax(50px, 2fr) 36px; }
             .table-controls, .table-footer { align-items: flex-start; flex-direction: column; }
             .table-controls { gap: 8px; }
             .table-controls input { width: 100%; }
@@ -292,18 +293,15 @@
 </head>
 <body>
 <main class="app-shell">
-    <header class="topbar">
-        <div class="top-actions">
-            <span class="date-chip" id="as-of-date">Loading date</span>
-            <span class="role-chip" id="role-chip">Loading profile</span>
-        </div>
-    </header>
-
     <section class="intro">
         <div>
             <div class="eyebrow" id="scope-label">Performance overview</div>
             <h1 id="greeting">Good day</h1>
             <p class="subtitle" id="intro-copy">A clear view of goals, progress and appraisal activity.</p>
+            <div class="scope-note" role="note">
+                <span class="scope-dot"></span>
+                <span id="scope-description">Dashboard visibility follows your role and reporting scope.</span>
+            </div>
         </div>
         <div class="filters">
             <label for="cycle-filter">Performance cycle</label>
@@ -313,28 +311,37 @@
         </div>
     </section>
 
-    <div class="scope-note" role="note">
-        <span class="scope-dot"></span>
-        <span id="scope-description">Dashboard visibility follows your role and reporting scope.</span>
-    </div>
-
     <section class="kpis" aria-label="Performance summary">
         <article class="card kpi">
-            <div class="kpi-head"><span>Employees in scope</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.7m1 3.8h1.5a3.5 3.5 0 0 1 3.5 3.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></div>
-            <div class="kpi-value" id="employee-count">—</div><div class="kpi-caption">People covered by this view</div>
+            <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.7m1 3.8h1.5a3.5 3.5 0 0 1 3.5 3.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <div class="kpi-copy"><div class="kpi-head">Employees in scope</div><div class="kpi-value" id="employee-count">—</div><div class="kpi-caption">People covered by this view</div></div>
         </article>
         <article class="card kpi">
-            <div class="kpi-head"><span>Goalsheets</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M9 13h6m-6 4h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span></div>
-            <div class="kpi-value" id="sheet-count">—</div><div class="kpi-caption">Goal sheets in scope</div>
+            <span class="kpi-icon kpi-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M9 13h6m-6 4h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <div class="kpi-copy"><div class="kpi-head">Goalsheets</div><div class="kpi-value" id="sheet-count">—</div><div class="kpi-caption">Goal sheets in scope</div></div>
         </article>
         <article class="card kpi">
-            <div class="kpi-head"><span>Average completion</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7h4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
-            <div class="kpi-value" id="completion-rate">—</div><div class="kpi-caption" id="rated-caption">Across objectives with progress updates</div>
+            <span class="kpi-icon kpi-icon--green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7h4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="kpi-copy"><div class="kpi-head">Average completion</div><div class="kpi-value" id="completion-rate">—</div><div class="kpi-caption" id="rated-caption">Across objectives with progress updates</div></div>
         </article>
         <article class="card kpi">
-            <div class="kpi-head"><span>Objectives rated</span><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span></div>
-            <div class="kpi-value" id="rated-count">—</div><div class="kpi-caption" id="goal-count-caption">of — objectives</div>
+            <span class="kpi-icon kpi-icon--amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+            <div class="kpi-copy"><div class="kpi-head">Objectives rated</div><div class="kpi-value" id="rated-count">—</div><div class="kpi-caption" id="goal-count-caption">of — objectives</div></div>
         </article>
+    </section>
+
+    <section class="card workflow-strip" aria-label="Workflow snapshot">
+        <div class="workflow-heading">
+            <h2>Workflow snapshot</h2>
+            <div class="panel-subtitle">Where appraisal work stands</div>
+        </div>
+        <div class="workflow-grid">
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div><div class="workflow-label">Completed</div><div class="workflow-number" id="completed-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div><div class="workflow-label">In progress</div><div class="workflow-number" id="in-progress-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div><div class="workflow-label">Awaiting action</div><div class="workflow-number" id="awaiting-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div><div class="workflow-label">Overdue reviews</div><div class="workflow-number" id="overdue-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div><div class="workflow-label">Cancelled reviews</div><div class="workflow-number" id="cancelled-count">—</div></div></div>
+        </div>
     </section>
 
     <section class="chart-grid" aria-label="Performance analytics">
@@ -364,34 +371,21 @@
             <div class="chart-list" id="cycle-trends" aria-live="polite">
                 <div class="loading">Loading performance trends…</div>
             </div>
+            <div class="cycle-status-block">
+                <h3 class="cycle-status-title">Cycle status</h3>
+                <div class="cycle-status-list" id="cycle-statuses" aria-live="polite">
+                    <div class="loading">Loading cycle status…</div>
+                </div>
+            </div>
         </article>
         <article class="card panel">
             <div class="panel-head">
                 <div>
-                    <h2>Performance cycle status</h2>
-                    <div class="panel-subtitle">Cycle state and review volume in your scope</div>
+                    <h2>Goalsheet status</h2>
+                    <div class="panel-subtitle">Workflow distribution for your view</div>
                 </div>
             </div>
-            <div class="chart-list" id="cycle-statuses" aria-live="polite">
-                <div class="loading">Loading cycle status…</div>
-            </div>
-        </article>
-    </section>
-
-    <section class="two-col">
-        <article class="card panel">
-            <div class="panel-head"><div><h2>Goalsheet status</h2><div class="panel-subtitle">Workflow distribution for your current view</div></div></div>
             <div class="status-list" id="status-list"><div class="loading">Loading status summary…</div></div>
-        </article>
-        <article class="card panel">
-            <div class="panel-head"><div><h2>Workflow snapshot</h2><div class="panel-subtitle">Where the appraisal work currently stands</div></div></div>
-            <div class="workflow-grid">
-                <div class="workflow-tile"><div class="workflow-number" id="completed-count">—</div><div class="workflow-label">Completed goalsheets</div></div>
-                <div class="workflow-tile"><div class="workflow-number" id="in-progress-count">—</div><div class="workflow-label">In progress</div></div>
-                <div class="workflow-tile"><div class="workflow-number" id="awaiting-count">—</div><div class="workflow-label">Awaiting action</div></div>
-                <div class="workflow-tile"><div class="workflow-number" id="overdue-count">—</div><div class="workflow-label">Overdue reviews</div></div>
-                <div class="workflow-tile"><div class="workflow-number" id="cancelled-count">—</div><div class="workflow-label">Cancelled reviews</div></div>
-            </div>
         </article>
     </section>
 
@@ -409,14 +403,14 @@
                 </select>
                 entries
             </label>
-            <label for="sheet-search">Search
-                <input id="sheet-search" type="search" placeholder="Search goalsheets..." autocomplete="off">
+            <label for="sheet-search"><span class="visually-hidden">Search goalsheets and employees</span>
+                <input id="sheet-search" type="search" placeholder="⌕  Search goalsheets, employees..." autocomplete="off">
             </label>
         </div>
         <div class="table-wrap">
             <table>
                 <thead><tr>
-                    <th>Goalsheet</th><th>Employee</th><th>Cycle</th><th>Status</th><th>Progress</th><th>Objectives</th><th></th>
+                    <th>Goalsheet</th><th>Employee</th><th>Cycle</th><th>Status</th><th>Progress</th><th>Objectives</th><th>Action</th>
                 </tr></thead>
                 <tbody id="sheet-rows"><tr><td colspan="7" class="loading">Loading goalsheets…</td></tr></tbody>
             </table>
@@ -459,6 +453,7 @@
         }
         statuses.forEach(item => {
             const row = document.createElement('div');
+            row.className = 'status-row';
             const head = document.createElement('div');
             head.className = 'status-head';
             const name = document.createElement('span');
@@ -469,7 +464,8 @@
             const track = document.createElement('div');
             track.className = 'bar-track';
             const fill = document.createElement('div');
-            fill.className = 'bar-fill';
+            const statusClass = String(item.status || '').toLowerCase().replaceAll(' ', '-');
+            fill.className = 'bar-fill ' + statusClass;
             fill.style.width = (total ? Math.min(100, item.count * 100 / total) : 0) + '%';
             track.append(fill);
             row.append(head, track);
@@ -554,14 +550,19 @@
         }
         cycles.forEach(cycle => {
             const row = document.createElement('div');
-            row.className = 'status-head';
+            row.className = 'cycle-status-row';
             const cycleName = document.createElement('span');
-            cycleName.textContent = [cycle.name, cycle.year].filter(Boolean).join(' · ');
+            cycleName.textContent = formatCycleName(cycle.name, cycle.year);
             const detail = document.createElement('strong');
             detail.textContent = cycle.status + ' · ' + cycle.goalSheetCount + ' goal sheets';
             row.append(cycleName, detail);
             root.append(row);
         });
+    }
+
+    function formatCycleName(name, year) {
+        const cycleName = String(name || 'Performance cycle');
+        return year && !cycleName.includes(String(year)) ? cycleName + ' · ' + year : cycleName;
     }
 
     function renderSheets(sheets) {
@@ -654,7 +655,7 @@
             const link = document.createElement('a');
             link.className = 'open-link';
             link.href = '/goal-sheets/view/' + encodeURIComponent(sheet.id);
-            link.textContent = 'Open';
+            link.textContent = 'View';
             action.append(link);
             row.append(action);
             body.append(row);
@@ -670,7 +671,7 @@
         cycles.forEach(cycle => {
             const option = document.createElement('option');
             option.value = cycle.id;
-            option.textContent = cycle.name + (cycle.year ? ' · ' + cycle.year : '');
+            option.textContent = formatCycleName(cycle.name, cycle.year);
             cycleFilter.append(option);
         });
         cycleFilter.value = selected;
@@ -693,8 +694,6 @@
             const data = await response.json();
             const summary = data.summary;
             document.getElementById('greeting').textContent = 'Good day' + (data.viewerName ? ', ' + data.viewerName : '');
-            document.getElementById('role-chip').textContent = data.roleTitle || 'Employee';
-            document.getElementById('as-of-date').textContent = data.asOfDate ? 'As of ' + data.asOfDate : '';
             document.getElementById('scope-label').textContent = data.scopeLabel || 'Performance overview';
             document.getElementById('scope-description').textContent =
                 scopeDescriptions[data.scope] || 'Dashboard visibility follows your role and reporting scope.';

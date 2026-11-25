@@ -22,12 +22,12 @@
             </svg>
             Export Excel
         </a>
-        <a class="goal-export-button" th:href="@{/goal-sheets/{id}/export/word(id=${goalSheet.id})}">
+        <!-- <a class="goal-export-button" th:href="@{/goal-sheets/{id}/export/word(id=${goalSheet.id})}">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             Export Word
-        </a>
+        </a> -->
     </div>
 
     <div class="goal-sheet-container">
@@ -51,27 +51,13 @@
                     <div class="sheet-meta-item" th:if="${goalSheet.employeeId != null}"><strong>Employee:</strong> <span th:text="${goalSheet.employeeName}">Employee Name</span></div>
                     <div class="sheet-meta-item" th:if="${goalSheet.employeeId != null}"><strong>Department:</strong> <span th:text="${goalSheet.departmentName}">Department</span></div>
                     <div class="sheet-meta-item"><strong>Date:</strong> <span th:text="${exportDate}">2026-10-09</span></div>
-                    <div class="sheet-meta-item"><strong>Assessment Date:</strong> <span th:text="${goalSheet.approvedAt != null ? goalSheet.approvedAt : ''}"></span></div>
+                    <div class="sheet-meta-item"><strong>Assessment Date:</strong> <span th:text="${goalSheet.approvedAtDate}"></span></div>
                 </div>
             </div>
         </div>
 
         <section th:if="${goalSheet.templateCode == 'CorporateScorecard_Assessment'}" class="goal-alert">
             <p class="small text-muted">Achievement percentage is calculated as actual ÷ target × 100 when both values are numeric and the target is non-zero. Manual KPI scores remain separate.</p>
-            <div th:if="${canSubmitCorporateScorecardForApproval}">
-                <p>Submit this Corporate Scorecard to the Board for acceptance.</p>
-                <form th:action="@{/goal-sheets/{id}/submit(id=${goalSheet.id})}" method="post">
-                    <button type="submit" class="goal-save-button">Submit for Board acceptance</button>
-                </form>
-            </div>
-            <div th:if="${canApproveCorporateScorecard}">
-                <p>This Corporate Scorecard is awaiting Board acceptance.</p>
-                <form th:action="@{/goal-sheets/{id}/approve(id=${goalSheet.id})}" method="post">
-                    <label for="corporate-scorecard-approval-comments">Board approval comments</label>
-                    <textarea id="corporate-scorecard-approval-comments" name="comments" maxlength="1000" rows="2"></textarea>
-                    <button type="submit" class="goal-save-button">Accept Corporate Scorecard goals</button>
-                </form>
-            </div>
             <p><strong>Final results status:</strong>
                 <span th:if="${goalSheet.corporateResultsApprovedAt != null}">Board approved</span>
                 <span th:if="${goalSheet.corporateResultsApprovedAt == null and goalSheet.corporateResultsSubmittedAt != null}">Submitted for Board review</span>
@@ -92,22 +78,6 @@
             <p th:if="${goalSheet.corporateResultsApprovedAt != null and goalSheet.corporateResultsScore != null}">
                 Approved score: <span th:text="${#numbers.formatDecimal(goalSheet.corporateResultsScore, 1, 2)}"></span>
             </p>
-            <form th:if="${canSubmitCorporateResults}"
-                  th:action="@{/goal-sheets/{id}/results/submit(id=${goalSheet.id})}" method="post">
-                <button type="submit" class="goal-save-button">Submit results for Board review</button>
-            </form>
-            <form th:if="${canApproveCorporateResults}"
-                  th:action="@{/goal-sheets/{id}/results/approve(id=${goalSheet.id})}" method="post">
-                <label for="corporate-results-comments">Board approval comments</label>
-                <textarea id="corporate-results-comments" name="comments" maxlength="1000" rows="2"></textarea>
-                <button type="submit" class="goal-save-button">Approve final results</button>
-            </form>
-            <form th:if="${canReopenCorporateScorecard}"
-                  th:action="@{/goal-sheets/{id}/reopen(id=${goalSheet.id})}" method="post">
-                <label for="corporate-reopen-reason">Reason for reopening</label>
-                <textarea id="corporate-reopen-reason" name="reason" maxlength="1000" rows="2" required></textarea>
-                <button type="submit" class="goal-save-button">Reopen for revision</button>
-            </form>
         </section>
 
         <div class="goal-table-scroll" th:if="${goalSheet.templateCode == 'CorporateScorecard_Assessment'}">
@@ -617,14 +587,69 @@
 				<div class="approval-box"
 					th:if="${requiresAssignedAppraiser == true and canViewAssignedAppraiser == true}">
 					<div class="approval-title">Assessment assigned to:</div>
-					<div class="approval-content">
-						<div th:each="appraiser : ${assignedAppraisers}"
-							th:text="${appraiser}">Assigned appraiser</div>
+					<div class="approval-content assigned-appraisers">
+						<div th:each="appraiser, appraiserStat : ${assignedAppraisers}"
+							class="assigned-appraiser">
+							<div class="assigned-appraiser-name">
+								<span class="assigned-appraiser-number" th:text="${appraiserStat.count}">1</span>
+								<strong th:text="${appraiser}">Assigned appraiser</strong>
+							</div>
+							<div class="assigned-appraiser-signoff">
+								<span>Signature: <span class="assigned-appraiser-line"></span></span>
+							</div>
+						</div>
 						<div th:if="${assignedAppraisers.isEmpty()}">Not assigned</div>
 					</div>
-					<div class="signature-line">Signature: ___________________</div>
 				</div>
 			</div>
+            <section th:if="${goalSheet.templateCode == 'CorporateScorecard_Assessment'
+                    and (canSubmitCorporateScorecardForApproval or canApproveCorporateScorecard
+                    or canSubmitCorporateResults or canApproveCorporateResults or canReopenCorporateScorecard)}"
+                     class="corporate-board-review" aria-labelledby="corporate-board-review-title">
+                <header class="corporate-board-review-header">
+                    <h2 id="corporate-board-review-title">Board review</h2>
+                    <span th:if="${canApproveCorporateScorecard}"
+                          class="corporate-board-review-status">Awaiting acceptance</span>
+                </header>
+                <form th:if="${canSubmitCorporateScorecardForApproval}"
+                      th:action="@{/goal-sheets/{id}/submit(id=${goalSheet.id})}" method="post">
+                    <p>Submit this Corporate Scorecard to the Board for acceptance.</p>
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button">Submit for Board acceptance</button>
+                    </div>
+                </form>
+                <form th:if="${canApproveCorporateScorecard}"
+                      th:action="@{/goal-sheets/{id}/approve(id=${goalSheet.id})}" method="post">
+                    <label for="corporate-scorecard-approval-comments">Board approval comments</label>
+                    <textarea id="corporate-scorecard-approval-comments" name="comments"
+                              maxlength="1000" rows="2"></textarea>
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button">Accept Corporate Scorecard goals</button>
+                    </div>
+                </form>
+                <form th:if="${canSubmitCorporateResults}"
+                      th:action="@{/goal-sheets/{id}/results/submit(id=${goalSheet.id})}" method="post">
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button">Submit results for Board review</button>
+                    </div>
+                </form>
+                <form th:if="${canApproveCorporateResults}"
+                      th:action="@{/goal-sheets/{id}/results/approve(id=${goalSheet.id})}" method="post">
+                    <label for="corporate-results-comments">Board approval comments</label>
+                    <textarea id="corporate-results-comments" name="comments" maxlength="1000" rows="2"></textarea>
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button">Approve final results</button>
+                    </div>
+                </form>
+                <form th:if="${canReopenCorporateScorecard}"
+                      th:action="@{/goal-sheets/{id}/reopen(id=${goalSheet.id})}" method="post">
+                    <label for="corporate-reopen-reason">Reason for reopening</label>
+                    <textarea id="corporate-reopen-reason" name="reason" maxlength="1000" rows="2" required></textarea>
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button">Reopen for revision</button>
+                    </div>
+                </form>
+            </section>
 		</div>
 	</div>
 </body>

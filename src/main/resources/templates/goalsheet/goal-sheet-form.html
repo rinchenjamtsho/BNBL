@@ -68,7 +68,7 @@
 				<div class="tab-content" id="goalSheetTabContent">
 					<!-- Header Tab -->
 					<div class="tab-pane fade show active" id="header" role="tabpanel">
-						<form th:action="@{/goal-sheets/save}" th:object="${goalSheet}"
+						<form id="goalSheetHeaderForm" th:action="@{/goal-sheets/save}" th:object="${goalSheet}"
                             method="post" class="uf-form goal-sheet-header-form">
                             <input type="hidden" th:field="*{id}" />
 
@@ -160,8 +160,11 @@
                                             </select>
                                         </div>
                                         <div class="uf-field">
-                                            <label for="finalDeadline" class="form-label">Final Deadline</label>
-                                            <input type="datetime-local" id="finalDeadline" th:field="*{finalDeadline}" class="form-control" />
+                                            <label for="finalDeadlineDate" class="form-label">Final Deadline</label>
+                                            <input type="date" id="finalDeadlineDate"
+                                                   th:value="${goalSheet.finalDeadline != null ? #strings.substring(goalSheet.finalDeadline, 0, 10) : ''}"
+                                                   class="form-control" />
+                                            <input type="hidden" th:field="*{finalDeadline}" />
                                         </div>
                                     </div>
                                 </div>
@@ -198,23 +201,23 @@
                                 <strong>Supervisor's revision justification:</strong>
                                 <span th:text="${goalSheet.supervisorComments}"></span>
                             </div>
+                            <div th:if="${canEditGoals == true}" class="goal-objectives-toolbar">
+                                <button th:if="${showNewObjectiveRow == true or #lists.isEmpty(goals)}"
+                                        type="button" class="goal-add-button" disabled>
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add objective
+                                </button>
+                                <a th:unless="${showNewObjectiveRow == true or #lists.isEmpty(goals)}"
+                                   th:href="@{/goal-sheets/edit/{id}(id=${goalSheet.id},tab='goals',addObjective=true)}"
+                                   class="goal-add-button text-decoration-none">
+                                    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add objective
+                                </a>
+                            </div>
                             <section class="card goal-objectives-card" aria-labelledby="goal-objectives-title">
                                 <header class="goal-objectives-card-header">
                                     <h2 id="goal-objectives-title" class="goal-objectives-card-title">Goal Sheet Objectives</h2>
                                     <div class="goal-objectives-card-actions">
                                         <span class="goal-objectives-count"
                                               th:text="${#lists.size(goals)} + ' records'">0 records</span>
-                                        <div th:if="${canEditGoals == true}">
-                                            <button th:if="${showNewObjectiveRow == true or #lists.isEmpty(goals)}"
-                                                    type="button" class="goal-add-button" disabled>
-                                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add objective
-                                            </button>
-                                            <a th:unless="${showNewObjectiveRow == true or #lists.isEmpty(goals)}"
-                                               th:href="@{/goal-sheets/edit/{id}(id=${goalSheet.id},tab='goals',addObjective=true)}"
-                                               class="goal-add-button text-decoration-none">
-                                                <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Add objective
-                                            </a>
-                                        </div>
                                     </div>
                                 </header>
                                 <div class="goal-objectives-card-body">
@@ -499,6 +502,27 @@
                                 </form>
                             </div>
                             <div th:if="${canEditGoals}" class="form-actions mt-4 pt-3 border-top d-flex justify-content-end">
+                                <div th:if="${goalSheet.templateCode == 'CorporateScorecard_Assessment' and canSubmitCorporateScorecardForApproval}"
+                                     class="corporate-scorecard-weightage-status"
+                                     th:classappend="${corporateScorecardWeightageComplete} ? ' is-complete' : ' is-incomplete'"
+                                     role="status">
+                                    <span th:if="${corporateScorecardWeightageComplete}">
+                                        Active goal weightages total 100%. Ready for Board submission.
+                                    </span>
+                                    <span th:if="${!corporateScorecardWeightageComplete and corporateScorecardActiveGoalCount == 0}">
+                                        Add at least one active goal before submitting for Board approval.
+                                    </span>
+                                    <span th:if="${!corporateScorecardWeightageComplete and corporateScorecardActiveGoalCount > 0 and !corporateScorecardWeightageValuesValid}">
+                                        Every active goal must have a weightage from 0% to 100%.
+                                        Current finite subtotal:
+                                        <strong th:text="${corporateScorecardWeightageTotal} + '%'">0%</strong>.
+                                    </span>
+                                    <span th:if="${!corporateScorecardWeightageComplete and corporateScorecardWeightageValuesValid}">
+                                        Active goal weightages total
+                                        <strong th:text="${corporateScorecardWeightageTotal} + '%'">0%</strong>.
+                                        They must total exactly 100% before submission.
+                                    </span>
+                                </div>
                                 <form th:if="${goalSheet.templateCode != 'CorporateScorecard_Assessment'}"
                                       th:action="@{/goal-sheets/edit/{id}/cascade(id=${goalSheet.id})}" method="post">
                                     <button type="submit" class="btn btn-outline-primary btn-action">Share with Team</button>
@@ -508,7 +532,11 @@
                                 </form>
                                 <form th:if="${goalSheet.templateCode == 'CorporateScorecard_Assessment' and canSubmitCorporateScorecardForApproval}"
                                       th:action="@{/goal-sheets/edit/{id}/submit-for-board(id=${goalSheet.id})}" method="post">
-                                    <button type="submit" class="btn btn-save btn-action">Submit for Board approval</button>
+                                    <button type="submit" class="btn btn-save btn-action"
+                                            th:disabled="${!corporateScorecardWeightageComplete}"
+                                            th:title="${!corporateScorecardWeightageComplete ? 'Active goal weightages must total exactly 100%, with each weightage between 0% and 100%.' : null}">
+                                        Submit for Board approval
+                                    </button>
                                 </form>
                             </div>
                         </div>
@@ -530,6 +558,17 @@
                     goalsTab.click();
                 }
             }
+        });
+    </script>
+    <script>
+        const goalSheetHeaderForm = document.getElementById('goalSheetHeaderForm');
+        const finalDeadlineDate = document.getElementById('finalDeadlineDate');
+        const finalDeadlineValue = document.getElementById('finalDeadline');
+
+        goalSheetHeaderForm.addEventListener('submit', () => {
+            finalDeadlineValue.value = finalDeadlineDate.value
+                ? finalDeadlineDate.value + 'T23:59'
+                : '';
         });
     </script>
     <script>

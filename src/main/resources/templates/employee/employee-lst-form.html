@@ -48,7 +48,7 @@
                      th:text="${successMessage}"></div>
                 <div th:if="${error}" class="alert alert-danger" role="alert"
                      th:text="${error}"></div>
-                <form method="get" th:action="@{/employees/all}" class="row g-2 align-items-end mb-3"
+                <!-- <form method="get" th:action="@{/employees/all}" class="row g-2 align-items-end mb-3"
                       aria-label="Filter employees">
                     <div class="col-md-3">
                         <label class="form-label" for="employee-query">Employee ID or name</label>
@@ -81,7 +81,7 @@
                             Export authorized results (CSV)
                         </a>
                     </div>
-                </form>
+                </form> -->
                 <div class="table-responsive">
                     <table id="employeeTable" class="table users-table employee-table align-middle">
                         <thead>

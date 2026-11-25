@@ -132,7 +132,7 @@ public class GoalSheetExportService {
 					"Date: " + LocalDate.now(), metaLabelStyle);
 			mergeAndSet(sheet, dateRow, Math.max(3, lastColumn - 3), Math.max(4, lastColumn - 2),
 					"Assessment Date:", metaLabelStyle);
-			mergeAndSet(sheet, dateRow, lastColumn - 1, lastColumn, blank(goalSheet.getApprovedAt()), metaValueStyle);
+			mergeAndSet(sheet, dateRow, lastColumn - 1, lastColumn, goalSheet.getApprovedAtDate(), metaValueStyle);
 			addExcelLogo(workbook, sheet);
 
 			Row headerRow = sheet.createRow(titleRowIndex++);
@@ -238,7 +238,7 @@ public class GoalSheetExportService {
 			header.addCell(titleCell);
 			header.addCell(pdfCell("Version No: 1.0", true, NAVY, WHITE));
 			header.addCell(pdfCell("Date: " + LocalDate.now() + "\nAssessment Date: "
-					+ blank(goalSheet.getApprovedAt()), true, NAVY, WHITE));
+					+ goalSheet.getApprovedAtDate(), true, NAVY, WHITE));
 			document.add(header);
 
 			PdfPTable table = new PdfPTable(headers.length);

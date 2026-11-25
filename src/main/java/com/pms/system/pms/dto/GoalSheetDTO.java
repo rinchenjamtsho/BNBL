@@ -60,6 +60,10 @@ public class GoalSheetDTO {
 
 	private String approvedAt;
 
+	public String getApprovedAtDate() {
+		return approvedAt == null || approvedAt.length() < 10 ? "" : approvedAt.substring(0, 10);
+	}
+
 	private String approvedBy;
 
 	private String approverName;

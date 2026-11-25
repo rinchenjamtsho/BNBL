@@ -13,13 +13,13 @@ public class HomePageController {
 	private static String DISPLAY_HOMEPAGE = "home";
 	private static String DISPLAY_LOGIN_FORM = "login/login-form";
 
-	// call the Home Page
+	// Show the login page at the application root
 	@GetMapping("/")
 	public String showHomePage() {
 
-		log.info("Calling the Hope Page");
+		log.info("Show login page from application root");
 
-		return DISPLAY_HOMEPAGE;
+		return DISPLAY_LOGIN_FORM;
 	}
 
 	//call login page

@@ -9,32 +9,204 @@
     <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
     <style>
-        .goal-sheet-role-table th:last-child,
-        .goal-sheet-role-table td:last-child {
-            width: 210px;
+        .goal-sheet-permission-page {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px 44px;
+        }
+
+        .goal-sheet-permission-page .uf-page-header {
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+        }
+
+        .goal-sheet-permission-page .uf-page-title {
+            font-size: 1.65rem;
+        }
+
+        .goal-sheet-permission-page .uf-page-description {
+            font-size: .82rem;
+        }
+
+        .goal-sheet-permission-page .uf-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .goal-sheet-permission-page .uf-card-header h2 {
+            min-width: 0;
+            font-size: .88rem;
+        }
+
+        .goal-sheet-role-count {
+            flex: 0 0 auto;
+            color: #fff;
+            font-size: .68rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .goal-sheet-permission-page .uf-card-body {
+            padding: 0;
+        }
+
+        .goal-sheet-permission-description {
+            margin: 0;
+            padding: 12px 16px;
+            color: #5d6385;
+            font-size: .72rem;
+        }
+
+        .goal-sheet-role-table {
+            width: 100%;
+            margin: 0;
+            border-collapse: collapse;
+        }
+
+        .goal-sheet-role-table thead th {
+            padding: 8px 14px;
+            background: #f6f7fb;
+            color: #252d60;
+            font-size: .64rem;
+            font-weight: 800;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .goal-sheet-role-table thead th:last-child,
+        .goal-sheet-role-table tbody td:last-child {
+            width: 112px;
             text-align: center;
         }
 
-        .goal-sheet-role-table .form-check-input {
-            float: none;
-            margin: 0;
+        .goal-sheet-role-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #eceef5;
+            vertical-align: middle;
+        }
+
+        .goal-sheet-role-name,
+        .goal-sheet-role-code {
+            display: block;
         }
 
         .goal-sheet-role-name {
-            color: var(--bsc-navy);
+            color: #1f2433;
+            font-size: .72rem;
             font-weight: 650;
+            line-height: 1.25;
+        }
+
+        .goal-sheet-role-code {
+            margin-top: 2px;
+            color: #767b91;
+            font-family: monospace;
+            font-size: .62rem;
+            line-height: 1.2;
+        }
+
+        .goal-sheet-role-switch {
+            position: relative;
+            display: inline-block;
+            width: 28px;
+            height: 16px;
+            margin: 0;
+            appearance: none;
+            border: 0;
+            border-radius: 999px;
+            background: #c9cddd;
+            cursor: pointer;
+            vertical-align: middle;
+            transition: background-color .15s ease;
+        }
+
+        .goal-sheet-role-switch::before {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fff;
+            content: "";
+            transition: transform .15s ease;
+        }
+
+        .goal-sheet-role-switch:checked {
+            background: #252d60;
+        }
+
+        .goal-sheet-role-switch:checked::before {
+            transform: translateX(12px);
+        }
+
+        .goal-sheet-role-switch:focus-visible {
+            outline: 2px solid #e31e24;
+            outline-offset: 2px;
+        }
+
+        .goal-sheet-permission-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 10px 14px;
+            border-top: 1px solid #e1e4f0;
+            background: #fafbfe;
+        }
+
+        .goal-sheet-permission-actions .btn {
+            min-height: 34px;
+            padding: 7px 14px;
+            border-radius: 5px;
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .goal-sheet-reset {
+            border: 1px solid #c9cde0;
+            background: #fff;
+            color: #252d60;
+        }
+
+        .goal-sheet-save {
+            border: 1px solid #252d60;
+            border-bottom: 3px solid #e31e24;
+            background: #252d60;
+            color: #fff;
+        }
+
+        .goal-sheet-save:hover,
+        .goal-sheet-save:focus {
+            border-color: #1a2045;
+            border-bottom-color: #e31e24;
+            background: #1a2045;
+            color: #fff;
         }
 
         @media (max-width: 576px) {
-            .goal-sheet-role-table th:last-child,
-            .goal-sheet-role-table td:last-child {
-                width: auto;
+            .goal-sheet-permission-page {
+                padding-right: 16px;
+                padding-left: 16px;
+            }
+
+            .goal-sheet-permission-page .uf-card-header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .goal-sheet-role-table thead th:last-child,
+            .goal-sheet-role-table tbody td:last-child {
+                width: 86px;
             }
         }
     </style>
 </head>
 <body>
-<main class="uf-content uf-role-menu-page">
+<main class="uf-content uf-role-menu-page goal-sheet-permission-page">
     <header class="uf-page-header">
         <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
         <div>
@@ -54,27 +226,34 @@
                 <i class="bi bi-shield-check" aria-hidden="true"></i>
                 Assign Goal Sheet Creation Permission
             </h2>
+            <span class="goal-sheet-role-count">
+                <span id="allowed-role-count">0</span> of
+                <span th:text="${#lists.size(roles)}">0</span> roles allowed
+            </span>
         </header>
         <div class="uf-card-body">
-            <p class="text-muted mb-3">
+            <p class="goal-sheet-permission-description">
                 Select the roles that can create and assign goal sheets. Administrators retain their existing access.
             </p>
-            <form method="post" th:action="@{/goal-sheet-permissions}">
+            <form id="goal-sheet-permission-form" method="post" th:action="@{/goal-sheet-permissions}">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle goal-sheet-role-table">
-                        <thead class="table-light">
+                    <table class="goal-sheet-role-table">
+                        <thead>
                         <tr>
                             <th scope="col">Role</th>
-                            <th scope="col">Goal Sheet Creator</th>
+                            <th scope="col">Can create</th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr th:each="role : ${roles}">
                             <td>
-                                <span class="goal-sheet-role-name" th:text="${role.roleName}">Role</span>
+                                <span class="goal-sheet-role-name"
+                                      th:text="${roleDisplayNames[role.roleId]}">Role</span>
+                                <span class="goal-sheet-role-code"
+                                      th:text="${roleCodes[role.roleId]}">ROLE_CODE</span>
                             </td>
                             <td>
-                                <input class="form-check-input" type="checkbox" name="roleIds"
+                                <input class="goal-sheet-role-switch" type="checkbox" name="roleIds"
                                        th:id="|role-${role.roleId}|" th:value="${role.roleId}"
                                        th:checked="${authorizedRoleIds.contains(role.roleId)}"
                                        th:aria-label="|Allow ${role.roleName} to create goal sheets|">
@@ -86,18 +265,29 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="uf-actions">
-                    <a class="btn uf-btn-secondary" th:href="@{/goal-sheets/all}">
-                        <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to Goal Sheets
-                    </a>
-                    <button class="btn uf-btn-primary" type="submit">
-                        <i class="bi bi-floppy" aria-hidden="true"></i> Save Permissions
-                    </button>
+                <div class="goal-sheet-permission-actions">
+                    <button class="btn goal-sheet-reset" type="reset">Reset</button>
+                    <button class="btn goal-sheet-save" type="submit">Save changes</button>
                 </div>
             </form>
         </div>
     </section>
 </main>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    (() => {
+        const form = document.getElementById('goal-sheet-permission-form');
+        const count = document.getElementById('allowed-role-count');
+        const switches = Array.from(form.querySelectorAll('input[name="roleIds"]'));
+
+        function updateAllowedRoleCount() {
+            count.textContent = String(switches.filter(roleSwitch => roleSwitch.checked).length);
+        }
+
+        form.addEventListener('change', updateAllowedRoleCount);
+        form.addEventListener('reset', () => window.requestAnimationFrame(updateAllowedRoleCount));
+        updateAllowedRoleCount();
+    })();
+</script>
 </body>
 </html>

@@ -17,6 +17,14 @@
     margin-bottom: 0;
 }
 
+.questionnaire-records-heading {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
 .questionnaire-page .questionnaire-card .admin-card-body {
     padding: 0;
 }

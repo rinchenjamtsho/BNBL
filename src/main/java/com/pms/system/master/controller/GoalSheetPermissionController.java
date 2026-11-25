@@ -1,7 +1,11 @@
 package com.pms.system.master.controller;
 
 import java.security.Principal;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
@@ -33,13 +37,38 @@ public class GoalSheetPermissionController {
 	@GetMapping
 	public String list(Model model, Principal principal) {
 		User user = requirePermissionAdministrator(principal);
-		model.addAttribute("roles", roleRepository.findAll().stream()
+		var roles = roleRepository.findAll().stream()
 				.sorted(java.util.Comparator.comparing(Role::getRoleName,
 						java.util.Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
-				.toList());
+				.toList();
+		model.addAttribute("roles", roles);
+		model.addAttribute("roleDisplayNames", roles.stream()
+				.collect(Collectors.toMap(Role::getRoleId, role -> displayName(role.getRoleName()))));
+		model.addAttribute("roleCodes", roles.stream()
+				.collect(Collectors.toMap(Role::getRoleId, role -> roleCode(role.getRoleName()))));
 		model.addAttribute("authorizedRoleIds", permissionService.getAuthorizedRoleIds());
 		model.addAttribute("canManage", permissionService.canManagePermissions(user));
 		return "master/goal-sheet-permission-list";
+	}
+
+	private String roleCode(String roleName) {
+		if (roleName == null || roleName.isBlank()) {
+			return "";
+		}
+		return roleName.trim().replaceFirst("(?i)^ROLE_", "").toUpperCase(Locale.ROOT);
+	}
+
+	private String displayName(String roleName) {
+		String code = roleCode(roleName);
+		if (code.isBlank()) {
+			return "Unnamed role";
+		}
+		return Arrays.stream(code.replace('_', ' ').replace('-', ' ').toLowerCase(Locale.ROOT).split("\\s+"))
+				.map(word -> switch (word) {
+					case "hr", "ceo", "erp", "it", "360" -> word.toUpperCase(Locale.ROOT);
+					default -> Character.toUpperCase(word.charAt(0)) + word.substring(1);
+				})
+				.collect(Collectors.joining(" "));
 	}
 
 	@PostMapping

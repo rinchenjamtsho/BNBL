@@ -707,6 +707,128 @@
             font-size: 11px;
         }
 
+        .assigned-appraisers {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .assigned-appraiser {
+            padding: 8px 0;
+        }
+
+        .assigned-appraiser:nth-child(even) {
+            padding-left: 12px;
+            border-left: 1px solid #e6e9f2;
+        }
+
+        .assigned-appraiser:nth-child(n + 3) {
+            border-top: 1px solid #e6e9f2;
+        }
+
+        .assigned-appraiser-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--goal-text);
+            line-height: 1.5;
+        }
+
+        .assigned-appraiser-number {
+            display: inline-flex;
+            width: 20px;
+            height: 20px;
+            flex: 0 0 20px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #e9ebf5;
+            color: var(--goal-navy);
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .assigned-appraiser-signoff {
+            margin-top: 7px;
+            padding-top: 6px;
+            border-top: 1px dotted #aeb5cc;
+            color: var(--goal-muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .assigned-appraiser-line {
+            display: inline-block;
+            width: 92px;
+            margin-left: 3px;
+            border-bottom: 1px solid #7f879f;
+            vertical-align: baseline;
+        }
+
+        .corporate-board-review {
+            margin-top: 12px;
+            padding: 14px;
+            border: 1px solid var(--goal-border);
+            border-top: 3px solid var(--goal-navy);
+            border-radius: 7px;
+            background: #fff;
+            box-shadow: 0 2px 6px rgba(37, 45, 96, .06);
+        }
+
+        .corporate-board-review-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .corporate-board-review-header h2 {
+            margin: 0;
+            padding-left: 9px;
+            border-left: 3px solid var(--goal-red);
+            color: var(--goal-navy);
+            font-size: 13px;
+            font-weight: 750;
+        }
+
+        .corporate-board-review-status {
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #fff1dc;
+            color: #9a5b00;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .corporate-board-review form + form {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e1e4f0;
+        }
+
+        .corporate-board-review label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--goal-text);
+            font-weight: 600;
+        }
+
+        .corporate-board-review textarea {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: 52px;
+            padding: 9px;
+            border: 1px solid var(--goal-border);
+            border-radius: 5px;
+            font: inherit;
+        }
+
+        .corporate-board-review-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
         @media (max-width: 800px) {
             body {
                 padding: 16px;

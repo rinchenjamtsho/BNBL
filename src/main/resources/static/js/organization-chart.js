@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const tree = document.getElementById("organizationTree");
-    if (!tree) {
+    const departments = document.getElementById("organizationDepartments");
+    if (!departments) {
         return;
     }
 
@@ -8,40 +8,37 @@ document.addEventListener("DOMContentLoaded", function () {
     const departmentSelect = document.getElementById("organizationDepartment");
     const resetButton = document.getElementById("organizationReset");
     const noResults = document.getElementById("organizationNoResults");
-    const roots = Array.from(tree.children).filter(function (node) {
-        return node.classList.contains("organization-node");
-    });
+    const sections = Array.from(departments.querySelectorAll(".department-section"));
+    const viewButtons = Array.from(document.querySelectorAll(".organization-view-toggle [data-view]"));
 
     function normalize(value) {
         return (value || "").trim().toLocaleLowerCase();
     }
 
-    function filterNode(node, search, department) {
-        const card = node.querySelector(":scope > .organization-card");
-        const childList = node.querySelector(":scope > .organization-children");
-        const children = childList
-            ? Array.from(childList.children).filter(function (child) {
-                return child.classList.contains("organization-node");
-            })
-            : [];
-        const hasMatchingDescendant = children.reduce(function (hasMatch, child) {
-            return filterNode(child, search, department) || hasMatch;
-        }, false);
-        const searchMatches = !search || normalize(node.dataset.search).includes(search);
-        const departmentMatches = !department || normalize(node.dataset.department) === department;
-        const nodeMatches = searchMatches && departmentMatches;
-        node.hidden = !nodeMatches && !hasMatchingDescendant;
-        card.classList.toggle("is-context", !nodeMatches && hasMatchingDescendant);
-        return !node.hidden;
+    function matches(element, search, department) {
+        return (!search || normalize(element.dataset.search).includes(search))
+            && (!department || normalize(element.dataset.department) === department);
     }
 
     function applyFilters() {
         const search = normalize(searchInput.value);
         const department = normalize(departmentSelect.value);
-        const visibleRoots = roots.reduce(function (count, root) {
-            return filterNode(root, search, department) ? count + 1 : count;
+        const view = departments.dataset.view;
+        const visibleSections = sections.reduce(function (count, section) {
+            const chartPeople = Array.from(section.querySelectorAll(
+                ".department-head[data-search], .team-card[data-search]"));
+            const listPeople = Array.from(section.querySelectorAll(".department-list-view tbody tr[data-search]"));
+            chartPeople.concat(listPeople).forEach(function (person) {
+                person.hidden = !matches(person, search, department);
+            });
+            const activePeople = view === "list" ? listPeople : chartPeople;
+            const hasVisiblePeople = activePeople.some(function (person) {
+                return !person.hidden;
+            });
+            section.hidden = !hasVisiblePeople;
+            return hasVisiblePeople ? count + 1 : count;
         }, 0);
-        noResults.hidden = visibleRoots > 0;
+        noResults.hidden = visibleSections > 0;
     }
 
     searchInput.addEventListener("input", applyFilters);
@@ -51,4 +48,28 @@ document.addEventListener("DOMContentLoaded", function () {
         departmentSelect.value = "";
         applyFilters();
     });
+
+    viewButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            departments.dataset.view = button.dataset.view;
+            viewButtons.forEach(function (viewButton) {
+                const isActive = viewButton === button;
+                viewButton.classList.toggle("is-active", isActive);
+                viewButton.setAttribute("aria-pressed", String(isActive));
+            });
+            applyFilters();
+        });
+    });
+
+    departments.querySelectorAll(".department-collapse").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const isExpanded = button.getAttribute("aria-expanded") === "true";
+            const body = document.getElementById(button.getAttribute("aria-controls"));
+            button.setAttribute("aria-expanded", String(!isExpanded));
+            button.setAttribute("aria-label", isExpanded ? "Expand department" : "Collapse department");
+            body.hidden = isExpanded;
+        });
+    });
+
+    applyFilters();
 });

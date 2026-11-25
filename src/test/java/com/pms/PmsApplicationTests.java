@@ -26,8 +26,11 @@ import com.pms.system.pms.dto.RatingConvergenceHistoryDTO;
 import com.pms.system.pms.dto.Feedback360SummaryDTO;
 import com.pms.system.pms.dto.ExecutiveFinalRatingDTO;
 import com.pms.system.pms.dto.Feedback360FinalReportDTO;
+import com.pms.system.pms.dto.OrgChartDTO;
+import com.pms.system.pms.dto.OrganizationDepartmentDTO;
 import com.pms.system.pms.entity.PerformanceCycle;
 import com.pms.system.pms.entity.ErpEmployeeEventRecord;
+import com.pms.system.user.entity.Role;
 
 @SpringBootTest
 class PmsApplicationTests {
@@ -37,6 +40,74 @@ class PmsApplicationTests {
 
 	@Test
 	void contextLoads() {
+	}
+
+	@Test
+	void rendersDepartmentGroupedOrganizationChart() {
+		OrgChartDTO head = OrgChartDTO.builder()
+				.employeeId(1L)
+				.employeeCode("EMP001")
+				.employeeName("Department Head")
+				.designation("Director")
+				.department("Finance")
+				.initials("DH")
+				.build();
+		OrgChartDTO employee = OrgChartDTO.builder()
+				.employeeId(2L)
+				.employeeCode("EMP002")
+				.employeeName("Team Member")
+				.designation("Analyst")
+				.department("Finance")
+				.initials("TM")
+				.managerId(1L)
+				.build();
+		OrganizationDepartmentDTO department = new OrganizationDepartmentDTO(
+				"Finance", 2, head, List.of(head, employee));
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("departments", List.of("Finance"));
+		context.setVariable("employeeCount", 2);
+		context.setVariable("departmentCount", 1);
+		context.setVariable("departmentHeadCount", 1);
+		context.setVariable("departmentGroups", List.of(department));
+
+		String rendered = templateEngine.process("organization/organization-chart", context);
+
+		assertTrue(rendered.contains("Department heads"));
+		assertTrue(rendered.contains("Finance"));
+		assertTrue(rendered.contains("Department Head"));
+		assertTrue(rendered.contains("Team Member"));
+		assertTrue(rendered.contains("data-view=\"chart\""));
+	}
+
+	@Test
+	void rendersGoalSheetPermissionsAsNamedToggleRows() {
+		Role role = new Role();
+		role.setRoleId(1L);
+		role.setRoleName("360_QUESTIONNAIRE_EDITOR");
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("roles", List.of(role));
+		context.setVariable("roleDisplayNames", java.util.Map.of(1L, "360 Questionnaire Editor"));
+		context.setVariable("roleCodes", java.util.Map.of(1L, "360_QUESTIONNAIRE_EDITOR"));
+		context.setVariable("authorizedRoleIds", java.util.Set.of(1L));
+		context.setVariable("canManage", true);
+
+		String rendered = templateEngine.process("master/goal-sheet-permission-list", context);
+
+		assertTrue(rendered.contains("360 Questionnaire Editor"));
+		assertTrue(rendered.contains("360_QUESTIONNAIRE_EDITOR"));
+		assertTrue(rendered.contains("Save changes"));
+		assertTrue(rendered.contains("type=\"reset\""));
+		assertTrue(rendered.contains("name=\"roleIds\""));
+		assertTrue(rendered.contains("checked=\"checked\""));
+		assertFalse(rendered.contains("Search roles"));
 	}
 
 	@Test
@@ -72,7 +143,7 @@ class PmsApplicationTests {
 		assertTrue(analytics.contains("Rating Distribution"));
 		assertTrue(reports.contains("Overdue reviews"));
 		assertTrue(analytics.contains("Performance Cycle Status"));
-		assertTrue(performanceDashboard.contains("Performance cycle status"));
+		assertTrue(performanceDashboard.contains("Cycle status"));
 	}
 
 	@Test

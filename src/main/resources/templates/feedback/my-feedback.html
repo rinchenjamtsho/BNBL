@@ -71,8 +71,10 @@
         <section class="card table-card admin-data-card users-table-card feedback-table-card feedback-records-card"
                  aria-labelledby="my-feedback-title">
             <header class="table-card-header">
-                <h2 id="my-feedback-title" class="table-card-title">Feedback Received</h2>
-                <span class="total-pill" th:text="${feedbackList == null ? 0 : #lists.size(feedbackList)} + ' records'"></span>
+                <div class="feedback-records-heading">
+                    <h2 id="my-feedback-title" class="table-card-title">Feedback Received</h2>
+                    <span class="total-pill" th:text="${feedbackList == null ? 0 : #lists.size(feedbackList)} + ' records'"></span>
+                </div>
             </header>
 
             <!-- Empty State -->

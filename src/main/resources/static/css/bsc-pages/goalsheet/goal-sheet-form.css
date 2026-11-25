@@ -149,6 +149,25 @@ body {
     border-top: 1px solid var(--bsc-line) !important;
 }
 
+.goal-sheet-form-content .corporate-scorecard-weightage-status {
+    flex: 1 1 100%;
+    padding: 9px 12px;
+    border-left: 3px solid var(--bsc-warn-line, #f59e0b);
+    border-radius: 4px;
+    background: var(--bsc-warn-bg, #fffbeb);
+    color: var(--bsc-ink, #1b2040);
+    font-size: .8rem;
+}
+
+.goal-sheet-form-content .corporate-scorecard-weightage-status.is-complete {
+    border-left-color: var(--bsc-ok-line, #10b981);
+    background: var(--bsc-ok-bg, #ecfdf5);
+}
+
+.goal-sheet-form-content .corporate-scorecard-weightage-status.is-incomplete {
+    border-left-color: var(--bsc-warn-line, #f59e0b);
+}
+
 .goal-sheet-form-content .btn-save,
 .goal-sheet-form-content .btn-cancel {
     display: inline-flex;
@@ -173,6 +192,11 @@ body {
 .goal-sheet-form-content .btn-save:focus-visible {
     background: var(--bsc-navy-dark);
     color: #fff;
+}
+
+.goal-sheet-form-content .btn-save:disabled {
+    cursor: not-allowed;
+    opacity: .55;
 }
 
 .goal-sheet-form-content .btn-cancel {
@@ -231,6 +255,12 @@ body {
     color: var(--bsc-red);
 }
 
+.goal-sheet-form-content .goal-objectives-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+}
+
 .goal-sheet-form-content .goal-objectives-card {
     overflow: hidden;
     margin-bottom: 18px;
@@ -274,26 +304,6 @@ body {
     font-size: .68rem;
     font-weight: 700;
     white-space: nowrap;
-}
-
-.goal-sheet-form-content .goal-objectives-card-header .goal-add-button {
-    border: 1px solid rgb(255 255 255 / 75%);
-    border-bottom: 2px solid var(--bsc-red);
-    background: #fff;
-    color: var(--bsc-navy);
-}
-
-.goal-sheet-form-content .goal-objectives-card-header .goal-add-button:hover,
-.goal-sheet-form-content .goal-objectives-card-header .goal-add-button:focus-visible {
-    background: #e9ebf5;
-    color: var(--bsc-navy-dark);
-}
-
-.goal-sheet-form-content .goal-objectives-card-header .goal-add-button:disabled {
-    border-color: rgb(255 255 255 / 35%);
-    border-bottom-color: var(--bsc-red);
-    background: rgb(255 255 255 / 85%);
-    color: var(--bsc-muted);
 }
 
 .goal-sheet-form-content .goal-objectives-card-body {
