@@ -56,6 +56,12 @@ public class Employee {
 	@Column(name = "position_job_title", length = 450)
 	private String positionJobTitle;
 
+	@Column(name = "report_to_position_code", length = 150)
+	private String reportToPositionCode;
+
+	@Column(name = "report_to_position", length = 450)
+	private String reportToPosition;
+
 	@Column(name = "role_band", length = 150)
 	private String roleBand;
 

@@ -1,15 +1,16 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const departments = document.getElementById("organizationDepartments");
-    if (!departments) {
-        return;
-    }
-
+    const tree = document.getElementById("organizationTree");
     const searchInput = document.getElementById("organizationSearch");
     const departmentSelect = document.getElementById("organizationDepartment");
     const resetButton = document.getElementById("organizationReset");
     const noResults = document.getElementById("organizationNoResults");
-    const sections = Array.from(departments.querySelectorAll(".department-section"));
-    const viewButtons = Array.from(document.querySelectorAll(".organization-view-toggle [data-view]"));
+    const roleSelect = document.getElementById("organizationRole");
+    const managerSelect = document.getElementById("organizationManager");
+    const roots = tree
+        ? Array.from(tree.children).filter(function (node) {
+            return node.classList.contains("organization-node");
+        })
+        : [];
 
     function normalize(value) {
         return (value || "").trim().toLocaleLowerCase();
@@ -21,6 +22,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function applyFilters() {
+        if (!tree) {
+            return;
+        }
         const search = normalize(searchInput.value);
         const department = normalize(departmentSelect.value);
         const view = departments.dataset.view;
@@ -41,35 +45,36 @@ document.addEventListener("DOMContentLoaded", function () {
         noResults.hidden = visibleSections > 0;
     }
 
-    searchInput.addEventListener("input", applyFilters);
-    departmentSelect.addEventListener("change", applyFilters);
-    resetButton.addEventListener("click", function () {
-        searchInput.value = "";
-        departmentSelect.value = "";
-        applyFilters();
-    });
-
-    viewButtons.forEach(function (button) {
-        button.addEventListener("click", function () {
-            departments.dataset.view = button.dataset.view;
-            viewButtons.forEach(function (viewButton) {
-                const isActive = viewButton === button;
-                viewButton.classList.toggle("is-active", isActive);
-                viewButton.setAttribute("aria-pressed", String(isActive));
-            });
+    if (tree && searchInput && departmentSelect && resetButton && noResults) {
+        searchInput.addEventListener("input", applyFilters);
+        departmentSelect.addEventListener("change", applyFilters);
+        resetButton.addEventListener("click", function () {
+            searchInput.value = "";
+            departmentSelect.value = "";
             applyFilters();
         });
-    });
+    }
 
-    departments.querySelectorAll(".department-collapse").forEach(function (button) {
-        button.addEventListener("click", function () {
-            const isExpanded = button.getAttribute("aria-expanded") === "true";
-            const body = document.getElementById(button.getAttribute("aria-controls"));
-            button.setAttribute("aria-expanded", String(!isExpanded));
-            button.setAttribute("aria-label", isExpanded ? "Expand department" : "Collapse department");
-            body.hidden = isExpanded;
+    if (roleSelect && managerSelect) {
+        const managerOptions = Array.from(managerSelect.options).filter(function (option) {
+            return option.value !== "";
         });
-    });
 
-    applyFilters();
+        function updateManagerOptions() {
+            const selectedRole = roleSelect.options[roleSelect.selectedIndex];
+            const requiredParentRole = selectedRole ? selectedRole.dataset.parentRole : "";
+            managerOptions.forEach(function (option) {
+                const allowed = option.dataset.role === requiredParentRole;
+                option.hidden = !allowed;
+                option.disabled = !allowed;
+                if (!allowed && option.selected) {
+                    managerSelect.value = "";
+                }
+            });
+            managerSelect.disabled = roleSelect.value === "CEO";
+        }
+
+        roleSelect.addEventListener("change", updateManagerOptions);
+        updateManagerOptions();
+    }
 });

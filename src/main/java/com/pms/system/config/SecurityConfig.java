@@ -56,6 +56,9 @@ public class SecurityConfig {
 				}))
 
 				.authorizeHttpRequests(auth -> auth
+						.requestMatchers(HttpMethod.POST, "/organization-chart/assignments",
+								"/organization-chart/assignments/**")
+						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
 						.requestMatchers("/goal-sheet-permissions/**")
 						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
 						.requestMatchers("/rmp/**", "/user/registration-form", "/user/save", "/user/listusers",

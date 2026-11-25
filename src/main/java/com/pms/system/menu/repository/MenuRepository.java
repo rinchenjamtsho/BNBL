@@ -46,5 +46,7 @@ List<Menu> getSidebarMenus(@Param("userId") Long userId);
 
 	Menu findByMenuUrl(String menuUrl);
 
+	Optional<Menu> findFirstByMenuNameIgnoreCase(String menuName);
+
 
 }

@@ -7,13 +7,6 @@
 
 	<ul class="tree-menu" id="menus">
 
-		<li class="tree-item">
-			<a th:href="@{/organization-chart}" target="contentFrame" class="tree-link">
-				<span class="plus-icon empty"></span>
-				<span>Organization Chart</span>
-			</a>
-		</li>
-
 		<li th:each="menu : ${menus}" class="tree-item">
 			<!-- PARENT MENU -->
 			<div th:if="${!#lists.isEmpty(menu.children)}" class="tree-parent"

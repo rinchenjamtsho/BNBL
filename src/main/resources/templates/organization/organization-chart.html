@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +12,7 @@
         <div class="organization-heading">
             <p class="organization-eyebrow">PEOPLE AND STRUCTURE</p>
             <h1>Organization Chart</h1>
-            <p class="organization-subtitle">Explore employees by department, position, and reporting line.</p>
+            <p class="organization-subtitle">Design reporting lines from the CEO through directors, chiefs, managers, and employees.</p>
         </div>
         <section class="organization-stats" aria-label="Organization summary">
             <article class="organization-stat">
@@ -36,6 +36,94 @@
         </section>
     </header>
 
+    <section class="organization-stats" aria-label="Organization summary">
+        <article class="organization-stat">
+            <span class="stat-label">People shown</span>
+            <strong th:text="${employeeCount}">0</strong>
+        </article>
+        <article class="organization-stat">
+            <span class="stat-label">Departments</span>
+            <strong th:text="${departmentCount}">0</strong>
+        </article>
+        <article class="organization-stat">
+            <span class="stat-label">People managers</span>
+            <strong th:text="${managerCount}">0</strong>
+        </article>
+    </section>
+
+    <section class="organization-editor" sec:authorize="hasAnyRole('ADMIN', 'HR_ADMIN', 'HR_ADMINISTRATOR', 'CHIEF_HR')"
+             aria-labelledby="organizationEditorTitle">
+        <div class="organization-editor-heading">
+            <div>
+                <h2 id="organizationEditorTitle">Design your organization</h2>
+                <p th:if="${customStructure}">
+                    <strong th:text="${assignedEmployeeCount}">0</strong> of
+                    <strong th:text="${employeeOptions.size()}">0</strong> employees are mapped.
+                    Unassigned employees are not shown in the designed chart.
+                </p>
+                <p th:unless="${customStructure}">
+                    Your saved chart is separate from employee Reporting Manager data. The current reporting chart
+                    remains visible until you save your first custom assignment.
+                </p>
+            </div>
+            <a th:if="${editEmployeeId != null}" th:href="@{/organization-chart}" class="organization-reset">
+                Cancel editing
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="organization-message organization-message-success"
+             role="status" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="organization-message organization-message-error"
+             role="alert" th:text="${errorMessage}"></div>
+
+        <form class="organization-assignment-form" method="post" th:action="@{/organization-chart/assignments}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                <span>Employee</span>
+                <select name="employeeId" required>
+                    <option value="">Select employee</option>
+                    <option th:each="option : ${employeeOptions}"
+                            th:value="${option.id}"
+                            th:selected="${option.id == editEmployeeId}"
+                            th:text="|${option.employeeName} · ${option.employeeCode != null ? option.employeeCode : option.positionJobTitle}|">
+                    </option>
+                </select>
+            </label>
+            <label>
+                <span>Organization level</span>
+                <select id="organizationRole" name="role" required>
+                    <option value="">Select level</option>
+                    <option th:each="role : ${organizationRoles}"
+                            th:value="${role.name()}"
+                            th:selected="${role.name() == selectedRole}"
+                            th:attr="data-parent-role=${role.parentRole != null ? role.parentRole.name() : ''}"
+                            th:text="${role.label}">Employee</option>
+                </select>
+            </label>
+            <label>
+                <span>Reports to</span>
+                <select id="organizationManager" name="reportsToEmployeeId">
+                    <option value="">No parent (CEO only)</option>
+                    <option th:each="candidate : ${organizationMembers}"
+                            th:if="${candidate.organizationalLevelKey != null and candidate.employeeId != editEmployeeId}"
+                            th:value="${candidate.employeeId}"
+                            th:selected="${candidate.employeeId == selectedManagerId}"
+                            th:attr="data-role=${candidate.organizationalLevelKey}"
+                            th:text="|${candidate.employeeName} · ${candidate.organizationalLevel}|">
+                    </option>
+                </select>
+            </label>
+            <button type="submit" class="organization-save">Save assignment</button>
+        </form>
+
+        <form th:if="${hasSelectedAssignment}" class="organization-remove-form" method="post"
+              th:action="@{/organization-chart/assignments/{id}/delete(id=${editEmployeeId})}"
+              onsubmit="return confirm('Remove this employee from the designed organization chart?')">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="organization-remove">Remove selected assignment</button>
+        </form>
+    </section>
+
     <section class="organization-controls" aria-label="Filter organization chart">
         <label class="organization-search">
             <span class="visually-hidden">Search employees</span>
@@ -56,9 +144,11 @@
         <button id="organizationReset" class="organization-reset" type="button">Clear</button>
     </section>
 
-    <div th:if="${#lists.isEmpty(departmentGroups)}" class="organization-empty">
-        <h2>No employee records found</h2>
-        <p>Once employee records include a position and department, they will appear here.</p>
+    <div th:if="${#lists.isEmpty(organizationRoots)}" class="organization-empty">
+        <h2 th:if="${customStructure}">Your designed chart is empty</h2>
+        <h2 th:unless="${customStructure}">No employee records found</h2>
+        <p th:if="${customStructure}">Assign the CEO first, then add directors, division chiefs, managers, and employees.</p>
+        <p th:unless="${customStructure}">Once employee records include a position and department, they will appear here.</p>
     </div>
 
     <section th:unless="${#lists.isEmpty(departmentGroups)}" id="organizationDepartments"

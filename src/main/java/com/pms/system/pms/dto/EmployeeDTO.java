@@ -36,6 +36,10 @@ public class EmployeeDTO {
 
     private String positionJobTitle;
 
+    private String reportToPositionCode;
+
+    private String reportToPosition;
+
     private String roleBand;
 
     private String roleLevel;

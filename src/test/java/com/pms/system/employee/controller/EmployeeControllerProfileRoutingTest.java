@@ -24,10 +24,11 @@ import com.pms.system.employee.service.EmployeeDocumentService;
 import com.pms.system.employee.service.EmployeeService;
 import com.pms.system.enums.AuditActionType;
 import com.pms.system.enums.AuditEntityType;
-import com.pms.system.organization.service.OrganizationHierarchyService;
+import com.pms.system.organization.dto.ReportingHierarchy;
+import com.pms.system.organization.dto.ReportingHierarchyNode;
+import com.pms.system.organization.service.ReportingHierarchyService;
 import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.dto.EmployeeDTO;
-import com.pms.system.pms.dto.OrgChartDTO;
 import com.pms.system.pms.entity.EmployeeLifecycleHistory;
 import com.pms.system.user.entity.Role;
 import com.pms.system.user.entity.User;
@@ -42,9 +43,9 @@ class EmployeeControllerProfileRoutingTest {
 		EmployeeLifecycleHistoryRepository lifecycleHistoryRepository = mock(EmployeeLifecycleHistoryRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		AuditLogService auditLogService = mock(AuditLogService.class);
-		OrganizationHierarchyService organizationHierarchyService = mock(OrganizationHierarchyService.class);
+		ReportingHierarchyService reportingHierarchyService = mock(ReportingHierarchyService.class);
 		EmployeeController controller = new EmployeeController(employeeService, documentService,
-				lifecycleHistoryRepository, userRepository, auditLogService, organizationHierarchyService);
+				lifecycleHistoryRepository, userRepository, auditLogService, reportingHierarchyService);
 
 		User user = new User();
 		user.setUsername("employee01");
@@ -57,12 +58,11 @@ class EmployeeControllerProfileRoutingTest {
 		employee.setEmployeeName("Example Employee");
 		when(employeeService.getAllEmployees()).thenReturn(List.of(employee));
 		when(employeeService.getEmployeeById(42L)).thenReturn(employee);
-		OrgChartDTO organizationTree = OrgChartDTO.builder()
-				.employeeId(42L)
-				.employeeName(employee.getEmployeeName())
-				.children(List.of())
-				.build();
-		when(organizationHierarchyService.getOrganizationTree(42L)).thenReturn(organizationTree);
+		ReportingHierarchy hierarchy = new ReportingHierarchy(
+				List.of(new ReportingHierarchyNode(42L, employee.getEmployeeCode(), employee.getEmployeeName(),
+						"Analyst", "Finance", "Head Office", true)),
+				"No reporting authority is recorded for this employee.", false);
+		when(reportingHierarchyService.getReportingHierarchy(42L)).thenReturn(hierarchy);
 		when(documentService.getDocuments(42L, EmployeeDocumentType.RESUME)).thenReturn(List.<EmployeeDocumentDTO>of());
 		when(documentService.getDocuments(42L, EmployeeDocumentType.CERTIFICATION))
 				.thenReturn(List.<EmployeeDocumentDTO>of());
@@ -77,7 +77,7 @@ class EmployeeControllerProfileRoutingTest {
 
 		assertEquals("employee/employee-profile", view);
 		assertEquals(employee, model.getAttribute("employee"));
-		assertEquals(organizationTree, model.getAttribute("orgChart"));
+		assertEquals(hierarchy, model.getAttribute("reportingHierarchy"));
 		assertEquals(List.of(lifecycleEvent), model.getAttribute("lifecycleHistory"));
 	}
 
@@ -88,9 +88,9 @@ class EmployeeControllerProfileRoutingTest {
 		EmployeeLifecycleHistoryRepository lifecycleHistoryRepository = mock(EmployeeLifecycleHistoryRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		AuditLogService auditLogService = mock(AuditLogService.class);
-		OrganizationHierarchyService organizationHierarchyService = mock(OrganizationHierarchyService.class);
+		ReportingHierarchyService reportingHierarchyService = mock(ReportingHierarchyService.class);
 		EmployeeController controller = new EmployeeController(employeeService, documentService,
-				lifecycleHistoryRepository, userRepository, auditLogService, organizationHierarchyService);
+				lifecycleHistoryRepository, userRepository, auditLogService, reportingHierarchyService);
 		User user = new User();
 		user.setUsername("EMP-1");
 		when(userRepository.findByUsername("EMP-1")).thenReturn(Optional.of(user));
@@ -111,9 +111,9 @@ class EmployeeControllerProfileRoutingTest {
 		EmployeeLifecycleHistoryRepository lifecycleHistoryRepository = mock(EmployeeLifecycleHistoryRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		AuditLogService auditLogService = mock(AuditLogService.class);
-		OrganizationHierarchyService organizationHierarchyService = mock(OrganizationHierarchyService.class);
+		ReportingHierarchyService reportingHierarchyService = mock(ReportingHierarchyService.class);
 		EmployeeController controller = new EmployeeController(employeeService, documentService,
-				lifecycleHistoryRepository, userRepository, auditLogService, organizationHierarchyService);
+				lifecycleHistoryRepository, userRepository, auditLogService, reportingHierarchyService);
 		User user = new User();
 		user.setUsername("SUP-1");
 		Role role = new Role();
@@ -139,9 +139,9 @@ class EmployeeControllerProfileRoutingTest {
 		EmployeeLifecycleHistoryRepository lifecycleHistoryRepository = mock(EmployeeLifecycleHistoryRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		AuditLogService auditLogService = mock(AuditLogService.class);
-		OrganizationHierarchyService organizationHierarchyService = mock(OrganizationHierarchyService.class);
+		ReportingHierarchyService reportingHierarchyService = mock(ReportingHierarchyService.class);
 		EmployeeController controller = new EmployeeController(employeeService, documentService,
-				lifecycleHistoryRepository, userRepository, auditLogService, organizationHierarchyService);
+				lifecycleHistoryRepository, userRepository, auditLogService, reportingHierarchyService);
 		User user = new User();
 		user.setId(7L);
 		user.setUsername("SUP-1");
@@ -182,9 +182,9 @@ class EmployeeControllerProfileRoutingTest {
 		EmployeeLifecycleHistoryRepository lifecycleHistoryRepository = mock(EmployeeLifecycleHistoryRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		AuditLogService auditLogService = mock(AuditLogService.class);
-		OrganizationHierarchyService organizationHierarchyService = mock(OrganizationHierarchyService.class);
+		ReportingHierarchyService reportingHierarchyService = mock(ReportingHierarchyService.class);
 		EmployeeController controller = new EmployeeController(employeeService, documentService,
-				lifecycleHistoryRepository, userRepository, auditLogService, organizationHierarchyService);
+				lifecycleHistoryRepository, userRepository, auditLogService, reportingHierarchyService);
 		User user = new User();
 		user.setUsername("SUP-1");
 		Role role = new Role();
@@ -194,16 +194,13 @@ class EmployeeControllerProfileRoutingTest {
 		EmployeeDTO supervisor = employee(1L, "SUP-1", "Supervisor");
 		EmployeeDTO report = employee(2L, "EMP-2", "Direct Report");
 		report.setManagerId(supervisor.getId());
-		EmployeeDTO nestedReport = employee(3L, "EMP-3", "Nested Report");
-		nestedReport.setManagerId(report.getId());
-		when(employeeService.getAllEmployees()).thenReturn(List.of(supervisor, report, nestedReport));
+		when(employeeService.getAllEmployees()).thenReturn(List.of(supervisor, report));
 		when(employeeService.getEmployeeById(report.getId())).thenReturn(report);
-		OrgChartDTO organizationTree = OrgChartDTO.builder()
-				.employeeId(report.getId())
-				.employeeName(report.getEmployeeName())
-				.children(List.of())
-				.build();
-		when(organizationHierarchyService.getOrganizationTree(report.getId())).thenReturn(organizationTree);
+		ReportingHierarchy hierarchy = new ReportingHierarchy(
+				List.of(new ReportingHierarchyNode(report.getId(), report.getEmployeeCode(), report.getEmployeeName(),
+						null, null, null, true)),
+				"No reporting authority is recorded for this employee.", false);
+		when(reportingHierarchyService.getReportingHierarchy(report.getId())).thenReturn(hierarchy);
 
 		ExtendedModelMap model = new ExtendedModelMap();
 		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/employees/2/profile");
@@ -211,8 +208,7 @@ class EmployeeControllerProfileRoutingTest {
 		request.addHeader("User-Agent", "employee-profile-test");
 		controller.showEmployeeProfile("2", "work", model, () -> "SUP-1", request);
 
-		assertEquals(List.of(), model.getAttribute("directReports"));
-		assertEquals(organizationTree, model.getAttribute("orgChart"));
+		assertEquals(hierarchy, model.getAttribute("reportingHierarchy"));
 		ArgumentCaptor<AuditLogDTO> accessLog = ArgumentCaptor.forClass(AuditLogDTO.class);
 		verify(auditLogService).createAuditLog(accessLog.capture());
 		assertEquals(AuditActionType.VIEWED, accessLog.getValue().getActionType());

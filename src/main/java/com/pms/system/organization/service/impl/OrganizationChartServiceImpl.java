@@ -15,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.organization.service.OrganizationHierarchyService;
+import com.pms.system.organization.service.ReportingHierarchyResolver;
 import com.pms.system.pms.dto.OrgChartDTO;
 import com.pms.system.pms.entity.Employee;
 
@@ -25,6 +26,7 @@ import lombok.RequiredArgsConstructor;
 public class OrganizationChartServiceImpl implements OrganizationHierarchyService {
 
 	private final EmployeeRepository employeeRepository;
+	private final ReportingHierarchyResolver hierarchyResolver;
 
 	@Override
 	@Transactional(readOnly = true)
@@ -32,8 +34,9 @@ public class OrganizationChartServiceImpl implements OrganizationHierarchyServic
 		Employee employee = employeeRepository.findById(employeeId)
 				.orElseThrow(() -> new IllegalArgumentException("Employee not found: " + employeeId));
 		List<Employee> employees = employeeRepository.findAll();
-		Map<Long, List<Employee>> reportsByManager = groupReportsByManager(employees);
-		return buildTree(employee, reportsByManager, new HashSet<>());
+		Map<Long, Employee> managersByEmployee = hierarchyResolver.resolveManagers(employees);
+		Map<Long, List<Employee>> reportsByManager = groupReportsByManager(employees, managersByEmployee);
+		return buildTree(employee, managersByEmployee, reportsByManager, new HashSet<>());
 	}
 
 	@Override
@@ -43,19 +46,17 @@ public class OrganizationChartServiceImpl implements OrganizationHierarchyServic
 				.filter(employee -> employee.getId() != null)
 				.sorted(employeeOrder())
 				.toList();
-		Map<Long, List<Employee>> reportsByManager = groupReportsByManager(employees);
+		Map<Long, Employee> managersByEmployee = hierarchyResolver.resolveManagers(employees);
+		Map<Long, List<Employee>> reportsByManager = groupReportsByManager(employees, managersByEmployee);
 		Set<Long> visited = new HashSet<>();
 		List<OrgChartDTO> roots = new ArrayList<>();
-		Set<Long> employeeIds = employees.stream().map(Employee::getId).collect(Collectors.toSet());
-
 		employees.stream()
-				.filter(employee -> employee.getManagerId() == null
-						|| employee.getManagerId().equals(employee.getId())
-						|| !employeeIds.contains(employee.getManagerId()))
-				.forEach(employee -> roots.add(buildTree(employee, reportsByManager, visited)));
+				.filter(employee -> managersByEmployee.get(employee.getId()) == null
+						|| managersByEmployee.get(employee.getId()).getId().equals(employee.getId()))
+				.forEach(employee -> roots.add(buildTree(employee, managersByEmployee, reportsByManager, visited)));
 		employees.stream()
 				.filter(employee -> !visited.contains(employee.getId()))
-				.forEach(employee -> roots.add(buildTree(employee, reportsByManager, visited)));
+				.forEach(employee -> roots.add(buildTree(employee, managersByEmployee, reportsByManager, visited)));
 
 		return OrgChartDTO.builder()
 				.employeeName("Organization")
@@ -67,14 +68,15 @@ public class OrganizationChartServiceImpl implements OrganizationHierarchyServic
 				.build();
 	}
 
-	private OrgChartDTO buildTree(Employee employee, Map<Long, List<Employee>> reportsByManager,
+	private OrgChartDTO buildTree(Employee employee, Map<Long, Employee> managersByEmployee,
+			Map<Long, List<Employee>> reportsByManager,
 			Set<Long> visited) {
 		if (!visited.add(employee.getId())) {
 			return null;
 		}
 		List<OrgChartDTO> children = reportsByManager.getOrDefault(employee.getId(), List.of()).stream()
 				.filter(subordinate -> !visited.contains(subordinate.getId()))
-				.map(subordinate -> buildTree(subordinate, reportsByManager, visited))
+				.map(subordinate -> buildTree(subordinate, managersByEmployee, reportsByManager, visited))
 				.filter(java.util.Objects::nonNull)
 				.toList();
 		return OrgChartDTO.builder()
@@ -83,27 +85,23 @@ public class OrganizationChartServiceImpl implements OrganizationHierarchyServic
 				.employeeName(employee.getEmployeeName())
 				.designation(employee.getPositionJobTitle())
 				.department(employee.getDepartment())
-				.managerId(employee.getManagerId())
+				.managerId(managersByEmployee.containsKey(employee.getId())
+						? managersByEmployee.get(employee.getId()).getId() : null)
 				.initials(getInitials(employee.getEmployeeName()))
 				.directReportCount((long) children.size())
 				.children(children)
 				.build();
 	}
 
-	private Map<Long, List<Employee>> groupReportsByManager(List<Employee> employees) {
-		Set<Long> employeeIds = employees.stream()
-				.map(Employee::getId)
-				.filter(java.util.Objects::nonNull)
-				.collect(Collectors.toSet());
+	private Map<Long, List<Employee>> groupReportsByManager(List<Employee> employees,
+			Map<Long, Employee> managersByEmployee) {
 		Map<Long, List<Employee>> reportsByManager = new HashMap<>();
-		employees.stream()
-				.filter(employee -> employee.getId() != null
-						&& employee.getManagerId() != null
-						&& !employee.getManagerId().equals(employee.getId())
-						&& employeeIds.contains(employee.getManagerId()))
-				.forEach(employee -> reportsByManager
-						.computeIfAbsent(employee.getManagerId(), key -> new ArrayList<>())
-						.add(employee));
+		employees.forEach(employee -> {
+			Employee manager = managersByEmployee.get(employee.getId());
+			if (manager != null && !employee.getId().equals(manager.getId())) {
+				reportsByManager.computeIfAbsent(manager.getId(), key -> new ArrayList<>()).add(employee);
+			}
+		});
 		reportsByManager.values().forEach(reports -> reports.sort(employeeOrder()));
 		return reportsByManager;
 	}

@@ -26,6 +26,10 @@ public class OrgChartDTO {
 
 	private String department;
 
+	private String organizationalLevel;
+
+	private String organizationalLevelKey;
+
 	private String initials;
 
 	private Long managerId;
