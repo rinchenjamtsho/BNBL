@@ -100,6 +100,7 @@
                             <section id="goalSheetAssociations"
                                 class="uf-card"
                                 aria-labelledby="goal-sheet-associations-title"
+                                th:attr="data-branch-scoped=${branchScopedGoalSheetCreator}"
                                 th:style="${goalSheet.templateCode == 'CorporateScorecard_Assessment'} ? 'display:none' : ''">
                                 <header class="uf-card-header">
                                     <h2 id="goal-sheet-associations-title"><i class="bi bi-diagram-3" aria-hidden="true"></i>Associations</h2>
@@ -107,24 +108,31 @@
                                 <div class="uf-card-body">
                                     <div class="uf-grid">
                                         <div class="uf-field">
-                                            <label for="employeeGroupId" class="form-label">Employee Group <span class="uf-required">*</span></label>
-                                            <select id="employeeGroupId" class="form-select" required>
-                                                <option value="">Select employee group</option>
-                                                <option th:each="group : ${employeeGroups}"
-                                                        th:value="${group.id}"
-                                                        th:text="${group.groupName}"
-                                                        th:selected="${selectedEmployeeGroupId != null and selectedEmployeeGroupId == group.id}"></option>
-                                            </select>
+                                            <th:block th:if="${branchScopedGoalSheetCreator}">
+                                                <label class="form-label">Branch</label>
+                                                <input type="text" class="form-control"
+                                                       th:value="${goalSheetScopeBranch}" readonly />
+                                            </th:block>
+                                            <th:block th:unless="${branchScopedGoalSheetCreator}">
+                                                <label for="branchFilter" class="form-label">Branch</label>
+                                                <select id="branchFilter" class="form-select">
+                                                    <option value="">All branches</option>
+                                                    <option th:each="branchOption : ${branchOptions}"
+                                                            th:value="${branchOption.value}"
+                                                            th:attr="data-branch-code=${branchOption.branchCode},data-branch-name=${branchOption.branchName}"
+                                                            th:text="${branchOption.label}"
+                                                            th:selected="${selectedBranchFilter != null and selectedBranchFilter == branchOption.value}"></option>
+                                                </select>
+                                            </th:block>
                                         </div>
                                         <div class="uf-field">
                                             <label for="designationId" class="form-label">Designation <span class="uf-required">*</span></label>
                                             <select id="designationId" class="form-select" required disabled>
                                                 <option value="">Select designation</option>
-                                                <option th:each="mapping : ${designationGroupings}"
-                                                        th:value="${mapping.designationCode}"
-                                                        th:text="${mapping.designationName}"
-                                                        th:attr="data-group-id=${mapping.employeeGroupId}"
-                                                        th:selected="${selectedDesignationCode != null and selectedDesignationCode == mapping.designationCode}"></option>
+                                                <option th:each="designation : ${designationOptions}"
+                                                        th:value="${designation.key}"
+                                                        th:text="${designation.value}"
+                                                        th:selected="${selectedDesignationKey != null and selectedDesignationKey == designation.key}"></option>
                                             </select>
                                         </div>
                                         <div class="uf-field">
@@ -134,10 +142,14 @@
                                                 <option th:each="employee : ${employees}"
                                                         th:value="${employee.id}"
                                                         th:text="|${employee.employeeCode} - ${employee.employeeName}|"
-                                                        th:attr="data-group-id=${designationGroupIdByCode[employee.designationCode]},data-designation-code=${employee.designationCode}"
+                                                        th:attr="data-designation-key=${designationKeyByEmployeeId[employee.id]},data-branch-code=${employee.branchCode},data-branch-name=${employee.branch}"
                                                         th:selected="${goalSheet.employeeId != null and goalSheet.employeeId == employee.id}"></option>
                                             </select>
-                                            <small class="uf-field-help">Employees are filtered by the selected designation.</small>
+                                            <small class="uf-field-help" th:if="${branchScopedGoalSheetCreator}">Employees are limited to your direct reports in your branch.</small>
+                                            <small class="uf-field-help" th:unless="${branchScopedGoalSheetCreator}"
+                                                   th:text="${chiefHrGoalSheetCreator ? 'Chief HR can set goals for all employees.' : (hierarchyScopedGoalSheetCreator ? 'Employees are limited to your direct reports.' : 'Employees are filtered by branch and designation.')}">
+                                                Employees are limited to your direct reports.
+                                            </small>
                                         </div>
                                     </div>
                                 </div>
@@ -574,18 +586,22 @@
     <script>
         const templateField = document.getElementById('templateCode');
         const associationsSection = document.getElementById('goalSheetAssociations');
-        const employeeGroupField = document.getElementById('employeeGroupId');
+        const branchField = document.getElementById('branchFilter');
         const designationField = document.getElementById('designationId');
         const employeeField = document.getElementById('employeeId');
+        const branchScoped = associationsSection.dataset.branchScoped === 'true';
+
+        function normalizeCode(value) {
+            return (value || '').trim().replace(/\s+/g, ' ').toUpperCase();
+        }
 
         function updateAssociationVisibility() {
             const isCorporateScorecard = templateField.value === 'CorporateScorecard_Assessment';
             associationsSection.style.display = isCorporateScorecard ? 'none' : '';
-            employeeGroupField.required = !isCorporateScorecard;
             designationField.required = !isCorporateScorecard;
             employeeField.required = !isCorporateScorecard;
             if (isCorporateScorecard) {
-                employeeGroupField.value = '';
+                if (branchField) branchField.value = '';
                 designationField.value = '';
                 employeeField.value = '';
                 employeeField.disabled = true;
@@ -596,7 +612,9 @@
         }
 
         function filterDesignations(resetSelection) {
-            const groupId = employeeGroupField.value;
+            const selectedBranch = branchField ? branchField.selectedOptions[0] : null;
+            const selectedBranchCode = selectedBranch ? selectedBranch.dataset.branchCode : '';
+            const selectedBranchName = selectedBranch ? selectedBranch.dataset.branchName : '';
             if (resetSelection) {
                 designationField.value = '';
                 employeeField.value = '';
@@ -604,12 +622,21 @@
             let hasDesignation = false;
             Array.from(designationField.options).forEach(option => {
                 if (!option.value) return;
-                const visible = option.dataset.groupId === groupId;
+                const hasEmployeeInBranch = Array.from(employeeField.options).some(employeeOption => {
+                    if (!employeeOption.value || employeeOption.dataset.designationKey !== option.value) return false;
+                    if (!branchField || !branchField.value) return true;
+                    const employeeBranchCode = normalizeCode(employeeOption.dataset.branchCode);
+                    const employeeBranchName = normalizeCode(employeeOption.dataset.branchName);
+                    return selectedBranchCode
+                        ? employeeBranchCode === normalizeCode(selectedBranchCode)
+                        : employeeBranchName === normalizeCode(selectedBranchName);
+                });
+                const visible = branchScoped || hasEmployeeInBranch;
                 option.hidden = !visible;
                 if (visible) hasDesignation = true;
                 if (!visible && option.selected) designationField.value = '';
             });
-            designationField.disabled = !groupId || !hasDesignation;
+            designationField.disabled = !hasDesignation;
             if (designationField.disabled) {
                 employeeField.value = '';
                 employeeField.disabled = true;
@@ -618,27 +645,46 @@
         }
 
         function filterEmployees(resetSelection) {
-            const groupId = employeeGroupField.value;
-            const designationCode = designationField.value;
+            const designationKey = designationField.value;
+            const selectedBranch = branchField ? branchField.selectedOptions[0] : null;
+            const selectedBranchCode = selectedBranch ? selectedBranch.dataset.branchCode : '';
+            const selectedBranchName = selectedBranch ? selectedBranch.dataset.branchName : '';
             if (resetSelection) employeeField.value = '';
             let hasEmployee = false;
             Array.from(employeeField.options).forEach(option => {
                 if (!option.value) return;
-                const visible = Boolean(groupId && designationCode)
-                    && option.dataset.groupId === groupId
-                    && option.dataset.designationCode === designationCode;
+                const employeeBranchCode = (option.dataset.branchCode || '').trim().toUpperCase();
+                const employeeBranchName = (option.dataset.branchName || '').trim().toUpperCase();
+                let branchMatches = true;
+                if (branchField && branchField.value) {
+                    branchMatches = selectedBranchCode
+                        ? employeeBranchCode === selectedBranchCode.trim().toUpperCase()
+                        : employeeBranchName === (selectedBranchName || '').trim().toUpperCase();
+                }
+                const visible = Boolean(designationKey)
+                    && option.dataset.designationKey === designationKey
+                    && branchMatches;
                 option.hidden = !visible;
                 if (visible) hasEmployee = true;
                 if (!visible && option.selected) employeeField.value = '';
             });
-            employeeField.disabled = !groupId || !designationCode || !hasEmployee;
+            employeeField.disabled = !designationKey || !hasEmployee;
         }
 
-        employeeGroupField.addEventListener('change', () => filterDesignations(true));
+        if (branchField) {
+            branchField.addEventListener('change', () => filterDesignations(true));
+        }
         designationField.addEventListener('change', () => {
             filterEmployees(true);
         });
         templateField.addEventListener('change', updateAssociationVisibility);
+        const selectedEmployeeOption = employeeField.selectedOptions[0];
+        if (selectedEmployeeOption && selectedEmployeeOption.value) {
+            const selectedDesignationKey = selectedEmployeeOption.dataset.designationKey;
+            const matchingDesignation = Array.from(designationField.options)
+                .find(option => option.value === selectedDesignationKey);
+            if (matchingDesignation) designationField.value = matchingDesignation.value;
+        }
         updateAssociationVisibility();
     </script>
 </body>

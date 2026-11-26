@@ -13,6 +13,8 @@ public interface DesignationGroupingRepository extends JpaRepository<Designation
 
 	List<DesignationGrouping> findAllByOrderByDesignationCodeAsc();
 
+	List<DesignationGrouping> findAllByDesignationCodeIn(List<String> designationCodes);
+
 	List<DesignationGrouping> findAllByActiveTrue();
 
 	Optional<DesignationGrouping> findByDesignationCode(String designationCode);

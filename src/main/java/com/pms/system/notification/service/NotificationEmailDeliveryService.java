@@ -13,6 +13,7 @@ import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.employee.repository.EmployeeRepository;
@@ -48,6 +49,7 @@ public class NotificationEmailDeliveryService {
 	private final ObjectProvider<JavaMailSender> mailSenderProvider;
 	private final Environment environment;
 
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void enqueue(Notification notification) {
 		if (!isEmailEnabled(notification)) {
 			return;

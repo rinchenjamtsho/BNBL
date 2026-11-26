@@ -18,7 +18,7 @@ import com.pms.system.user.repository.RoleRepository;
 class GoalSheetPermissionServiceImplTest {
 
 	@Test
-	void chiefHrCanManagePermissionsWithoutAutomaticGoalSheetCreationAccess() {
+	void chiefHrCanManagePermissionsAndCreateGoalSheetsWithoutConfiguration() {
 		GoalSheetPermissionRepository permissionRepository = mock(GoalSheetPermissionRepository.class);
 		GoalSheetPermissionServiceImpl service =
 				new GoalSheetPermissionServiceImpl(permissionRepository, mock(RoleRepository.class));
@@ -30,24 +30,37 @@ class GoalSheetPermissionServiceImplTest {
 		when(permissionRepository.findByRoleId(7L)).thenReturn(Optional.empty());
 
 		assertTrue(service.canManagePermissions(user));
-		assertFalse(service.canCreateGoalSheet(user));
+		assertTrue(service.canCreateGoalSheet(user));
 	}
 
 	@Test
-	void chiefHrCanCreateGoalSheetsWhenPermissionIsExplicitlyGranted() {
+	void osmCanCreateGoalSheetsWithoutConfiguration() {
+		GoalSheetPermissionRepository permissionRepository = mock(GoalSheetPermissionRepository.class);
+		GoalSheetPermissionServiceImpl service =
+				new GoalSheetPermissionServiceImpl(permissionRepository, mock(RoleRepository.class));
+		Role role = new Role();
+		role.setRoleName("OSM");
+		User user = new User();
+		user.addRole(role);
+
+		assertTrue(service.canCreateGoalSheet(user));
+	}
+
+	@Test
+	void configuredRoleCanCreateGoalSheets() {
 		GoalSheetPermissionRepository permissionRepository = mock(GoalSheetPermissionRepository.class);
 		GoalSheetPermissionServiceImpl service =
 				new GoalSheetPermissionServiceImpl(permissionRepository, mock(RoleRepository.class));
 		Role role = new Role();
 		role.setRoleId(7L);
-		role.setRoleName("CHIEF_HR");
+		role.setRoleName("DIRECTOR");
 		User user = new User();
 		user.addRole(role);
 		GoalSheetPermission permission = new GoalSheetPermission();
 		permission.setCanCreateGoalSheet(true);
 		when(permissionRepository.findByRoleId(7L)).thenReturn(Optional.of(permission));
 
-		assertTrue(service.canManagePermissions(user));
+		assertFalse(service.canManagePermissions(user));
 		assertTrue(service.canCreateGoalSheet(user));
 	}
 }

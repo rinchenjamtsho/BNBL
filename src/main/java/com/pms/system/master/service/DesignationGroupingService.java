@@ -8,7 +8,11 @@ public interface DesignationGroupingService {
 
 	List<DesignationGroupingDTO> getAll();
 
+	List<DesignationGroupingDTO> getAllGroupedByTitle();
+
 	DesignationGroupingDTO getById(Long id);
+
+	DesignationGroupingDTO getGroupedById(Long id);
 
 	DesignationGroupingDTO save(DesignationGroupingDTO dto);
 }

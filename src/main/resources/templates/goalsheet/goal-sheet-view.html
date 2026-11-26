@@ -390,6 +390,8 @@
                                     type="submit" class="goal-save-button" th:attr="form=|rating-form-${goal.id}|">Save rating</button>
                             <span th:unless="${canRateGoalIds.contains(goal.id)}"
                                   th:text="${goal.ratingDone != null ? goal.ratingDone : '—'}">—</span>
+                            <small th:if="${ratedByCurrentUserGoalIds.contains(goal.id)}"
+                                  class="d-block text-muted">Submitted by you; locked</small>
                         </td>
                         <td th:text="${goal.weightedScore != null ? #numbers.formatDecimal(goal.weightedScore, 1, 2) : '—'}">—</td>
                         <td th:if="${requiresAssignedAppraiser == true and canViewAssignedAppraiser == true}">
@@ -525,19 +527,51 @@
             </form>
         </div>
         <div th:if="${showAppraisalSubmissionPrompt}" class="goal-alert">
-            Complete and save the completion percentage and self-rating for every objective before submitting this sheet for appraisal.
+            Complete and save the completion percentage and self-rating for every accepted objective. Add evidence or an employee comment for goals at 100%, and assign any required appraisers before submitting this sheet for appraisal.
         </div>
         <div th:if="${goalSheetSubmittedForAppraisal}" class="goal-alert goal-alert-success">
             This sheet has been submitted for appraisal. Completion and self-ratings are now locked.
         </div>
-        <div th:if="${canApproveFinalAppraisal}" class="goal-alert">
-            <p>Every assigned goal has an appraiser rating. Approve all ratings to finalize this goal sheet.</p>
+        <div th:if="${goalSheetSubmittedForAppraisal}" class="goal-alert">
+            <p th:if="${ceoGoalSheet}">
+                Assigned appraisers must complete the goal ratings before the Board gives final approval.
+            </p>
+            <p th:unless="${ceoGoalSheet}">
+                Current appraisal authority:
+                <strong th:text="${goalSheet.supervisorName != null ? goalSheet.supervisorName : 'Board'}">Authority</strong>
+                <span th:if="${goalSheet.supervisorDesignation != null}"
+                      th:text="|(${goalSheet.supervisorDesignation})|"></span>.
+                Rate every goal, then approve to
+                <span th:text="${appraisalFinalApprovalStep ? 'complete the appraisal' : 'forward it to the next reporting authority'}">forward the appraisal</span>.
+            </p>
+        </div>
+        <div th:if="${isCurrentAppraisalApprover}" class="goal-alert">
+            <p th:if="${!canApproveAppraisalStep and goalSheet.status.name() == 'ACCEPTED' and !appraisalSubmissionReady}">
+                Complete and save all required employee completion, self-rating, evidence, and appraiser assignment details before this appraisal can be submitted for approval.
+            </p>
+            <p th:if="${!canApproveAppraisalStep and (goalSheet.status.name() != 'ACCEPTED' or appraisalSubmissionReady)}"
+               th:text="${ceoGoalSheet
+                    ? 'Assigned appraisers must rate every goal before Board approval is enabled.'
+                    : 'Rate every goal above before approval is enabled.'}">
+                Complete the required ratings before approval.
+            </p>
+            <p th:if="${canApproveAppraisalStep}" th:text="${appraisalFinalApprovalStep
+                    ? 'All required ratings are complete. Approve this step to finalize the appraisal.'
+                    : 'Your ratings are complete. Approve this step to forward the appraisal to the next reporting authority.'}">
+                Approve this appraisal step.
+            </p>
             <form th:action="@{/goal-sheets/view/{id}/appraisal/approve(id=${goalSheet.id})}" method="post">
-                <button type="submit" class="goal-save-button">Approve all appraiser ratings</button>
+                <label class="form-label small" for="appraisal-approval-comments">Approval comments</label>
+                <textarea id="appraisal-approval-comments" name="comments" maxlength="500" rows="2"></textarea>
+                <button type="submit" class="goal-save-button"
+                        th:disabled="${!canApproveAppraisalStep}"
+                        th:text="${appraisalFinalApprovalStep ? 'Approve and finalize appraisal' : 'Approve and forward'}">
+                    Approve and forward
+                </button>
             </form>
         </div>
         <div th:if="${appraisalFinalized}" class="goal-alert goal-alert-success">
-            The goal sheet creator approved all appraiser ratings. This appraisal is finalized.
+            The reporting hierarchy completed approval. This appraisal is finalized.
         </div>
         <div th:if="${!#strings.isEmpty(goalSheet.supervisorComments)}"
              class="goal-alert">
@@ -602,6 +636,29 @@
 					</div>
 				</div>
 			</div>
+            <section th:if="${canApproveStandardGoalSheet}" class="corporate-board-review"
+                     aria-labelledby="reporting-approval-title">
+                <header class="corporate-board-review-header">
+                    <h2 id="reporting-approval-title">Reporting authority approval</h2>
+                    <span class="corporate-board-review-status">Awaiting your review</span>
+                </header>
+                <p th:text="${finalReportingApproval
+                        ? 'Your approval completes the reporting hierarchy.'
+                        : 'After approval, this Goal Sheet will move to the next reporting authority.'}">
+                    After approval, this Goal Sheet will move to the next reporting authority.
+                </p>
+                <form th:action="@{/goal-sheets/{id}/approve(id=${goalSheet.id})}" method="post">
+                    <label for="standard-reporting-approval-comments">Approval comments</label>
+                    <textarea id="standard-reporting-approval-comments" name="comments"
+                              maxlength="1000" rows="2"></textarea>
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button"
+                                th:text="${finalReportingApproval ? 'Approve Goal Sheet' : 'Approve and forward'}">
+                            Approve and forward
+                        </button>
+                    </div>
+                </form>
+            </section>
             <section th:if="${goalSheet.templateCode == 'CorporateScorecard_Assessment'
                     and (canSubmitCorporateScorecardForApproval or canApproveCorporateScorecard
                     or canSubmitCorporateResults or canApproveCorporateResults or canReopenCorporateScorecard)}"

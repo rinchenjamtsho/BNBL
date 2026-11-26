@@ -89,7 +89,6 @@
                         <thead>
                             <tr>
                                 <th scope="col">Designation</th>
-                                <th scope="col">Designation Code</th>
                                 <th scope="col">Performance Group</th>
                                 <th scope="col">Status</th>
                                 <th scope="col">Action</th>
@@ -105,7 +104,6 @@
                                               th:text="${mapping.designationName == null ? 'Unnamed designation' : mapping.designationName}"></span>
                                     </div>
                                 </td>
-                                <td th:text="${#strings.isEmpty(mapping.designationCode) ? '—' : mapping.designationCode}"></td>
                                 <td>
                                     <span class="grouping-group-badge"
                                           th:text="${mapping.groupName == null ? 'Unassigned' : mapping.groupName}">Group A</span>

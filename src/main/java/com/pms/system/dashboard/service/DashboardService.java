@@ -36,6 +36,7 @@ import com.pms.system.analytics.service.AnalyticsMeasure;
 import com.pms.system.analytics.service.AnalyticsMeasureConfigurationService;
 import com.pms.system.analytics.service.AnalyticsMeasureConfigurationService.MeasureOption;
 import com.pms.system.analytics.service.AnalyticsView;
+import com.pms.system.organization.service.ReportingHierarchyResolver;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
@@ -74,6 +75,7 @@ public class DashboardService {
 	private final AnalyticsMeasureConfigurationService analyticsMeasureConfigurationService;
 	private final RatingScaleRepository ratingScaleRepository;
 	private final UserRepository userRepository;
+	private final ReportingHierarchyResolver reportingHierarchyResolver;
 
 	@Transactional(readOnly = true)
 	public DashboardData getDashboard(String username, Long cycleId) {
@@ -112,7 +114,7 @@ public class DashboardService {
 				.anyMatch(role -> role.equals("admin") || role.equals("hr admin")
 						|| role.equals("hr administrator") || role.equals("approver"));
 
-		Scope scope = resolveScope(administrator, employee);
+		Scope scope = resolveScope(administrator, user, employee);
 		if (filters.fromDate() != null && filters.toDate() != null
 				&& filters.fromDate().isAfter(filters.toDate())) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The start date must not be after the end date.");
@@ -850,8 +852,8 @@ public class DashboardService {
 		return value == null || value.isBlank() ? null : value.trim();
 	}
 
-	private Scope resolveScope(boolean administrator, Employee employee) {
-		if (administrator) {
+	private Scope resolveScope(boolean administrator, User user, Employee employee) {
+		if (administrator || isChiefHr(user, employee)) {
 			return new Scope(true, Set.of(), "organization", "Organization");
 		}
 		if (employee == null) {
@@ -862,6 +864,14 @@ public class DashboardService {
 		if (designation.contains("ceo") || designation.contains("chief executive")) {
 			return new Scope(true, Set.of(), "organization", "Organization");
 		}
+		boolean branchManager = hasRole(user, "BRANCH_MANAGER") || designation.contains("branch manager");
+		boolean reportingLeader = hasRole(user, "DIRECTOR", "VERTICAL_DIRECTOR", "CHIEF")
+				|| designation.contains("director") || designation.contains("chief");
+		if (branchManager || reportingLeader) {
+			Set<Long> reportIds = findAllReports(employee.getId(), employeeRepository.findAll());
+			reportIds.add(employee.getId());
+			return new Scope(false, reportIds, "team", "My hierarchy");
+		}
 		if (designation.contains("department head") || designation.contains("head of department")
 				|| designation.contains("head")) {
 			Set<Long> departmentIds = employee.getDepartmentCode() == null ? new HashSet<>()
@@ -870,23 +880,47 @@ public class DashboardService {
 			departmentIds.add(employee.getId());
 			return new Scope(false, departmentIds, "department", "Department");
 		}
-		if (designation.contains("director") || designation.contains("chief")) {
-			Set<Long> reportIds = findAllReports(employee.getId());
-			reportIds.add(employee.getId());
-			return new Scope(false, reportIds, "team", "My organization");
-		}
 		return new Scope(false, Set.of(employee.getId()), "individual", "My performance");
 	}
 
-	private Set<Long> findAllReports(Long managerId) {
+	private boolean isChiefHr(User user, Employee employee) {
+		String designation = employee == null ? ""
+				: normalize(employee.getDesignationCode() + " " + employee.getPositionJobTitle());
+		return hasRole(user, "CHIEF_HR")
+				|| designation.contains("chief hr")
+				|| designation.contains("chief human resource")
+				|| designation.contains("human resource chief");
+	}
+
+	private boolean hasRole(User user, String... expectedRoles) {
+		if (user == null || user.getUserRoles() == null) {
+			return false;
+		}
+		Set<String> normalizedExpectedRoles = java.util.Arrays.stream(expectedRoles)
+				.map(DashboardService::normalize)
+				.collect(Collectors.toSet());
+		return user.getUserRoles().stream()
+				.map(userRole -> userRole.getRole() == null ? null : userRole.getRole().getRoleName())
+				.filter(Objects::nonNull)
+				.map(DashboardService::normalize)
+				.anyMatch(normalizedExpectedRoles::contains);
+	}
+
+	private Set<Long> findAllReports(Long managerId, List<Employee> employees) {
 		Set<Long> reportIds = new HashSet<>();
+		Map<Long, List<Long>> reportsByManager = new java.util.HashMap<>();
+		reportingHierarchyResolver.resolveManagers(employees).forEach((reportId, manager) -> {
+			if (manager.getId() != null) {
+				reportsByManager.computeIfAbsent(manager.getId(), ignored -> new ArrayList<>()).add(reportId);
+			}
+		});
 		ArrayDeque<Long> pendingManagers = new ArrayDeque<>();
 		pendingManagers.add(managerId);
 		while (!pendingManagers.isEmpty()) {
 			Long currentManagerId = pendingManagers.removeFirst();
-			for (Employee report : employeeRepository.findByManagerId(currentManagerId)) {
-				if (report.getId() != null && reportIds.add(report.getId())) {
-					pendingManagers.addLast(report.getId());
+			for (Long reportId : reportsByManager.getOrDefault(currentManagerId, List.of())) {
+				if (!reportId.equals(managerId) && reportIds.add(reportId)) {
+					pendingManagers.addLast(reportId);
 				}
 			}
 		}

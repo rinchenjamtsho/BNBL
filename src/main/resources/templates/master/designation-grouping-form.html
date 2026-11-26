@@ -25,7 +25,7 @@
 								th:disabled="${grouping.id != null}" required>
 							<option value="">Select designation</option>
 							<option th:each="designation : ${designations}" th:value="${designation.designationCode}"
-									th:text="${designation.designationCode + ' - ' + designation.designationName}"></option>
+									th:text="${designation.designationName}"></option>
 						</select>
 						<input th:if="${grouping.id != null}" type="hidden" th:field="*{designationCode}">
 						<div class="text-danger" th:if="${#fields.hasErrors('designationCode')}" th:errors="*{designationCode}"></div>

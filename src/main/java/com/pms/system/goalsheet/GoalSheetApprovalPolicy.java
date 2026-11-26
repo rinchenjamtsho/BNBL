@@ -18,53 +18,16 @@ public final class GoalSheetApprovalPolicy {
 		if ("CorporateScorecard_Assessment".equals(templateCode)) {
 			return hasRole(roles, "BOARD");
 		}
-		if (isBoardRouted(subject)) {
-			return hasRole(roles, "BOARD", "COMPANY_SECRETARY", "CS");
+		if (isChiefExecutive(subject)) {
+			return hasRole(roles, "BOARD")
+					&& (supervisorId == null
+							|| actor != null && actor.getId() != null && actor.getId().equals(supervisorId));
 		}
-		if (subject != null && isDirector(subject)) {
-			return hasRole(roles, "CEO") || hasTitle(actor, "ceo", "chief executive");
-		}
-		boolean directSupervisor = actor != null && actor.getId() != null
-				&& (actor.getId().equals(supervisorId)
-						|| subject != null && subject.getManager() != null
-								&& actor.getId().equals(subject.getManager().getId()));
-		if (subject != null && isChief(subject) && isDirectorApprover(actor, roles, subject)) {
-			return directSupervisor || sameVertical(actor, subject);
-		}
-		return directSupervisor;
+		return actor != null && actor.getId() != null && actor.getId().equals(supervisorId);
 	}
 
-	private static boolean isBoardRouted(Employee subject) {
-		return subject != null && (hasTitle(subject, "ceo", "chief executive", "company secretary")
-				|| isIadChief(subject));
-	}
-
-	private static boolean isIadChief(Employee employee) {
-		if (!hasTitle(employee, "chief")) {
-			return false;
-		}
-		String title = text(employee.getPositionJobTitle()) + " " + text(employee.getDesignationCode());
-		String department = text(employee.getDepartment()) + " " + text(employee.getDepartmentCode());
-		return contains(title, "iad", "internal audit") || contains(department, "iad", "internal audit");
-	}
-
-	private static boolean isDirector(Employee employee) {
-		return hasTitle(employee, "director");
-	}
-
-	private static boolean isChief(Employee employee) {
-		return hasTitle(employee, "chief");
-	}
-
-	private static boolean isDirectorApprover(Employee actor, Set<String> roles, Employee subject) {
-		return hasRole(roles, "DIRECTOR", "VERTICAL_DIRECTOR")
-				|| hasTitle(actor, "director") && sameVertical(actor, subject);
-	}
-
-	private static boolean sameVertical(Employee first, Employee second) {
-		return first != null && second != null
-				&& first.getVerticalCode() != null && second.getVerticalCode() != null
-				&& first.getVerticalCode().equalsIgnoreCase(second.getVerticalCode());
+	public static boolean isChiefExecutive(Employee employee) {
+		return hasTitle(employee, "ceo", "chief executive");
 	}
 
 	private static boolean hasRole(Set<String> roles, String... expected) {
@@ -83,12 +46,7 @@ public final class GoalSheetApprovalPolicy {
 		}
 		String title = (text(employee.getPositionJobTitle()) + " " + text(employee.getDesignationCode()))
 				.toLowerCase(Locale.ROOT);
-		return contains(title, terms);
-	}
-
-	private static boolean contains(String value, String... terms) {
-		String normalized = value.toLowerCase(Locale.ROOT);
-		return java.util.Arrays.stream(terms).anyMatch(normalized::contains);
+		return java.util.Arrays.stream(terms).anyMatch(title::contains);
 	}
 
 	private static String text(String value) {

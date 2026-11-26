@@ -2,6 +2,7 @@ package com.pms.system.goalsheet.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
+import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
@@ -24,14 +26,14 @@ import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.employee.service.EmployeeService;
 import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.goal.service.GoalService;
+import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.goalsheet.GoalSheetFinancialYear;
 import com.pms.system.goalsheet.service.GoalSheetExportService;
 import com.pms.system.goalsheet.service.GoalSheetService;
-import com.pms.system.master.service.DesignationGroupingService;
-import com.pms.system.master.service.EmployeeGroupService;
 import com.pms.system.master.service.GoalSheetPermissionService;
 import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.dto.GoalDTO;
+import com.pms.system.pms.dto.EmployeeDTO;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
@@ -41,6 +43,288 @@ import com.pms.system.user.entity.Role;
 import com.pms.system.user.repository.UserRepository;
 
 class GoalSheetControllerEmployeeResolutionTest {
+
+	@Test
+	void branchManagerSeesAndCanAssignOnlyEmployeesInTheirBranch() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		GoalSheetPermissionService permissionService = mock(GoalSheetPermissionService.class);
+		GoalSheetController controller = createFormController(goalSheetService, goalService, employeeService,
+				employeeRepository, userRepository, permissionService);
+
+		User user = userWithRole("BRANCH_MANAGER");
+		user.setEmailAddress("branch.manager@example.com");
+		when(userRepository.findByUsername("BRANCH01")).thenReturn(Optional.of(user));
+		when(permissionService.canCreateGoalSheet(user)).thenReturn(true);
+		Employee branchManager = new Employee();
+		branchManager.setId(1L);
+		branchManager.setDesignationCode("BRANCH-MANAGER");
+		branchManager.setPositionJobTitle("Branch Manager");
+		branchManager.setBranchCode("BR-01");
+		branchManager.setBranch("North");
+		when(employeeRepository.findAllByEmailIgnoreCase("branch.manager@example.com"))
+				.thenReturn(List.of(branchManager));
+		Employee directReport = employeeEntity(2L, "OFFICER", "Officer", "BR-01", "North",
+				"BRANCH-MANAGER", "Branch Manager");
+		Employee otherBranchSubject = employeeEntity(4L, "OFFICER-2", "Officer", "BR-02", "South",
+				"OTHER-MANAGER", "Branch Manager");
+		when(employeeRepository.findAll()).thenReturn(List.of(branchManager, directReport, otherBranchSubject));
+
+		EmployeeDTO sameBranchEmployee = employeeDto(2L, "BR-01", "North");
+		sameBranchEmployee.setDesignationCode("OFFICER");
+		sameBranchEmployee.setDesignationName("Officer");
+		EmployeeDTO otherBranchEmployee = employeeDto(3L, "BR-02", "South");
+		otherBranchEmployee.setDesignationCode("CHIEF");
+		otherBranchEmployee.setDesignationName("Chief");
+		when(employeeService.getAllEmployees()).thenReturn(List.of(sameBranchEmployee, otherBranchEmployee));
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.showGoalSheetForm(model, () -> "BRANCH01");
+
+		assertTrue((Boolean) model.getAttribute("branchScopedGoalSheetCreator"));
+		assertEquals(List.of(2L), ((List<EmployeeDTO>) model.getAttribute("employees")).stream()
+				.map(EmployeeDTO::getId).toList());
+		assertEquals(java.util.Map.of("OFFICER", "Officer"), model.getAttribute("designationOptions"));
+		assertEquals("OFFICER", ((java.util.Map<Long, String>) model.getAttribute("designationKeyByEmployeeId")).get(2L));
+
+		GoalSheetDTO goalSheet = new GoalSheetDTO();
+		goalSheet.setTemplateCode("STANDARD");
+		goalSheet.setEmployeeId(4L);
+		when(employeeRepository.findById(4L)).thenReturn(Optional.of(otherBranchSubject));
+
+		ResponseStatusException denied = assertThrows(ResponseStatusException.class,
+				() -> controller.saveGoalSheet(goalSheet,
+						new BeanPropertyBindingResult(goalSheet, "goalSheet"),
+						new ExtendedModelMap(), new RedirectAttributesModelMap(), () -> "BRANCH01"));
+		assertEquals(403, denied.getStatusCode().value());
+	}
+
+	@Test
+	void branchManagerSeesDistinctDesignationsPresentInTheirBranch() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		GoalSheetPermissionService permissionService = mock(GoalSheetPermissionService.class);
+		GoalSheetController controller = createFormController(goalSheetService, goalService, employeeService,
+				employeeRepository, userRepository, permissionService);
+
+		User user = userWithRole("BRANCH_MANAGER");
+		user.setEmailAddress("branch.manager@example.com");
+		when(userRepository.findByUsername("BRANCH01")).thenReturn(Optional.of(user));
+		when(permissionService.canCreateGoalSheet(user)).thenReturn(true);
+		Employee branchManager = new Employee();
+		branchManager.setId(1L);
+		branchManager.setDesignationCode("BRANCH-MANAGER");
+		branchManager.setPositionJobTitle("Branch Manager");
+		branchManager.setBranchCode("BR-01");
+		when(employeeRepository.findAllByEmailIgnoreCase("branch.manager@example.com"))
+				.thenReturn(List.of(branchManager));
+		when(employeeRepository.findAll()).thenReturn(List.of(
+				employeeEntity(1L, "BRANCH-MANAGER", "Branch Manager", "BR-01", "North", null, null),
+				employeeEntity(2L, "OFFICER-A", "Teller", "BR-01", "North", "BRANCH-MANAGER", "Branch Manager"),
+				employeeEntity(3L, "OFFICER-B", "Support Officer", "BR-01", "North", "BRANCH-MANAGER", "Branch Manager"),
+				employeeEntity(4L, "OFFICER-C", "Teller", "BR-01", "North", "BRANCH-MANAGER", "Branch Manager"),
+				employeeEntity(5L, "OFFICER-C", "Officer", "BR-02", "South", "OTHER-MANAGER", "Branch Manager")));
+
+		EmployeeDTO teller = employeeDto(2L, "BR-01", "North");
+		teller.setDesignationCode("OFFICER-A");
+		teller.setDesignationName("Teller");
+		EmployeeDTO supportOfficer = employeeDto(3L, "BR-01", "North");
+		supportOfficer.setDesignationCode("OFFICER-B");
+		supportOfficer.setDesignationName("Support Officer");
+		EmployeeDTO secondTeller = employeeDto(4L, "BR-01", "North");
+		secondTeller.setDesignationCode("OFFICER-C");
+		secondTeller.setDesignationName("Teller");
+		EmployeeDTO otherBranchEmployee = employeeDto(5L, "BR-02", "South");
+		otherBranchEmployee.setDesignationCode("OFFICER-C");
+		when(employeeService.getAllEmployees())
+				.thenReturn(List.of(teller, supportOfficer, secondTeller, otherBranchEmployee));
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.showGoalSheetForm(model, () -> "BRANCH01");
+
+		assertEquals(List.of(2L, 3L, 4L), ((List<EmployeeDTO>) model.getAttribute("employees")).stream()
+				.map(EmployeeDTO::getId).toList());
+		assertEquals(java.util.Map.of("SUPPORT OFFICER", "Support Officer", "TELLER", "Teller"),
+				model.getAttribute("designationOptions"));
+		java.util.Map<Long, String> designationKeys =
+				(java.util.Map<Long, String>) model.getAttribute("designationKeyByEmployeeId");
+		assertEquals("TELLER", designationKeys.get(2L));
+		assertEquals("SUPPORT OFFICER", designationKeys.get(3L));
+		assertEquals("TELLER", designationKeys.get(4L));
+		assertFalse(designationKeys.containsKey(5L));
+	}
+
+	@Test
+	void chiefHrCanCreateGoalSheetsForAnyEmployeeAndChooseEligibleAppraisers() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		GoalSheetPermissionService permissionService = mock(GoalSheetPermissionService.class);
+		GoalSheetController controller = createFormController(goalSheetService, goalService, employeeService,
+				employeeRepository, userRepository, permissionService);
+
+		User chiefHrUser = userWithRole("CHIEF_HR");
+		chiefHrUser.setEmailAddress("chief.hr@example.com");
+		when(userRepository.findByUsername("CHIEFHR01")).thenReturn(Optional.of(chiefHrUser));
+		when(permissionService.canCreateGoalSheet(chiefHrUser)).thenReturn(true);
+
+		Employee chiefHr = employeeEntity(10L, "CHIEF_HR", "Chief HR", null, null, null, null);
+		Employee ceo = employeeEntity(99L, "CEO", "Chief Executive Officer", null, null, null, null);
+		Employee employeeOutsideChiefHrHierarchy =
+				employeeEntity(30L, "OFFICER", "Officer", "BR-02", "South", "OTHER-MANAGER", "Manager");
+		when(employeeRepository.findAllByEmailIgnoreCase("chief.hr@example.com")).thenReturn(List.of(chiefHr));
+		when(employeeRepository.findAll()).thenReturn(List.of(chiefHr, ceo, employeeOutsideChiefHrHierarchy));
+		when(employeeRepository.findById(99L)).thenReturn(Optional.of(ceo));
+		when(employeeRepository.findById(30L)).thenReturn(Optional.of(employeeOutsideChiefHrHierarchy));
+		when(employeeRepository.findDesignationNameByEmployeeId(99L))
+				.thenReturn(Optional.of("Chief Executive Officer"));
+		when(employeeRepository.findDesignationNameByEmployeeId(10L)).thenReturn(Optional.of("Chief HR"));
+
+		EmployeeDTO ceoDto = employeeDto(99L, null, null);
+		ceoDto.setEmployeeCode("CEO01");
+		ceoDto.setEmployeeName("Chief Executive Officer");
+		ceoDto.setDesignationCode("CEO");
+		ceoDto.setDesignationName("Chief Executive Officer");
+		EmployeeDTO chiefHrDto = employeeDto(10L, null, null);
+		chiefHrDto.setDesignationCode("CHIEF_HR");
+		chiefHrDto.setDesignationName("Chief HR");
+		EmployeeDTO outsideHierarchyDto = employeeDto(30L, "BR-02", "South");
+		outsideHierarchyDto.setDesignationCode("OFFICER");
+		outsideHierarchyDto.setDesignationName("Officer");
+		when(employeeService.getAllEmployees()).thenReturn(List.of(chiefHrDto, ceoDto, outsideHierarchyDto));
+		when(employeeService.getEmployeeById(99L)).thenReturn(ceoDto);
+
+		GoalSheetDTO newSheet = new GoalSheetDTO();
+		newSheet.setTemplateCode("STANDARD");
+		newSheet.setEmployeeId(99L);
+		ExtendedModelMap errorModel = new ExtendedModelMap();
+		BeanPropertyBindingResult invalidBinding = new BeanPropertyBindingResult(newSheet, "goalSheet");
+		invalidBinding.rejectValue("sheetTitle", "required");
+		assertEquals("goalsheet/goal-sheet-form", controller.saveGoalSheet(newSheet, invalidBinding, errorModel,
+				new RedirectAttributesModelMap(), () -> "CHIEFHR01"));
+		assertEquals(List.of(10L, 99L, 30L), ((List<EmployeeDTO>) errorModel.getAttribute("employees")).stream()
+				.map(EmployeeDTO::getId).toList());
+		assertEquals(List.of(10L), ((List<EmployeeDTO>) errorModel.getAttribute("appraiserCandidates")).stream()
+				.map(EmployeeDTO::getId).toList());
+
+		newSheet.setSheetCode("CEO-GS-2026");
+		newSheet.setSheetTitle("CEO Goals");
+		GoalSheetDTO createdSheet = new GoalSheetDTO();
+		createdSheet.setId(50L);
+		when(goalSheetService.createGoalSheet(org.mockito.ArgumentMatchers.any(GoalSheetDTO.class)))
+				.thenReturn(createdSheet);
+
+		assertEquals("redirect:/goal-sheets/edit/50?tab=goals",
+				controller.saveGoalSheet(newSheet, new BeanPropertyBindingResult(newSheet, "goalSheet"),
+						new ExtendedModelMap(), new RedirectAttributesModelMap(), () -> "CHIEFHR01"));
+		verify(goalSheetService).createGoalSheet(newSheet);
+
+		GoalSheetDTO employeeSheet = new GoalSheetDTO();
+		employeeSheet.setTemplateCode("STANDARD");
+		employeeSheet.setEmployeeId(30L);
+		employeeSheet.setSheetCode("EMPLOYEE-GS-2026");
+		employeeSheet.setSheetTitle("Employee Goals");
+		assertEquals("redirect:/goal-sheets/edit/50?tab=goals",
+				controller.saveGoalSheet(employeeSheet, new BeanPropertyBindingResult(employeeSheet, "goalSheet"),
+						new ExtendedModelMap(), new RedirectAttributesModelMap(), () -> "CHIEFHR01"));
+		verify(goalSheetService).createGoalSheet(employeeSheet);
+	}
+
+	@Test
+	void osmCanCreateCeoGoalSheetWithoutAnEmployeeProfile() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		GoalSheetPermissionService permissionService = mock(GoalSheetPermissionService.class);
+		GoalSheetController controller = createFormController(goalSheetService, mock(GoalService.class), employeeService,
+				employeeRepository, userRepository, permissionService);
+
+		User osmUser = userWithRole("OSM");
+		when(userRepository.findByUsername("OSM01")).thenReturn(Optional.of(osmUser));
+		when(permissionService.canCreateGoalSheet(osmUser)).thenReturn(true);
+		Employee ceo = employeeEntity(99L, "CEO", "Chief Executive Officer", null, null, null, null);
+		when(employeeRepository.findById(99L)).thenReturn(Optional.of(ceo));
+		EmployeeDTO ceoDto = employeeDto(99L, null, null);
+		when(employeeService.getAllEmployees()).thenReturn(List.of(ceoDto));
+
+		GoalSheetDTO newSheet = new GoalSheetDTO();
+		newSheet.setTemplateCode("STANDARD");
+		newSheet.setEmployeeId(99L);
+		newSheet.setSheetCode("CEO-GS-2026");
+		newSheet.setSheetTitle("CEO Goals");
+		GoalSheetDTO createdSheet = new GoalSheetDTO();
+		createdSheet.setId(51L);
+		when(goalSheetService.createGoalSheet(org.mockito.ArgumentMatchers.any(GoalSheetDTO.class)))
+				.thenReturn(createdSheet);
+
+		assertEquals("redirect:/goal-sheets/edit/51?tab=goals",
+				controller.saveGoalSheet(newSheet, new BeanPropertyBindingResult(newSheet, "goalSheet"),
+						new ExtendedModelMap(), new RedirectAttributesModelMap(), () -> "OSM01"));
+		assertNull(newSheet.getSupervisorId());
+		verify(goalSheetService).createGoalSheet(newSheet);
+	}
+
+	@Test
+	void chiefSeesOnlyDirectReportsAndTheirDesignations() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		GoalSheetPermissionService permissionService = mock(GoalSheetPermissionService.class);
+		GoalSheetController controller = createFormController(goalSheetService, goalService, employeeService, employeeRepository,
+				userRepository, permissionService);
+
+		User user = userWithRole("CHIEF");
+		user.setEmailAddress("chief@example.com");
+		when(userRepository.findByUsername("CHIEF01")).thenReturn(Optional.of(user));
+		when(permissionService.canCreateGoalSheet(user)).thenReturn(true);
+		Employee chief = new Employee();
+		chief.setId(10L);
+		chief.setDesignationCode("CHIEF-CODE");
+		chief.setPositionJobTitle("Division Chief");
+		chief.setBranchCode("BR-01");
+		when(employeeRepository.findAllByEmailIgnoreCase("chief@example.com")).thenReturn(List.of(chief));
+		Employee manager = employeeEntity(11L, "MANAGER-CODE", "Manager", "BR-01", "North",
+				"CHIEF-CODE", "Division Chief");
+		Employee unrelatedEmployee = employeeEntity(12L, "OFFICER-CODE", "Officer", "BR-01", "North",
+				"MANAGER-CODE", "Manager");
+		when(employeeRepository.findAll()).thenReturn(List.of(chief, manager, unrelatedEmployee));
+		EmployeeDTO managerDto = employeeDto(11L, "BR-01", "North");
+		managerDto.setDesignationCode("MANAGER-CODE");
+		managerDto.setDesignationName("Manager");
+		EmployeeDTO unrelatedEmployeeDto = employeeDto(12L, "BR-01", "North");
+		unrelatedEmployeeDto.setDesignationCode("OFFICER-CODE");
+		unrelatedEmployeeDto.setDesignationName("Officer");
+		when(employeeService.getAllEmployees()).thenReturn(List.of(managerDto, unrelatedEmployeeDto));
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.showGoalSheetForm(model, () -> "CHIEF01");
+
+		assertFalse((Boolean) model.getAttribute("branchScopedGoalSheetCreator"));
+		assertTrue((Boolean) model.getAttribute("hierarchyScopedGoalSheetCreator"));
+		assertEquals(List.of(11L), ((List<EmployeeDTO>) model.getAttribute("employees")).stream()
+				.map(EmployeeDTO::getId).toList());
+		assertEquals(java.util.Map.of("MANAGER", "Manager"), model.getAttribute("designationOptions"));
+
+		GoalSheetDTO goalSheet = new GoalSheetDTO();
+		goalSheet.setTemplateCode("STANDARD");
+		goalSheet.setEmployeeId(12L);
+		when(employeeRepository.findById(12L)).thenReturn(Optional.of(unrelatedEmployee));
+		ResponseStatusException denied = assertThrows(ResponseStatusException.class,
+				() -> controller.saveGoalSheet(goalSheet,
+						new BeanPropertyBindingResult(goalSheet, "goalSheet"),
+						new ExtendedModelMap(), new RedirectAttributesModelMap(), () -> "CHIEF01"));
+		assertEquals(403, denied.getStatusCode().value());
+	}
 
 	@Test
 	void boardCanAcceptSubmittedCorporateScorecardButCompanySecretaryCannot() {
@@ -72,6 +356,41 @@ class GoalSheetControllerEmployeeResolutionTest {
 		ExtendedModelMap companySecretaryModel = new ExtendedModelMap();
 		controller.viewGoalSheet(1L, companySecretaryModel, () -> "CS01");
 		assertFalse((Boolean) companySecretaryModel.getAttribute("canApproveCorporateScorecard"));
+	}
+
+	@Test
+	void boardCanOpenAndApproveChiefExecutivesStandardGoalSheetWithoutAnEmployeeProfile() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		GoalSheetController controller = createController(goalSheetService, goalService, employeeService,
+				employeeRepository, userRepository);
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(1L);
+		sheet.setEmployeeId(99L);
+		sheet.setTemplateCode("STANDARD");
+		sheet.setStatus(ApplicationStatus.SUBMITTED);
+		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
+		when(goalService.getByGoalSheetId(1L)).thenReturn(List.of());
+		when(goalService.getNextGoalCode()).thenReturn("GOAL-TEST");
+		when(goalService.getActiveBscPerspectives()).thenReturn(List.of());
+		when(employeeService.getAllEmployees()).thenReturn(List.of());
+		Employee ceo = new Employee();
+		ceo.setId(99L);
+		ceo.setPositionJobTitle("Chief Executive Officer");
+		when(employeeRepository.findById(99L)).thenReturn(Optional.of(ceo));
+		when(employeeRepository.findDesignationNameByEmployeeId(99L))
+				.thenReturn(Optional.of("Chief Executive Officer"));
+		when(employeeRepository.findAll()).thenReturn(List.of(ceo));
+		when(userRepository.findByUsername("BOARD01")).thenReturn(Optional.of(userWithRole("BOARD")));
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, model, () -> "BOARD01");
+
+		assertTrue((Boolean) model.getAttribute("canApproveStandardGoalSheet"));
+		assertTrue((Boolean) model.getAttribute("finalReportingApproval"));
 	}
 
 	@Test
@@ -111,6 +430,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 		GoalService goalService = mock(GoalService.class);
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
 		GoalSheetController controller = new GoalSheetController(
 				goalSheetService,
 				mock(GoalSheetExportService.class),
@@ -118,12 +438,11 @@ class GoalSheetControllerEmployeeResolutionTest {
 				mock(GoalSheetPermissionService.class),
 				mock(PerformanceCycleRepository.class),
 				mock(RatingScaleRepository.class),
-				mock(DesignationGroupingService.class),
-				mock(EmployeeGroupService.class),
-				mock(EmployeeService.class),
+				employeeService,
 				employeeRepository,
 				mock(GoalRepository.class),
-				userRepository);
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
 
 		User user = new User();
 		user.setEmailAddress("appraiser@example.com");
@@ -134,6 +453,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 				.thenReturn(List.of(appraiser));
 		Employee subject = new Employee();
 		subject.setId(20L);
+		subject.setPositionJobTitle("Chief Financial Officer");
 		when(employeeRepository.findById(20L)).thenReturn(Optional.of(subject));
 		when(employeeRepository.findDesignationNameByEmployeeId(20L))
 				.thenReturn(Optional.of("Chief Financial Officer"));
@@ -141,7 +461,8 @@ class GoalSheetControllerEmployeeResolutionTest {
 		GoalSheetDTO sheet = new GoalSheetDTO();
 		sheet.setId(1L);
 		sheet.setEmployeeId(20L);
-		sheet.setStatus(ApplicationStatus.APPROVED);
+		sheet.setSupervisorId(null);
+		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
 		sheet.setTemplateCode("STANDARD");
 		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
 		GoalDTO assignedGoal = rateableGoal(2L, 1L, 30L);
@@ -165,11 +486,175 @@ class GoalSheetControllerEmployeeResolutionTest {
 		when(goalService.getGoalById(3L)).thenReturn(anotherAppraiserGoal);
 		assertEquals("redirect:/goal-sheets/view/1",
 				controller.rateGoal(1L, 2L, 5L, principal, new RedirectAttributesModelMap()));
-		verify(goalService).updateGoalRating(1L, 2L, 5L);
+		verify(goalService).updateGoalRating(1L, 2L, 5L, principal.getName());
 
 		ResponseStatusException denied = assertThrows(ResponseStatusException.class,
 				() -> controller.rateGoal(1L, 3L, 5L, principal, new RedirectAttributesModelMap()));
 		assertEquals(403, denied.getStatusCode().value());
+	}
+
+	@Test
+	void goalSheetCreatorCanRateAndCannotEditTheirSubmittedRatingAgain() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		GoalSheetController controller = new GoalSheetController(
+				goalSheetService,
+				mock(GoalSheetExportService.class),
+				goalService,
+				mock(GoalSheetPermissionService.class),
+				mock(PerformanceCycleRepository.class),
+				mock(RatingScaleRepository.class),
+				employeeService,
+				employeeRepository,
+				mock(GoalRepository.class),
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
+
+		Employee subject = new Employee();
+		subject.setId(20L);
+		when(employeeRepository.findById(20L)).thenReturn(Optional.of(subject));
+		when(employeeRepository.findDesignationNameByEmployeeId(20L))
+				.thenReturn(Optional.of("Chief Financial Officer"));
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(1L);
+		sheet.setEmployeeId(20L);
+		sheet.setSupervisorId(40L);
+		sheet.setCreatedBy("CREATOR01");
+		sheet.setTemplateCode("STANDARD");
+		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
+		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
+		GoalDTO goal = rateableGoal(2L, 1L, 30L);
+		when(goalService.getByGoalSheetId(1L)).thenReturn(List.of(goal));
+		when(goalService.getGoalById(2L)).thenReturn(goal);
+		when(goalService.getNextGoalCode()).thenReturn("GOAL-TEST");
+		when(goalService.getActiveBscPerspectives()).thenReturn(List.of());
+		when(employeeService.getAllEmployees()).thenReturn(List.of());
+
+		java.security.Principal principal = () -> "CREATOR01";
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, model, principal);
+
+		assertEquals(java.util.Set.of(2L), model.getAttribute("canRateGoalIds"));
+		assertEquals("redirect:/goal-sheets/view/1", controller.rateGoal(
+				1L, 2L, 5L, principal, new RedirectAttributesModelMap()));
+		verify(goalService).updateGoalRating(1L, 2L, 5L, principal.getName());
+
+		when(goalService.hasSubmittedAppraiserRating(2L, principal.getName())).thenReturn(true);
+		model = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, model, principal);
+		assertEquals(java.util.Set.of(), model.getAttribute("canRateGoalIds"));
+		assertEquals(java.util.Set.of(2L), model.getAttribute("ratedByCurrentUserGoalIds"));
+		assertEquals(403, assertThrows(ResponseStatusException.class,
+				() -> controller.rateGoal(1L, 2L, 5L, principal, new RedirectAttributesModelMap()))
+				.getStatusCode().value());
+	}
+
+	@Test
+	void seniorAuthorityCanRateOnlyGoalsInTheirReportingHierarchy() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		GoalSheetApprovalRoutingService approvalRoutingService = mock(GoalSheetApprovalRoutingService.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		GoalSheetController controller = new GoalSheetController(
+				goalSheetService,
+				mock(GoalSheetExportService.class),
+				goalService,
+				mock(GoalSheetPermissionService.class),
+				mock(PerformanceCycleRepository.class),
+				mock(RatingScaleRepository.class),
+				employeeService,
+				employeeRepository,
+				mock(GoalRepository.class),
+				userRepository,
+				approvalRoutingService);
+
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(1L);
+		sheet.setEmployeeId(20L);
+		sheet.setSupervisorId(40L);
+		sheet.setCreatedBy("CREATOR01");
+		sheet.setTemplateCode("STANDARD");
+		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
+		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
+		Employee subject = new Employee();
+		subject.setId(20L);
+		Employee chief = new Employee();
+		chief.setId(40L);
+		chief.setPositionJobTitle("Chief Operations Officer");
+		when(employeeRepository.findById(40L)).thenReturn(Optional.of(chief));
+		when(employeeRepository.findById(20L)).thenReturn(Optional.of(subject));
+		when(employeeRepository.findDesignationNameByEmployeeId(20L))
+				.thenReturn(Optional.of("Chief Financial Officer"));
+		when(approvalRoutingService.getApprovalChain(subject)).thenReturn(List.of(chief));
+
+		User chiefUser = new User();
+		chiefUser.setEmailAddress("chief@example.com");
+		when(userRepository.findByUsername("CHIEF01")).thenReturn(Optional.of(chiefUser));
+		when(employeeRepository.findAllByEmailIgnoreCase("chief@example.com")).thenReturn(List.of(chief));
+		User otherChiefUser = new User();
+		otherChiefUser.setEmailAddress("other-chief@example.com");
+		when(userRepository.findByUsername("OTHERCHIEF")).thenReturn(Optional.of(otherChiefUser));
+		Employee otherChief = new Employee();
+		otherChief.setId(50L);
+		otherChief.setPositionJobTitle("Chief Risk Officer");
+		when(employeeRepository.findAllByEmailIgnoreCase("other-chief@example.com")).thenReturn(List.of(otherChief));
+
+		GoalDTO goal = rateableGoal(2L, 1L, 30L);
+		when(goalService.getByGoalSheetId(1L)).thenReturn(List.of(goal));
+		when(goalService.getGoalById(2L)).thenReturn(goal);
+		when(goalService.getNextGoalCode()).thenReturn("GOAL-TEST");
+		when(goalService.getActiveBscPerspectives()).thenReturn(List.of());
+		when(employeeService.getAllEmployees()).thenReturn(List.of());
+
+		java.security.Principal chiefPrincipal = () -> "CHIEF01";
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, model, chiefPrincipal);
+		assertEquals(java.util.Set.of(2L), model.getAttribute("canRateGoalIds"));
+		assertEquals("redirect:/goal-sheets/view/1", controller.rateGoal(
+				1L, 2L, 5L, chiefPrincipal, new RedirectAttributesModelMap()));
+
+		ResponseStatusException denied = assertThrows(ResponseStatusException.class,
+				() -> controller.rateGoal(1L, 2L, 5L, () -> "OTHERCHIEF", new RedirectAttributesModelMap()));
+		assertEquals(403, denied.getStatusCode().value());
+		verify(goalService).updateGoalRating(1L, 2L, 5L, chiefPrincipal.getName());
+	}
+
+	@Test
+	void branchManagerCreatorCanApproveTheirSubmittedDirectReportSheet() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		GoalSheetController controller = createController(goalSheetService, mock(GoalService.class),
+				mock(EmployeeService.class), employeeRepository, userRepository);
+
+		User managerUser = new User();
+		managerUser.setEmailAddress("branch.manager@example.com");
+		when(userRepository.findByUsername("BRANCH01")).thenReturn(Optional.of(managerUser));
+		Employee branchManager = new Employee();
+		branchManager.setId(10L);
+		branchManager.setPositionJobTitle("Branch Manager");
+		when(employeeRepository.findAllByEmailIgnoreCase("branch.manager@example.com"))
+				.thenReturn(List.of(branchManager));
+		Employee subject = new Employee();
+		subject.setId(20L);
+		when(employeeRepository.findById(20L)).thenReturn(Optional.of(subject));
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(1L);
+		sheet.setEmployeeId(20L);
+		sheet.setSupervisorId(10L);
+		sheet.setCreatedBy("BRANCH01");
+		sheet.setTemplateCode("STANDARD");
+		sheet.setStatus(ApplicationStatus.SUBMITTED);
+		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
+
+		assertEquals(204, controller.approveGoalSheet(1L, "Reviewed", () -> "BRANCH01")
+				.getStatusCode().value());
+		verify(goalSheetService).approveGoalSheet(1L, "Reviewed");
 	}
 
 	@Test
@@ -186,12 +671,11 @@ class GoalSheetControllerEmployeeResolutionTest {
 				mock(GoalSheetPermissionService.class),
 				mock(PerformanceCycleRepository.class),
 				mock(RatingScaleRepository.class),
-				mock(DesignationGroupingService.class),
-				mock(EmployeeGroupService.class),
 				employeeService,
 				employeeRepository,
 				mock(GoalRepository.class),
-				userRepository);
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
 
 		GoalSheetDTO sheet = new GoalSheetDTO();
 		sheet.setId(1L);
@@ -264,12 +748,11 @@ class GoalSheetControllerEmployeeResolutionTest {
 				permissionService,
 				mock(PerformanceCycleRepository.class),
 				mock(RatingScaleRepository.class),
-				mock(DesignationGroupingService.class),
-				mock(EmployeeGroupService.class),
 				mock(EmployeeService.class),
 				employeeRepository,
 				goalRepository,
-				userRepository);
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
 
 		User user = new User();
 		user.setEmailAddress("old.address@example.com");
@@ -289,7 +772,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 	}
 
 	@Test
-	void assignedAppraiserCanRateAcceptedReadyGoalsWithoutWaitingForSheetSubmission() {
+	void ceoAssignedAppraiserCanRateAfterAppraisalSubmission() {
 		GoalSheetService goalSheetService = mock(GoalSheetService.class);
 		GoalService goalService = mock(GoalService.class);
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
@@ -301,20 +784,19 @@ class GoalSheetControllerEmployeeResolutionTest {
 				mock(GoalSheetPermissionService.class),
 				mock(PerformanceCycleRepository.class),
 				mock(RatingScaleRepository.class),
-				mock(DesignationGroupingService.class),
-				mock(EmployeeGroupService.class),
 				mock(EmployeeService.class),
 				employeeRepository,
 				mock(GoalRepository.class),
-				userRepository);
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
 
 		GoalSheetDTO sheet = new GoalSheetDTO();
 		sheet.setId(1L);
 		sheet.setEmployeeId(20L);
-		sheet.setSupervisorId(40L);
+		sheet.setSupervisorId(null);
 		sheet.setCreatedBy("CREATOR01");
 		sheet.setTemplateCode("STANDARD");
-		sheet.setStatus(ApplicationStatus.ACCEPTED);
+		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
 		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
 		GoalDTO goal = new GoalDTO();
 		goal.setId(2L);
@@ -335,6 +817,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 		appraiser.setEmployeeCode("APPRAISER01");
 		Employee subject = new Employee();
 		subject.setId(20L);
+		subject.setPositionJobTitle("Chief Executive Officer");
 		when(employeeRepository.findAllByEmailIgnoreCase("appraiser@example.com")).thenReturn(List.of(appraiser));
 		when(employeeRepository.findById(20L)).thenReturn(Optional.of(subject));
 		when(employeeRepository.findDesignationNameByEmployeeId(20L))
@@ -348,17 +831,100 @@ class GoalSheetControllerEmployeeResolutionTest {
 		assertTrue(((java.util.Set<?>) model.getAttribute("canRateGoalIds")).contains(2L));
 		assertEquals("redirect:/goal-sheets/view/1", controller.rateGoal(
 				1L, 2L, 5L, principal, new RedirectAttributesModelMap()));
-		verify(goalService).updateGoalRating(1L, 2L, 5L);
+		verify(goalService).updateGoalRating(1L, 2L, 5L, principal.getName());
 
-		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
 		model = new ExtendedModelMap();
 		controller.viewGoalSheet(1L, model, principal);
-
 		assertTrue(((java.util.Set<?>) model.getAttribute("canRateGoalIds")).contains(2L));
 	}
 
 	@Test
-	void goalSheetCreatorCanApproveAllCompletedAppraiserRatings() {
+	void branchManagerRatesThenMustApproveBeforeForwardingAppraisal() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		GoalSheetApprovalRoutingService routingService = mock(GoalSheetApprovalRoutingService.class);
+		GoalSheetController controller = new GoalSheetController(
+				goalSheetService,
+				mock(GoalSheetExportService.class),
+				goalService,
+				mock(GoalSheetPermissionService.class),
+				mock(PerformanceCycleRepository.class),
+				mock(RatingScaleRepository.class),
+				mock(EmployeeService.class),
+				employeeRepository,
+				mock(GoalRepository.class),
+				userRepository,
+				routingService);
+
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(1L);
+		sheet.setEmployeeId(20L);
+		sheet.setSupervisorId(40L);
+		sheet.setCreatedBy("SETTER01");
+		sheet.setTemplateCode("STANDARD");
+		sheet.setStatus(ApplicationStatus.ACCEPTED);
+		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
+		GoalDTO goal = rateableGoal(2L, 1L, 30L);
+		goal.setStatus(com.pms.system.enums.KpiStatus.COMPLETED);
+		goal.setProgressPercentage(100.0);
+		goal.setEmployeeCompletionSavedAt(null);
+		when(goalService.getByGoalSheetId(1L)).thenReturn(List.of(goal));
+		when(goalService.getGoalById(2L)).thenReturn(goal);
+		when(goalService.getNextGoalCode()).thenReturn("GOAL-TEST");
+		User user = new User();
+		user.setEmailAddress("manager@example.com");
+		when(userRepository.findByUsername("MANAGER01")).thenReturn(Optional.of(user));
+		Employee manager = new Employee();
+		manager.setId(40L);
+		manager.setEmployeeName("Manager");
+		manager.setPositionJobTitle("Branch Manager");
+		when(employeeRepository.findAllByEmailIgnoreCase("manager@example.com")).thenReturn(List.of(manager));
+		Employee subject = new Employee();
+		subject.setId(20L);
+		subject.setPositionJobTitle("Officer");
+		when(employeeRepository.findById(20L)).thenReturn(Optional.of(subject));
+		when(employeeRepository.findById(40L)).thenReturn(Optional.of(manager));
+		when(employeeRepository.findDesignationNameByEmployeeId(20L)).thenReturn(Optional.of("Officer"));
+		when(routingService.getInitialAuthority(subject)).thenReturn(manager);
+		when(routingService.getApprovalChain(subject)).thenReturn(List.of(manager));
+
+		java.security.Principal principal = () -> "MANAGER01";
+		ExtendedModelMap model = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, model, principal);
+
+		assertTrue(((java.util.Set<?>) model.getAttribute("canRateGoalIds")).contains(2L));
+		assertEquals(Boolean.FALSE, model.getAttribute("canApproveAppraisalStep"));
+		controller.rateGoal(1L, 2L, 5L, principal, new RedirectAttributesModelMap());
+		verify(goalService).updateGoalRating(1L, 2L, 5L, "MANAGER01");
+
+		goal.setRatingScaleId(5L);
+		model = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, model, principal);
+		assertEquals(Boolean.TRUE, model.getAttribute("isCurrentAppraisalApprover"));
+		assertEquals(Boolean.FALSE, model.getAttribute("canApproveAppraisalStep"));
+
+		when(goalService.hasSubmittedAppraiserRating(2L, "MANAGER01")).thenReturn(true);
+		model = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, model, principal);
+
+		assertEquals(java.util.Set.of(), model.getAttribute("canRateGoalIds"));
+		assertEquals(Boolean.TRUE, model.getAttribute("isCurrentAppraisalApprover"));
+		assertEquals(Boolean.FALSE, model.getAttribute("canApproveAppraisalStep"));
+
+		goal.setSelfRatingScaleId(6L);
+		model = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, model, principal);
+		assertEquals(Boolean.TRUE, model.getAttribute("canApproveAppraisalStep"));
+		assertEquals("redirect:/goal-sheets/view/1", controller.approveAppraisalStep(
+				1L, "Reviewed", principal, new RedirectAttributesModelMap()));
+		verify(goalService).submitGoalSheetForAppraisal(1L);
+		verify(goalSheetService).approveAppraisalStep(1L, "Reviewed", "MANAGER01");
+	}
+
+	@Test
+	void onlyBoardCanFinalizeCeoAppraisal() {
 		GoalSheetService goalSheetService = mock(GoalSheetService.class);
 		GoalService goalService = mock(GoalService.class);
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
@@ -370,45 +936,35 @@ class GoalSheetControllerEmployeeResolutionTest {
 				mock(GoalSheetPermissionService.class),
 				mock(PerformanceCycleRepository.class),
 				mock(RatingScaleRepository.class),
-				mock(DesignationGroupingService.class),
-				mock(EmployeeGroupService.class),
 				mock(EmployeeService.class),
 				employeeRepository,
 				mock(GoalRepository.class),
-				userRepository);
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
 
 		GoalSheetDTO sheet = new GoalSheetDTO();
 		sheet.setId(1L);
 		sheet.setEmployeeId(20L);
-		sheet.setSupervisorId(40L);
-		sheet.setCreatedBy("CREATOR01");
 		sheet.setTemplateCode("STANDARD");
-		sheet.setStatus(ApplicationStatus.ACCEPTED);
-		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
+		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
 		GoalDTO goal = rateableGoal(2L, 1L, 30L);
 		goal.setRatingScaleId(5L);
+		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
 		when(goalService.getByGoalSheetId(1L)).thenReturn(List.of(goal));
-		when(goalService.getNextGoalCode()).thenReturn("GOAL-TEST");
-		User user = new User();
-		user.setEmailAddress("creator@example.com");
-		when(userRepository.findByUsername("CREATOR01")).thenReturn(Optional.of(user));
-		Employee creator = new Employee();
-		creator.setId(50L);
-		when(employeeRepository.findAllByEmailIgnoreCase("creator@example.com")).thenReturn(List.of(creator));
-		Employee subject = new Employee();
-		subject.setId(20L);
-		when(employeeRepository.findById(20L)).thenReturn(Optional.of(subject));
-		when(employeeRepository.findDesignationNameByEmployeeId(20L))
-				.thenReturn(Optional.of("Chief, Finance"));
+		Employee ceo = new Employee();
+		ceo.setId(20L);
+		ceo.setPositionJobTitle("Chief Executive Officer");
+		when(employeeRepository.findById(20L)).thenReturn(Optional.of(ceo));
+		when(userRepository.findByUsername("BOARD01")).thenReturn(Optional.of(userWithRole("BOARD")));
+		when(userRepository.findByUsername("CEO01")).thenReturn(Optional.of(userWithRole("CEO")));
 
-		java.security.Principal principal = () -> "CREATOR01";
-		ExtendedModelMap model = new ExtendedModelMap();
-		controller.viewGoalSheet(1L, model, principal);
-
-		assertEquals(Boolean.TRUE, model.getAttribute("canApproveFinalAppraisal"));
-		assertEquals("redirect:/goal-sheets/view/1", controller.approveFinalAppraisal(
-				1L, principal, new RedirectAttributesModelMap()));
-		verify(goalSheetService).approveFinalAppraisal(1L);
+		ResponseStatusException denied = assertThrows(ResponseStatusException.class,
+				() -> controller.approveAppraisalStep(
+						1L, null, () -> "CEO01", new RedirectAttributesModelMap()));
+		assertEquals(403, denied.getStatusCode().value());
+		assertEquals("redirect:/goal-sheets/view/1", controller.approveAppraisalStep(
+				1L, "Approved", () -> "BOARD01", new RedirectAttributesModelMap()));
+		verify(goalSheetService).approveAppraisalStep(1L, "Approved", "BOARD01");
 	}
 
 	@Test
@@ -423,12 +979,11 @@ class GoalSheetControllerEmployeeResolutionTest {
 				mock(GoalSheetPermissionService.class),
 				mock(PerformanceCycleRepository.class),
 				mock(RatingScaleRepository.class),
-				mock(DesignationGroupingService.class),
-				mock(EmployeeGroupService.class),
 				mock(EmployeeService.class),
 				employeeRepository,
 				mock(GoalRepository.class),
-				userRepository);
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
 
 		User user = new User();
 		user.setEmailAddress("outsider@example.com");
@@ -461,12 +1016,11 @@ class GoalSheetControllerEmployeeResolutionTest {
 				mock(GoalSheetPermissionService.class),
 				mock(PerformanceCycleRepository.class),
 				mock(RatingScaleRepository.class),
-				mock(DesignationGroupingService.class),
-				mock(EmployeeGroupService.class),
 				mock(EmployeeService.class),
 				mock(EmployeeRepository.class),
 				mock(GoalRepository.class),
-				userRepository);
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
 		when(userRepository.findByUsername("EMP001")).thenReturn(Optional.of(new User()));
 
 		ResponseStatusException exception = assertThrows(ResponseStatusException.class,
@@ -488,12 +1042,11 @@ class GoalSheetControllerEmployeeResolutionTest {
 				mock(GoalSheetPermissionService.class),
 				mock(PerformanceCycleRepository.class),
 				mock(RatingScaleRepository.class),
-				mock(DesignationGroupingService.class),
-				mock(EmployeeGroupService.class),
 				mock(EmployeeService.class),
 				employeeRepository,
 				mock(GoalRepository.class),
-				userRepository);
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
 		User user = new User();
 		Role directorRole = new Role();
 		directorRole.setRoleName("VERTICAL_DIRECTOR");
@@ -536,12 +1089,52 @@ class GoalSheetControllerEmployeeResolutionTest {
 				mock(GoalSheetPermissionService.class),
 				mock(PerformanceCycleRepository.class),
 				mock(RatingScaleRepository.class),
-				mock(DesignationGroupingService.class),
-				mock(EmployeeGroupService.class),
 				employeeService,
 				employeeRepository,
 				mock(GoalRepository.class),
-				userRepository);
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
+	}
+
+	private GoalSheetController createFormController(GoalSheetService goalSheetService, GoalService goalService,
+			EmployeeService employeeService, EmployeeRepository employeeRepository, UserRepository userRepository,
+			GoalSheetPermissionService permissionService) {
+		return new GoalSheetController(
+				goalSheetService,
+				mock(GoalSheetExportService.class),
+				goalService,
+				permissionService,
+				mock(PerformanceCycleRepository.class),
+				mock(RatingScaleRepository.class),
+				employeeService,
+				employeeRepository,
+				mock(GoalRepository.class),
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
+	}
+
+	private EmployeeDTO employeeDto(Long id, String branchCode, String branch) {
+		EmployeeDTO employee = new EmployeeDTO();
+		employee.setId(id);
+		employee.setBranchCode(branchCode);
+		employee.setBranch(branch);
+		employee.setDesignationCode("OFFICER");
+		return employee;
+	}
+
+	private Employee employeeEntity(Long id, String designationCode, String position,
+			String branchCode, String branch, String reportToCode, String reportToPosition) {
+		Employee employee = new Employee();
+		employee.setId(id);
+		employee.setEmployeeCode("EMP-" + id);
+		employee.setDesignationCode(designationCode);
+		employee.setPositionJobTitle(position);
+		employee.setBranchCode(branchCode);
+		employee.setBranch(branch);
+		employee.setDepartmentCode("D1");
+		employee.setReportToPositionCode(reportToCode);
+		employee.setReportToPosition(reportToPosition);
+		return employee;
 	}
 
 	private User userWithRole(String roleName) {

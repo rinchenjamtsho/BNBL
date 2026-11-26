@@ -26,11 +26,12 @@ import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
 import com.pms.system.pms.entity.Employee;
+import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.pms.repository.GoalRepository;
+import com.pms.system.pms.repository.GoalRatingSubmissionRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
 import com.pms.system.employee.repository.EmployeeRepository;
-import com.pms.system.master.repository.DesignationGroupingRepository;
 import com.pms.system.pms.mapper.GoalSheetMapper;
 import com.pms.system.audit.service.AuditLogService;
 import com.pms.system.notification.service.NotificationService;
@@ -44,6 +45,8 @@ class GoalSheetWeightageValidationTest {
 	@Mock
 	private GoalRepository goalRepository;
 	@Mock
+	private GoalRatingSubmissionRepository goalRatingSubmissionRepository;
+	@Mock
 	private NotificationService notificationService;
 	@Mock
 	private AuditLogService auditLogService;
@@ -54,9 +57,9 @@ class GoalSheetWeightageValidationTest {
 	@Mock
 	private PerformanceCycleRepository performanceCycleRepository;
 	@Mock
-	private DesignationGroupingRepository designationGroupingRepository;
-	@Mock
 	private GoalSheetMapper goalSheetMapper;
+	@Mock
+	private GoalSheetApprovalRoutingService approvalRoutingService;
 
 	@InjectMocks
 	private GoalSheetServiceImpl service;
@@ -91,6 +94,33 @@ class GoalSheetWeightageValidationTest {
 		when(goalSheetMapper.toEntity(dto)).thenReturn(entity);
 
 		assertThrows(IllegalArgumentException.class, () -> service.createGoalSheet(dto));
+	}
+
+	@Test
+	void standardGoalSheetDoesNotRequireDesignationGroupMapping() {
+		GoalSheetDTO dto = new GoalSheetDTO();
+		dto.setSheetCode("STD-2026-02");
+		dto.setTemplateCode("STANDARD");
+		dto.setEmployeeId(7L);
+		GoalSheet entity = new GoalSheet();
+		entity.setTemplateCode("STANDARD");
+		Employee employee = new Employee();
+		employee.setId(7L);
+		employee.setDesignationCode("NEW-DESIGNATION");
+		Employee authority = new Employee();
+		authority.setId(8L);
+		when(goalSheetMapper.toEntity(dto)).thenReturn(entity);
+		when(employeeRepository.findById(7L)).thenReturn(Optional.of(employee));
+		when(approvalRoutingService.getInitialAuthority(employee)).thenReturn(authority);
+		when(goalSheetRepository.save(any(GoalSheet.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		when(goalSheetMapper.toDTO(entity)).thenReturn(dto);
+
+		GoalSheetDTO created = service.createGoalSheet(dto);
+
+		assertNotNull(created);
+		assertEquals(7L, entity.getEmployeeId());
+		assertEquals(8L, entity.getSupervisorId());
+		verify(goalSheetRepository).save(entity);
 	}
 
 	@Test
@@ -149,6 +179,7 @@ class GoalSheetWeightageValidationTest {
 	@Test
 	void submissionStoresTheValidatedOneHundredPercentTotal() {
 		GoalSheet sheet = draftSheet();
+		stubGoalSheetSubmissionRouting(sheet, 7L);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(1L))
 				.thenReturn(List.of(goal(60.0), goal(40.0)));
@@ -163,6 +194,7 @@ class GoalSheetWeightageValidationTest {
 	@Test
 	void submissionCalculatesWeightageFromActiveGoalsOnly() {
 		GoalSheet sheet = draftSheet();
+		stubGoalSheetSubmissionRouting(sheet, 7L);
 		Goal inactiveGoal = goal(null);
 		inactiveGoal.setActive(false);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
@@ -180,9 +212,9 @@ class GoalSheetWeightageValidationTest {
 		GoalSheet sheet = draftSheet();
 		sheet.setSupervisorId(7L);
 		sheet.setSheetTitle("Annual goals");
+		stubGoalSheetSubmissionRouting(sheet, 7L);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(1L)).thenReturn(List.of(goal(100.0)));
-		when(employeeRepository.findById(7L)).thenReturn(Optional.of(new Employee()));
 
 		service.submitGoalSheet(1L);
 
@@ -359,50 +391,58 @@ class GoalSheetWeightageValidationTest {
 	}
 
 	@Test
-	void creatorCanApproveExecutiveAppraisalAfterAllGoalsAreRated() {
+	void finalReportingAuthorityCanCompleteAppraisalAfterSubmittingItsRatings() {
 		GoalSheet sheet = draftSheet();
 		sheet.setEmployeeId(20L);
 		sheet.setTemplateCode("STANDARD");
-		sheet.setStatus(ApplicationStatus.ACCEPTED);
+		sheet.setSupervisorId(21L);
+		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
 		Goal first = goal(60.0);
 		first.setId(2L);
-		first.setAssignedEmployeeId(30L);
 		first.setRatingScaleId(4L);
 		Goal second = goal(40.0);
 		second.setId(3L);
-		second.setAssignedEmployeeId(31L);
 		second.setRatingScaleId(5L);
+		Employee subject = new Employee();
+		subject.setId(20L);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
-		when(employeeRepository.findDesignationNameByEmployeeId(20L))
-				.thenReturn(Optional.of("Chief, Finance"));
+		when(employeeRepository.findById(20L)).thenReturn(Optional.of(subject));
 		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(1L)).thenReturn(List.of(first, second));
+		when(goalRatingSubmissionRepository.existsByGoalIdAndRaterUsername(2L, "CEO01")).thenReturn(true);
+		when(goalRatingSubmissionRepository.existsByGoalIdAndRaterUsername(3L, "CEO01")).thenReturn(true);
+		when(approvalRoutingService.getNextAuthority(subject, 21L)).thenReturn(null);
 
-		service.approveFinalAppraisal(1L);
+		service.approveAppraisalStep(1L, "Approved", "CEO01");
 
 		assertEquals(ApplicationStatus.COMPLETED, sheet.getStatus());
-		assertEquals("SYSTEM", sheet.getApprovedBy());
+		assertEquals("CEO01", sheet.getApprovedBy());
 		verify(goalSheetRepository).save(sheet);
 		verify(auditLogService).createAuditLog(any());
 	}
 
 	@Test
-	void finalAppraisalApprovalRequiresEveryGoalToHaveAnAssignedAppraiserRating() {
+	void appraisalStepCannotBeApprovedUntilCurrentAuthorityRatesEveryGoal() {
 		GoalSheet sheet = draftSheet();
 		sheet.setEmployeeId(20L);
 		sheet.setTemplateCode("STANDARD");
-		sheet.setStatus(ApplicationStatus.ACCEPTED);
+		sheet.setSupervisorId(21L);
+		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
 		Goal ratedGoal = goal(60.0);
-		ratedGoal.setAssignedEmployeeId(30L);
+		ratedGoal.setId(2L);
 		ratedGoal.setRatingScaleId(4L);
 		Goal unratedGoal = goal(40.0);
-		unratedGoal.setAssignedEmployeeId(31L);
+		unratedGoal.setId(3L);
+		Employee subject = new Employee();
+		subject.setId(20L);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
-		when(employeeRepository.findDesignationNameByEmployeeId(20L))
-				.thenReturn(Optional.of("Chief, Finance"));
+		when(employeeRepository.findById(20L)).thenReturn(Optional.of(subject));
 		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(1L))
 				.thenReturn(List.of(ratedGoal, unratedGoal));
+		when(goalRatingSubmissionRepository.existsByGoalIdAndRaterUsername(2L, "MANAGER01")).thenReturn(true);
+		when(goalRatingSubmissionRepository.existsByGoalIdAndRaterUsername(3L, "MANAGER01")).thenReturn(false);
 
-		assertThrows(IllegalStateException.class, () -> service.approveFinalAppraisal(1L));
+		assertThrows(IllegalStateException.class,
+				() -> service.approveAppraisalStep(1L, null, "MANAGER01"));
 
 		org.mockito.Mockito.verify(goalSheetRepository, org.mockito.Mockito.never()).save(sheet);
 	}
@@ -425,6 +465,17 @@ class GoalSheetWeightageValidationTest {
 		sheet.setSheetTitle("Annual goals");
 		sheet.setStatus(ApplicationStatus.DRAFT);
 		return sheet;
+	}
+
+	private void stubGoalSheetSubmissionRouting(GoalSheet sheet, Long authorityId) {
+		Employee subject = new Employee();
+		subject.setId(1L);
+		sheet.setEmployeeId(subject.getId());
+		Employee authority = new Employee();
+		authority.setId(authorityId);
+		when(employeeRepository.findById(subject.getId())).thenReturn(Optional.of(subject));
+		when(approvalRoutingService.getInitialAuthority(subject)).thenReturn(authority);
+		when(employeeRepository.findById(authorityId)).thenReturn(Optional.of(authority));
 	}
 
 	private Goal goal(Double weightage) {

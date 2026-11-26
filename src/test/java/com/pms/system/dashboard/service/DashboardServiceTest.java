@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -22,9 +23,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.organization.service.ReportingHierarchyResolver;
 import com.pms.system.analytics.service.AnalyticsMeasure;
 import com.pms.system.analytics.service.AnalyticsMeasureConfigurationService;
 import com.pms.system.enums.ApplicationStatus;
@@ -70,6 +73,8 @@ class DashboardServiceTest {
 	private RatingScaleRepository ratingScaleRepository;
 	@Mock
 	private UserRepository userRepository;
+	@Spy
+	private ReportingHierarchyResolver reportingHierarchyResolver = new ReportingHierarchyResolver();
 
 	@InjectMocks
 	private DashboardService dashboardService;
@@ -97,6 +102,70 @@ class DashboardServiceTest {
 
 		assertEquals("organization", dashboard.scope());
 		assertEquals(2, dashboard.summary().employeeCount());
+	}
+
+	@Test
+	void chiefHrRoleGetsOrganizationScope() {
+		User chiefHr = userWithRole("CHIEF_HR");
+		Employee hrChief = employee(1L, "HR Chief", "Chief HR");
+		Employee director = employee(2L, "Director", "Director");
+		Employee employee = employee(3L, "Employee", "Analyst");
+		prepareEmptyDashboard(chiefHr, List.of(hrChief, director, employee));
+
+		when(userRepository.findByUsername("admin")).thenReturn(Optional.of(chiefHr));
+		when(employeeRepository.findAllByEmailIgnoreCase("viewer@example.com")).thenReturn(List.of(hrChief));
+		DashboardService.DashboardData dashboard = dashboardService.getDashboard("admin", null);
+
+		assertEquals("organization", dashboard.scope());
+		assertEquals(3, dashboard.summary().employeeCount());
+	}
+
+	@Test
+	void directorsAndOtherChiefsSeeOnlyTheirReportingHierarchy() {
+		Employee director = employee(1L, "Director", "Director");
+		director.setEmployeeCode("DIR01");
+		Employee chief = employee(2L, "Chief", "Division Chief");
+		chief.setEmployeeCode("CHIEF01");
+		chief.setReportToPositionCode("DIR01");
+		chief.setReportToPosition("Director");
+		Employee branchManager = employee(3L, "Branch Manager", "Branch Manager");
+		branchManager.setEmployeeCode("BM01");
+		branchManager.setReportToPositionCode("CHIEF01");
+		branchManager.setReportToPosition("Division Chief");
+		Employee officer = employee(4L, "Officer", "Officer");
+		officer.setEmployeeCode("OFF01");
+		officer.setReportToPositionCode("BM01");
+		officer.setReportToPosition("Branch Manager");
+		Employee analyst = employee(5L, "Analyst", "Analyst");
+		analyst.setEmployeeCode("AN01");
+		analyst.setReportToPositionCode("OFF01");
+		analyst.setReportToPosition("Officer");
+		Employee outside = employee(6L, "Outside Employee", "Analyst");
+		outside.setEmployeeCode("OUT01");
+		List<Employee> employees = List.of(director, chief, branchManager, officer, analyst, outside);
+
+		User directorUser = userWithRole("DIRECTOR");
+		directorUser.setEmailAddress("director@example.com");
+		User chiefUser = userWithRole("CHIEF");
+		chiefUser.setEmailAddress("chief@example.com");
+		User branchManagerUser = userWithRole("BRANCH_MANAGER");
+		branchManagerUser.setEmailAddress("manager@example.com");
+
+		prepareHierarchyViewer("director", directorUser, director, employees);
+		prepareHierarchyViewer("chief", chiefUser, chief, employees);
+		prepareHierarchyViewer("manager", branchManagerUser, branchManager, employees);
+		stubEmployeeScope(employees);
+
+		DashboardService.DashboardData directorDashboard = dashboardService.getDashboard("director", null);
+		DashboardService.DashboardData chiefDashboard = dashboardService.getDashboard("chief", null);
+		DashboardService.DashboardData managerDashboard = dashboardService.getDashboard("manager", null);
+
+		assertEquals("team", directorDashboard.scope());
+		assertEquals(5, directorDashboard.summary().employeeCount());
+		assertEquals("team", chiefDashboard.scope());
+		assertEquals(4, chiefDashboard.summary().employeeCount());
+		assertEquals("team", managerDashboard.scope());
+		assertEquals(3, managerDashboard.summary().employeeCount());
 	}
 
 	@Test
@@ -459,6 +528,22 @@ class DashboardServiceTest {
 		when(employeeRepository.findAllByEmailIgnoreCase("viewer@example.com")).thenReturn(List.of());
 		when(employeeRepository.findAll()).thenReturn(employees);
 		prepareEmptyLists();
+	}
+
+	private void prepareHierarchyViewer(String username, User user, Employee employee, List<Employee> employees) {
+		when(userRepository.findByUsername(username)).thenReturn(Optional.of(user));
+		when(employeeRepository.findAllByEmailIgnoreCase(user.getEmailAddress())).thenReturn(List.of(employee));
+		when(employeeRepository.findAll()).thenReturn(employees);
+		prepareEmptyLists();
+	}
+
+	private void stubEmployeeScope(List<Employee> employees) {
+		org.mockito.Mockito.doAnswer(invocation -> {
+			Iterable<Long> requestedIds = invocation.getArgument(0);
+			Set<Long> ids = new HashSet<>();
+			requestedIds.forEach(ids::add);
+			return employees.stream().filter(item -> ids.contains(item.getId())).toList();
+		}).when(employeeRepository).findAllById(any());
 	}
 
 	private void prepareEmptyLists() {

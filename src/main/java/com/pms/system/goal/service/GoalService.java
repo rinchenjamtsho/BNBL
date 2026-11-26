@@ -38,7 +38,9 @@ public interface GoalService {
 
 	void requestGoalObjectiveRevision(Long goalSheetId, Long goalId, String comments);
 
-	void updateGoalRating(Long goalSheetId, Long goalId, Long ratingScaleId);
+	void updateGoalRating(Long goalSheetId, Long goalId, Long ratingScaleId, String raterUsername);
+
+	boolean hasSubmittedAppraiserRating(Long goalId, String raterUsername);
 
 	void updateCorporateGoalResult(Long goalSheetId, Long goalId, String actualValue, String evidence,
 			BigDecimal manualScore);

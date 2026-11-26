@@ -43,7 +43,7 @@ public interface GoalSheetService {
 
 	void approveGoalSheet(Long id, String comments);
 
-	void approveFinalAppraisal(Long id);
+	void approveAppraisalStep(Long id, String comments, String approverUsername);
 
 	void requestRevision(Long id, String comments);
 

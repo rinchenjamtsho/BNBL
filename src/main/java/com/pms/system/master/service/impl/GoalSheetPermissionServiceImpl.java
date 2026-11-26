@@ -77,7 +77,7 @@ public class GoalSheetPermissionServiceImpl implements GoalSheetPermissionServic
 
 	private boolean isPrivileged(String roleName) {
 		return isPermissionAdministrator(roleName)
-				|| "APPROVER".equals(normalize(roleName));
+				|| Set.of("APPROVER", "OSM", "CHIEF_HR").contains(normalize(roleName));
 	}
 
 	private boolean isPermissionAdministrator(String roleName) {

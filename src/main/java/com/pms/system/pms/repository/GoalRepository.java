@@ -8,13 +8,15 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
 import com.pms.system.pms.entity.Goal;
 
 @Repository
 public interface GoalRepository extends JpaRepository<Goal, Long> {
 
 	Optional<Goal> findByGoalCode(String goalCode);
+
+	@Query(value = "select * from tbl_goal where id = :goalId for update", nativeQuery = true)
+	Optional<Goal> findByIdForRatingUpdate(@Param("goalId") Long goalId);
 
 	boolean existsByGoalCode(String goalCode);
 

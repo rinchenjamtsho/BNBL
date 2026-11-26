@@ -13,18 +13,21 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.audit.service.AuditLogService;
 import com.pms.system.goalsheet.GoalAppraiserEligibility;
+import com.pms.system.goalsheet.GoalSheetApprovalPolicy;
+import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.goalsheet.GoalSheetWeightageValidator;
 import com.pms.system.enums.AuditActionType;
 import com.pms.system.enums.AuditEntityType;
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.GoalReviewStatus;
+import com.pms.system.enums.KpiStatus;
 import com.pms.system.goal.service.GoalService;
-import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.dto.BscPerspectiveDTO;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Goal;
+import com.pms.system.pms.entity.GoalRatingSubmission;
 import com.pms.system.pms.entity.GoalSheet;
 import com.pms.system.pms.entity.Task;
 import com.pms.system.pms.entity.RatingScale;
@@ -35,6 +38,7 @@ import com.pms.system.notification.service.NotificationService;
 import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.mapper.GoalMapper;
 import com.pms.system.pms.repository.GoalRepository;
+import com.pms.system.pms.repository.GoalRatingSubmissionRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.TaskRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
@@ -55,6 +59,8 @@ import lombok.extern.slf4j.Slf4j;
 public class GoalServiceImpl implements GoalService {
 
 	private final GoalRepository goalRepository;
+	private final GoalSheetApprovalRoutingService approvalRoutingService;
+	private final GoalRatingSubmissionRepository goalRatingSubmissionRepository;
 
 	private final GoalSheetRepository goalSheetRepository;
 	private final TaskRepository taskRepository;
@@ -651,7 +657,7 @@ public class GoalServiceImpl implements GoalService {
 	}
 
 	@Override
-	public void updateGoalRating(Long goalSheetId, Long goalId, Long ratingScaleId) {
+	public void updateGoalRating(Long goalSheetId, Long goalId, Long ratingScaleId, String raterUsername) {
 		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
 		boolean corporateScorecard = "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode());
@@ -672,7 +678,7 @@ public class GoalServiceImpl implements GoalService {
 					"The employee must accept the goal sheet before appraisal.");
 		}
 
-		Goal goal = goalRepository.findById(goalId)
+		Goal goal = goalRepository.findByIdForRatingUpdate(goalId)
 				.orElseThrow(() -> new IllegalArgumentException("Goal not found."));
 		if (!goalSheetId.equals(goal.getGoalSheetId())) {
 			throw new IllegalArgumentException("The selected goal does not belong to this goal sheet.");
@@ -684,10 +690,38 @@ public class GoalServiceImpl implements GoalService {
 					"The employee must accept the objective and save its completion before the appraiser rates it.");
 		}
 
+		String normalizedRaterUsername = normalizeRaterUsername(raterUsername);
+		if (goalRatingSubmissionRepository.existsByGoalIdAndRaterUsername(goalId, normalizedRaterUsername)) {
+			throw new IllegalStateException("You have already submitted an appraisal rating for this goal.");
+		}
+
 		RatingScale ratingScale = getLikertRatingScale(ratingScaleId);
 		goal.setRatingScaleId(ratingScale.getId());
 		goal.setRatingGuideline(formatRatingGuideline(ratingScale));
 		goalRepository.save(goal);
+
+		GoalRatingSubmission submission = new GoalRatingSubmission();
+		submission.setGoalId(goalId);
+		submission.setRaterUsername(normalizedRaterUsername);
+		submission.setRatingScaleId(ratingScale.getId());
+		goalRatingSubmissionRepository.save(submission);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public boolean hasSubmittedAppraiserRating(Long goalId, String raterUsername) {
+		if (goalId == null || raterUsername == null || raterUsername.isBlank()) {
+			return false;
+		}
+		return goalRatingSubmissionRepository.existsByGoalIdAndRaterUsername(
+				goalId, normalizeRaterUsername(raterUsername));
+	}
+
+	private String normalizeRaterUsername(String raterUsername) {
+		if (raterUsername == null || raterUsername.isBlank()) {
+			throw new IllegalArgumentException("An authenticated user is required to submit an appraisal rating.");
+		}
+		return raterUsername.trim().toUpperCase(Locale.ROOT);
 	}
 
 	@Override
@@ -759,11 +793,13 @@ public class GoalServiceImpl implements GoalService {
 			throw new IllegalStateException("Add at least one objective before submitting the goal sheet.");
 		}
 		if (goals.stream().anyMatch(goal -> goal.getEmployeeReviewStatus() != GoalReviewStatus.ACCEPTED
-				|| goal.getEmployeeCompletionSavedAt() == null || goal.getSelfRatingScaleId() == null)) {
+				|| (goal.getEmployeeCompletionSavedAt() == null && goal.getStatus() != KpiStatus.COMPLETED)
+				|| goal.getSelfRatingScaleId() == null)) {
 			throw new IllegalStateException(
 					"Save completion and self-rating for every accepted objective before submitting this goal sheet.");
 		}
-		if (goals.stream().anyMatch(goal -> goal.getProgressPercentage() != null
+		if (goals.stream().anyMatch(goal -> goal.getStatus() != KpiStatus.COMPLETED
+				&& goal.getProgressPercentage() != null
 				&& goal.getProgressPercentage() >= 100
 				&& (goal.getEmployeeComments() == null || goal.getEmployeeComments().isBlank())
 				&& (goal.getCompletionEvidence() == null || goal.getCompletionEvidence().isBlank()))) {
@@ -776,10 +812,19 @@ public class GoalServiceImpl implements GoalService {
 			throw new IllegalStateException("Assign an appraiser to every objective before submitting this goal sheet.");
 		}
 
-		List<Long> appraiserIds = getGoalSheetAppraiserIds(goalSheet, goals);
+		Employee subject = employeeRepository.findById(goalSheet.getEmployeeId())
+				.orElseThrow(() -> new IllegalStateException("The assigned employee could not be found."));
+		Employee initialAuthority = approvalRoutingService.getInitialAuthority(subject);
+		goalSheet.setSupervisorId(initialAuthority == null ? null : initialAuthority.getId());
+		if (!GoalSheetApprovalPolicy.isChiefExecutive(subject) && initialAuthority == null) {
+			throw new IllegalStateException(
+					"No reporting authority is assigned to this appraisal step.");
+		}
+
+		List<Long> appraiserIds = getGoalSheetAppraiserIds(goalSheet, goals, subject, initialAuthority);
 		if (appraiserIds.isEmpty() || appraiserIds.stream().anyMatch(appraiserId ->
 				!employeeRepository.existsById(appraiserId))) {
-			throw new IllegalStateException("No appraiser is assigned to this goal sheet.");
+			throw new IllegalStateException("No reporting authority is assigned to this appraisal step.");
 		}
 
 		goalSheet.setStatus(ApplicationStatus.IN_PROGRESS);
@@ -1166,9 +1211,9 @@ public class GoalServiceImpl implements GoalService {
 	}
 
 	private void notifyGoalSheetAppraiser(Long employeeId, GoalSheet goalSheet) {
-		notifyEmployee(employeeId, "Goal sheet ready for appraisal",
-				"The employee completed completion percentages and self-ratings for "
-						+ goalSheet.getSheetTitle() + ".",
+		notifyEmployee(employeeId, "Goal sheet appraisal action required",
+				"The goal sheet " + goalSheet.getSheetTitle()
+						+ " is ready for your appraisal rating and approval.",
 				"/goal-sheets/view/" + goalSheet.getId());
 	}
 
@@ -1188,27 +1233,39 @@ public class GoalServiceImpl implements GoalService {
 		notificationService.createNotification(notification);
 	}
 
-	private List<Long> getGoalSheetAppraiserIds(GoalSheet goalSheet, List<Goal> goals) {
-		if (requiresAssignedAppraiser(goalSheet)) {
+	private List<Long> getGoalSheetAppraiserIds(GoalSheet goalSheet, List<Goal> goals,
+			Employee subject, Employee initialAuthority) {
+		if (GoalSheetApprovalPolicy.isChiefExecutive(subject)) {
 			return goals.stream()
 					.map(Goal::getAssignedEmployeeId)
 					.filter(java.util.Objects::nonNull)
 					.distinct()
 					.toList();
 		}
-
-		Employee creator = findGoalSheetCreator(goalSheet.getCreatedBy());
-		if (creator != null && creator.getId() != null) {
-			return List.of(creator.getId());
-		}
-		return goalSheet.getSupervisorId() == null ? List.of() : List.of(goalSheet.getSupervisorId());
+		java.util.stream.Stream<Long> initialAuthorityId = initialAuthority == null
+				? java.util.stream.Stream.empty()
+				: java.util.stream.Stream.of(initialAuthority.getId());
+		java.util.stream.Stream<Long> assignedAppraiserIds = requiresAssignedAppraiser(goalSheet)
+				? goals.stream().map(Goal::getAssignedEmployeeId).filter(java.util.Objects::nonNull)
+				: java.util.stream.Stream.empty();
+		return java.util.stream.Stream.concat(initialAuthorityId, assignedAppraiserIds)
+				.distinct()
+				.toList();
 	}
 
 	private boolean requiresAssignedAppraiser(GoalSheet goalSheet) {
-		return "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())
-				|| goalSheet.getEmployeeId() != null && employeeRepository
-						.findDesignationNameByEmployeeId(goalSheet.getEmployeeId())
-						.map(GoalAppraiserEligibility::requiresAssignedAppraiser).orElse(false);
+		if ("CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())) {
+			return true;
+		}
+		if (goalSheet.getEmployeeId() == null) {
+			return false;
+		}
+		return employeeRepository.findById(goalSheet.getEmployeeId())
+				.map(GoalSheetApprovalPolicy::isChiefExecutive)
+				.orElse(false)
+				|| employeeRepository.findDesignationNameByEmployeeId(goalSheet.getEmployeeId())
+						.map(GoalAppraiserEligibility::requiresAssignedAppraiser)
+						.orElse(false);
 	}
 
 	private void preserveAssignedAppraiser(GoalSheet goalSheet, Goal goal, GoalDTO dto) {
@@ -1217,16 +1274,6 @@ public class GoalServiceImpl implements GoalService {
 						|| requiresAssignedAppraiser(goalSheet))) {
 			dto.setAssignedEmployeeId(goal.getAssignedEmployeeId());
 		}
-	}
-
-	private Employee findGoalSheetCreator(String createdBy) {
-		if (createdBy == null || createdBy.isBlank()) {
-			return null;
-		}
-		String creatorLogin = createdBy.trim();
-		String creatorEmail = userRepository.findByUsername(creatorLogin)
-				.map(user -> user.getEmailAddress()).orElse(null);
-		return EmployeeIdentityResolver.resolve(employeeRepository, creatorLogin, creatorEmail).orElse(null);
 	}
 
 	@Override

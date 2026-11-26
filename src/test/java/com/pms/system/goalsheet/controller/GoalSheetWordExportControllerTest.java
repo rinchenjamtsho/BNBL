@@ -20,10 +20,9 @@ import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.employee.service.EmployeeService;
 import com.pms.system.goal.service.GoalService;
+import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.goalsheet.service.GoalSheetExportService;
 import com.pms.system.goalsheet.service.GoalSheetService;
-import com.pms.system.master.service.DesignationGroupingService;
-import com.pms.system.master.service.EmployeeGroupService;
 import com.pms.system.master.service.GoalSheetPermissionService;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.GoalSheetDTO;
@@ -49,12 +48,11 @@ class GoalSheetWordExportControllerTest {
 				mock(GoalSheetPermissionService.class),
 				mock(PerformanceCycleRepository.class),
 				mock(RatingScaleRepository.class),
-				mock(DesignationGroupingService.class),
-				mock(EmployeeGroupService.class),
 				mock(EmployeeService.class),
 				mock(EmployeeRepository.class),
 				mock(GoalRepository.class),
-				userRepository);
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
 
 		GoalSheetDTO sheet = new GoalSheetDTO();
 		sheet.setId(42L);

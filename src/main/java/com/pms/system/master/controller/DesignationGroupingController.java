@@ -1,5 +1,9 @@
 package com.pms.system.master.controller;
 
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.TreeMap;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,8 +17,10 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.pms.system.designation.service.DesignationService;
+import com.pms.system.designation.DesignationTitleKey;
 import com.pms.system.master.service.DesignationGroupingService;
 import com.pms.system.master.service.EmployeeGroupService;
+import com.pms.system.pms.dto.DesignationDTO;
 import com.pms.system.pms.dto.DesignationGroupingDTO;
 
 import jakarta.validation.Valid;
@@ -39,7 +45,7 @@ public class DesignationGroupingController {
 
 	@GetMapping("/all")
 	public String list(Model model) {
-		var groupings = groupingService.getAll();
+		var groupings = groupingService.getAllGroupedByTitle();
 		model.addAttribute("groupings", groupings);
 		model.addAttribute("totalGroupings", groupings.size());
 		model.addAttribute("activeGroupings",
@@ -58,7 +64,7 @@ public class DesignationGroupingController {
 
 	@GetMapping("/edit/{id}")
 	public String editForm(@PathVariable Long id, Model model) {
-		model.addAttribute("grouping", groupingService.getById(id));
+		model.addAttribute("grouping", groupingService.getGroupedById(id));
 		loadOptions(model);
 		return FORM;
 	}
@@ -82,7 +88,16 @@ public class DesignationGroupingController {
 	}
 
 	private void loadOptions(Model model) {
-		model.addAttribute("designations", designationService.getAllDesignation());
+		Map<String, DesignationDTO> designationsByTitle = new TreeMap<>();
+		for (DesignationDTO designation : designationService.getAllDesignation()) {
+			String label = DesignationTitleKey.label(designation);
+			String titleKey = DesignationTitleKey.normalize(label);
+			if (!titleKey.isEmpty()) {
+				designationsByTitle.putIfAbsent(titleKey,
+						new DesignationDTO(DesignationTitleKey.selector(label), label));
+			}
+		}
+		model.addAttribute("designations", new ArrayList<>(designationsByTitle.values()));
 		model.addAttribute("performanceGroups", employeeGroupService.getPerformanceGroups());
 	}
 }

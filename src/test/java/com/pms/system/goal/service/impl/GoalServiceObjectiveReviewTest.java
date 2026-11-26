@@ -24,6 +24,7 @@ import com.pms.system.audit.service.AuditLogService;
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.goal.service.impl.GoalServiceImpl;
+import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.notification.service.NotificationService;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.NotificationDTO;
@@ -35,6 +36,7 @@ import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.mapper.GoalMapper;
 import com.pms.system.pms.repository.BscPerspectiveRepository;
 import com.pms.system.pms.repository.GoalRepository;
+import com.pms.system.pms.repository.GoalRatingSubmissionRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.OkrRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
@@ -48,6 +50,10 @@ class GoalServiceObjectiveReviewTest {
 
 	@Mock
 	private GoalRepository goalRepository;
+	@Mock
+	private GoalRatingSubmissionRepository goalRatingSubmissionRepository;
+	@Mock
+	private GoalSheetApprovalRoutingService approvalRoutingService;
 	@Mock
 	private GoalSheetRepository goalSheetRepository;
 	@Mock
@@ -266,24 +272,24 @@ class GoalServiceObjectiveReviewTest {
 		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
 		goal.setSelfRatingScaleId(10L);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
-		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(goalRepository.findByIdForRatingUpdate(2L)).thenReturn(Optional.of(goal));
 
-		assertThrows(IllegalStateException.class, () -> goalService.updateGoalRating(1L, 2L, 11L));
+		assertThrows(IllegalStateException.class, () -> goalService.updateGoalRating(1L, 2L, 11L, "RATER01"));
 
 		org.mockito.Mockito.verify(goalRepository, org.mockito.Mockito.never()).save(goal);
 	}
 
 	@Test
-	void appraiserCanRateAcceptedObjectiveBeforeOtherSheetObjectivesAreAccepted() {
-		GoalSheet sheet = sheet(ApplicationStatus.APPROVED);
+	void appraiserCanRateAfterEmployeeAcceptsTheGoalSheet() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
 		Goal goal = goal(GoalReviewStatus.ACCEPTED);
 		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
 		RatingScale scale = ratingScale();
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
-		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(goalRepository.findByIdForRatingUpdate(2L)).thenReturn(Optional.of(goal));
 		when(ratingScaleRepository.findById(10L)).thenReturn(Optional.of(scale));
 
-		goalService.updateGoalRating(1L, 2L, 10L);
+		goalService.updateGoalRating(1L, 2L, 10L, "RATER01");
 
 		assertEquals(10L, goal.getRatingScaleId());
 		verify(goalRepository).save(goal);
@@ -296,13 +302,37 @@ class GoalServiceObjectiveReviewTest {
 		goal.setStatus(com.pms.system.enums.KpiStatus.COMPLETED);
 		RatingScale scale = ratingScale();
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
-		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(goalRepository.findByIdForRatingUpdate(2L)).thenReturn(Optional.of(goal));
 		when(ratingScaleRepository.findById(10L)).thenReturn(Optional.of(scale));
 
-		goalService.updateGoalRating(1L, 2L, 10L);
+		goalService.updateGoalRating(1L, 2L, 10L, "RATER01");
 
 		assertEquals(10L, goal.getRatingScaleId());
 		verify(goalRepository).save(goal);
+	}
+
+	@Test
+	void eachRaterCanSubmitOnceAndAnotherAuthorityCanRateAfterward() {
+		GoalSheet sheet = sheet(ApplicationStatus.IN_PROGRESS);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setStatus(com.pms.system.enums.KpiStatus.COMPLETED);
+		RatingScale scale = ratingScale();
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findByIdForRatingUpdate(2L)).thenReturn(Optional.of(goal));
+		when(ratingScaleRepository.findById(10L)).thenReturn(Optional.of(scale));
+
+		goalService.updateGoalRating(1L, 2L, 10L, "BRANCH01");
+
+		when(goalRatingSubmissionRepository.existsByGoalIdAndRaterUsername(2L, "BRANCH01")).thenReturn(true);
+		assertThrows(IllegalStateException.class,
+				() -> goalService.updateGoalRating(1L, 2L, 11L, "branch01"));
+
+		goalService.updateGoalRating(1L, 2L, 10L, "CHIEF01");
+
+		assertEquals(10L, goal.getRatingScaleId());
+		verify(goalRepository, org.mockito.Mockito.times(2)).save(goal);
+		verify(goalRatingSubmissionRepository, org.mockito.Mockito.times(2))
+				.save(any(com.pms.system.pms.entity.GoalRatingSubmission.class));
 	}
 
 	@Test
@@ -370,7 +400,7 @@ class GoalServiceObjectiveReviewTest {
 		sheet.setCorporateResultsSubmittedAt(LocalDateTime.now());
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 
-		assertThrows(IllegalStateException.class, () -> goalService.updateGoalRating(1L, 2L, 10L));
+		assertThrows(IllegalStateException.class, () -> goalService.updateGoalRating(1L, 2L, 10L, "RATER01"));
 		assertThrows(IllegalStateException.class,
 				() -> goalService.updateCorporateGoalResult(1L, 2L, "Updated actual", "Updated evidence", null));
 
@@ -400,30 +430,35 @@ class GoalServiceObjectiveReviewTest {
 	}
 
 	@Test
-	void submittingCompletedSheetForAppraisalMovesItToProgressAndNotifiesCreator() {
+	void submittingCompletedSheetForAppraisalMovesItToProgressAndNotifiesInitialAuthority() {
 		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
 		sheet.setCreatedBy("SETTER001");
 		sheet.setSheetTitle("Annual goals");
 		Goal goal = goal(GoalReviewStatus.ACCEPTED);
-		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		goal.setStatus(com.pms.system.enums.KpiStatus.COMPLETED);
+		goal.setProgressPercentage(100.0);
 		goal.setSelfRatingScaleId(10L);
-		Employee creator = new Employee();
-		creator.setId(7L);
+		Employee authority = new Employee();
+		authority.setId(7L);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(1L)).thenReturn(List.of(goal));
 		when(employeeRepository.findDesignationNameByEmployeeId(3L)).thenReturn(Optional.of("Analyst"));
-		when(employeeRepository.findByEmployeeCodeIgnoreCase("SETTER001")).thenReturn(Optional.of(creator));
-		when(employeeRepository.findById(7L)).thenReturn(Optional.of(creator));
+		Employee subject = new Employee();
+		subject.setId(3L);
+		when(employeeRepository.findById(3L)).thenReturn(Optional.of(subject));
+		when(employeeRepository.findById(7L)).thenReturn(Optional.of(authority));
+		when(approvalRoutingService.getInitialAuthority(subject)).thenReturn(authority);
 		when(employeeRepository.existsById(7L)).thenReturn(true);
 
 		goalService.submitGoalSheetForAppraisal(1L);
 
 		assertEquals(ApplicationStatus.IN_PROGRESS, sheet.getStatus());
+		assertEquals(7L, sheet.getSupervisorId());
 		verify(goalSheetRepository).save(sheet);
 		ArgumentCaptor<NotificationDTO> notificationCaptor = ArgumentCaptor.forClass(NotificationDTO.class);
 		verify(notificationService).createNotification(notificationCaptor.capture());
 		assertEquals(7L, notificationCaptor.getValue().getEmployeeId());
-		assertEquals("Goal sheet ready for appraisal", notificationCaptor.getValue().getSubject());
+		assertEquals("Goal sheet appraisal action required", notificationCaptor.getValue().getSubject());
 	}
 
 	@Test
@@ -819,7 +854,7 @@ class GoalServiceObjectiveReviewTest {
 		sheet.setTemplateCode("CorporateScorecard_Assessment");
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 
-		assertThrows(IllegalStateException.class, () -> goalService.updateGoalRating(1L, 2L, 10L));
+		assertThrows(IllegalStateException.class, () -> goalService.updateGoalRating(1L, 2L, 10L, "RATER01"));
 
 		org.mockito.Mockito.verify(goalRepository, org.mockito.Mockito.never()).save(any());
 	}

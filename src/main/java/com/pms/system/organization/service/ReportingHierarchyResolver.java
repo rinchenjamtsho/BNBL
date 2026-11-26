@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
@@ -35,46 +36,194 @@ public class ReportingHierarchyResolver {
 		return managersByEmployee;
 	}
 
+	public List<Employee> findDirectReports(Long authorityId, List<Employee> employees) {
+		if (authorityId == null) {
+			return List.of();
+		}
+		Map<Long, Employee> employeesById = indexById(employees);
+		return employees.stream()
+				.filter(employee -> employee.getId() != null && !employee.getId().equals(authorityId))
+				.filter(employee -> {
+					Resolution resolution = resolveGoalSheetManager(employee, employeesById);
+					return resolution.manager() != null && authorityId.equals(resolution.manager().getId());
+				})
+				.toList();
+	}
+
 	public Resolution resolveManager(Employee employee, Map<Long, Employee> employeesById) {
-		if (employee.getManagerId() != null) {
-			Employee manager = employeesById.get(employee.getManagerId());
-			if (manager != null) {
+		String reportingPositionCode = normalize(employee.getReportToPositionCode());
+		String reportingPosition = normalizePosition(employee.getReportToPosition());
+		if (reportingPositionCode.isEmpty() && reportingPosition.isEmpty()) {
+			Employee manager = employee.getManagerId() == null ? null : employeesById.get(employee.getManagerId());
+			if (manager != null && !Objects.equals(manager.getId(), employee.getId())) {
 				return new Resolution(manager, null);
 			}
-		}
-
-		String reportingPositionCode = normalize(employee.getReportToPositionCode());
-		String reportingPosition = normalize(employee.getReportToPosition());
-		if (!reportingPositionCode.isEmpty()) {
-			List<Employee> codeMatches = employeesById.values().stream()
-					.filter(candidate -> !Objects.equals(candidate.getId(), employee.getId()))
-					.filter(candidate -> reportingPositionCode.equals(normalize(candidate.getDesignationCode())))
-					.toList();
-			if (!codeMatches.isEmpty()) {
-				Resolution codeResolution = chooseCandidate(employee, codeMatches);
-				if (codeResolution.manager() != null || !reportingPosition.isEmpty()) {
-					return codeResolution;
-				}
-			}
-		}
-
-		if (!reportingPosition.isEmpty()) {
-			List<Employee> titleMatches = employeesById.values().stream()
-					.filter(candidate -> !Objects.equals(candidate.getId(), employee.getId()))
-					.filter(candidate -> reportingPosition.equals(normalize(candidate.getPositionJobTitle())))
-					.toList();
-			if (!titleMatches.isEmpty()) {
-				return chooseCandidate(employee, titleMatches);
-			}
-		}
-
-		if (employee.getManagerId() != null) {
-			return new Resolution(null, "The recorded reporting employee could not be found in the employee master.");
-		}
-		if (reportingPosition.isEmpty() && reportingPositionCode.isEmpty()) {
 			return new Resolution(null, "No reporting authority is recorded for this employee.");
 		}
-		return new Resolution(null, "No employee in the master matches this reporting position.");
+
+		List<Employee> codeMatches = findCodeMatches(employee, employeesById, reportingPositionCode);
+		List<Employee> titleMatches = findPositionMatches(employee, employeesById, employee.getReportToPosition());
+		if (!codeMatches.isEmpty()) {
+			List<Employee> matchingCodeAndTitle = intersectById(codeMatches, titleMatches);
+			if (!titleMatches.isEmpty() && matchingCodeAndTitle.isEmpty()) {
+				return new Resolution(null, "The reporting position code and title identify different employees.");
+			}
+			return chooseCandidate(employee, titleMatches.isEmpty() ? codeMatches : matchingCodeAndTitle);
+		}
+		if (!titleMatches.isEmpty()) {
+			return chooseCandidate(employee, titleMatches);
+		}
+		return noMatchingEmployee(employee);
+	}
+
+	public Resolution resolveGoalSheetManager(Employee employee, Map<Long, Employee> employeesById) {
+		String reportingPositionCode = normalize(employee.getReportToPositionCode());
+		String reportingPosition = normalizePosition(employee.getReportToPosition());
+
+		if (reportingPositionCode.isEmpty() && reportingPosition.isEmpty()) {
+			Employee manager = employee.getManagerId() == null ? null : employeesById.get(employee.getManagerId());
+			if (manager == null || Objects.equals(manager.getId(), employee.getId())) {
+				return new Resolution(null, "No reporting authority is recorded for this employee.");
+			}
+			return chooseGoalSheetCandidate(employee, List.of(manager));
+		}
+
+		List<Employee> codeMatches = findCodeMatches(employee, employeesById, reportingPositionCode);
+		List<Employee> titleMatches = findPositionMatches(employee, employeesById, employee.getReportToPosition());
+
+		if (!codeMatches.isEmpty()) {
+			List<Employee> matchingCodeAndTitle = intersectById(codeMatches, titleMatches);
+			if (!titleMatches.isEmpty() && matchingCodeAndTitle.isEmpty()) {
+				return new Resolution(null,
+						"The reporting position code and title identify different employees.");
+			}
+			return chooseGoalSheetCandidate(employee, titleMatches.isEmpty() ? codeMatches : matchingCodeAndTitle);
+		}
+		if (!titleMatches.isEmpty()) {
+			return chooseGoalSheetCandidate(employee, titleMatches);
+		}
+		return noMatchingEmployee(employee);
+	}
+
+	private Resolution noMatchingEmployee(Employee employee) {
+		return new Resolution(null, "No employee in the master matches this reporting position "
+				+ "(report_to_position_code='" + employee.getReportToPositionCode()
+				+ "', report_to_position='" + employee.getReportToPosition() + "').");
+	}
+
+	private List<Employee> findCodeMatches(Employee reportee, Map<Long, Employee> employeesById,
+			String reportingPositionCode) {
+		if (reportingPositionCode.isEmpty()) {
+			return List.of();
+		}
+		return employeesById.values().stream()
+				.filter(candidate -> !Objects.equals(candidate.getId(), reportee.getId()))
+				.filter(candidate -> reportingPositionCode.equals(normalize(candidate.getDesignationCode()))
+						|| reportingPositionCode.equals(normalize(candidate.getEmployeeCode())))
+				.toList();
+	}
+
+	private List<Employee> findPositionMatches(Employee reportee, Map<Long, Employee> employeesById,
+			String reportingPosition) {
+		String normalizedPosition = normalizePosition(reportingPosition);
+		if (normalizedPosition.isEmpty()) {
+			return List.of();
+		}
+		List<Employee> candidates = employeesById.values().stream()
+				.filter(candidate -> !Objects.equals(candidate.getId(), reportee.getId()))
+				.toList();
+		List<Employee> exactMatches = candidates.stream()
+				.filter(candidate -> normalizedPosition.equals(normalizePosition(candidate.getPositionJobTitle())))
+				.toList();
+		if (!exactMatches.isEmpty()) {
+			return exactMatches;
+		}
+
+		String positionWithoutOfficer = withoutOfficerSuffix(normalizedPosition);
+		List<Employee> suffixMatches = candidates.stream()
+				.filter(candidate -> positionWithoutOfficer.equals(
+						withoutOfficerSuffix(normalizePosition(candidate.getPositionJobTitle()))))
+				.toList();
+		if (!suffixMatches.isEmpty()) {
+			return suffixMatches;
+		}
+
+		Set<String> positionTokens = tokens(positionWithoutOfficer);
+		if (positionTokens.size() < 2) {
+			return List.of();
+		}
+		return candidates.stream()
+				.filter(candidate -> {
+					Set<String> candidateTokens = tokens(
+							withoutOfficerSuffix(normalizePosition(candidate.getPositionJobTitle())));
+					return candidateTokens.size() >= 2
+							&& (positionTokens.containsAll(candidateTokens)
+									|| candidateTokens.containsAll(positionTokens));
+				})
+				.toList();
+	}
+
+	private List<Employee> intersectById(List<Employee> first, List<Employee> second) {
+		Set<Long> secondIds = second.stream().map(Employee::getId).collect(Collectors.toSet());
+		return first.stream().filter(candidate -> secondIds.contains(candidate.getId())).toList();
+	}
+
+	private Resolution chooseGoalSheetCandidate(Employee reportee, List<Employee> candidates) {
+		List<Employee> inBranch = filterByBranch(reportee, candidates);
+		if (inBranch.isEmpty()) {
+			String departmentCode = normalize(reportee.getDepartmentCode());
+			if (!departmentCode.isEmpty()) {
+				List<Employee> sameDepartment = filter(candidates,
+						candidate -> departmentCode.equals(normalize(candidate.getDepartmentCode())));
+				if (sameDepartment.size() == 1) {
+					return new Resolution(sameDepartment.get(0), null);
+				}
+			}
+			// Branch context disambiguates repeated positions; a unique authority can be above branch level.
+			if (candidates.size() == 1) {
+				return new Resolution(candidates.get(0), null);
+			}
+			return new Resolution(null, "No reporting authority matching this position is recorded for the employee's branch.");
+		}
+
+		String departmentCode = normalize(reportee.getDepartmentCode());
+		if (!departmentCode.isEmpty()) {
+			List<Employee> sameDepartment = filter(inBranch,
+					candidate -> departmentCode.equals(normalize(candidate.getDepartmentCode())));
+			if (!sameDepartment.isEmpty()) {
+				inBranch = sameDepartment;
+			}
+		}
+		if (inBranch.size() == 1) {
+			return new Resolution(inBranch.get(0), null);
+		}
+		return new Resolution(null,
+				"Multiple employees match this reporting position in the employee's branch.");
+	}
+
+	private List<Employee> filterByBranch(Employee reportee, List<Employee> candidates) {
+		String reporteeBranchCode = normalize(reportee.getBranchCode());
+		String reporteeBranch = normalize(reportee.getBranch());
+		if (!reporteeBranchCode.isEmpty()) {
+			List<Employee> sameBranchCode = filter(candidates,
+					candidate -> reporteeBranchCode.equals(normalize(candidate.getBranchCode())));
+			if (!sameBranchCode.isEmpty()) {
+				return sameBranchCode;
+			}
+			return filter(candidates, candidate -> normalize(candidate.getBranchCode()).isEmpty()
+					&& (normalize(candidate.getBranch()).isEmpty()
+							|| reporteeBranch.equals(normalize(candidate.getBranch()))));
+		}
+		if (!reporteeBranch.isEmpty()) {
+			List<Employee> sameBranch = filter(candidates,
+					candidate -> reporteeBranch.equals(normalize(candidate.getBranch())));
+			if (!sameBranch.isEmpty()) {
+				return sameBranch;
+			}
+			return filter(candidates, candidate -> normalize(candidate.getBranchCode()).isEmpty()
+					&& normalize(candidate.getBranch()).isEmpty());
+		}
+		return candidates;
 	}
 
 	private Resolution chooseCandidate(Employee reportee, List<Employee> candidates) {
@@ -123,6 +272,22 @@ public class ReportingHierarchyResolver {
 
 	private String normalize(String value) {
 		return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+	}
+
+	private String normalizePosition(String value) {
+		return value == null ? "" : value.toLowerCase(Locale.ROOT)
+				.replaceAll("[^\\p{L}\\p{N}]+", " ").trim().replaceAll("\\s+", " ");
+	}
+
+	private String withoutOfficerSuffix(String position) {
+		return position.replaceFirst("\\s+officer$", "");
+	}
+
+	private Set<String> tokens(String position) {
+		if (position.isBlank()) {
+			return Set.of();
+		}
+		return java.util.Arrays.stream(position.split("\\s+")).collect(Collectors.toSet());
 	}
 
 	public record Resolution(Employee manager, String message) {

@@ -63,9 +63,64 @@ class ReportingHierarchyServiceImplTest {
 	}
 
 	@Test
+	void resolvesReportingEmployeeByEmployeeCodeWhenDesignationCodeDiffers() {
+		Employee manager = employee(1L, "Head, Retail Credit", null, "D1", "B1");
+		manager.setEmployeeCode("AUTH-1");
+		Employee employee = employee(2L, "Employee", "Unmatched authority title", "D1", "B1");
+		employee.setReportToPositionCode("AUTH-1");
+		when(employeeRepository.findAll()).thenReturn(List.of(manager, employee));
+
+		var hierarchy = service.getReportingHierarchy(2L);
+
+		assertEquals(List.of(1L, 2L),
+				hierarchy.getMembers().stream().map(member -> member.getEmployeeId()).toList());
+	}
+
+	@Test
+	void matchesEquivalentReportingTitlesAndUsesDepartmentToDisambiguate() {
+		Employee retailManager = employee(1L, "Head, Retail Credit", null, "D1", "B1");
+		Employee corporateManager = employee(2L, "Head, Corporate Credit", null, "D2", "B1");
+		Employee employee = employee(3L, "Employee", "Head Credit", "D1", "B1");
+		when(employeeRepository.findAll()).thenReturn(List.of(retailManager, corporateManager, employee));
+
+		var hierarchy = service.getReportingHierarchy(3L);
+
+		assertEquals(List.of(1L, 3L),
+				hierarchy.getMembers().stream().map(member -> member.getEmployeeId()).toList());
+	}
+
+	@Test
+	void matchesReportingTitleWithGenericOfficerSuffix() {
+		Employee manager = employee(1L, "Chief, Finance", null, "D1", "B1");
+		Employee employee = employee(2L, "Employee", "Chief Finance Officer", "D1", "B1");
+		when(employeeRepository.findAll()).thenReturn(List.of(manager, employee));
+
+		var hierarchy = service.getReportingHierarchy(2L);
+
+		assertEquals(List.of(1L, 2L),
+				hierarchy.getMembers().stream().map(member -> member.getEmployeeId()).toList());
+	}
+
+	@Test
+	void reportingPositionFieldsTakePrecedenceOverStaleManagerId() {
+		Employee manager = employee(1L, "Manager", null, "D1", "B1");
+		manager.setDesignationCode("MGR-CODE");
+		Employee staleManager = employee(2L, "Other Manager", null, "D1", "B1");
+		Employee employee = employee(3L, "Employee", "Manager", "D1", "B1");
+		employee.setReportToPositionCode("MGR-CODE");
+		employee.setManagerId(staleManager.getId());
+		when(employeeRepository.findAll()).thenReturn(List.of(manager, staleManager, employee));
+
+		var hierarchy = service.getReportingHierarchy(3L);
+
+		assertEquals(List.of(1L, 3L),
+				hierarchy.getMembers().stream().map(member -> member.getEmployeeId()).toList());
+	}
+
+	@Test
 	void stopsAndReportsCircularEmployeeManagerReferences() {
-		Employee first = employee(1L, "First", "Unmatched", "D1", "B1");
-		Employee second = employee(2L, "Second", "Unmatched", "D1", "B1");
+		Employee first = employee(1L, "First", null, "D1", "B1");
+		Employee second = employee(2L, "Second", null, "D1", "B1");
 		first.setManagerId(2L);
 		second.setManagerId(1L);
 		when(employeeRepository.findAll()).thenReturn(List.of(first, second));
@@ -90,6 +145,18 @@ class ReportingHierarchyServiceImplTest {
 		assertEquals(List.of(3L),
 				hierarchy.getMembers().stream().map(member -> member.getEmployeeId()).toList());
 		assertTrue(hierarchy.getMessage().contains("Multiple employees"));
+	}
+
+	@Test
+	void reportsBothEmployeeMasterReportingValuesWhenAuthorityIsMissing() {
+		Employee employee = employee(1L, "Employee", "Missing Authority", "D1", "B1");
+		employee.setReportToPositionCode("POS-MISSING");
+		when(employeeRepository.findAll()).thenReturn(List.of(employee));
+
+		var hierarchy = service.getReportingHierarchy(1L);
+
+		assertTrue(hierarchy.getMessage().contains("POS-MISSING"));
+		assertTrue(hierarchy.getMessage().contains("Missing Authority"));
 	}
 
 	private static Employee employee(Long id, String position, String reportsToPosition,
