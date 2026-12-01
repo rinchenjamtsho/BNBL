@@ -4,184 +4,305 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Performance Analytics</title>
-    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; background: #f5f6fa; color: #20243a; }
-        main { max-width: 1200px; margin: 24px auto; padding: 0 18px; }
-        header, section { background: #fff; border: 1px solid #e1e4ed; border-radius: 10px; padding: 18px; margin-bottom: 16px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-        .row { display: grid; grid-template-columns: minmax(100px, 1fr) 2fr 48px; align-items: center; gap: 10px; margin: 12px 0; }
-        progress { width: 100%; height: 14px; accent-color: #252c5b; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 9px; border-bottom: 1px solid #e1e4ed; text-align: left; }
-        th { background: #252c5b; color: #fff; }
-        .table-wrap { overflow-x: auto; }
-        .muted { color: #5e6476; font-size: 13px; }
-        .bar-track { height: 16px; background: #e8ebf3; border-radius: 8px; overflow: hidden; }
-        .bar-fill { height: 100%; background: #253b80; border-radius: 8px; }
-        svg { display: block; max-width: 100%; height: auto; }
-        .pie-layout { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
-        .pie-layout svg { width: 220px; }
-        .pie-layout ul { list-style: none; padding: 0; }
-        .pie-layout li { margin: 8px 0; }
-        .legend-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 8px; }
-        .timeline-row { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr; gap: 14px; align-items: center; margin: 14px 0; }
-        .timeline-label span { display: block; color: #5e6476; font-size: 13px; margin-top: 4px; }
-        .timeline-track { height: 18px; position: relative; background: #e8ebf3; border-radius: 9px; }
-        .timeline-fill { position: absolute; top: 0; height: 100%; background: #3e9b75; border-radius: 9px; }
-        .calendar td { height: 100px; min-width: 90px; vertical-align: top; }
-        .calendar ul { padding-left: 14px; margin: 4px 0; font-size: 12px; }
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg-body); color: var(--text-main); margin: 0; line-height: 1.5; }
+        main { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+        /* Header & Filters */
+        .dashboard-header { margin-bottom: 24px; }
+        .dashboard-title { font-size: 1.75rem; font-weight: 700; color: var(--text-main); margin: 0 0 4px 0; }
+        .dashboard-subtitle { font-size: 0.875rem; color: var(--text-muted); margin: 0 0 20px 0; }
+        
+        .filter-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.025em; }
+        .form-group select, .form-group input { padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.875rem; background: #fff; color: var(--text-main); transition: all 0.2s; width: 100%; }
+        .form-group select:focus, .form-group input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        
+        .filter-actions { display: flex; gap: 12px; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; padding: 9px 18px; border-radius: 8px; font-weight: 600; font-size: 0.875rem; cursor: pointer; text-decoration: none; transition: all 0.2s; border: 1px solid transparent; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-outline { background: white; border-color: var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        .btn-link { color: var(--text-muted); text-decoration: underline; text-underline-offset: 4px; font-size: 0.875rem; }
+        .btn-link:hover { color: var(--text-main); }
+
+        /* Cards & Sections */
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); }
+        .card-header { margin-bottom: 16px; }
+        .card-title { font-size: 1.125rem; font-weight: 700; color: var(--text-main); margin: 0; }
+        .card-subtitle { font-size: 0.875rem; color: var(--text-muted); margin-top: 4px; }
+
+        /* Tables */
+        .table-container { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        th { background: #f8fafc; color: var(--text-muted); font-weight: 600; text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--text-main); }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #f8fafc; }
+
+        /* Progress & Bars */
+        .progress-row { display: grid; grid-template-columns: 140px 1fr 60px; align-items: center; gap: 16px; margin: 14px 0; }
+        .progress-label { font-size: 0.875rem; font-weight: 500; }
+        .progress-value { font-size: 0.875rem; font-weight: 700; text-align: right; }
+        .bar-track { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, var(--primary), #818cf8); border-radius: 99px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* Timeline / Gantt */
+        .timeline-row { display: grid; grid-template-columns: 220px 1fr; gap: 20px; align-items: center; margin: 16px 0; }
+        .timeline-label strong { display: block; font-size: 0.9rem; }
+        .timeline-label span { font-size: 0.8rem; color: var(--text-muted); }
+        .timeline-track { height: 24px; background: #f1f5f9; border-radius: 99px; position: relative; overflow: hidden; }
+        .timeline-fill { position: absolute; top: 0; bottom: 0; background: var(--success); border-radius: 99px; box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2); }
+
+        /* Calendar */
+        .calendar-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .calendar-table th { text-align: center; padding: 10px; font-size: 0.8rem; }
+        .calendar-table td { height: 110px; vertical-align: top; padding: 8px; border: 1px solid var(--border); background: #fff; }
+        .calendar-table td strong { display: block; font-size: 0.875rem; margin-bottom: 6px; color: var(--text-main); }
+        .calendar-event { display: block; font-size: 0.75rem; background: #e0e7ff; color: var(--primary); padding: 3px 8px; border-radius: 6px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+
+        /* Pie Chart */
+        .pie-layout { display: flex; align-items: center; gap: 40px; flex-wrap: wrap; }
+        .pie-legend { list-style: none; padding: 0; margin: 0; }
+        .pie-legend li { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 0.875rem; }
+        .legend-swatch { width: 14px; height: 14px; border-radius: 4px; flex-shrink: 0; }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 32px; color: var(--text-muted); font-size: 0.875rem; background: #f8fafc; border-radius: 8px; border: 1px dashed var(--border); margin-top: 12px; }
+        
+        /* Alert / Bottleneck */
+        .alert-info { background: #eff6ff; border-left: 4px solid var(--primary); color: #1e40af; padding: 12px 16px; border-radius: 6px; font-size: 0.875rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+        @media (max-width: 768px) {
+            .filter-grid { grid-template-columns: 1fr; }
+            .progress-row { grid-template-columns: 1fr; gap: 6px; }
+            .progress-value { text-align: left; }
+            .timeline-row { grid-template-columns: 1fr; gap: 8px; }
+            .pie-layout { flex-direction: column; align-items: flex-start; }
+        }
     </style>
 </head>
 <body>
 <main>
-    <header>
-        <h1>Performance Analytics</h1>
-        <p class="muted" th:text="|${dashboard.scopeLabel} analytics · Generated ${generatedAt} by ${generatedBy}|"></p>
-        <form method="get" th:action="@{/analytics}">
-            <label for="cycle">Performance cycle</label>
-            <select id="cycle" name="cycleId">
-                <option value="">All cycles</option>
-                <option th:each="cycle : ${dashboard.cycles}" th:value="${cycle.id}"
-                        th:selected="${cycle.id == dashboard.selectedCycleId}"
-                        th:text="${cycle.name}"></option>
-            </select>
-            <label for="department">Department</label>
-            <select id="department" name="departmentCode">
-                <option value="">All departments</option>
-                <option th:each="department : ${dashboard.departments}" th:value="${department.value}"
-                        th:selected="${department.value == dashboard.filters.departmentCode}"
-                        th:text="${department.label}"></option>
-            </select>
-            <label for="category">Employee category</label>
-            <select id="category" name="category">
-                <option value="">All categories</option>
-                <option th:each="category : ${dashboard.categories}" th:value="${category.value}"
-                        th:selected="${category.value == dashboard.filters.category}"
-                        th:text="${category.label}"></option>
-            </select>
-            <label for="status">Appraisal status</label>
-            <select id="status" name="status">
-                <option value="">All statuses</option>
-                <option th:each="status : ${dashboard.statusesAvailable}" th:value="${status}"
-                        th:selected="${status == dashboard.filters.status}" th:text="${status}"></option>
-            </select>
-            <label for="measure">Analytics measure</label>
-            <select id="measure" name="measure">
-                <option th:each="measure : ${dashboard.measureOptions}" th:value="${measure.key}"
-                        th:selected="${measure.key == dashboard.selectedMeasure.key}"
-                        th:text="${measure.label}"></option>
-            </select>
-            <label for="view">Visualization</label>
-            <select id="view" name="view">
-                <option value="TABLE" th:selected="${dashboard.visualization.view == 'TABLE'}">Tabular</option>
-                <option value="BAR" th:selected="${dashboard.visualization.view == 'BAR'}">Bar chart</option>
-                <option value="LINE" th:selected="${dashboard.visualization.view == 'LINE'}">Line chart</option>
-                <option value="PIE" th:selected="${dashboard.visualization.view == 'PIE'}">Pie chart</option>
-                <option value="GANTT" th:selected="${dashboard.visualization.view == 'GANTT'}">Gantt timeline</option>
-                <option value="CALENDAR" th:selected="${dashboard.visualization.view == 'CALENDAR'}">Calendar</option>
-                <option value="PIVOT" th:selected="${dashboard.visualization.view == 'PIVOT'}">Pivot table</option>
-            </select>
-            <label for="manager">Manager</label>
-            <select id="manager" name="managerId">
-                <option value="">All managers</option>
-                <option th:each="manager : ${dashboard.managers}" th:value="${manager.id}"
-                        th:selected="${manager.id == dashboard.filters.managerId}"
-                        th:text="${manager.name}"></option>
-            </select>
-            <label for="fromDate">Cycle overlaps from</label>
-            <input id="fromDate" type="date" name="fromDate" th:value="${dashboard.filters.fromDate}">
-            <label for="toDate">through</label>
-            <input id="toDate" type="date" name="toDate" th:value="${dashboard.filters.toDate}">
-            <button type="submit">Apply</button>
-            <a th:href="@{/analytics}">Clear filters</a>
-        </form>
-        <nav aria-label="Export filtered analytics">
-            <a th:href="@{/analytics/export.xlsx(cycleId=${dashboard.filters.cycleId},departmentCode=${dashboard.filters.departmentCode},category=${dashboard.filters.category},status=${dashboard.filters.status},managerId=${dashboard.filters.managerId},fromDate=${dashboard.filters.fromDate},toDate=${dashboard.filters.toDate},measure=${dashboard.selectedMeasure.key},view=${dashboard.visualization.view})}">Export Excel</a>
-            <a th:href="@{/analytics/export.pdf(cycleId=${dashboard.filters.cycleId},departmentCode=${dashboard.filters.departmentCode},category=${dashboard.filters.category},status=${dashboard.filters.status},managerId=${dashboard.filters.managerId},fromDate=${dashboard.filters.fromDate},toDate=${dashboard.filters.toDate},measure=${dashboard.selectedMeasure.key},view=${dashboard.visualization.view})}">Export PDF</a>
-            <a th:href="@{/analytics/export.docx(cycleId=${dashboard.filters.cycleId},departmentCode=${dashboard.filters.departmentCode},category=${dashboard.filters.category},status=${dashboard.filters.status},managerId=${dashboard.filters.managerId},fromDate=${dashboard.filters.fromDate},toDate=${dashboard.filters.toDate},measure=${dashboard.selectedMeasure.key},view=${dashboard.visualization.view})}">Export Word</a>
-            <a th:if="${dashboard.canConfigureMeasures}" th:href="@{/analytics/measures/configuration}">
-                Configure approved measures
-            </a>
-        </nav>
-    </header>
-    <div class="grid">
-        <section th:if="${dashboard.visualization.view == 'TABLE'}">
-            <h2>Review Status</h2>
-            <p class="muted" th:text="|Overdue reviews: ${dashboard.summary.overdueSheets} · Cancelled reviews: ${dashboard.summary.cancelledSheets}|"></p>
-            <div th:each="item : ${dashboard.statuses}" class="row">
-                <span th:text="${item.status}"></span>
-                <progress th:value="${item.count}" th:max="${dashboard.summary.goalSheetCount}"></progress>
-                <strong th:text="${item.count}"></strong>
+    <!-- Header & Filters -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Performance Analytics</h1>
+        <p class="dashboard-subtitle" th:text="|${dashboard.scopeLabel} analytics · Generated ${generatedAt} by ${generatedBy}|"></p>
+        
+        <div class="filter-panel">
+            <form method="get" th:action="@{/analytics}">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="cycle">Performance Cycle</label>
+                        <select id="cycle" name="cycleId">
+                            <option value="">All cycles</option>
+                            <option th:each="cycle : ${dashboard.cycles}" th:value="${cycle.id}"
+                                    th:selected="${cycle.id == dashboard.selectedCycleId}"
+                                    th:text="${cycle.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <select id="department" name="departmentCode">
+                            <option value="">All departments</option>
+                            <option th:each="department : ${dashboard.departments}" th:value="${department.value}"
+                                    th:selected="${department.value == dashboard.filters.departmentCode}"
+                                    th:text="${department.label}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="category">Employee Category</label>
+                        <select id="category" name="category">
+                            <option value="">All categories</option>
+                            <option th:each="category : ${dashboard.categories}" th:value="${category.value}"
+                                    th:selected="${category.value == dashboard.filters.category}"
+                                    th:text="${category.label}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="status">Appraisal Status</label>
+                        <select id="status" name="status">
+                            <option value="">All statuses</option>
+                            <option th:each="status : ${dashboard.statusesAvailable}" th:value="${status}"
+                                    th:selected="${status == dashboard.filters.status}" th:text="${status}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="manager">Manager</label>
+                        <select id="manager" name="managerId">
+                            <option value="">All managers</option>
+                            <option th:each="manager : ${dashboard.managers}" th:value="${manager.id}"
+                                    th:selected="${manager.id == dashboard.filters.managerId}"
+                                    th:text="${manager.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="measure">Analytics Measure</label>
+                        <select id="measure" name="measure">
+                            <option th:each="measure : ${dashboard.measureOptions}" th:value="${measure.key}"
+                                    th:selected="${measure.key == dashboard.selectedMeasure.key}"
+                                    th:text="${measure.label}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="view">Visualization</label>
+                        <select id="view" name="view">
+                            <option value="TABLE" th:selected="${dashboard.visualization.view == 'TABLE'}">Tabular</option>
+                            <option value="BAR" th:selected="${dashboard.visualization.view == 'BAR'}">Bar chart</option>
+                            <option value="LINE" th:selected="${dashboard.visualization.view == 'LINE'}">Line chart</option>
+                            <option value="PIE" th:selected="${dashboard.visualization.view == 'PIE'}">Pie chart</option>
+                            <option value="GANTT" th:selected="${dashboard.visualization.view == 'GANTT'}">Gantt timeline</option>
+                            <option value="CALENDAR" th:selected="${dashboard.visualization.view == 'CALENDAR'}">Calendar</option>
+                            <option value="PIVOT" th:selected="${dashboard.visualization.view == 'PIVOT'}">Pivot table</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fromDate">Cycle Overlaps From</label>
+                        <input id="fromDate" type="date" name="fromDate" th:value="${dashboard.filters.fromDate}">
+                    </div>
+                    <div class="form-group">
+                        <label for="toDate">Through</label>
+                        <input id="toDate" type="date" name="toDate" th:value="${dashboard.filters.toDate}">
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    <a th:href="@{/analytics}" class="btn btn-link">Clear all</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Export Actions -->
+        <div class="filter-panel" style="margin-top: 16px; padding: 16px 20px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
+                <span style="font-size: 0.875rem; font-weight: 600; color: var(--text-muted); margin-right: 8px;">Export:</span>
+                <a th:href="@{/analytics/export.xlsx(cycleId=${dashboard.filters.cycleId},departmentCode=${dashboard.filters.departmentCode},category=${dashboard.filters.category},status=${dashboard.filters.status},managerId=${dashboard.filters.managerId},fromDate=${dashboard.filters.fromDate},toDate=${dashboard.filters.toDate},measure=${dashboard.selectedMeasure.key},view=${dashboard.visualization.view})}" class="btn btn-outline">Excel</a>
+                <a th:href="@{/analytics/export.pdf(cycleId=${dashboard.filters.cycleId},departmentCode=${dashboard.filters.departmentCode},category=${dashboard.filters.category},status=${dashboard.filters.status},managerId=${dashboard.filters.managerId},fromDate=${dashboard.filters.fromDate},toDate=${dashboard.filters.toDate},measure=${dashboard.selectedMeasure.key},view=${dashboard.visualization.view})}" class="btn btn-outline">PDF</a>
+                <a th:href="@{/analytics/export.docx(cycleId=${dashboard.filters.cycleId},departmentCode=${dashboard.filters.departmentCode},category=${dashboard.filters.category},status=${dashboard.filters.status},managerId=${dashboard.filters.managerId},fromDate=${dashboard.filters.fromDate},toDate=${dashboard.filters.toDate},measure=${dashboard.selectedMeasure.key},view=${dashboard.visualization.view})}" class="btn btn-outline">Word</a>
+                <div style="flex-grow: 1;"></div>
+                <a th:if="${dashboard.canConfigureMeasures}" th:href="@{/analytics/measures/configuration}" class="btn btn-outline" style="color: var(--primary); border-color: var(--primary);">⚙️ Configure Measures</a>
             </div>
-            <p th:if="${#lists.isEmpty(dashboard.statuses)}" class="muted">No cycle data is available in this scope.</p>
+        </div>
+    </div>
+
+    <!-- TABLE VIEW SECTIONS -->
+    <div th:if="${dashboard.visualization.view == 'TABLE'}">
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Review Status</h2>
+            </div>
+            <p class="card-subtitle" th:text="|Overdue reviews: ${dashboard.summary.overdueSheets} · Cancelled reviews: ${dashboard.summary.cancelledSheets}|"></p>
+            <div th:each="item : ${dashboard.statuses}" class="progress-row">
+                <span class="progress-label" th:text="${item.status}"></span>
+                <div class="bar-track" aria-hidden="true">
+                    <div class="bar-fill" th:style="${dashboard.summary.goalSheetCount > 0} ? 'width: ' + (${item.count} * 100.0 / ${dashboard.summary.goalSheetCount}) + '%' : 'width: 0%'"></div>
+                </div>
+                <strong class="progress-value" th:text="${item.count}"></strong>
+            </div>
+            <div th:if="${#lists.isEmpty(dashboard.statuses)}" class="empty-state">No cycle data is available in this scope.</div>
         </section>
-        <section th:if="${dashboard.visualization.view == 'TABLE'}">
-            <h2>Performance Cycle Status</h2>
-            <div th:each="cycle : ${dashboard.cycleStatuses}" class="row">
-                <span th:text="|${cycle.name} (${cycle.year})|"></span>
-                <span th:text="${cycle.status}"></span>
-                <strong th:text="${cycle.goalSheetCount}"></strong>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Performance Cycle Status</h2>
             </div>
-            <p th:if="${#lists.isEmpty(dashboard.cycleStatuses)}" class="muted">No cycle data is available in this scope.</p>
+            <div th:each="cycle : ${dashboard.cycleStatuses}" class="progress-row">
+                <span class="progress-label" th:text="|${cycle.name} (${cycle.year})|"></span>
+                <span style="flex: 1; font-size: 0.875rem; color: var(--text-muted);" th:text="${cycle.status}"></span>
+                <strong class="progress-value" th:text="${cycle.goalSheetCount}"></strong>
+            </div>
+            <div th:if="${#lists.isEmpty(dashboard.cycleStatuses)}" class="empty-state">No cycle data is available in this scope.</div>
         </section>
-        <section>
-            <h2 th:text="${dashboard.selectedMeasure.label}"></h2>
-            <p><strong th:text="${dashboard.selectedMeasure.value}"></strong></p>
-            <div th:if="${dashboard.selectedMeasure.key == 'DISTRIBUTION'}"
-                 th:each="rating : ${dashboard.selectedMeasure.distribution}" class="row">
-                <span th:text="${rating.ratingName}"></span>
-                <progress th:value="${rating.count}" th:max="${dashboard.selectedMeasure.recordCount}"></progress>
-                <strong th:text="${rating.count}"></strong>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title" th:text="${dashboard.selectedMeasure.label}"></h2>
             </div>
-            <p th:if="${dashboard.selectedMeasure.key == 'DISTRIBUTION' and #lists.isEmpty(dashboard.selectedMeasure.distribution)}"
-               class="muted">No released final appraisal ratings are available in this scope.</p>
+            <p style="font-size: 1.5rem; font-weight: 700; color: var(--primary); margin: 0 0 16px 0;" th:text="${dashboard.selectedMeasure.value}"></p>
+            
+            <div th:if="${dashboard.selectedMeasure.key == 'DISTRIBUTION'}" th:each="rating : ${dashboard.selectedMeasure.distribution}" class="progress-row">
+                <span class="progress-label" th:text="${rating.ratingName}"></span>
+                <div class="bar-track" aria-hidden="true">
+                    <div class="bar-fill" th:style="${dashboard.selectedMeasure.recordCount > 0} ? 'width: ' + (${rating.count} * 100.0 / ${dashboard.selectedMeasure.recordCount}) + '%' : 'width: 0%'"></div>
+                </div>
+                <strong class="progress-value" th:text="${rating.count}"></strong>
+            </div>
+            <div th:if="${dashboard.selectedMeasure.key == 'DISTRIBUTION' and #lists.isEmpty(dashboard.selectedMeasure.distribution)}" class="empty-state">No released final appraisal ratings are available in this scope.</div>
         </section>
-        <section th:if="${dashboard.visualization.view == 'TABLE'}">
-            <h2>Goal Rating Distribution</h2>
-            <div th:each="rating : ${dashboard.ratingDistribution}" class="row">
-                <span th:text="${rating.ratingName}"></span>
-                <progress th:value="${rating.count}" th:max="${dashboard.summary.ratedGoalCount}"></progress>
-                <strong th:text="${rating.count}"></strong>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Goal Rating Distribution</h2>
             </div>
-            <p th:if="${dashboard.summary.ratedGoalCount == 0}" class="muted">No rated goals are available in this scope.</p>
+            <div th:each="rating : ${dashboard.ratingDistribution}" class="progress-row">
+                <span class="progress-label" th:text="${rating.ratingName}"></span>
+                <div class="bar-track" aria-hidden="true">
+                    <div class="bar-fill" th:style="${dashboard.summary.ratedGoalCount > 0} ? 'width: ' + (${rating.count} * 100.0 / ${dashboard.summary.ratedGoalCount}) + '%' : 'width: 0%'"></div>
+                </div>
+                <strong class="progress-value" th:text="${rating.count}"></strong>
+            </div>
+            <div th:if="${dashboard.summary.ratedGoalCount == 0}" class="empty-state">No rated goals are available in this scope.</div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 class="card-title">Goal Completion and Historical Trends</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Cycle</th><th>Goal Sheets</th><th>Avg. Completion</th><th>Avg. Rating</th></tr></thead>
+                    <tbody>
+                    <tr th:each="trend : ${dashboard.trends}">
+                        <td th:text="${trend.cycleName}"></td>
+                        <td th:text="${trend.goalSheetCount}"></td>
+                        <td th:text="${trend.averageCompletion} + '%'"></td>
+                        <td th:text="${trend.averageRating}"></td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(dashboard.trends)}"><td colspan="4" class="empty-state" style="border: none;">No historical trend data is available in this scope.</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
     </div>
-    <section th:if="${dashboard.visualization.view == 'TABLE'}">
-        <h2>Goal Completion and Historical Trends</h2>
-        <div class="table-wrap">
-            <table>
-                <thead><tr><th>Cycle</th><th>Goal sheets</th><th>Average completion</th><th>Average rating</th></tr></thead>
-                <tbody>
-                <tr th:each="trend : ${dashboard.trends}">
-                    <td th:text="${trend.cycleName}"></td>
-                    <td th:text="${trend.goalSheetCount}"></td>
-                    <td th:text="${trend.averageCompletion} + '%'"></td>
-                    <td th:text="${trend.averageRating}"></td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(dashboard.trends)}"><td colspan="4">No historical trend data is available in this scope.</td></tr>
-                </tbody>
-            </table>
+
+    <!-- FEEDBACK TRENDS (Always Visible) -->
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">Feedback and Engagement Trends</h2>
         </div>
-    </section>
-    <section>
-        <h2>Feedback and Engagement Trends</h2>
-        <p class="muted">
-            Trends use the current access scope and applicable cycle, status, and date filters.
-            Anonymous and 360 feedback are excluded to protect reviewer confidentiality.
+        <p class="card-subtitle" style="margin-bottom: 16px;">
+            Trends use the current access scope and applicable cycle, status, and date filters. Anonymous and 360 feedback are excluded to protect reviewer confidentiality.
         </p>
-        <div class="table-wrap">
+        <div class="table-container">
             <table>
                 <thead>
                 <tr>
                     <th>Month</th>
-                    <th>Feedback received</th>
+                    <th>Feedback Received</th>
                     <th>Acknowledged</th>
-                    <th>Acknowledgement rate</th>
+                    <th>Ack. Rate</th>
                     <th>Recipients</th>
-                    <th>Engaged recipients</th>
-                    <th>Average feedback rating</th>
-                    <th>Rated feedback</th>
+                    <th>Engaged</th>
+                    <th>Avg. Rating</th>
+                    <th>Rated Feedback</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -196,154 +317,176 @@
                     <td th:text="${trend.ratedFeedbackCount}"></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(dashboard.feedbackTrends)}">
-                    <td colspan="8">No feedback and engagement data is available in this scope and time range.</td>
+                    <td colspan="8" class="empty-state" style="border: none;">No feedback and engagement data is available in this scope and time range.</td>
                 </tr>
                 </tbody>
             </table>
         </div>
     </section>
-    <section th:if="${dashboard.visualization.view == 'BAR'}">
-        <h2>Goal Sheets by Cycle</h2>
-        <div th:each="bar : ${dashboard.visualization.bars}" class="row">
-            <span th:text="${bar.label}"></span>
+
+    <!-- BAR CHART -->
+    <section class="card" th:if="${dashboard.visualization.view == 'BAR'}">
+        <div class="card-header">
+            <h2 class="card-title">Goal Sheets by Cycle</h2>
+        </div>
+        <div th:each="bar : ${dashboard.visualization.bars}" class="progress-row">
+            <span class="progress-label" th:text="${bar.label}"></span>
             <div class="bar-track" aria-hidden="true">
                 <div class="bar-fill" th:style="|width: ${bar.widthPercent}%|"></div>
             </div>
-            <strong th:text="${bar.goalSheetCount}"></strong>
+            <strong class="progress-value" th:text="${bar.goalSheetCount}"></strong>
         </div>
-        <p th:if="${#lists.isEmpty(dashboard.visualization.bars)}" class="muted">
-            No goal-sheet data is available in this scope and filter selection.
-        </p>
+        <div th:if="${#lists.isEmpty(dashboard.visualization.bars)}" class="empty-state">No goal-sheet data is available in this scope and filter selection.</div>
     </section>
-    <section th:if="${dashboard.visualization.view == 'GANTT'}">
-        <h2>Performance Cycle Timeline</h2>
-        <p th:if="${#lists.isEmpty(dashboard.visualization.ganttItems)}" class="muted">
-            No dated cycle data is available in this scope and filter selection.
-        </p>
+
+    <!-- GANTT CHART -->
+    <section class="card" th:if="${dashboard.visualization.view == 'GANTT'}">
+        <div class="card-header">
+            <h2 class="card-title">Performance Cycle Timeline</h2>
+        </div>
+        <div th:if="${#lists.isEmpty(dashboard.visualization.ganttItems)}" class="empty-state">No dated cycle data is available in this scope and filter selection.</div>
         <div th:each="item : ${dashboard.visualization.ganttItems}" class="timeline-row">
             <div class="timeline-label">
                 <strong th:text="|${item.cycleName} (${item.year})|"></strong>
                 <span th:text="|${item.status} · ${item.startDate} to ${item.endDate}|"></span>
             </div>
             <div class="timeline-track" aria-hidden="true">
-                <div class="timeline-fill"
-                     th:style="|left: ${item.leftPercent}%; width: ${item.widthPercent}%|"></div>
+                <div class="timeline-fill" th:style="|left: ${item.leftPercent}%; width: ${item.widthPercent}%|"></div>
             </div>
         </div>
     </section>
-    <section th:if="${dashboard.visualization.view == 'CALENDAR'}">
-        <h2>Cycle and Goal Deadline Calendar</h2>
-        <div th:each="month : ${dashboard.visualization.calendarMonths}">
-            <h3 th:text="${month.label}"></h3>
-            <div class="table-wrap">
-                <table class="calendar">
+
+    <!-- CALENDAR -->
+    <section class="card" th:if="${dashboard.visualization.view == 'CALENDAR'}">
+        <div class="card-header">
+            <h2 class="card-title">Cycle and Goal Deadline Calendar</h2>
+        </div>
+        <div th:if="${#lists.isEmpty(dashboard.visualization.calendarMonths)}" class="empty-state">No cycle or goal-deadline events are available in this scope and filter selection.</div>
+        <div th:each="month : ${dashboard.visualization.calendarMonths}" style="margin-bottom: 32px;">
+            <h3 style="font-size: 1rem; font-weight: 600; margin-bottom: 12px;" th:text="${month.label}"></h3>
+            <div class="table-container">
+                <table class="calendar-table">
                     <thead><tr><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead>
                     <tbody>
                     <tr th:each="week : ${month.weeks}">
                         <td th:each="day : ${week.days}">
                             <strong th:if="${day.dayOfMonth != null}" th:text="${day.dayOfMonth}"></strong>
-                            <ul th:if="${not #lists.isEmpty(day.events)}">
-                                <li th:each="event : ${day.events}" th:text="|${event.type}: ${event.label}|"></li>
-                            </ul>
+                            <div th:if="${not #lists.isEmpty(day.events)}">
+                                <span th:each="event : ${day.events}" class="calendar-event" th:text="|${event.type}: ${event.label}|"></span>
+                            </div>
                         </td>
                     </tr>
                     </tbody>
                 </table>
             </div>
         </div>
-        <p th:if="${#lists.isEmpty(dashboard.visualization.calendarMonths)}" class="muted">
-            No cycle or goal-deadline events are available in this scope and filter selection.
-        </p>
     </section>
-    <section th:if="${dashboard.visualization.view == 'PIVOT'}">
-        <h2>Goal Sheets by Department and Cycle</h2>
-        <div class="table-wrap">
+
+    <!-- PIVOT TABLE -->
+    <section class="card" th:if="${dashboard.visualization.view == 'PIVOT'}">
+        <div class="card-header">
+            <h2 class="card-title">Goal Sheets by Department and Cycle</h2>
+        </div>
+        <div class="table-container">
             <table>
                 <thead>
                 <tr>
                     <th>Department</th>
-                    <th th:each="column : ${dashboard.visualization.pivotTable.columns}"
-                        th:text="${column.label}"></th>
+                    <th th:each="column : ${dashboard.visualization.pivotTable.columns}" th:text="${column.label}"></th>
                     <th>Total</th>
                 </tr>
                 </thead>
                 <tbody>
                 <tr th:each="row : ${dashboard.visualization.pivotTable.rows}">
-                    <td th:text="${row.department}"></td>
+                    <td style="font-weight: 600;" th:text="${row.department}"></td>
                     <td th:each="count : ${row.cycleCounts}" th:text="${count}"></td>
-                    <td th:text="${row.total}"></td>
+                    <td style="font-weight: 700;" th:text="${row.total}"></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(dashboard.visualization.pivotTable.rows)}">
-                    <td th:attr="colspan=${dashboard.visualization.pivotTable.columns.size() + 2}">
-                        No pivot data is available in this scope and filter selection.
-                    </td>
+                    <td th:attr="colspan=${dashboard.visualization.pivotTable.columns.size() + 2}" class="empty-state" style="border: none;">No pivot data is available in this scope and filter selection.</td>
                 </tr>
                 </tbody>
             </table>
         </div>
     </section>
-    <section th:if="${dashboard.visualization.view == 'LINE'}">
-        <h2>Average Goal Completion Trend</h2>
-        <svg viewBox="0 0 640 220" role="img" aria-label="Average goal completion by cycle">
-            <line x1="40" y1="190" x2="600" y2="190" stroke="#8a90a3" stroke-width="1"></line>
-            <polyline th:if="${not #lists.isEmpty(dashboard.visualization.lineChart)}"
-                      th:attr="points=${dashboard.visualization.linePoints}"
-                      fill="none" stroke="#253b80" stroke-width="3"></polyline>
-            <circle th:each="point : ${dashboard.visualization.lineChart}"
-                    th:attr="cx=${point.x},cy=${point.y}" r="5" fill="#c94c4c">
-                <title th:text="|${point.label}: ${point.averageCompletion}%|"></title>
-            </circle>
-        </svg>
-        <div class="table-wrap">
+
+    <!-- LINE CHART -->
+    <section class="card" th:if="${dashboard.visualization.view == 'LINE'}">
+        <div class="card-header">
+            <h2 class="card-title">Average Goal Completion Trend</h2>
+        </div>
+        <div style="overflow-x: auto; padding: 16px 0;">
+            <svg viewBox="0 0 640 220" role="img" aria-label="Average goal completion by cycle" style="width: 100%; max-width: 640px; height: auto;">
+                <!-- Grid line -->
+                <line x1="40" y1="190" x2="600" y2="190" stroke="#e2e8f0" stroke-width="2"></line>
+                <polyline th:if="${not #lists.isEmpty(dashboard.visualization.lineChart)}"
+                          th:attr="points=${dashboard.visualization.linePoints}"
+                          fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                <circle th:each="point : ${dashboard.visualization.lineChart}"
+                        th:attr="cx=${point.x},cy=${point.y}" r="6" fill="#ffffff" stroke="var(--primary)" stroke-width="3" style="cursor: pointer;">
+                    <title th:text="|${point.label}: ${point.averageCompletion}%|"></title>
+                </circle>
+            </svg>
+        </div>
+        <div class="table-container">
             <table>
-                <thead><tr><th>Cycle</th><th>Average completion</th></tr></thead>
+                <thead><tr><th>Cycle</th><th>Average Completion</th></tr></thead>
                 <tbody>
                 <tr th:each="point : ${dashboard.visualization.lineChart}">
                     <td th:text="${point.label}"></td>
-                    <td th:text="${point.averageCompletion} + '%'"></td>
+                    <td style="font-weight: 600; color: var(--primary);" th:text="${point.averageCompletion} + '%'"></td>
                 </tr>
                 <tr th:if="${#lists.isEmpty(dashboard.visualization.lineChart)}">
-                    <td colspan="2">No historical trend data is available in this scope and filter selection.</td>
+                    <td colspan="2" class="empty-state" style="border: none;">No historical trend data is available in this scope and filter selection.</td>
                 </tr>
                 </tbody>
             </table>
         </div>
     </section>
-    <section th:if="${dashboard.visualization.view == 'PIE'}">
-        <h2 th:text="${dashboard.visualization.pieTitle}"></h2>
+
+    <!-- PIE CHART -->
+    <section class="card" th:if="${dashboard.visualization.view == 'PIE'}">
+        <div class="card-header">
+            <h2 class="card-title" th:text="${dashboard.visualization.pieTitle}"></h2>
+        </div>
+        <div th:if="${#lists.isEmpty(dashboard.visualization.pieSlices)}" class="empty-state">No distribution data is available in this scope and filter selection.</div>
         <div class="pie-layout" th:if="${not #lists.isEmpty(dashboard.visualization.pieSlices)}">
-            <svg viewBox="0 0 100 100" role="img" th:attr="aria-label=${dashboard.visualization.pieTitle}">
+            <svg viewBox="0 0 100 100" role="img" th:attr="aria-label=${dashboard.visualization.pieTitle}" style="width: 200px; height: 200px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));">
                 <circle th:each="slice : ${dashboard.visualization.pieSlices}"
                         cx="50" cy="50" r="40" fill="none" stroke-width="80"
                         th:attr="stroke=${slice.color},stroke-dasharray=${slice.dashArray},stroke-dashoffset=${slice.dashOffset}"
-                        transform="rotate(-90 50 50)">
+                        transform="rotate(-90 50 50)" style="transition: all 0.3s ease;">
                     <title th:text="|${slice.label}: ${slice.count} (${slice.sharePercent}%)|"></title>
                 </circle>
             </svg>
-            <ul>
+            <ul class="pie-legend">
                 <li th:each="slice : ${dashboard.visualization.pieSlices}">
                     <span class="legend-swatch" th:style="|background-color: ${slice.color}|"></span>
-                    <span th:text="|${slice.label}: ${slice.count} (${slice.sharePercent}%)|"></span>
+                    <span>
+                        <strong th:text="${slice.label}"></strong>
+                        <span style="color: var(--text-muted);" th:text="|${slice.count} (${slice.sharePercent}%)|"></span>
+                    </span>
                 </li>
             </ul>
         </div>
-        <p th:if="${#lists.isEmpty(dashboard.visualization.pieSlices)}" class="muted">
-            No distribution data is available in this scope and filter selection.
-        </p>
     </section>
-    <section>
-        <h2>Appraisal Stage Duration and Bottlenecks</h2>
-        <p th:if="${not #strings.isEmpty(dashboard.stageAnalysis.bottleneckStage)}"
-           th:text="|Longest average completed stage: ${dashboard.stageAnalysis.bottleneckStage} (${dashboard.stageAnalysis.bottleneckAverageDays} days)|"></p>
-        <p th:if="${#lists.isEmpty(dashboard.stageAnalysis.durations)}" class="muted">
-            No completed stage intervals are available in this scope and filter selection.
-        </p>
-        <div class="table-wrap" th:if="${not #lists.isEmpty(dashboard.stageAnalysis.durations)}">
+
+    <!-- BOTTLENECKS & STAGE DURATION -->
+    <section class="card">
+        <div class="card-header">
+            <h2 class="card-title">Appraisal Stage Duration and Bottlenecks</h2>
+        </div>
+        <div th:if="${not #strings.isEmpty(dashboard.stageAnalysis.bottleneckStage)}" class="alert-info">
+            <span>⚠️</span>
+            <span th:text="|Longest average completed stage: ${dashboard.stageAnalysis.bottleneckStage} (${dashboard.stageAnalysis.bottleneckAverageDays} days)|"></span>
+        </div>
+        <div th:if="${#lists.isEmpty(dashboard.stageAnalysis.durations)}" class="empty-state">No completed stage intervals are available in this scope and filter selection.</div>
+        <div class="table-container" th:if="${not #lists.isEmpty(dashboard.stageAnalysis.durations)}">
             <table>
-                <thead><tr><th>Stage</th><th>Average days</th><th>Completed intervals</th></tr></thead>
+                <thead><tr><th>Stage</th><th>Average Days</th><th>Completed Intervals</th></tr></thead>
                 <tbody>
                 <tr th:each="stage : ${dashboard.stageAnalysis.durations}">
-                    <td th:text="${stage.stageName}"></td>
+                    <td style="font-weight: 500;" th:text="${stage.stageName}"></td>
                     <td th:text="${stage.averageDays}"></td>
                     <td th:text="${stage.sampleCount}"></td>
                 </tr>

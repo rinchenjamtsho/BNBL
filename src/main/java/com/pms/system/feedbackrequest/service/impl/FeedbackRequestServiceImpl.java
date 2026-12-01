@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.security.SecureRandom;
 import java.util.Set;
 import java.util.UUID;
@@ -17,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.enums.EmploymentStatus;
 import com.pms.system.enums.PerformanceGroup;
+import com.pms.system.enums.AppraisalCycleType;
+import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.master.repository.DesignationGroupingRepository;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
 import com.pms.system.feedback.service.FeedbackQuestionService;
@@ -283,46 +286,44 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 	}
 
 	@Override
-	public FeedbackCycleDTO createAnnual360Cycle(FeedbackCycleDTO dto, String createdBy) {
-		if (dto.getCycleName() == null || dto.getCycleName().isBlank()
-				|| dto.getCycleYear() == null || dto.getStartDate() == null
-				|| dto.getSubmissionDeadline() == null) {
-			throw new IllegalArgumentException("Enter the cycle name, year, start date, and submission deadline.");
-		}
-		if (dto.getCycleName().length() > 150 || dto.getCycleYear() < 2000 || dto.getCycleYear() > 9999) {
-			throw new IllegalArgumentException("Enter a valid cycle name and year.");
-		}
-		if (dto.getSubmissionDeadline().isBefore(dto.getStartDate())) {
-			throw new IllegalArgumentException("The submission deadline cannot be before the cycle start date.");
-		}
-		if (feedbackCycleRepository.existsByCycleNameIgnoreCase(dto.getCycleName().trim())) {
-			throw new IllegalArgumentException("A feedback cycle with that name already exists.");
-		}
-		FeedbackCycle cycle = new FeedbackCycle();
-		cycle.setCycleName(dto.getCycleName().trim());
-		cycle.setCycleYear(dto.getCycleYear());
-		cycle.setStartDate(dto.getStartDate());
-		cycle.setSubmissionDeadline(dto.getSubmissionDeadline());
-		cycle.setStatus("DRAFT");
-		cycle.setCreatedBy(createdBy);
-		return toCycleDTO(feedbackCycleRepository.save(cycle));
-	}
-
-	@Override
 	@Transactional(readOnly = true)
 	public List<FeedbackCycleDTO> getAnnual360Cycles() {
-		return feedbackCycleRepository.findAllByOrderByCycleYearDescStartDateDesc().stream()
+		return performanceCycleRepository.findActiveByStatus(PerformanceCycleStatus.PLANNING_OPEN).stream()
+				.filter(cycle -> cycle.getCycleType() == AppraisalCycleType.ANNUAL)
 				.map(this::toCycleDTO).toList();
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public boolean isAnnual360ResultsApproved(String contextType, Long cycleId) {
+		if ("PERFORMANCE_CYCLE".equalsIgnoreCase(contextType)) {
+			return performanceCycleRepository.findById(cycleId)
+					.filter(cycle -> cycle.getCycleType() == AppraisalCycleType.ANNUAL)
+					.map(cycle -> "RESULTS_APPROVED".equalsIgnoreCase(cycle.getAnnual360Status())
+							|| "ARCHIVED".equalsIgnoreCase(cycle.getAnnual360Status()))
+					.orElse(false);
+		}
+		if ("FEEDBACK_CYCLE".equalsIgnoreCase(contextType)) {
+			return feedbackCycleRepository.findById(cycleId)
+					.map(cycle -> "RESULTS_APPROVED".equalsIgnoreCase(cycle.getStatus())
+							|| "ARCHIVED".equalsIgnoreCase(cycle.getStatus()))
+					.orElse(false);
+		}
+		return false;
+	}
+
+	@Override
 	public String assignAnnual360ForCycle(Long feedbackCycleId, String assignedBy) {
-		FeedbackCycle cycle = getFeedbackCycle(feedbackCycleId);
+		Annual360CycleContext cycle = getAnnual360Cycle(feedbackCycleId);
+		if (cycle.performanceCycle != null
+				&& cycle.performanceCycle.getStatus() != PerformanceCycleStatus.PLANNING_OPEN) {
+			throw new IllegalStateException("Annual 360 assignments can only be prepared while the annual performance cycle is in Planning Open.");
+		}
 		if (!"DRAFT".equals(cycle.getStatus()) && !"NOMINATIONS".equals(cycle.getStatus())) {
 			throw new IllegalStateException("Evaluator assignments can only be prepared while the cycle is in Draft or Nominations.");
 		}
 		List<FeedbackRequest> cycleRequests = new ArrayList<>(feedbackRequestRepository
-				.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", cycle.getId(), "360"));
+				.findByContextTypeAndContextIdAndFeedbackType(cycle.contextType(), cycle.id(), "360"));
 		List<Employee> eligibleEmployees = activeEmployees(employeeRepository.findAll()).stream()
 				.filter(employee -> {
 					String group = performanceGroup(employee);
@@ -357,8 +358,8 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 				} while (feedbackRequestRepository.existsByRequestCode(requestCode));
 				request.setRequestCode(requestCode);
 				request.setEmployeeId(subject.getId());
-				request.setContextType("FEEDBACK_CYCLE");
-				request.setContextId(cycle.getId());
+				request.setContextType(cycle.contextType());
+				request.setContextId(cycle.id());
 				request.setFeedbackType("360");
 				request.setStatus("NOMINATIONS");
 				request.setCreatedBy(assignedBy);
@@ -382,9 +383,8 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 			created++;
 		}
 
-		cycle.setStatus("NOMINATIONS");
-		cycle.setUpdatedBy(assignedBy);
-		feedbackCycleRepository.save(cycle);
+		cycle.setStatus("NOMINATIONS", assignedBy);
+		cycle.save();
 		return "Annual 360 appraisee lists prepared for " + cycle.getCycleName() + ": " + created
 				+ " created/refreshed, " + alreadyAssigned
 				+ " with existing responses preserved. Review each Group B appraisee below and assign their evaluators before opening the cycle.";
@@ -396,7 +396,7 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 		if (!"NOMINATIONS".equalsIgnoreCase(request.getStatus())) {
 			throw new IllegalStateException("This appraisee's assignment has already been opened or completed.");
 		}
-		FeedbackCycle cycle = getFeedbackCycle(request.getContextId());
+		Annual360CycleContext cycle = getAnnual360Cycle(request);
 		if (!"NOMINATIONS".equalsIgnoreCase(cycle.getStatus())
 				&& !"OPEN".equalsIgnoreCase(cycle.getStatus())) {
 			throw new IllegalStateException("Review and prepare evaluator nominations before opening the assignment.");
@@ -407,19 +407,18 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 		}
 		feedbackQuestionService.snapshotQuestionsForRequests(List.of(request));
 		inviteAnnual360Reviewers(request, openedBy);
-		cycle.setStatus("OPEN");
-		cycle.setUpdatedBy(openedBy);
-		feedbackCycleRepository.save(cycle);
+		cycle.setStatus("OPEN", openedBy);
+		cycle.save();
 	}
 
 	@Override
 	public void closeAnnual360Cycle(Long feedbackCycleId, String closedBy) {
-		FeedbackCycle cycle = getFeedbackCycle(feedbackCycleId);
+		Annual360CycleContext cycle = getAnnual360Cycle(feedbackCycleId);
 		if (!"OPEN".equals(cycle.getStatus())) {
 			throw new IllegalStateException("Only an open feedback cycle can be closed.");
 		}
 		List<FeedbackRequest> cycleRequests = feedbackRequestRepository.findByContextTypeAndContextIdAndFeedbackType(
-				"FEEDBACK_CYCLE", cycle.getId(), "360");
+				cycle.contextType(), cycle.id(), "360");
 		cycleRequests.stream()
 				.filter(request -> "PENDING".equalsIgnoreCase(request.getStatus())
 						|| "NOMINATIONS".equalsIgnoreCase(request.getStatus()))
@@ -428,31 +427,28 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 					request.setUpdatedBy(closedBy);
 					feedbackRequestRepository.save(request);
 				});
-		cycle.setStatus("CLOSED");
-		cycle.setUpdatedBy(closedBy);
-		feedbackCycleRepository.save(cycle);
+		cycle.setStatus("CLOSED", closedBy);
+		cycle.save();
 	}
 
 	@Override
 	public void approveAnnual360Results(Long feedbackCycleId, String approvedBy) {
-		FeedbackCycle cycle = getFeedbackCycle(feedbackCycleId);
+		Annual360CycleContext cycle = getAnnual360Cycle(feedbackCycleId);
 		if (!"CLOSED".equals(cycle.getStatus())) {
 			throw new IllegalStateException("Close the feedback cycle before approving its results.");
 		}
-		cycle.setStatus("RESULTS_APPROVED");
-		cycle.setUpdatedBy(approvedBy);
-		feedbackCycleRepository.save(cycle);
+		cycle.setStatus("RESULTS_APPROVED", approvedBy);
+		cycle.save();
 	}
 
 	@Override
 	public void archiveAnnual360Cycle(Long feedbackCycleId, String archivedBy) {
-		FeedbackCycle cycle = getFeedbackCycle(feedbackCycleId);
+		Annual360CycleContext cycle = getAnnual360Cycle(feedbackCycleId);
 		if (!"RESULTS_APPROVED".equals(cycle.getStatus())) {
 			throw new IllegalStateException("Approve cycle results before archiving the cycle.");
 		}
-		cycle.setStatus("ARCHIVED");
-		cycle.setUpdatedBy(archivedBy);
-		feedbackCycleRepository.save(cycle);
+		cycle.setStatus("ARCHIVED", archivedBy);
+		cycle.save();
 	}
 
 	private List<ReviewerPick> groupAReviewers(Employee subject) {
@@ -514,7 +510,7 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 		if (feedbackRepository.existsByFeedbackRequestId(requestId)) {
 			throw new IllegalStateException("Evaluator nominations cannot be changed after any 360 response is received.");
 		}
-		FeedbackCycle cycle = getFeedbackCycle(request.getContextId());
+		Annual360CycleContext cycle = getAnnual360Cycle(request);
 		if (!("NOMINATIONS".equalsIgnoreCase(cycle.getStatus())
 				|| "OPEN".equalsIgnoreCase(cycle.getStatus()))
 				|| !"NOMINATIONS".equalsIgnoreCase(request.getStatus())) {
@@ -591,7 +587,7 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 				+ "Review nominees for: " + String.join("; ", incompleteAssignments));
 	}
 
-	private void validateCycleDates(FeedbackCycle cycle) {
+	private void validateCycleDates(Annual360CycleContext cycle) {
 		if (cycle.getStartDate().isAfter(java.time.LocalDate.now())
 				|| cycle.getSubmissionDeadline().isBefore(java.time.LocalDate.now())) {
 			throw new IllegalStateException("The cycle can only be opened on or after its start date and before its deadline.");
@@ -613,24 +609,109 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 	private FeedbackRequest getAnnual360Request(Long requestId) {
 		return feedbackRequestRepository.findById(requestId)
 				.filter(request -> "360".equalsIgnoreCase(request.getFeedbackType())
-						&& "FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType()))
+						&& ("FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType())
+								|| "PERFORMANCE_CYCLE".equalsIgnoreCase(request.getContextType())))
 				.orElseThrow(() -> new IllegalArgumentException("Annual 360 assignment not found."));
 	}
 
-	private FeedbackCycle getFeedbackCycle(Long feedbackCycleId) {
-		return feedbackCycleRepository.findById(feedbackCycleId)
-				.orElseThrow(() -> new IllegalArgumentException("Annual 360 feedback cycle not found."));
+	private Annual360CycleContext getAnnual360Cycle(Long cycleId) {
+		Optional<PerformanceCycle> performanceCycle = performanceCycleRepository.findById(cycleId);
+		if (performanceCycle.isPresent()) {
+			PerformanceCycle cycle = performanceCycle.get();
+			if (cycle.getCycleType() != AppraisalCycleType.ANNUAL
+					|| !Boolean.TRUE.equals(cycle.getActive())) {
+				throw new IllegalArgumentException("Annual 360 feedback requires an active annual performance cycle.");
+			}
+			return new Annual360CycleContext(cycle);
+		}
+		return feedbackCycleRepository.findById(cycleId).map(Annual360CycleContext::new)
+				.orElseThrow(() -> new IllegalArgumentException("Annual 360 performance cycle not found."));
 	}
 
-	private FeedbackCycleDTO toCycleDTO(FeedbackCycle cycle) {
+	private Annual360CycleContext getAnnual360Cycle(FeedbackRequest request) {
+		if ("PERFORMANCE_CYCLE".equalsIgnoreCase(request.getContextType())) {
+			return performanceCycleRepository.findById(request.getContextId())
+					.filter(cycle -> cycle.getCycleType() == AppraisalCycleType.ANNUAL)
+					.map(Annual360CycleContext::new)
+					.orElseThrow(() -> new IllegalArgumentException("Annual 360 performance cycle not found."));
+		}
+		if ("FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType())) {
+			return feedbackCycleRepository.findById(request.getContextId()).map(Annual360CycleContext::new)
+					.orElseThrow(() -> new IllegalArgumentException("Annual 360 feedback cycle not found."));
+		}
+		throw new IllegalArgumentException("Annual 360 assignment is not linked to an annual cycle.");
+	}
+
+	private FeedbackCycleDTO toCycleDTO(PerformanceCycle cycle) {
 		FeedbackCycleDTO dto = new FeedbackCycleDTO();
 		dto.setId(cycle.getId());
 		dto.setCycleName(cycle.getCycleName());
-		dto.setCycleYear(cycle.getCycleYear());
+		dto.setCycleYear(cycle.getPerformanceYear());
 		dto.setStartDate(cycle.getStartDate());
-		dto.setSubmissionDeadline(cycle.getSubmissionDeadline());
-		dto.setStatus(cycle.getStatus());
+		dto.setSubmissionDeadline(cycle.getEndDate());
+		dto.setStatus(cycle.getAnnual360Status() == null ? "DRAFT" : cycle.getAnnual360Status());
+		dto.setPerformanceCycleStatus(cycle.getStatus().name());
 		return dto;
+	}
+
+	private final class Annual360CycleContext {
+		private final PerformanceCycle performanceCycle;
+		private final FeedbackCycle feedbackCycle;
+
+		private Annual360CycleContext(PerformanceCycle cycle) {
+			this.performanceCycle = cycle;
+			this.feedbackCycle = null;
+		}
+
+		private Annual360CycleContext(FeedbackCycle cycle) {
+			this.performanceCycle = null;
+			this.feedbackCycle = cycle;
+		}
+
+		private Long id() {
+			return performanceCycle != null ? performanceCycle.getId() : feedbackCycle.getId();
+		}
+
+		private String contextType() {
+			return performanceCycle != null ? "PERFORMANCE_CYCLE" : "FEEDBACK_CYCLE";
+		}
+
+		private String getCycleName() {
+			return performanceCycle != null ? performanceCycle.getCycleName() : feedbackCycle.getCycleName();
+		}
+
+		private LocalDate getSubmissionDeadline() {
+			return performanceCycle != null ? performanceCycle.getEndDate() : feedbackCycle.getSubmissionDeadline();
+		}
+
+		private LocalDate getStartDate() {
+			return performanceCycle != null ? performanceCycle.getStartDate() : feedbackCycle.getStartDate();
+		}
+
+		private String getStatus() {
+			if (performanceCycle == null) {
+				return feedbackCycle.getStatus();
+			}
+			return performanceCycle.getAnnual360Status() == null ? "DRAFT" : performanceCycle.getAnnual360Status();
+		}
+
+		private void setStatus(String status, String updatedBy) {
+			if (performanceCycle != null) {
+				performanceCycle.setAnnual360Status(status);
+				performanceCycle.setUpdatedBy(updatedBy);
+			} else {
+				feedbackCycle.setStatus(status);
+				feedbackCycle.setUpdatedBy(updatedBy);
+			}
+		}
+
+		private void save() {
+			if (performanceCycle != null) {
+				performanceCycleRepository.save(performanceCycle);
+			} else {
+				feedbackCycleRepository.save(feedbackCycle);
+			}
+		}
 	}
 
 	private List<Long> uniqueIds(List<Long> ids) {

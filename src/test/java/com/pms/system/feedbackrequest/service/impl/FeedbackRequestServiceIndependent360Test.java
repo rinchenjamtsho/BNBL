@@ -22,7 +22,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.enums.EmploymentStatus;
+import com.pms.system.enums.AppraisalCycleType;
 import com.pms.system.enums.PerformanceGroup;
+import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.master.repository.DesignationGroupingRepository;
 import com.pms.system.notification.service.NotificationService;
@@ -33,6 +35,7 @@ import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.FeedbackRequestReviewer;
 import com.pms.system.pms.entity.PerformanceCycle;
+import com.pms.system.pms.dto.FeedbackCycleDTO;
 import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
@@ -63,6 +66,49 @@ class FeedbackRequestServiceIndependent360Test {
 	@Mock private FeedbackRequestMapper feedbackRequestMapper;
 
 	@InjectMocks private FeedbackRequestServiceImpl service;
+
+	@Test
+	void listsOnlyAnnualPerformanceCyclesInPlanningOpen() {
+		PerformanceCycle annualCycle = performanceCycle(80L, AppraisalCycleType.ANNUAL);
+		PerformanceCycle quarterlyCycle = performanceCycle(81L, AppraisalCycleType.QUARTERLY);
+		when(performanceCycleRepository.findActiveByStatus(PerformanceCycleStatus.PLANNING_OPEN))
+				.thenReturn(List.of(annualCycle, quarterlyCycle));
+
+		List<FeedbackCycleDTO> cycles = service.getAnnual360Cycles();
+
+		assertEquals(1, cycles.size());
+		assertEquals(80L, cycles.get(0).getId());
+		assertEquals(2026, cycles.get(0).getCycleYear());
+		assertEquals("PLANNING_OPEN", cycles.get(0).getPerformanceCycleStatus());
+		assertEquals("DRAFT", cycles.get(0).getStatus());
+	}
+
+	@Test
+	void assignsFeedbackDirectlyToTheAnnualPerformanceCycle() {
+		PerformanceCycle cycle = performanceCycle(80L, AppraisalCycleType.ANNUAL);
+		Employee subject = employee(1L, "Group B employee");
+		subject.setEmployeeGroup(group(1L, "B"));
+		when(performanceCycleRepository.findById(80L)).thenReturn(Optional.of(cycle));
+		when(employeeRepository.findAll()).thenReturn(List.of(subject));
+		when(feedbackRequestRepository.findByContextTypeAndContextIdAndFeedbackType(
+				"PERFORMANCE_CYCLE", 80L, "360")).thenReturn(new java.util.ArrayList<>());
+		when(feedbackRequestRepository.existsByRequestCode(anyString())).thenReturn(false);
+		when(feedbackRequestRepository.save(any(FeedbackRequest.class))).thenAnswer(invocation -> {
+			FeedbackRequest request = invocation.getArgument(0);
+			request.setId(100L);
+			return request;
+		});
+
+		service.assignAnnual360ForCycle(80L, "hr");
+
+		ArgumentCaptor<FeedbackRequest> requestCaptor = ArgumentCaptor.forClass(FeedbackRequest.class);
+		verify(feedbackRequestRepository).save(requestCaptor.capture());
+		assertEquals("PERFORMANCE_CYCLE", requestCaptor.getValue().getContextType());
+		assertEquals(80L, requestCaptor.getValue().getContextId());
+		assertEquals(cycle.getEndDate().atTime(23, 59, 59), requestCaptor.getValue().getDeadline());
+		assertEquals("NOMINATIONS", cycle.getAnnual360Status());
+		verify(performanceCycleRepository).save(cycle);
+	}
 
 	@Test
 	void randomlyAssignsTenActiveEmployeesAndSelfForExecutives() {
@@ -494,6 +540,20 @@ class FeedbackRequestServiceIndependent360Test {
 		employee.setEmployeeCode("E" + id);
 		employee.setEmployeeName(name);
 		return employee;
+	}
+
+	private PerformanceCycle performanceCycle(Long id, AppraisalCycleType type) {
+		PerformanceCycle cycle = new PerformanceCycle();
+		cycle.setId(id);
+		cycle.setCycleCode("PC-" + id);
+		cycle.setCycleName("Annual Performance Cycle " + 2026);
+		cycle.setCycleType(type);
+		cycle.setPerformanceYear(2026);
+		cycle.setStartDate(LocalDate.of(2026, 1, 1));
+		cycle.setEndDate(LocalDate.of(2026, 12, 31));
+		cycle.setStatus(PerformanceCycleStatus.PLANNING_OPEN);
+		cycle.setActive(true);
+		return cycle;
 	}
 
 	private EmployeeGroup group(Long id, String code) {

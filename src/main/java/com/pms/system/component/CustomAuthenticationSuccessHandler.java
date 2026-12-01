@@ -1,10 +1,8 @@
 package com.pms.system.component;
 
 import java.io.IOException;
-import java.util.Collection;
 
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
 import com.pms.system.audit.service.AuditLogService;
@@ -41,16 +39,7 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
 				.details("Authentication succeeded.")
 				.build());
 
-		Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
-
-		if (authorities.stream().anyMatch(a -> a.getAuthority().equals("ROLE_STUDENT"))) {
-
-			response.sendRedirect("/dashboard");
-
-		} else {
-
-			response.sendRedirect("/dashboard");
-		}
+		response.sendRedirect(request.getContextPath() + "/dashboard");
 	}
 
 }

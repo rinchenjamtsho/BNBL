@@ -17,4 +17,5 @@ public class FeedbackCycleDTO {
 	private LocalDate startDate;
 	private LocalDate submissionDeadline;
 	private String status;
+	private String performanceCycleStatus;
 }

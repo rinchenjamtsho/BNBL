@@ -593,23 +593,29 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 		PerformanceCycle performanceCycle = performanceCycleRepository.findById(plan.getPerformanceCycleId())
 				.orElseThrow(() -> new IllegalStateException("The appraisal performance cycle no longer exists."));
 		List<FeedbackRequest> annualRequests = new ArrayList<>();
-		List<FeedbackCycle> matchedCycles = new ArrayList<>();
+		List<String> annualCycleStatuses = new ArrayList<>();
 		for (FeedbackRequest request : feedbackRequestRepository
 				.findByEmployeeIdOrderByCreatedAtDesc(employee.getId())) {
 			if (!"360".equalsIgnoreCase(request.getFeedbackType())
-					|| !"FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType())
 					|| request.getContextId() == null) {
 				continue;
 			}
-			Optional<FeedbackCycle> feedbackCycle = feedbackCycleRepository.findById(request.getContextId());
-			if (feedbackCycle.isEmpty()) {
-				log.warn("360 request {} refers to missing feedback cycle {}", request.getId(), request.getContextId());
+			if ("PERFORMANCE_CYCLE".equalsIgnoreCase(request.getContextType())
+					&& performanceCycle.getId().equals(request.getContextId())) {
+				annualRequests.add(request);
+				annualCycleStatuses.add(performanceCycle.getAnnual360Status());
 				continue;
 			}
-			// Annual 360 cycles currently share the appraisal's performance year.
-			if (performanceCycle.getPerformanceYear().equals(feedbackCycle.get().getCycleYear())) {
-				annualRequests.add(request);
-				matchedCycles.add(feedbackCycle.get());
+			if ("FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType())) {
+				Optional<FeedbackCycle> feedbackCycle = feedbackCycleRepository.findById(request.getContextId());
+				if (feedbackCycle.isEmpty()) {
+					log.warn("360 request {} refers to missing feedback cycle {}", request.getId(), request.getContextId());
+					continue;
+				}
+				if (performanceCycle.getPerformanceYear().equals(feedbackCycle.get().getCycleYear())) {
+					annualRequests.add(request);
+					annualCycleStatuses.add(feedbackCycle.get().getStatus());
+				}
 			}
 		}
 		if (annualRequests.size() != 1) {
@@ -619,7 +625,7 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 			}
 			return false;
 		}
-		String cycleStatus = matchedCycles.get(0).getStatus();
+		String cycleStatus = annualCycleStatuses.get(0);
 		boolean resultsApproved = "RESULTS_APPROVED".equalsIgnoreCase(cycleStatus)
 				|| "ARCHIVED".equalsIgnoreCase(cycleStatus);
 		return resultsApproved && "COMPLETED".equalsIgnoreCase(annualRequests.get(0).getStatus());

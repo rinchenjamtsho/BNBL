@@ -16,7 +16,7 @@
         <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-people"></i></span>
         <div class="annual-360-heading">
             <h1 class="uf-page-title">Annual 360-Degree Feedback</h1>
-            <p class="uf-page-description">Authorized users create annual feedback cycles and manage evaluator assignments.</p>
+            <p class="uf-page-description">Manage annual feedback and evaluator assignments for annual performance cycles in Planning Open.</p>
         </div>
         <nav class="annual-360-header-actions" aria-label="Annual feedback links">
             <a class="btn uf-btn-secondary"
@@ -45,39 +45,6 @@
         <span th:text="${successMessage}"></span>
     </div>
 
-    <section class="uf-card annual-360-card" aria-labelledby="create-cycle-title">
-        <header class="uf-card-header">
-            <h2 id="create-cycle-title"><i class="bi bi-calendar-plus" aria-hidden="true"></i>Create an annual 360 cycle</h2>
-        </header>
-        <div class="uf-card-body">
-            <form method="post" th:action="@{/feedback-requests/annual-360/cycles}" class="uf-grid annual-360-create-fields">
-                <div class="uf-field">
-                    <label for="cycleName" class="form-label">Cycle name</label>
-                    <input id="cycleName" name="cycleName" class="form-control" maxlength="150"
-                           placeholder="2026 - 360 Degree Feedback" required>
-                </div>
-                <div class="uf-field">
-                    <label for="cycleYear" class="form-label">Year</label>
-                    <input id="cycleYear" name="cycleYear" type="number" min="2000" max="9999"
-                           class="form-control" required>
-                </div>
-                <div class="uf-field">
-                    <label for="startDate" class="form-label">Start date</label>
-                    <input id="startDate" name="startDate" type="date" class="form-control" required>
-                </div>
-                <div class="uf-field">
-                    <label for="submissionDeadline" class="form-label">Deadline</label>
-                    <input id="submissionDeadline" name="submissionDeadline" type="date" class="form-control" required>
-                </div>
-                <div class="uf-field annual-360-submit-field">
-                    <button class="btn uf-btn-primary w-100" type="submit">
-                        <i class="bi bi-plus-circle" aria-hidden="true"></i> Create cycle
-                    </button>
-                </div>
-            </form>
-        </div>
-    </section>
-
     <section class="uf-card annual-360-card" aria-labelledby="manage-cycle-title">
         <header class="uf-card-header">
             <h2 id="manage-cycle-title"><i class="bi bi-sliders" aria-hidden="true"></i>Manage cycle and evaluator assignments</h2>
@@ -90,7 +57,7 @@
                         <option value="">Select a cycle</option>
                         <option th:each="cycle : ${cycles}" th:value="${cycle.id}"
                                 th:selected="${cycle.id == selectedCycleId}"
-                                th:text="${cycle.cycleName + ' (' + cycle.cycleYear + ') - ' + cycle.status}"></option>
+                                th:text="${cycle.cycleName + ' (' + cycle.cycleYear + ') - ' + cycle.performanceCycleStatus}"></option>
                     </select>
                 </div>
                 <div class="uf-field annual-360-submit-field">
@@ -101,7 +68,7 @@
             </form>
             <div th:if="${#lists.isEmpty(cycles)}" class="alert alert-warning annual-360-alert mb-0" role="status">
                 <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
-                There are no feedback cycles yet. Create one above to begin.
+                There are no active annual performance cycles in Planning Open.
             </div>
             <div th:if="${selectedCycle != null}" class="cycle-dates">
                 <i class="bi bi-calendar-range" aria-hidden="true"></i>

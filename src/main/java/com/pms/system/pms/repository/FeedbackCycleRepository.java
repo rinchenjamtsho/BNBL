@@ -11,6 +11,4 @@ import com.pms.system.pms.entity.FeedbackCycle;
 public interface FeedbackCycleRepository extends JpaRepository<FeedbackCycle, Long> {
 
 	List<FeedbackCycle> findAllByOrderByCycleYearDescStartDateDesc();
-
-	boolean existsByCycleNameIgnoreCase(String cycleName);
 }

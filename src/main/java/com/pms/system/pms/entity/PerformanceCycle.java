@@ -74,6 +74,9 @@ public class PerformanceCycle {
 	@Column(name = "status", nullable = false, length = 30)
 	private PerformanceCycleStatus status;
 
+	@Column(name = "annual_360_status", length = 30)
+	private String annual360Status;
+
 	@Column(name = "active", nullable = false)
 	private Boolean active = true;
 

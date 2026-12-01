@@ -26,6 +26,8 @@ import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
 import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.entity.SystemConfig;
+import com.pms.system.enums.AppraisalCycleType;
+import com.pms.system.pms.entity.PerformanceCycle;
 import com.pms.system.pms.repository.FeedbackAnswerRepository;
 import com.pms.system.pms.repository.FeedbackCycleRepository;
 import com.pms.system.pms.repository.FeedbackQuestionRepository;
@@ -34,6 +36,7 @@ import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
 import com.pms.system.pms.repository.SystemConfigRepository;
+import com.pms.system.pms.repository.PerformanceCycleRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -50,6 +53,7 @@ public class Feedback360ReportService {
 	private final FeedbackQuestionRepository feedbackQuestionRepository;
 	private final FeedbackRequestQuestionRepository feedbackRequestQuestionRepository;
 	private final FeedbackCycleRepository feedbackCycleRepository;
+	private final PerformanceCycleRepository performanceCycleRepository;
 	private final EmployeeRepository employeeRepository;
 	private final RatingScaleRepository ratingScaleRepository;
 	private final SystemConfigRepository systemConfigRepository;
@@ -66,14 +70,14 @@ public class Feedback360ReportService {
 		FeedbackRequest selectedRequest = feedbackRequestRepository.findById(requestId)
 				.filter(request -> "360".equalsIgnoreCase(request.getFeedbackType()))
 				.orElseThrow(() -> new IllegalArgumentException("360 feedback assignment not found."));
-		if (!"FEEDBACK_CYCLE".equalsIgnoreCase(selectedRequest.getContextType())
+		if (!isAnnualCycleContext(selectedRequest.getContextType())
 				|| selectedRequest.getContextId() == null) {
-			throw new IllegalStateException("This 360 assignment is not linked to an independent annual feedback cycle.");
+			throw new IllegalStateException("This 360 assignment is not linked to an annual performance cycle.");
 		}
 
 		Long cycleId = selectedRequest.getContextId();
 		List<FeedbackRequest> cycleRequests = feedbackRequestRepository
-				.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", cycleId, "360");
+				.findByContextTypeAndContextIdAndFeedbackType(selectedRequest.getContextType(), cycleId, "360");
 		if (includeSelectedWithCompletedAssignments) {
 			cycleRequests = cycleRequests.stream()
 					.filter(request -> "COMPLETED".equalsIgnoreCase(request.getStatus())
@@ -111,8 +115,7 @@ public class Feedback360ReportService {
 								Comparator.nullsLast(Integer::compareTo))
 						.thenComparing(FeedbackRequestQuestion::getQuestionId))
 				.toList();
-		FeedbackCycle cycle = feedbackCycleRepository.findById(cycleId)
-				.orElseThrow(() -> new IllegalStateException("360 feedback cycle not found."));
+		AnnualCycleInfo cycle = getAnnualCycleInfo(selectedRequest.getContextType(), cycleId);
 		BigDecimal maximumRating = ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc().stream()
 				.map(RatingScale::getRatingValue)
 				.filter(Objects::nonNull)
@@ -121,7 +124,7 @@ public class Feedback360ReportService {
 				.orElseThrow(() -> new IllegalStateException("Configure an active rating scale to calculate 360 results."));
 
 		Feedback360ReportDTO report = new Feedback360ReportDTO();
-		report.setCycleName(cycle.getCycleName() + " (" + cycle.getCycleYear() + ")");
+		report.setCycleName(cycle.name() + " (" + cycle.year() + ")");
 		report.setQuestions(questions.stream().map(question -> {
 			Feedback360ReportDTO.QuestionResult result = new Feedback360ReportDTO.QuestionResult();
 			result.setQuestionId(question.getQuestionId());
@@ -174,19 +177,50 @@ public class Feedback360ReportService {
 		if (employeeId == null || appraisalYear == null) {
 			throw new IllegalArgumentException("Employee and appraisal year are required for 360 scoring.");
 		}
-		List<FeedbackCycle> matchingCycles = feedbackCycleRepository.findAllByOrderByCycleYearDescStartDateDesc()
-				.stream().filter(cycle -> appraisalYear.equals(cycle.getCycleYear())).toList();
-		if (matchingCycles.size() != 1) {
+		List<PerformanceCycle> performanceCycles = performanceCycleRepository
+				.findByPerformanceYearOrderByStartDateDesc(appraisalYear).stream()
+				.filter(cycle -> cycle.getCycleType() == AppraisalCycleType.ANNUAL).toList();
+		String contextType;
+		Long contextId;
+		AnnualCycleInfo cycle;
+		if (!performanceCycles.isEmpty() && performanceCycles.size() != 1) {
+			throw new IllegalStateException("Exactly one annual performance cycle must exist for appraisal year "
+					+ appraisalYear + ".");
+		}
+		PerformanceCycle performanceCycle = performanceCycles.isEmpty() ? null : performanceCycles.get(0);
+		List<FeedbackCycle> legacyCycles = feedbackCycleRepository.findAllByOrderByCycleYearDescStartDateDesc()
+				.stream().filter(value -> appraisalYear.equals(value.getCycleYear())).toList();
+		if (performanceCycle != null
+				&& (performanceCycle.getAnnual360Status() != null || legacyCycles.isEmpty())) {
+			PerformanceCycle selectedCycle = performanceCycle;
+			cycle = new AnnualCycleInfo(selectedCycle.getCycleName(), selectedCycle.getPerformanceYear(),
+					selectedCycle.getAnnual360Status());
+			contextType = "PERFORMANCE_CYCLE";
+			contextId = selectedCycle.getId();
+		} else if (!legacyCycles.isEmpty()) {
+			if (legacyCycles.size() != 1) {
+				throw new IllegalStateException("Exactly one annual 360 cycle must exist for appraisal year "
+						+ appraisalYear + ".");
+			}
+			FeedbackCycle legacyCycle = legacyCycles.get(0);
+			cycle = new AnnualCycleInfo(legacyCycle.getCycleName(), legacyCycle.getCycleYear(),
+					legacyCycle.getStatus());
+			contextType = "FEEDBACK_CYCLE";
+			contextId = legacyCycle.getId();
+		} else if (performanceCycle != null) {
+			cycle = new AnnualCycleInfo(performanceCycle.getCycleName(), performanceCycle.getPerformanceYear(),
+					performanceCycle.getAnnual360Status());
+			contextType = "PERFORMANCE_CYCLE";
+			contextId = performanceCycle.getId();
+		} else {
 			throw new IllegalStateException("Exactly one annual 360 cycle must exist for appraisal year "
 					+ appraisalYear + ".");
 		}
-		FeedbackCycle cycle = matchingCycles.get(0);
-		if (!"RESULTS_APPROVED".equalsIgnoreCase(cycle.getStatus())
-				&& !"ARCHIVED".equalsIgnoreCase(cycle.getStatus())) {
+		if (!isApproved(cycle.status())) {
 			throw new IllegalStateException("Annual 360 results must be approved before appraisal scoring.");
 		}
 		List<FeedbackRequest> matchingRequests = feedbackRequestRepository
-				.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", cycle.getId(), "360")
+				.findByContextTypeAndContextIdAndFeedbackType(contextType, contextId, "360")
 				.stream().filter(request -> employeeId.equals(request.getEmployeeId())).toList();
 		if (matchingRequests.size() != 1) {
 			throw new IllegalStateException("Exactly one annual 360 assignment must exist for this employee and year.");
@@ -217,14 +251,11 @@ public class Feedback360ReportService {
 		}
 		return feedbackRequestRepository.findByEmployeeIdOrderByCreatedAtDesc(employeeId).stream()
 				.filter(request -> "360".equalsIgnoreCase(request.getFeedbackType())
-						&& "FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType())
+						&& isAnnualCycleContext(request.getContextType())
 						&& request.getContextId() != null
 						&& ("COMPLETED".equalsIgnoreCase(request.getStatus())
 								|| "EXPIRED".equalsIgnoreCase(request.getStatus())))
-				.filter(request -> feedbackCycleRepository.findById(request.getContextId())
-						.map(cycle -> "RESULTS_APPROVED".equalsIgnoreCase(cycle.getStatus())
-								|| "ARCHIVED".equalsIgnoreCase(cycle.getStatus()))
-						.orElse(false))
+				.filter(this::isApprovedRequestCycle)
 				.map(request -> buildApprovedFinalReport(request, employeeId))
 				.toList();
 	}
@@ -235,17 +266,16 @@ public class Feedback360ReportService {
 				.filter(result -> employeeId.equals(result.getEmployeeId()))
 				.findFirst()
 				.orElseThrow(() -> new IllegalStateException("No 360 results were found for the employee."));
-		FeedbackCycle cycle = feedbackCycleRepository.findById(request.getContextId())
-				.orElseThrow(() -> new IllegalStateException("360 feedback cycle not found."));
+		AnnualCycleInfo cycle = getAnnualCycleInfo(request.getContextType(), request.getContextId());
 		Employee employee = employeeRepository.findById(employeeId)
 				.orElseThrow(() -> new IllegalStateException("The 360 appraisee's employee profile was not found."));
 		String designation = employee.getPositionJobTitle();
 		String employeeName = appraisee.getEmployeeName() == null
 				? employee.getEmployeeName() : appraisee.getEmployeeName();
-		String cycleName = cycle.getCycleName();
+		String cycleName = cycle.name();
 		Map<Long, Map<Long, BigDecimal>> questionAverages = getQuestionAverages(report);
 		if (!hasQuestionAveragesForEveryQuestion(report, questionAverages, employeeId)) {
-			return new Feedback360FinalReportDTO(cycleName, cycle.getCycleYear(), employeeName, designation,
+			return new Feedback360FinalReportDTO(cycleName, cycle.year(), employeeName, designation,
 					employee.getDepartment(), request.getRequestCode(), false, null,
 					"The 360 score is unavailable until at least one external response is submitted for every question.",
 					List.of(), List.of(), List.of(), List.of(), "", "");
@@ -283,7 +313,7 @@ public class Feedback360ReportService {
 				.filter(competency -> meetsStrengthCriteria(competency)).toList();
 		List<Feedback360FinalReportDTO.CompetencyResult> developmentNeeds = competencies.stream()
 				.filter(competency -> meetsDevelopmentCriteria(competency)).toList();
-		return new Feedback360FinalReportDTO(cycleName, cycle.getCycleYear(), employeeName, designation,
+		return new Feedback360FinalReportDTO(cycleName, cycle.year(), employeeName, designation,
 				employee.getDepartment(), request.getRequestCode(), true, finalScore,
 				"The approved 360 score is the average quartile rating across "
 						+ questionResults.size() + " assessment questions.",
@@ -295,16 +325,14 @@ public class Feedback360ReportService {
 		FeedbackRequest request = feedbackRequestRepository.findById(requestId)
 				.filter(value -> "360".equalsIgnoreCase(value.getFeedbackType()))
 				.orElseThrow(() -> new IllegalArgumentException("360 feedback assignment not found."));
-		if (!"FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType()) || request.getContextId() == null) {
-			throw new IllegalStateException("This 360 assignment is not linked to an annual feedback cycle.");
+		if (!isAnnualCycleContext(request.getContextType()) || request.getContextId() == null) {
+			throw new IllegalStateException("This 360 assignment is not linked to an annual performance cycle.");
 		}
 		if (!Objects.equals(request.getEmployeeId(), employeeId)) {
 			throw new IllegalArgumentException("The 360 assignment does not belong to this employee.");
 		}
-		FeedbackCycle cycle = feedbackCycleRepository.findById(request.getContextId())
-				.orElseThrow(() -> new IllegalStateException("360 feedback cycle not found."));
-		if (!"RESULTS_APPROVED".equalsIgnoreCase(cycle.getStatus())
-				&& !"ARCHIVED".equalsIgnoreCase(cycle.getStatus())) {
+		AnnualCycleInfo cycle = getAnnualCycleInfo(request.getContextType(), request.getContextId());
+		if (!isApproved(cycle.status())) {
 			throw new IllegalStateException("360 results are not approved for release.");
 		}
 		if (!"COMPLETED".equalsIgnoreCase(request.getStatus())) {
@@ -678,5 +706,40 @@ public class Feedback360ReportService {
 				.reduce(BigDecimal.ZERO, BigDecimal::add);
 		return total(scoredAnswers.stream().map(FeedbackAnswer::getScore).toList())
 				.multiply(PERCENT).divide(maximumPossible, 2, RoundingMode.HALF_UP);
+	}
+
+	private boolean isAnnualCycleContext(String contextType) {
+		return "PERFORMANCE_CYCLE".equalsIgnoreCase(contextType)
+				|| "FEEDBACK_CYCLE".equalsIgnoreCase(contextType);
+	}
+
+	private AnnualCycleInfo getAnnualCycleInfo(String contextType, Long cycleId) {
+		if ("PERFORMANCE_CYCLE".equalsIgnoreCase(contextType)) {
+			PerformanceCycle cycle = performanceCycleRepository.findById(cycleId)
+					.orElseThrow(() -> new IllegalStateException("Annual performance cycle not found."));
+			return new AnnualCycleInfo(cycle.getCycleName(), cycle.getPerformanceYear(), cycle.getAnnual360Status());
+		}
+		if ("FEEDBACK_CYCLE".equalsIgnoreCase(contextType)) {
+			FeedbackCycle cycle = feedbackCycleRepository.findById(cycleId)
+					.orElseThrow(() -> new IllegalStateException("Legacy 360 feedback cycle not found."));
+			return new AnnualCycleInfo(cycle.getCycleName(), cycle.getCycleYear(), cycle.getStatus());
+		}
+		throw new IllegalStateException("This 360 assignment is not linked to an annual performance cycle.");
+	}
+
+	private boolean isApprovedRequestCycle(FeedbackRequest request) {
+		if ("PERFORMANCE_CYCLE".equalsIgnoreCase(request.getContextType())) {
+			return performanceCycleRepository.findById(request.getContextId())
+					.map(cycle -> isApproved(cycle.getAnnual360Status())).orElse(false);
+		}
+		return feedbackCycleRepository.findById(request.getContextId())
+				.map(cycle -> isApproved(cycle.getStatus())).orElse(false);
+	}
+
+	private boolean isApproved(String status) {
+		return "RESULTS_APPROVED".equalsIgnoreCase(status) || "ARCHIVED".equalsIgnoreCase(status);
+	}
+
+	private record AnnualCycleInfo(String name, Integer year, String status) {
 	}
 }

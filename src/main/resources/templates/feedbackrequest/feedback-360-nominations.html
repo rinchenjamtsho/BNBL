@@ -65,6 +65,13 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="nominee-pagination d-flex justify-content-between align-items-center mt-2">
+                        <span class="small text-secondary pagination-summary" aria-live="polite"></span>
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Group A evaluator pages">
+                            <button type="button" class="btn btn-outline-secondary page-previous">Previous</button>
+                            <button type="button" class="btn btn-outline-secondary page-next">Next</button>
+                        </div>
+                    </div>
                 </div>
                 <div th:unless="${subordinateOnly}">
                     <div class="nominee-picker mb-4" data-category="peerIds" data-required-count="3">
@@ -95,6 +102,13 @@
                                 </tbody>
                             </table>
                         </div>
+                        <div class="nominee-pagination d-flex justify-content-between align-items-center mt-2">
+                            <span class="small text-secondary pagination-summary" aria-live="polite"></span>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Peer evaluator pages">
+                                <button type="button" class="btn btn-outline-secondary page-previous">Previous</button>
+                                <button type="button" class="btn btn-outline-secondary page-next">Next</button>
+                            </div>
+                        </div>
                     </div>
                     <div class="nominee-picker mb-4" data-category="subordinateIds" data-required-count="3">
                         <h2 class="h6">Relevant active Group C/D subordinates: select exactly 3</h2>
@@ -123,6 +137,13 @@
                                 <tr th:if="${#lists.isEmpty(subordinateCandidates)}"><td colspan="5" class="text-center text-muted">No eligible active employees are available.</td></tr>
                                 </tbody>
                             </table>
+                        </div>
+                        <div class="nominee-pagination d-flex justify-content-between align-items-center mt-2">
+                            <span class="small text-secondary pagination-summary" aria-live="polite"></span>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Subordinate evaluator pages">
+                                <button type="button" class="btn btn-outline-secondary page-previous">Previous</button>
+                                <button type="button" class="btn btn-outline-secondary page-next">Next</button>
+                            </div>
                         </div>
                     </div>
                     <div class="nominee-picker mb-4" data-category="supervisorIds" data-required-count="3">
@@ -153,6 +174,13 @@
                                 </tbody>
                             </table>
                         </div>
+                        <div class="nominee-pagination d-flex justify-content-between align-items-center mt-2">
+                            <span class="small text-secondary pagination-summary" aria-live="polite"></span>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Additional evaluator pages">
+                                <button type="button" class="btn btn-outline-secondary page-previous">Previous</button>
+                                <button type="button" class="btn btn-outline-secondary page-next">Next</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div id="nomineeValidation" class="alert alert-danger d-none" role="alert"></div>
@@ -181,6 +209,32 @@
             });
         };
 
+        const applyPagination = picker => {
+            const rows = Array.from(picker.querySelectorAll('.nominee-row'));
+            const filteredRows = rows.filter(row => row.dataset.filterMatch === 'true');
+            const pageSize = 10;
+            const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
+            const currentPage = Math.min(Number(picker.dataset.currentPage || 1), pageCount);
+            picker.dataset.currentPage = String(currentPage);
+            const firstVisible = (currentPage - 1) * pageSize;
+            const lastVisible = firstVisible + pageSize;
+            const visibleRows = new Set(filteredRows.slice(firstVisible, lastVisible));
+            rows.forEach(row => {
+                row.hidden = !visibleRows.has(row);
+            });
+
+            const pagination = picker.querySelector('.nominee-pagination');
+            const summary = pagination.querySelector('.pagination-summary');
+            const previous = pagination.querySelector('.page-previous');
+            const next = pagination.querySelector('.page-next');
+            summary.textContent = filteredRows.length === 0
+                ? 'Showing 0 of 0 eligible employees'
+                : `Showing ${firstVisible + 1}-${Math.min(lastVisible, filteredRows.length)} of ${filteredRows.length} eligible employees (10 per page)`;
+            previous.disabled = currentPage <= 1;
+            next.disabled = currentPage >= pageCount;
+            pagination.classList.toggle('d-none', filteredRows.length <= pageSize);
+        };
+
         const refreshPicker = picker => {
             const departmentSelect = picker.querySelector('.department-filter');
             const designationSelect = picker.querySelector('.designation-filter');
@@ -204,9 +258,11 @@
             if (!designations.has(selectedDesignation)) designationSelect.value = '';
             else designationSelect.value = selectedDesignation;
             rows.forEach(row => {
-                row.hidden = (departmentSelect.value && row.dataset.departmentCode !== departmentSelect.value)
-                    || (designationSelect.value && row.dataset.designationCode !== designationSelect.value);
+                const matchesFilters = !(departmentSelect.value && row.dataset.departmentCode !== departmentSelect.value)
+                    && !(designationSelect.value && row.dataset.designationCode !== designationSelect.value);
+                row.dataset.filterMatch = matchesFilters ? 'true' : 'false';
             });
+            applyPagination(picker);
         };
 
         const updateCounts = () => {
@@ -231,9 +287,21 @@
             refreshPicker(picker);
             picker.querySelector('.department-filter').addEventListener('change', () => {
                 picker.querySelector('.designation-filter').value = '';
+                picker.dataset.currentPage = '1';
                 refreshPicker(picker);
             });
-            picker.querySelector('.designation-filter').addEventListener('change', () => refreshPicker(picker));
+            picker.querySelector('.designation-filter').addEventListener('change', () => {
+                picker.dataset.currentPage = '1';
+                refreshPicker(picker);
+            });
+            picker.querySelector('.page-previous').addEventListener('click', () => {
+                picker.dataset.currentPage = String(Math.max(1, Number(picker.dataset.currentPage || 1) - 1));
+                applyPagination(picker);
+            });
+            picker.querySelector('.page-next').addEventListener('click', () => {
+                picker.dataset.currentPage = String(Number(picker.dataset.currentPage || 1) + 1);
+                applyPagination(picker);
+            });
             picker.querySelectorAll('.nominee-checkbox').forEach(checkbox =>
                 checkbox.addEventListener('change', updateCounts));
         });
