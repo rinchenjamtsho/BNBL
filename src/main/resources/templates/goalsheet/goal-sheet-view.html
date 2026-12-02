@@ -580,7 +580,8 @@
         </div>
 
 			<div class="approval-section">
-				<div class="approval-box">
+				<div class="approval-box"
+                     th:unless="${goalSheet.templateCode == 'CorporateScorecard_Assessment'}">
 					<div class="approval-title">Scorecard owned by:</div>
 					<div class="approval-content">
 						<div>

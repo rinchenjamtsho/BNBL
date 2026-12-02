@@ -159,6 +159,33 @@ class ReportingHierarchyServiceImplTest {
 		assertTrue(hierarchy.getMessage().contains("Missing Authority"));
 	}
 
+	@Test
+	void listsDirectReportsResolvedToTheSelectedEmployee() {
+		Employee manager = employee(1L, "Manager", null, "D1", "B1");
+		manager.setDesignationCode("MGR");
+		Employee byCode = employee(2L, "Analyst", null, "D1", "B1");
+		byCode.setReportToPositionCode("MGR");
+		Employee byTitle = employee(3L, "Officer", "Manager", "D1", "B1");
+		Employee unrelated = employee(4L, "Clerk", "Director", "D1", "B1");
+		when(employeeRepository.findAll()).thenReturn(List.of(manager, byCode, byTitle, unrelated));
+
+		var hierarchy = service.getReportingHierarchy(1L);
+
+		assertEquals(List.of(2L, 3L),
+				hierarchy.getDirectReports().stream().map(report -> report.getEmployeeId()).toList());
+	}
+
+	@Test
+	void givesConciseHrGuidanceWhenTheReportingPositionMatchesNoOne() {
+		Employee employee = employee(1L, "Employee", "Missing Authority", "D1", "B1");
+		employee.setReportToPositionCode("POS-MISSING");
+		when(employeeRepository.findAll()).thenReturn(List.of(employee));
+
+		var hierarchy = service.getReportingHierarchy(1L);
+
+		assertEquals("Please ask HR to update it.", hierarchy.getDisplayMessage());
+	}
+
 	private static Employee employee(Long id, String position, String reportsToPosition,
 			String departmentCode, String branchCode) {
 		Employee employee = new Employee();

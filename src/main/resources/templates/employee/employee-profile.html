@@ -19,26 +19,49 @@
         </div>
 
         <section class="profile-header-card">
-            <header class="profile-hero">
-                <div class="profile-avatar"
-                     th:text="${#strings.isEmpty(employee.employeeName) ? '?' : #strings.substring(employee.employeeName, 0, 1).toUpperCase()}">E</div>
+            <div class="profile-cover" aria-hidden="true"></div>
+            <header class="profile-hero"
+                    th:with="title=${employee.designationName ?: employee.positionJobTitle},
+                             dept=${employee.departmentName ?: employee.department},
+                             status=${employee.employmentStatus != null ? employee.employmentStatus.name() : employee.employeeStatus}">
+                <div class="profile-avatar" aria-hidden="true"
+                     th:text="${@nameInitials.of(employee.employeeName)}">DN</div>
                 <div class="profile-identity">
                     <h1 th:text="${employee.employeeName}">Employee Name</h1>
-                    <span class="profile-position"
-                          th:text="${employee.designationName == null ? 'Position not assigned' : employee.designationName}">Position</span>
-                    <div class="profile-contact-row">
-                        <a th:if="${!#strings.isEmpty(employee.email)}" th:href="'mailto:' + ${employee.email}" class="profile-contact">
-                            <i class="bi bi-envelope-fill" aria-hidden="true"></i>
-                            <span th:text="${employee.email}">employee@example.com</span>
-                        </a>
-                        <span th:if="${#strings.isEmpty(employee.email)}" class="profile-contact profile-muted">
-                            <i class="bi bi-envelope-fill" aria-hidden="true"></i> Email not provided
-                        </span>
-                        <a th:if="${!#strings.isEmpty(employee.mobileNumber)}" th:href="'tel:' + ${employee.mobileNumber}" class="profile-contact">
-                            <i class="bi bi-telephone-fill" aria-hidden="true"></i>
-                            <span th:text="${employee.mobileNumber}">Work phone</span>
-                        </a>
-                    </div>
+                    <p class="profile-position">
+                        <span th:text="${#strings.isEmpty(title) ? 'Position not assigned' : title}">Position</span>
+                        <th:block th:unless="${#strings.isEmpty(dept)}">
+                            <span aria-hidden="true">·</span> <span th:text="${dept}">Department</span>
+                        </th:block>
+                    </p>
+                    <ul class="profile-chips" aria-label="Key facts">
+                        <li th:unless="${#strings.isEmpty(status)}" class="profile-chip profile-chip-status"
+                            th:classappend="${#strings.equalsIgnoreCase(status, 'ACTIVE')} ? 'is-active' : 'is-inactive'">
+                            <span class="profile-status-dot" aria-hidden="true"></span>
+                            <span th:text="${#strings.capitalize(#strings.toLowerCase(status))}">Active</span>
+                        </li>
+                        <li th:if="${!#strings.isEmpty(employee.email)}">
+                            <a class="profile-chip" th:href="'mailto:' + ${employee.email}">
+                                <i class="bi bi-envelope" aria-hidden="true"></i>
+                                <span th:text="${employee.email}">employee@example.com</span>
+                            </a>
+                        </li>
+                        <li th:if="${!#strings.isEmpty(employee.mobileNumber)}">
+                            <a class="profile-chip" th:href="'tel:' + ${employee.mobileNumber}">
+                                <i class="bi bi-telephone" aria-hidden="true"></i>
+                                <span th:text="${employee.mobileNumber}">Mobile</span>
+                            </a>
+                        </li>
+                        <li th:if="${!#strings.isEmpty(employee.employeeCode)}" class="profile-chip">
+                            <i class="bi bi-hash" aria-hidden="true"></i>
+                            <span class="visually-hidden">Employee code</span>
+                            <span th:text="${employee.employeeCode}">Code</span>
+                        </li>
+                        <li th:if="${!#strings.isEmpty(employee.branch)}" class="profile-chip">
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                            <span th:text="${employee.branch}">Branch</span>
+                        </li>
+                    </ul>
                 </div>
             </header>
 
@@ -52,124 +75,177 @@
                         th:attr="data-tab-active=${activeTab == 'certifications'}">Certifications</button>
                 <button type="button" class="profile-tab" role="tab" id="tab-personal" aria-controls="panel-personal"
                         data-profile-tab="personal" th:attr="data-tab-active=${activeTab == 'personal'}">Personal</button>
-                <button type="button" class="profile-tab" role="tab" id="tab-settings" aria-controls="panel-settings"
-                        data-profile-tab="settings" th:attr="data-tab-active=${activeTab == 'settings'}">Settings</button>
+                <!-- <button type="button" class="profile-tab" role="tab" id="tab-settings" aria-controls="panel-settings"
+                        data-profile-tab="settings" th:attr="data-tab-active=${activeTab == 'settings'}">Settings</button> -->
             </nav>
         </section>
 
         <!-- Work Panel -->
         <section class="profile-panel" id="panel-work" role="tabpanel" aria-labelledby="tab-work" data-profile-panel="work">
             <div class="profile-work-grid">
-                <article class="profile-card">
-                    <h2><span class="profile-section-icon"><i class="bi bi-building"></i></span> Work Details</h2>
-                    <dl class="profile-details">
-                        <div><dt>Department</dt><dd th:text="${employee.departmentName ?: 'Not assigned'}">Department</dd></div>
-                        <div><dt>Designation</dt><dd th:text="${employee.designationName ?: 'Not assigned'}">Designation</dd></div>
-                        <div><dt>Employee Group</dt><dd th:text="${employee.employeeGroupName ?: 'Not assigned'}">Group</dd></div>
-                        <div><dt>Employee Code</dt><dd th:text="${employee.employeeCode ?: 'Not assigned'}">Code</dd></div>
-                        <div><dt>Employment Status</dt><dd th:text="${employee.employmentStatus == null ? 'Not specified' : employee.employmentStatus}">Status</dd></div>
-                        <div><dt>Date Joined</dt><dd th:text="${employee.dateOfJoining == null ? 'Not provided' : #temporals.format(employee.dateOfJoining, 'dd MMM yyyy')}">Date</dd></div>
-                    </dl>
-                </article>
-
-                <article class="profile-card profile-org-card">
-                    <header class="profile-org-heading">
-                        <h2><span class="profile-section-icon"><i class="bi bi-diagram-3"></i></span> Reporting Hierarchy</h2>
-                        <a th:href="@{/organization-chart}" class="org-full-chart">
-                            Full chart <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                        </a>
-                    </header>
-                    <p th:if="${reportingHierarchy.message != null}"
-                       class="org-hierarchy-message"
-                       th:classappend="${reportingHierarchy.circularReference} ? ' is-warning' : ''"
-                       role="status" th:text="${reportingHierarchy.message}">Reporting information is unavailable.</p>
-                    <ol class="org-hierarchy-list" th:if="${!#lists.isEmpty(reportingHierarchy.members)}">
-                        <li class="org-hierarchy-item" th:each="member, memberStat : ${reportingHierarchy.members}"
-                            th:classappend="${member.currentEmployee} ? ' is-current' : ''"
-                            th:style="|--hierarchy-indent: ${memberStat.index * 16}px|">
-                            <a th:if="${!member.currentEmployee}"
-                               th:href="@{/employees/{id}/profile(id=${member.employeeId})}"
-                               class="org-hierarchy-person">
-                                <span class="org-hierarchy-avatar" aria-hidden="true"
-                                      th:text="${member.employeeName != null and !#strings.isEmpty(member.employeeName) ? #strings.substring(member.employeeName, 0, 1).toUpperCase() : '?'}">A</span>
-                                <span class="org-hierarchy-copy">
-                                    <strong th:text="${member.employeeName ?: 'Name unavailable'}">Employee Name</strong>
-                                    <small class="org-hierarchy-position"
-                                           th:text="${member.positionJobTitle ?: 'Position not assigned'}">Position</small>
-                                    <small class="org-hierarchy-details"
-                                           th:text="|${member.employeeCode ?: 'Code unavailable'} · ${member.department ?: 'Department not provided'}|">Code · Department</small>
-                                    <small class="org-hierarchy-details"
-                                           th:if="${member.branch != null and !#strings.isEmpty(member.branch)}"
-                                           th:text="|Branch: ${member.branch}|">Branch</small>
-                                </span>
-                                <i class="bi bi-chevron-right org-hierarchy-arrow" aria-hidden="true"></i>
-                            </a>
-                            <div th:if="${member.currentEmployee}" class="org-hierarchy-person">
-                                <span class="org-hierarchy-avatar" aria-hidden="true"
-                                      th:text="${member.employeeName != null and !#strings.isEmpty(member.employeeName) ? #strings.substring(member.employeeName, 0, 1).toUpperCase() : '?'}">A</span>
-                                <span class="org-hierarchy-copy">
-                                    <strong th:text="${member.employeeName ?: 'Name unavailable'}">Employee Name</strong>
-                                    <small class="org-hierarchy-position"
-                                           th:text="${member.positionJobTitle ?: 'Position not assigned'}">Position</small>
-                                    <small class="org-hierarchy-details"
-                                           th:text="|${member.employeeCode ?: 'Code unavailable'} · ${member.department ?: 'Department not provided'}|">Code · Department</small>
-                                    <small th:if="${member.branch != null and !#strings.isEmpty(member.branch)}"
-                                           th:text="|Branch: ${member.branch}|">Branch</small>
-                                </span>
-                                <span class="org-current-label">Current</span>
+                <div class="profile-main-col">
+                    <article class="profile-card profile-card-sectioned">
+                        <header class="profile-card-head">
+                            <h2><span class="profile-section-icon"><i class="bi bi-briefcase"></i></span> Work details</h2>
+                        </header>
+                        <dl class="profile-details">
+                            <div th:with="v=${employee.departmentName ?: employee.department}">
+                                <dt>Department</dt>
+                                <dd th:classappend="${#strings.isEmpty(v)} ? 'is-missing'"
+                                    th:text="${#strings.isEmpty(v) ? 'Not assigned' : v}">Department</dd>
                             </div>
-                        </li>
-                    </ol>
-                </article>
+                            <div th:with="v=${employee.designationName ?: employee.positionJobTitle}">
+                                <dt>Designation</dt>
+                                <dd th:classappend="${#strings.isEmpty(v)} ? 'is-missing'"
+                                    th:text="${#strings.isEmpty(v) ? 'Not assigned' : v}">Designation</dd>
+                            </div>
+                            <div>
+                                <dt>Employee code</dt>
+                                <dd th:classappend="${#strings.isEmpty(employee.employeeCode)} ? 'is-missing'"
+                                    th:text="${#strings.isEmpty(employee.employeeCode) ? 'Not assigned' : employee.employeeCode}">Code</dd>
+                            </div>
+                            <div>
+                                <dt>Employee group</dt>
+                                <dd th:classappend="${#strings.isEmpty(employee.employeeGroupName)} ? 'is-missing'"
+                                    th:text="${#strings.isEmpty(employee.employeeGroupName) ? 'Not assigned' : employee.employeeGroupName}">Group</dd>
+                            </div>
+                            <div th:with="status=${employee.employmentStatus != null ? employee.employmentStatus.name() : employee.employeeStatus}">
+                                <dt>Employment status</dt>
+                                <dd th:if="${#strings.isEmpty(status)}" class="is-missing">Not specified</dd>
+                                <dd th:unless="${#strings.isEmpty(status)}" class="profile-status-value"
+                                    th:classappend="${#strings.equalsIgnoreCase(status, 'ACTIVE')} ? 'is-active' : 'is-inactive'">
+                                    <span class="profile-status-dot" aria-hidden="true"></span>
+                                    <span th:text="${#strings.capitalize(#strings.toLowerCase(status))}">Active</span>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Date joined</dt>
+                                <dd th:classappend="${employee.dateOfJoining == null} ? 'is-missing'"
+                                    th:text="${employee.dateOfJoining == null ? 'Not provided' : #temporals.format(employee.dateOfJoining, 'dd MMM yyyy')}">Date</dd>
+                            </div>
+                        </dl>
+                    </article>
 
-                <article class="profile-card">
-                    <h2><span class="profile-section-icon"><i class="bi bi-clock-history"></i></span> Employment History</h2>
-                    <div th:if="${#lists.isEmpty(lifecycleHistory)}" class="profile-empty-docs">
-                        No ERP lifecycle events have been recorded.
-                    </div>
-                    <div class="table-responsive" th:if="${!#lists.isEmpty(lifecycleHistory)}">
-                        <table class="table">
-                            <thead>
-                            <tr>
-                                <th scope="col">Effective</th>
-                                <th scope="col">Change</th>
-                                <th scope="col">Department</th>
-                                <th scope="col">Position</th>
-                                <th scope="col">Branch</th>
-                                <th scope="col">Status</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <tr th:each="change : ${lifecycleHistory}">
-                                <td th:text="${#temporals.format(change.sourceChangedAt, 'dd MMM yyyy')}">Date</td>
-                                <td th:text="${change.eventType}">UPDATE</td>
-                                <td>
-                                    <span th:text="${change.previousDepartment ?: '-'}">Previous</span>
-                                    <span aria-hidden="true"> → </span>
-                                    <span th:text="${change.newDepartment ?: '-'}">Current</span>
-                                </td>
-                                <td>
-                                    <span th:text="${change.previousPosition ?: '-'}">Previous</span>
-                                    <span aria-hidden="true"> → </span>
-                                    <span th:text="${change.newPosition ?: '-'}">Current</span>
-                                </td>
-                                <td>
-                                    <span th:text="${change.previousBranch ?: '-'}">Previous</span>
-                                    <span aria-hidden="true"> → </span>
-                                    <span th:text="${change.newBranch ?: '-'}">Current</span>
-                                </td>
-                                <td>
-                                    <span th:text="${change.previousEmploymentStatus ?: '-'}">Previous</span>
-                                    <span aria-hidden="true"> → </span>
-                                    <span th:text="${change.newEmploymentStatus ?: '-'}">Current</span>
-                                </td>
-                            </tr>
-                            </tbody>
-                        </table>
+                    <article class="profile-card profile-card-sectioned">
+                        <header class="profile-card-head">
+                            <h2><span class="profile-section-icon"><i class="bi bi-clock-history"></i></span> Employment history</h2>
+                        </header>
+                        <div th:if="${#lists.isEmpty(lifecycleHistory)}" class="profile-empty-state">
+                            <span class="profile-empty-icon" aria-hidden="true"><i class="bi bi-clock"></i></span>
+                            <strong>No history yet</strong>
+                            <span>Promotions, transfers and role changes from the ERP will appear here.</span>
+                        </div>
+                        <div class="table-responsive profile-history-table" th:if="${!#lists.isEmpty(lifecycleHistory)}">
+                            <table class="table">
+                                <thead>
+                                <tr>
+                                    <th scope="col">Effective</th>
+                                    <th scope="col">Change</th>
+                                    <th scope="col">Department</th>
+                                    <th scope="col">Position</th>
+                                    <th scope="col">Branch</th>
+                                    <th scope="col">Status</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="change : ${lifecycleHistory}">
+                                    <td th:text="${#temporals.format(change.sourceChangedAt, 'dd MMM yyyy')}">Date</td>
+                                    <td th:text="${change.eventType}">UPDATE</td>
+                                    <td>
+                                        <span th:text="${change.previousDepartment ?: '-'}">Previous</span>
+                                        <span aria-hidden="true"> → </span>
+                                        <span th:text="${change.newDepartment ?: '-'}">Current</span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${change.previousPosition ?: '-'}">Previous</span>
+                                        <span aria-hidden="true"> → </span>
+                                        <span th:text="${change.newPosition ?: '-'}">Current</span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${change.previousBranch ?: '-'}">Previous</span>
+                                        <span aria-hidden="true"> → </span>
+                                        <span th:text="${change.newBranch ?: '-'}">Current</span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${change.previousEmploymentStatus ?: '-'}">Previous</span>
+                                        <span aria-hidden="true"> → </span>
+                                        <span th:text="${change.newEmploymentStatus ?: '-'}">Current</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </div>
+
+                <article class="profile-card profile-card-sectioned profile-org-card"
+                         th:with="managers=${reportingHierarchy.managers},
+                                  current=${reportingHierarchy.current},
+                                  reports=${reportingHierarchy.directReports}">
+                    <header class="profile-card-head">
+                        <h2><span class="profile-section-icon"><i class="bi bi-diagram-3"></i></span> Reporting hierarchy</h2>
+                    </header>
+
+                    <div class="org-flow">
+                        <!-- Reports to -->
+                        <section class="org-step" aria-labelledby="org-reports-to">
+                            <h3 class="org-step-label" id="org-reports-to">Reports to</h3>
+                            <div th:if="${reportingHierarchy.displayMessage != null and (#lists.isEmpty(managers) or reportingHierarchy.circularReference)}"
+                                 class="org-note" role="status">
+                                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+                                <div>
+                                    <strong th:text="${reportingHierarchy.circularReference ? 'Reporting loop detected' : 'Reporting manager not found'}">Reporting manager not found</strong>
+                                    <span th:text="${reportingHierarchy.displayMessage}">Please ask HR to update it.</span>
+                                </div>
+                            </div>
+                            <ol class="org-chain" th:if="${!#lists.isEmpty(managers)}">
+                                <li th:each="member : ${managers}">
+                                    <div class="org-person">
+                                        <th:block th:replace="~{employee/employee-profile :: orgPerson(${member})}"></th:block>
+                                    </div>
+                                </li>
+                            </ol>
+                        </section>
+
+                        <!-- This employee -->
+                        <section class="org-step" th:if="${current != null}" aria-labelledby="org-this-employee">
+                            <h3 class="org-step-label" id="org-this-employee">This employee</h3>
+                            <div class="org-person is-current">
+                                <th:block th:replace="~{employee/employee-profile :: orgPerson(${current})}"></th:block>
+                                <span class="org-you-tag"
+                                      th:if="${currentEmployeeProfileUrl != null and currentEmployeeProfileUrl == '/employees/' + employee.id + '/profile'}">You</span>
+                            </div>
+                        </section>
+
+                        <!-- Direct reports -->
+                        <section class="org-step" aria-labelledby="org-direct-reports">
+                            <h3 class="org-step-label" id="org-direct-reports">
+                                Direct reports <span th:text="'· ' + ${#lists.size(reports)}">· 0</span>
+                            </h3>
+                            <p th:if="${#lists.isEmpty(reports)}" class="org-empty">No one reports to this employee.</p>
+                            <ul class="org-chain" th:if="${!#lists.isEmpty(reports)}">
+                                <li th:each="member : ${reports}">
+                                    <div class="org-person">
+                                        <th:block th:replace="~{employee/employee-profile :: orgPerson(${member})}"></th:block>
+                                    </div>
+                                </li>
+                            </ul>
+                        </section>
                     </div>
                 </article>
             </div>
         </section>
+
+        <!-- Reusable person row for the reporting hierarchy (never rendered on its own) -->
+        <th:block th:remove="all">
+            <th:block th:fragment="orgPerson(node)">
+                <span class="org-avatar" aria-hidden="true" th:text="${@nameInitials.of(node.employeeName)}">AB</span>
+                <span class="org-person-copy">
+                    <strong th:text="${node.employeeName ?: 'Name unavailable'}">Employee Name</strong>
+                    <small th:text="${node.positionJobTitle ?: 'Position not assigned'} + ${#strings.isEmpty(node.branch) ? '' : ' · ' + node.branch}">Position · Branch</small>
+                </span>
+            </th:block>
+        </th:block>
 
         <!-- Resume Panel -->
         <section class="profile-panel" id="panel-resume" role="tabpanel" aria-labelledby="tab-resume" data-profile-panel="resume" hidden>

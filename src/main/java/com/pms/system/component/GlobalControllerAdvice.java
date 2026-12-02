@@ -53,6 +53,8 @@ public class GlobalControllerAdvice {
 			return Collections.emptyList();
 		}
 
+		model.addAttribute("currentUserDisplayName", buildDisplayName(user));
+
 		List<MenuDTO> menus = menuService.getMenusByUserId(user.getId());
 		Employee employee = resolveEmployee(user, principal.getName());
 		model.addAttribute("currentEmployeeProfileUrl",
@@ -79,6 +81,14 @@ public class GlobalControllerAdvice {
 		Employee employee = resolveEmployee(user, principal.getName());
 		return employee == null ? 0
 				: notificationRepository.countByEmployeeIdAndInAppVisibleTrueAndIsReadFalse(employee.getId());
+	}
+
+	private String buildDisplayName(User user) {
+		String fullName = java.util.stream.Stream.of(user.getFirstname(), user.getMiddlename(), user.getLastname())
+				.filter(part -> part != null && !part.isBlank())
+				.map(String::trim)
+				.collect(java.util.stream.Collectors.joining(" "));
+		return fullName.isEmpty() ? user.getUsername() : fullName;
 	}
 
 	private Employee resolveEmployee(User user, String username) {

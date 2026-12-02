@@ -50,6 +50,38 @@ public class ReportingHierarchyResolver {
 				.toList();
 	}
 
+	/**
+	 * Employees whose resolved manager (per {@link #resolveManager}) is the given employee. A cheap
+	 * pre-filter keeps this from running the full resolution for every employee in the master.
+	 */
+	public List<Employee> findReportsOf(Employee manager, Map<Long, Employee> employeesById) {
+		if (manager == null || manager.getId() == null) {
+			return List.of();
+		}
+		String designationCode = normalize(manager.getDesignationCode());
+		String employeeCode = normalize(manager.getEmployeeCode());
+		Set<String> titleTokens = tokens(withoutOfficerSuffix(normalizePosition(manager.getPositionJobTitle())));
+		return employeesById.values().stream()
+				.filter(candidate -> !Objects.equals(candidate.getId(), manager.getId()))
+				.filter(candidate -> {
+					String code = normalize(candidate.getReportToPositionCode());
+					if (!code.isEmpty() && (code.equals(designationCode) || code.equals(employeeCode))) {
+						return true;
+					}
+					Set<String> reportTokens = tokens(
+							withoutOfficerSuffix(normalizePosition(candidate.getReportToPosition())));
+					if (reportTokens.stream().anyMatch(titleTokens::contains)) {
+						return true;
+					}
+					return Objects.equals(candidate.getManagerId(), manager.getId());
+				})
+				.filter(candidate -> {
+					Employee resolved = resolveManager(candidate, employeesById).manager();
+					return resolved != null && Objects.equals(resolved.getId(), manager.getId());
+				})
+				.toList();
+	}
+
 	public Resolution resolveManager(Employee employee, Map<Long, Employee> employeesById) {
 		String reportingPositionCode = normalize(employee.getReportToPositionCode());
 		String reportingPosition = normalizePosition(employee.getReportToPosition());

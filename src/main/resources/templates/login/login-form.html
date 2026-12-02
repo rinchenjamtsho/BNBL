@@ -374,8 +374,7 @@ body {
 			<p class="brand-title">
 				BNB-PMS <span>Performance Management System</span>
 			</p>
-			<small>Keep your password private. Never share it with
-				anyone.</small>
+			<small></small>
 		</section>
 
 		<!-- FORM -->
@@ -458,7 +457,7 @@ body {
 							</label>
 						</div>
 						<div class="forgot-password">
-							<a th:href="@{/request-password-reset}">Forgot password?</a>
+							<a th:href="@{/user/request-password-reset}">Forgot password?</a>
 						</div>
 					</div>
 
@@ -471,11 +470,11 @@ body {
 						<span>Sign in</span>
 					</button>
 
-					<a th:href="@{/user/request-password-reset}"
+					<!-- <a th:href="@{/user/request-password-reset}"
 						class="small text-primary text-decoration-none fs-6"> <i
 						class="bi bi-key"></i> Forgot Password?
 
-					</a>
+					</a> -->
 
 				</form>
 			</div>
@@ -483,7 +482,7 @@ body {
 		</div>
 	</main>
 
-	<div th:replace="~{fragments/footer :: footer}"></div>
+	<!-- <div th:replace="~{fragments/footer :: footer}"></div> -->
 	<div th:replace="~{fragments/commonresource_js :: common_resource_js}"></div>
 
 	<!-- ======WHOLE PAGE RELOAD WHEN SESSION OUT======== -->

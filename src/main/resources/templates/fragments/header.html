@@ -69,8 +69,10 @@
 			<!-- RIGHT -->
 			<div class="app-header-account">
 
-				<span class="app-header-user user-label"> User : </span> <span
-					sec:authentication="name" class="app-header-user"> </span> <span
+				<!-- <span class="app-header-user user-label"> User : </span> -->
+				 <span
+					th:text="${currentUserDisplayName} ?: ${#authentication.name}"
+					class="app-header-user"> </span> <span
 					class="logout-separator"> &nbsp; | &nbsp; </span>
 
 				<form th:action="@{/logout}" method="post" class="d-inline">
