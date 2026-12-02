@@ -180,6 +180,12 @@
                         </td>
                         <td th:if="${canEditGoals or !canEditGoalIds.isEmpty()}">
                             <button th:if="${goalEditable}" type="submit" class="goal-save-button" th:attr="form=|goal-form-${goal.id}|">Save</button>
+                            <form th:if="${goalEditable}" th:id="|delete-goal-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/delete(id=${goalSheet.id},goalId=${goal.id})}"
+                                  method="post"></form>
+                            <button th:if="${goalEditable}" type="submit" class="goal-delete-button"
+                                    th:attr="form=|delete-goal-form-${goal.id}|"
+                                    onclick="return confirm('Delete this objective?')">Delete</button>
                         </td>
                     </tr>
                     <tr th:if="${canEditGoals}">
@@ -419,7 +425,9 @@
                             <span class="goal-review-status goal-review-awaiting"
                                   th:if="${goal.employeeReviewStatus == null or goal.employeeReviewStatus.toString() == 'PENDING'}">Awaiting employee review</span>
                             <span class="goal-review-status goal-review-accepted"
-                                  th:if="${goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED}">Accepted - locked</span>
+                                  th:if="${goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and !canEditGoalIds.contains(goal.id)}">Accepted - locked</span>
+                            <span class="goal-review-status goal-review-accepted"
+                                  th:if="${goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and canEditGoalIds.contains(goal.id)}">Accepted - editable in Mid-Year Review</span>
                             <span class="goal-review-status goal-review-returned"
                                   th:if="${goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).REVISION_REQUESTED}">Returned for revision</span>
                             <div class="goal-review-comment" th:if="${goal.employeeReviewComments != null}" th:text="${goal.employeeReviewComments}"></div>
@@ -427,6 +435,12 @@
                         <td th:if="${canEditGoals or canReviewObjectives or !canEditGoalIds.isEmpty()}">
                             <button th:if="${goalEditable}" type="submit" class="goal-save-button"
                                     th:attr="form=|goal-form-${goal.id}|">Save</button>
+                            <form th:if="${goalEditable}" th:id="|delete-goal-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/delete(id=${goalSheet.id},goalId=${goal.id})}"
+                                  method="post"></form>
+                            <button th:if="${goalEditable}" type="submit" class="goal-delete-button"
+                                    th:attr="form=|delete-goal-form-${goal.id}|"
+                                    onclick="return confirm('Delete this objective?')">Delete</button>
                             <div th:if="${canReviewObjectives == true and (goal.employeeReviewStatus == null or goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).PENDING)}">
                                 <form th:id="|accept-goal-${goal.id}|"
                                       th:action="@{/goal-sheets/view/{id}/goals/{goalId}/accept(id=${goalSheet.id},goalId=${goal.id})}"

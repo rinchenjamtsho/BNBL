@@ -5,14 +5,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -22,7 +25,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.pms.system.audit.service.AuditLogService;
 import com.pms.system.enums.ApplicationStatus;
+import com.pms.system.enums.AppraisalCycleType;
 import com.pms.system.enums.GoalReviewStatus;
+import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.goal.service.impl.GoalServiceImpl;
 import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.notification.service.NotificationService;
@@ -32,6 +37,8 @@ import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.BscPerspective;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
+import com.pms.system.pms.entity.PerformanceCycle;
+import com.pms.system.pms.entity.PerformanceCycleAppraisalPeriod;
 import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.mapper.GoalMapper;
 import com.pms.system.pms.repository.BscPerspectiveRepository;
@@ -39,6 +46,7 @@ import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.GoalRatingSubmissionRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.OkrRepository;
+import com.pms.system.pms.repository.PerformanceCycleRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
 import com.pms.system.pms.repository.StrategicObjectiveRepository;
 import com.pms.system.pms.repository.TaskRepository;
@@ -56,6 +64,8 @@ class GoalServiceObjectiveReviewTest {
 	private GoalSheetApprovalRoutingService approvalRoutingService;
 	@Mock
 	private GoalSheetRepository goalSheetRepository;
+	@Mock
+	private PerformanceCycleRepository performanceCycleRepository;
 	@Mock
 	private TaskRepository taskRepository;
 	@Mock
@@ -79,6 +89,12 @@ class GoalServiceObjectiveReviewTest {
 
 	@InjectMocks
 	private GoalServiceImpl goalService;
+
+	@BeforeEach
+	void setUpDefaultAnnualRatingWindow() {
+		lenient().when(performanceCycleRepository.findById(100L))
+				.thenReturn(Optional.of(cycleWithOpenPeriods(AppraisalCycleType.ANNUAL)));
+	}
 
 	@Test
 	void acceptingLastObjectiveAcceptsSheetAndLocksObjective() {
@@ -163,6 +179,92 @@ class GoalServiceObjectiveReviewTest {
 		GoalDTO update = new GoalDTO();
 		update.setId(2L);
 		assertThrows(IllegalStateException.class, () -> goalService.saveGoalSheetGoal(1L, update));
+	}
+
+	@Test
+	void acceptedObjectiveCanBeEditedAndReopenedDuringMidYearReview() {
+		GoalSheet sheet = sheet(ApplicationStatus.IN_PROGRESS);
+		sheet.setPerformanceCycleId(42L);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setGoalTitle("Original objective");
+		goal.setBscPerspectiveId(1L);
+		goal.setMeasures("Original measure");
+		goal.setTarget("Original target");
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(performanceCycleRepository.findById(42L))
+				.thenReturn(Optional.of(cycle(PerformanceCycleStatus.MID_YEAR_REVIEW)));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+		when(goalRepository.save(any(Goal.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		when(goalMapper.toDTO(any(Goal.class))).thenReturn(new GoalDTO());
+
+		GoalDTO update = new GoalDTO();
+		update.setId(2L);
+		useValidPerspective(update);
+		update.setGoalTitle("Updated objective");
+		update.setMeasures("Updated measure");
+		update.setTarget("Updated target");
+
+		goalService.saveGoalSheetGoal(1L, update);
+
+		assertEquals("Updated objective", goal.getGoalTitle());
+		assertEquals(GoalReviewStatus.PENDING, goal.getEmployeeReviewStatus());
+		assertTrue(goal.getRevisionHistory().contains("Objective: Original objective"));
+		assertEquals(ApplicationStatus.APPROVED, sheet.getStatus());
+		verify(goalSheetRepository).save(sheet);
+	}
+
+	@Test
+	void newObjectiveCanBeAddedDuringMidYearReviewAndReopensAcceptedSheet() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		sheet.setPerformanceCycleId(42L);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(performanceCycleRepository.findById(42L))
+				.thenReturn(Optional.of(cycle(PerformanceCycleStatus.MID_YEAR_REVIEW)));
+		when(goalRepository.save(any(Goal.class))).thenAnswer(invocation -> invocation.getArgument(0));
+		when(goalMapper.toDTO(any(Goal.class))).thenReturn(new GoalDTO());
+
+		GoalDTO newGoal = new GoalDTO();
+		useValidPerspective(newGoal);
+		newGoal.setGoalTitle("New objective");
+		newGoal.setMeasures("New measure");
+		newGoal.setTarget("New target");
+
+		goalService.saveGoalSheetGoal(1L, newGoal);
+
+		ArgumentCaptor<Goal> savedGoal = ArgumentCaptor.forClass(Goal.class);
+		verify(goalRepository).save(savedGoal.capture());
+		assertEquals(GoalReviewStatus.PENDING, savedGoal.getValue().getEmployeeReviewStatus());
+		assertEquals(ApplicationStatus.APPROVED, sheet.getStatus());
+		verify(goalSheetRepository).save(sheet);
+	}
+
+	@Test
+	void acceptedObjectiveCanBeSoftDeletedDuringMidYearReview() {
+		GoalSheet sheet = sheet(ApplicationStatus.IN_PROGRESS);
+		sheet.setPerformanceCycleId(42L);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(performanceCycleRepository.findById(42L))
+				.thenReturn(Optional.of(cycle(PerformanceCycleStatus.MID_YEAR_REVIEW)));
+		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
+
+		goalService.deleteGoalSheetGoal(1L, 2L);
+
+		org.junit.jupiter.api.Assertions.assertFalse(goal.getActive());
+		verify(goalRepository).save(goal);
+	}
+
+	@Test
+	void objectiveCannotBeDeletedOutsideDraftRevisionOrMidYearReview() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		sheet.setPerformanceCycleId(42L);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(performanceCycleRepository.findById(42L))
+				.thenReturn(Optional.of(cycle(PerformanceCycleStatus.IN_PROGRESS)));
+
+		assertThrows(IllegalStateException.class, () -> goalService.deleteGoalSheetGoal(1L, 2L));
+
+		verify(goalRepository, never()).save(any(Goal.class));
 	}
 
 	@Test
@@ -293,6 +395,19 @@ class GoalServiceObjectiveReviewTest {
 
 		assertEquals(10L, goal.getRatingScaleId());
 		verify(goalRepository).save(goal);
+	}
+
+	@Test
+	void appraiserCannotRateOutsideTheSelectedCyclesRatingWindow() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		sheet.setPerformanceCycleId(42L);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(performanceCycleRepository.findById(42L))
+				.thenReturn(Optional.of(cycle(AppraisalCycleType.ANNUAL, PerformanceCycleStatus.MID_YEAR_REVIEW)));
+
+		assertThrows(IllegalStateException.class, () -> goalService.updateGoalRating(1L, 2L, 10L, "RATER01"));
+
+		verify(goalRepository, never()).findByIdForRatingUpdate(2L);
 	}
 
 	@Test
@@ -717,6 +832,20 @@ class GoalServiceObjectiveReviewTest {
 	}
 
 	@Test
+	void selfAssessmentCannotBeSubmittedOutsideTheSelectedCyclesRatingWindow() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		sheet.setPerformanceCycleId(42L);
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(performanceCycleRepository.findById(42L))
+				.thenReturn(Optional.of(cycle(AppraisalCycleType.MID_YEAR, PerformanceCycleStatus.APPRAISAL_OPEN)));
+
+		assertThrows(IllegalStateException.class,
+				() -> goalService.updateGoalSelfAssessment(1L, 2L, 10L, "On track."));
+
+		verify(goalRepository, never()).findById(2L);
+	}
+
+	@Test
 	void selfAssessmentCannotBeChangedAfterFirstSave() {
 		GoalSheet sheet = sheet(ApplicationStatus.APPROVED);
 		Goal goal = goal(GoalReviewStatus.ACCEPTED);
@@ -1022,8 +1151,41 @@ class GoalServiceObjectiveReviewTest {
 		GoalSheet sheet = new GoalSheet();
 		sheet.setId(1L);
 		sheet.setEmployeeId(3L);
+		sheet.setPerformanceCycleId(100L);
 		sheet.setStatus(status);
 		return sheet;
+	}
+
+	private static PerformanceCycle cycle(PerformanceCycleStatus status) {
+		return cycle(AppraisalCycleType.ANNUAL, status);
+	}
+
+	private static PerformanceCycle cycle(AppraisalCycleType type, PerformanceCycleStatus status) {
+		PerformanceCycle cycle = new PerformanceCycle();
+		cycle.setCycleType(type);
+		cycle.setStatus(status);
+		return cycle;
+	}
+
+	private static PerformanceCycle cycleWithOpenPeriods(AppraisalCycleType type) {
+		PerformanceCycle cycle = cycle(type, PerformanceCycleStatus.DRAFT);
+		LocalDate today = LocalDate.now();
+		int count = switch (type) {
+			case QUARTERLY -> 4;
+			case MID_YEAR -> 2;
+			case ANNUAL -> 1;
+			case MONTHLY -> 0;
+		};
+		List<PerformanceCycleAppraisalPeriod> periods = new java.util.ArrayList<>();
+		for (int index = 0; index < count; index++) {
+			PerformanceCycleAppraisalPeriod period = new PerformanceCycleAppraisalPeriod();
+			period.setStartDate(today.minusDays(1));
+			period.setEndDate(today.plusDays(1));
+			periods.add(period);
+		}
+		cycle.setAppraisalPeriods(periods);
+		cycle.setActive(true);
+		return cycle;
 	}
 
 	private static Goal goal(GoalReviewStatus status) {

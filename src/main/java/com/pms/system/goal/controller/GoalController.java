@@ -385,9 +385,15 @@ public class GoalController {
 	}
 
 	@PatchMapping("/{id}/deactivate")
-	public ResponseEntity<Void> deactivateGoal(@PathVariable Long id) {
+	public ResponseEntity<Void> deactivateGoal(@PathVariable Long id, Principal principal) {
 		log.info("Request to deactivate goal ID: {}", id);
-		goalService.deactivateGoal(id);
+		GoalDTO goal = goalService.getGoalById(id);
+		requireGoalEditor(goal.getGoalSheetId(), principal);
+		try {
+			goalService.deactivateGoal(id);
+		} catch (IllegalStateException exception) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, exception.getMessage(), exception);
+		}
 		return ResponseEntity.noContent().build();
 	}
 

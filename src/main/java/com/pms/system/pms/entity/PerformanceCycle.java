@@ -2,16 +2,23 @@ package com.pms.system.pms.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.pms.system.enums.CycleStatus;
 import com.pms.system.enums.AppraisalCycleType;
 import com.pms.system.enums.PerformanceCycleStatus;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Convert;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -69,6 +76,12 @@ public class PerformanceCycle {
 
 	@Column(name = "appraisal_end_date")
 	private LocalDate appraisalEndDate;
+
+	@ElementCollection(fetch = FetchType.EAGER)
+	@CollectionTable(name = "tbl_performance_cycle_appraisal_period",
+			joinColumns = @JoinColumn(name = "performance_cycle_id"))
+	@OrderColumn(name = "period_order")
+	private List<PerformanceCycleAppraisalPeriod> appraisalPeriods = new ArrayList<>();
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "status", nullable = false, length = 30)

@@ -36,6 +36,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.enums.KpiStatus;
+import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.designation.DesignationTitleKey;
@@ -47,6 +48,7 @@ import com.pms.system.organization.service.ReportingHierarchyResolver;
 import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.goalsheet.service.GoalSheetExportService;
 import com.pms.system.goalsheet.GoalAppraiserEligibility;
+import com.pms.system.goalsheet.GoalRatingWindowPolicy;
 import com.pms.system.goal.service.GoalService;
 import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.dto.GoalDTO;
@@ -93,6 +95,13 @@ public class GoalSheetController {
 	@GetMapping
 	public String index() {
 		return "redirect:/goal-sheets/all";
+	}
+
+	private boolean isGoalRatingWindowOpen(GoalSheetDTO goalSheet) {
+		return goalSheet.getPerformanceCycleId() != null
+				&& performanceCycleRepository.findById(goalSheet.getPerformanceCycleId())
+						.filter(GoalRatingWindowPolicy::isOpen)
+						.isPresent();
 	}
 
 	@GetMapping("/form")
@@ -406,9 +415,10 @@ public class GoalSheetController {
 		model.addAttribute("appraiserCandidates",
 				getAppraiserCandidates(employeeService.getAllEmployees(), goalSheet.getEmployeeId(),
 						subjectDesignation));
+		boolean midYearReview = isMidYearReview(goalSheet);
 		boolean editableStatus = goalSheet.getStatus() == ApplicationStatus.DRAFT
 				|| goalSheet.getStatus() == ApplicationStatus.REVISION_REQUESTED;
-		boolean canEditGoals = editableStatus && canEditGoalSheet(goalSheet, principal);
+		boolean canEditGoals = (editableStatus || midYearReview) && canEditGoalSheet(goalSheet, principal);
 		model.addAttribute("canEditGoals", canEditGoals);
 		boolean canViewAssignedAppraiser = isAdmin(principal)
 				|| isGoalSheetCreator(goalSheet, principal)
@@ -421,9 +431,10 @@ public class GoalSheetController {
 				.toList());
 		Set<Long> canEditGoalIds = goals.stream()
 				.filter(goal -> canEditGoalSheet(goalSheet, principal)
-						&& goal.getEmployeeReviewStatus() != GoalReviewStatus.ACCEPTED
-						&& (canEditGoals || (goalSheet.getStatus() == ApplicationStatus.APPROVED
-								&& goal.getEmployeeReviewStatus() == GoalReviewStatus.REVISION_REQUESTED)))
+						&& (midYearReview
+								|| goal.getEmployeeReviewStatus() != GoalReviewStatus.ACCEPTED
+										&& (canEditGoals || (goalSheet.getStatus() == ApplicationStatus.APPROVED
+												&& goal.getEmployeeReviewStatus() == GoalReviewStatus.REVISION_REQUESTED))))
 				.map(GoalDTO::getId)
 				.collect(Collectors.toSet());
 		model.addAttribute("canEditGoalIds", canEditGoalIds);
@@ -509,7 +520,7 @@ public class GoalSheetController {
 		boolean assignedEmployee = isAssignedEmployee(goalSheet, principal);
 		boolean appraisalInputsComplete = areAppraisalInputsComplete(goals);
 		boolean appraisalSubmissionReady = isAppraisalSubmissionReady(goalSheet, goals);
-		model.addAttribute("canSelfAssessGoals", assignedEmployee);
+		model.addAttribute("canSelfAssessGoals", assignedEmployee && isGoalRatingWindowOpen(goalSheet));
 		model.addAttribute("canUpdateCompletion", assignedEmployee);
 		model.addAttribute("appraisalInputsComplete", appraisalInputsComplete);
 		model.addAttribute("appraisalSubmissionReady", appraisalSubmissionReady);
@@ -724,7 +735,8 @@ public class GoalSheetController {
 		GoalSheetDTO sheet = getGoalSheet(id);
 		GoalDTO goal = goalService.getGoalById(goalId);
 		if (!id.equals(goal.getGoalSheetId()) || !isAssignedEmployee(sheet, principal)
-				|| !isObjectiveTrackingOpen(sheet, goal)) {
+				|| !isObjectiveTrackingOpen(sheet, goal)
+				|| !isGoalRatingWindowOpen(sheet)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
 					"Self-assessment is available to the assigned employee after accepting this objective.");
 		}
@@ -822,6 +834,19 @@ public class GoalSheetController {
 			goal.setId(goalId);
 			goalService.saveGoalSheetGoal(id, goal);
 			redirectAttributes.addFlashAttribute("successMessage", "Goal objective saved.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/goal-sheets/view/" + id;
+	}
+
+	@PostMapping("/view/{id}/goals/{goalId}/delete")
+	public String deleteGoalSheetGoal(@PathVariable Long id, @PathVariable Long goalId,
+			Principal principal, RedirectAttributes redirectAttributes) {
+		requireCanEditGoalSheet(id, principal);
+		try {
+			goalService.deleteGoalSheetGoal(id, goalId);
+			redirectAttributes.addFlashAttribute("successMessage", "Goal objective deleted.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
 			redirectAttributes.addFlashAttribute("error", e.getMessage());
 		}
@@ -1192,6 +1217,13 @@ public class GoalSheetController {
 				.map(employee -> employee.getManager() != null
 						&& actor.getId().equals(employee.getManager().getId()))
 				.orElse(false);
+	}
+
+	private boolean isMidYearReview(GoalSheetDTO goalSheet) {
+		return goalSheet.getPerformanceCycleId() != null
+				&& performanceCycleRepository.findById(goalSheet.getPerformanceCycleId())
+						.map(cycle -> cycle.getStatus() == PerformanceCycleStatus.MID_YEAR_REVIEW)
+						.orElse(false);
 	}
 
 	private boolean isAssignedEmployee(GoalSheetDTO goalSheet, Principal principal) {
@@ -1762,6 +1794,9 @@ public class GoalSheetController {
 	}
 
 	private boolean canRateGoal(GoalSheetDTO sheet, GoalDTO goal, Principal principal) {
+		if (!isGoalRatingWindowOpen(sheet)) {
+			return false;
+		}
 		boolean corporateScorecard = "CorporateScorecard_Assessment".equals(sheet.getTemplateCode());
 		if (corporateScorecard) {
 			if (sheet.getCorporateResultsSubmittedAt() != null
