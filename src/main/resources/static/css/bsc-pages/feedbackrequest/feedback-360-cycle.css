@@ -24,11 +24,6 @@
     margin-bottom: 18px;
 }
 
-.annual-360-content .annual-360-create-fields {
-    grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(130px, 1fr)) minmax(140px, 1fr);
-    align-items: end;
-}
-
 .annual-360-content .annual-360-select-fields {
     grid-template-columns: minmax(0, 3fr) minmax(160px, 1fr);
     align-items: end;
@@ -167,10 +162,6 @@
 }
 
 @media (max-width: 900px) {
-    .annual-360-content .annual-360-create-fields {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .annual-360-content .annual-360-submit-field {
         grid-column: 1 / -1;
     }
@@ -198,10 +189,6 @@
 }
 
 @media (max-width: 575.98px) {
-    .annual-360-content .annual-360-create-fields {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     .annual-360-content .annual-360-header-actions {
         margin-left: 0;
     }

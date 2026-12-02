@@ -60,6 +60,8 @@ class FeedbackRequestControllerAnnual360Test {
 		when(employeeRepository.findAllByEmailIgnoreCase("manager@example.com")).thenReturn(List.of(manager));
 		when(employeeRepository.findByManagerId(1L)).thenReturn(List.of(directReport));
 		when(requestService.getAnnual360Cycles()).thenReturn(List.of(cycle, openCycle));
+		when(requestService.isAnnual360ResultsApproved("PERFORMANCE_CYCLE", 20L)).thenReturn(true);
+		when(requestService.isAnnual360ResultsApproved("PERFORMANCE_CYCLE", 21L)).thenReturn(false);
 		when(requestService.getByEmployeeId(1L)).thenReturn(List.of(managerRequest, openRequest));
 		when(requestService.getByEmployeeId(2L)).thenReturn(List.of(reportRequest));
 		when(reportService.getApprovedSummary(100L, 1L)).thenReturn(managerSummary);
@@ -112,7 +114,7 @@ class FeedbackRequestControllerAnnual360Test {
 		FeedbackRequestDTO assignment = new FeedbackRequestDTO();
 		assignment.setId(57L);
 		assignment.setEmployeeId(20L);
-		assignment.setContextType("FEEDBACK_CYCLE");
+		assignment.setContextType("PERFORMANCE_CYCLE");
 		assignment.setContextId(1L);
 		assignment.setStatus("NOMINATIONS");
 		assignment.setResponsesReceived(2);
@@ -151,7 +153,7 @@ class FeedbackRequestControllerAnnual360Test {
 		request.setId(id);
 		request.setEmployeeId(employeeId);
 		request.setFeedbackType("360");
-		request.setContextType("FEEDBACK_CYCLE");
+		request.setContextType("PERFORMANCE_CYCLE");
 		request.setContextId(20L);
 		request.setStatus("COMPLETED");
 		return request;

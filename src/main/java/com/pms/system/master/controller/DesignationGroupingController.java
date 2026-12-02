@@ -1,7 +1,9 @@
 package com.pms.system.master.controller;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import org.springframework.http.HttpStatus;
@@ -57,15 +59,17 @@ public class DesignationGroupingController {
 
 	@GetMapping("/form")
 	public String createForm(Model model) {
-		model.addAttribute("grouping", new DesignationGroupingDTO());
-		loadOptions(model);
+		DesignationGroupingDTO grouping = new DesignationGroupingDTO();
+		model.addAttribute("grouping", grouping);
+		loadOptions(model, grouping);
 		return FORM;
 	}
 
 	@GetMapping("/edit/{id}")
 	public String editForm(@PathVariable Long id, Model model) {
-		model.addAttribute("grouping", groupingService.getGroupedById(id));
-		loadOptions(model);
+		DesignationGroupingDTO grouping = groupingService.getGroupedById(id);
+		model.addAttribute("grouping", grouping);
+		loadOptions(model, grouping);
 		return FORM;
 	}
 
@@ -73,7 +77,7 @@ public class DesignationGroupingController {
 	public String save(@Valid @ModelAttribute("grouping") DesignationGroupingDTO grouping,
 			BindingResult bindingResult, Model model, RedirectAttributes redirectAttributes) {
 		if (bindingResult.hasErrors()) {
-			loadOptions(model);
+			loadOptions(model, grouping);
 			return FORM;
 		}
 		try {
@@ -82,17 +86,44 @@ public class DesignationGroupingController {
 			return "redirect:/designation-groupings/all";
 		} catch (IllegalArgumentException e) {
 			model.addAttribute("error", e.getMessage());
-			loadOptions(model);
+			loadOptions(model, grouping);
 			return FORM;
 		}
 	}
 
-	private void loadOptions(Model model) {
+	private void loadOptions(Model model, DesignationGroupingDTO grouping) {
+		var allDesignations = designationService.getAllDesignation();
+		Set<String> groupedTitleKeys = new HashSet<>();
+		for (DesignationGroupingDTO existing : groupingService.getAllGroupedByTitle()) {
+			String title = existing.getDesignationName();
+			if (title == null || title.isBlank()) {
+				title = allDesignations.stream()
+						.filter(designation -> designation.getDesignationCode() != null
+								&& designation.getDesignationCode().equalsIgnoreCase(existing.getDesignationCode()))
+						.map(DesignationTitleKey::label)
+						.findFirst()
+						.orElse("");
+			}
+			String titleKey = DesignationTitleKey.normalize(title);
+			if (!titleKey.isEmpty()) {
+				groupedTitleKeys.add(titleKey);
+			}
+		}
+
+		String selectedTitleKey = "";
+		if (grouping.getId() != null) {
+			String selectedTitle = grouping.getDesignationName();
+			if (selectedTitle == null || selectedTitle.isBlank()) {
+				selectedTitle = groupingService.getGroupedById(grouping.getId()).getDesignationName();
+			}
+			selectedTitleKey = DesignationTitleKey.normalize(selectedTitle);
+		}
 		Map<String, DesignationDTO> designationsByTitle = new TreeMap<>();
-		for (DesignationDTO designation : designationService.getAllDesignation()) {
+		for (DesignationDTO designation : allDesignations) {
 			String label = DesignationTitleKey.label(designation);
 			String titleKey = DesignationTitleKey.normalize(label);
-			if (!titleKey.isEmpty()) {
+			if (!titleKey.isEmpty()
+					&& (!groupedTitleKeys.contains(titleKey) || titleKey.equals(selectedTitleKey))) {
 				designationsByTitle.putIfAbsent(titleKey,
 						new DesignationDTO(DesignationTitleKey.selector(label), label));
 			}

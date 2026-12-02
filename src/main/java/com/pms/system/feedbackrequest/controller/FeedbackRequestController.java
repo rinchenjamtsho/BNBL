@@ -145,20 +145,6 @@ public class FeedbackRequestController {
 		return "feedbackrequest/feedback-360-cycle";
 	}
 
-	@PostMapping("/annual-360/cycles")
-	public String createAnnual360Cycle(@ModelAttribute FeedbackCycleDTO cycle, Principal principal,
-			RedirectAttributes redirectAttributes) {
-		requireHrAdministrator(principal);
-		try {
-			FeedbackCycleDTO created = feedbackRequestService.createAnnual360Cycle(cycle, principal.getName());
-			redirectAttributes.addFlashAttribute("successMessage", "360 feedback cycle created.");
-			return "redirect:/feedback-requests/annual-360?cycleId=" + created.getId();
-		} catch (IllegalArgumentException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
-			return "redirect:/feedback-requests/annual-360";
-		}
-	}
-
 	@PostMapping("/annual-360/assign")
 	public String assignAnnual360(@RequestParam Long cycleId, Principal principal,
 			RedirectAttributes redirectAttributes) {
@@ -182,9 +168,9 @@ public class FeedbackRequestController {
 		requireHrAdministrator(principal);
 		try {
 			FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(requestId);
-			if (!"FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType())
+			if (!"PERFORMANCE_CYCLE".equalsIgnoreCase(request.getContextType())
 					|| !cycleId.equals(request.getContextId())) {
-				throw new IllegalArgumentException("The appraisee assignment does not belong to this feedback cycle.");
+				throw new IllegalArgumentException("The appraisee assignment does not belong to this performance cycle.");
 			}
 			feedbackRequestService.openAnnual360Assignment(requestId, principal.getName());
 			redirectAttributes.addFlashAttribute("successMessage",
@@ -261,17 +247,15 @@ public class FeedbackRequestController {
 		employeeRepository.findByManagerId(currentEmployee.getId())
 				.forEach(employee -> visibleEmployees.putIfAbsent(employee.getId(), employee));
 
-		Map<Long, FeedbackCycleDTO> approvedCycles = feedbackRequestService.getAnnual360Cycles().stream()
-				.filter(cycle -> "RESULTS_APPROVED".equalsIgnoreCase(cycle.getStatus())
-						|| "ARCHIVED".equalsIgnoreCase(cycle.getStatus()))
-				.collect(java.util.stream.Collectors.toMap(FeedbackCycleDTO::getId, cycle -> cycle));
 		List<Feedback360SummaryDTO> summaries = new ArrayList<>();
 		for (Employee employee : visibleEmployees.values()) {
 			feedbackRequestService.getByEmployeeId(employee.getId()).stream()
 					.filter(request -> "360".equalsIgnoreCase(request.getFeedbackType())
-							&& "FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType())
+							&& ("PERFORMANCE_CYCLE".equalsIgnoreCase(request.getContextType())
+									|| "FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType()))
 							&& "COMPLETED".equalsIgnoreCase(request.getStatus())
-							&& approvedCycles.containsKey(request.getContextId()))
+							&& feedbackRequestService.isAnnual360ResultsApproved(
+									request.getContextType(), request.getContextId()))
 					.forEach(request -> summaries.add(
 							feedback360ReportService.getApprovedSummary(request.getId(), employee.getId())));
 		}
@@ -292,7 +276,8 @@ public class FeedbackRequestController {
 	private List<FeedbackRequestDTO> getAnnual360Requests(Long cycleId) {
 		return cycleId == null ? List.of()
 				: feedbackRequestService.getByFeedbackType("360").stream()
-						.filter(request -> "FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType())
+						.filter(request -> ("PERFORMANCE_CYCLE".equalsIgnoreCase(request.getContextType())
+								|| "FEEDBACK_CYCLE".equalsIgnoreCase(request.getContextType()))
 								&& cycleId.equals(request.getContextId()))
 						.toList();
 	}

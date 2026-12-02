@@ -29,9 +29,9 @@ public interface FeedbackRequestService {
 
 	void deleteFeedbackRequest(Long id);
 
-	FeedbackCycleDTO createAnnual360Cycle(FeedbackCycleDTO cycle, String createdBy);
-
 	List<FeedbackCycleDTO> getAnnual360Cycles();
+
+	boolean isAnnual360ResultsApproved(String contextType, Long cycleId);
 
 	String assignAnnual360ForCycle(Long feedbackCycleId, String assignedBy);
 

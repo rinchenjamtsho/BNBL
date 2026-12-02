@@ -33,6 +33,13 @@ class DashboardControllerTest {
 	}
 
 	@Test
+	void dashboardRouteResolvesToTheApplicationShell() throws Exception {
+		mockMvc.perform(get("/dashboard"))
+				.andExpect(status().isOk())
+				.andExpect(view().name("layouts/dashboard"));
+	}
+
+	@Test
 	void dashboardMenuContentUrlResolvesToDashboardTemplate() throws Exception {
 		mockMvc.perform(get("/dashboard/content"))
 				.andExpect(status().isOk())

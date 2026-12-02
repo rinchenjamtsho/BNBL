@@ -27,7 +27,7 @@
             <div>
                 <h2 class="table-card-title" th:text="${summary.employeeName}">Employee</h2>
                 <p class="mb-0 text-muted" th:text="${summary.cycleName}">Annual cycle</p>
-                <p th:if="${summary.categorySummaryReleased and summary.summaryNarrative}" class="mt-2 mb-0"
+                <p th:if="${summary.categorySummaryReleased and summary.summaryNarrative != null}" class="mt-2 mb-0"
                    th:text="${summary.summaryNarrative}">Aggregate 360 rating summary</p>
             </div>
             <span th:if="${summary.categorySummaryReleased}" class="badge bg-primary">
