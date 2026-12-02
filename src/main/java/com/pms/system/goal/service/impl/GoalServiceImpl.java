@@ -15,12 +15,14 @@ import com.pms.system.audit.service.AuditLogService;
 import com.pms.system.goalsheet.GoalAppraiserEligibility;
 import com.pms.system.goalsheet.GoalSheetApprovalPolicy;
 import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
+import com.pms.system.goalsheet.GoalRatingWindowPolicy;
 import com.pms.system.goalsheet.GoalSheetWeightageValidator;
 import com.pms.system.enums.AuditActionType;
 import com.pms.system.enums.AuditEntityType;
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.enums.KpiStatus;
+import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.goal.service.GoalService;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.AuditLogDTO;
@@ -29,6 +31,7 @@ import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalRatingSubmission;
 import com.pms.system.pms.entity.GoalSheet;
+import com.pms.system.pms.entity.PerformanceCycle;
 import com.pms.system.pms.entity.Task;
 import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.entity.StrategicObjective;
@@ -40,6 +43,7 @@ import com.pms.system.pms.mapper.GoalMapper;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.GoalRatingSubmissionRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
+import com.pms.system.pms.repository.PerformanceCycleRepository;
 import com.pms.system.pms.repository.TaskRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
 import com.pms.system.pms.repository.StrategicObjectiveRepository;
@@ -63,6 +67,7 @@ public class GoalServiceImpl implements GoalService {
 	private final GoalRatingSubmissionRepository goalRatingSubmissionRepository;
 
 	private final GoalSheetRepository goalSheetRepository;
+	private final PerformanceCycleRepository performanceCycleRepository;
 	private final TaskRepository taskRepository;
 	private final EmployeeRepository employeeRepository;
 	private final RatingScaleRepository ratingScaleRepository;
@@ -109,12 +114,19 @@ public class GoalServiceImpl implements GoalService {
 		GoalSheet goalSheet = requireEditableGoalSheet(dto.getGoalSheetId());
 		goal.setGoalSheetId(goalSheet.getId());
 		validateAppraiserAssignment(goalSheet, dto);
+		boolean midYearReview = isMidYearReview(goalSheet);
+		if (midYearReview) {
+			goal.setEmployeeReviewStatus(GoalReviewStatus.PENDING);
+		}
 
 		if (goal.getProgressPercentage() == null) {
 			goal.setProgressPercentage(0.0);
 		}
 
 		Goal savedGoal = goalRepository.save(goal);
+		if (midYearReview) {
+			reopenGoalSheetForObjectiveReview(goalSheet);
+		}
 
 		log.info("Goal created successfully. ID: {}", savedGoal.getId());
 
@@ -183,7 +195,9 @@ public class GoalServiceImpl implements GoalService {
 		boolean corporateScorecard = goalSheetRepository.findById(goalSheetId)
 				.map(sheet -> "CorporateScorecard_Assessment".equals(sheet.getTemplateCode()))
 				.orElse(false);
-		return goalRepository.findAllForGoalSheet(goalSheetId).stream().map(goal -> {
+		return goalRepository.findAllForGoalSheet(goalSheetId).stream()
+				.filter(goal -> !Boolean.FALSE.equals(goal.getActive()))
+				.map(goal -> {
 			GoalDTO dto = goalMapper.toDTO(goal);
 			populateWeightageBreakdown(goal, dto);
 			populateDisplayNames(goal, dto, corporateScorecard);
@@ -328,9 +342,13 @@ public class GoalServiceImpl implements GoalService {
 		log.info("Updating goal ID: {}", id);
 
 		Goal goal = goalRepository.findById(id).orElseThrow(() -> new RuntimeException("Goal not found with ID: " + id));
-		requireEditableGoalSheet(goal.getGoalSheetId());
-		if (goal.getEmployeeReviewStatus() == GoalReviewStatus.ACCEPTED) {
+		GoalSheet goalSheet = requireEditableGoalSheet(goal.getGoalSheetId());
+		boolean midYearReview = isMidYearReview(goalSheet);
+		if (goal.getEmployeeReviewStatus() == GoalReviewStatus.ACCEPTED && !midYearReview) {
 			throw new IllegalStateException("An objective accepted by the employee is locked.");
+		}
+		if (midYearReview) {
+			capturePreviousGoalVersion(goal);
 		}
 		if (dto.getGoalCode() != null && !dto.getGoalCode().equalsIgnoreCase(goal.getGoalCode())) {
 			if (goalRepository.existsByGoalCode(dto.getGoalCode())) {
@@ -338,7 +356,6 @@ public class GoalServiceImpl implements GoalService {
 			}
 		}
 
-		GoalSheet goalSheet = requireEditableGoalSheet(goal.getGoalSheetId());
 		if (dto.getGoalSheetId() != null) {
 			goalSheet = requireEditableGoalSheet(dto.getGoalSheetId());
 			goal.setGoalSheetId(goalSheet.getId());
@@ -361,6 +378,10 @@ public class GoalServiceImpl implements GoalService {
 		dto.setCalculationMethod(normalizeCalculationMethod(dto.getCalculationMethod()));
 		goalMapper.updateEntity(dto, goal);
 		goal.setAssignedEmployeeId(dto.getAssignedEmployeeId());
+		if (midYearReview) {
+			goal.setEmployeeReviewStatus(GoalReviewStatus.PENDING);
+			reopenGoalSheetForObjectiveReview(goalSheet);
+		}
 		validateActualValueBounds(goal, goal.getActualValue());
 
 		Goal updatedGoal = goalRepository.save(goal);
@@ -376,8 +397,8 @@ public class GoalServiceImpl implements GoalService {
 	public GoalDTO saveGoalSheetGoal(Long goalSheetId, GoalDTO dto) {
 		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
-		boolean sheetEditable = goalSheet.getStatus() == ApplicationStatus.DRAFT
-				|| goalSheet.getStatus() == ApplicationStatus.REVISION_REQUESTED;
+		boolean midYearReview = isMidYearReview(goalSheet);
+		boolean sheetEditable = isDraftOrRevisionRequested(goalSheet) || midYearReview;
 		boolean corporateScorecard = "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode());
 		Goal goal = null;
 		if (dto.getId() != null) {
@@ -386,7 +407,7 @@ public class GoalServiceImpl implements GoalService {
 			if (!goalSheetId.equals(goal.getGoalSheetId())) {
 				throw new IllegalArgumentException("The selected goal does not belong to this goal sheet.");
 			}
-			if (goal.getEmployeeReviewStatus() == GoalReviewStatus.ACCEPTED) {
+			if (goal.getEmployeeReviewStatus() == GoalReviewStatus.ACCEPTED && !midYearReview) {
 				throw new IllegalStateException("An objective accepted by the employee is locked.");
 			}
 		}
@@ -394,7 +415,7 @@ public class GoalServiceImpl implements GoalService {
 				&& goal != null && goal.getEmployeeReviewStatus() == GoalReviewStatus.REVISION_REQUESTED;
 		if (!sheetEditable && !returnedObjective) {
 			throw new IllegalStateException(
-					"Only draft goalsheets or objectives returned for revision can be changed.");
+					"Only draft goal sheets, goal sheets in Mid-Year Review, or objectives returned for revision can be changed.");
 		}
 		if (goal != null) {
 			preserveAssignedAppraiser(goalSheet, goal, dto);
@@ -408,7 +429,7 @@ public class GoalServiceImpl implements GoalService {
 			goal.setStatus(com.pms.system.enums.KpiStatus.DRAFT);
 			goal.setActive(true);
 			goal.setVersionNumber(1);
-		} else if (returnedObjective) {
+		} else if (returnedObjective || midYearReview) {
 			capturePreviousGoalVersion(goal);
 		}
 
@@ -452,18 +473,46 @@ public class GoalServiceImpl implements GoalService {
 		goal.setAssignedEmployeeId(dto.getAssignedEmployeeId());
 		validateAppraiserAssignment(goalSheet, dto);
 		goal.setAssignedEmployeeId(dto.getAssignedEmployeeId());
-		if (returnedObjective) {
+		if (returnedObjective || midYearReview && dto.getId() != null) {
 			goal.setEmployeeReviewStatus(GoalReviewStatus.PENDING);
 		} else if (goal.getEmployeeReviewStatus() == null) {
 			goal.setEmployeeReviewStatus(GoalReviewStatus.PENDING);
 		}
 
 		Goal savedGoal = goalRepository.save(goal);
+		if (midYearReview) {
+			reopenGoalSheetForObjectiveReview(goalSheet);
+		}
 
 		GoalDTO result = goalMapper.toDTO(savedGoal);
 		populateWeightageBreakdown(savedGoal, result);
 		populateDisplayNames(savedGoal, result);
 		return result;
+	}
+
+	@Override
+	public void deleteGoalSheetGoal(Long goalSheetId, Long goalId) {
+		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
+				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
+		boolean midYearReview = isMidYearReview(goalSheet);
+		if (!isDraftOrRevisionRequested(goalSheet) && !midYearReview) {
+			throw new IllegalStateException(
+					"Goals can only be deleted while the goal sheet is a draft, revision is requested, or the performance cycle is in Mid-Year Review.");
+		}
+		Goal goal = goalRepository.findById(goalId)
+				.orElseThrow(() -> new IllegalArgumentException("Goal not found."));
+		if (!goalSheetId.equals(goal.getGoalSheetId())) {
+			throw new IllegalArgumentException("The selected goal does not belong to this goal sheet.");
+		}
+		if (Boolean.FALSE.equals(goal.getActive())) {
+			throw new IllegalStateException("This objective has already been deleted.");
+		}
+		if (goal.getEmployeeReviewStatus() == GoalReviewStatus.ACCEPTED && !midYearReview) {
+			throw new IllegalStateException("An objective accepted by the employee is locked.");
+		}
+		goal.setActive(false);
+		goalRepository.save(goal);
+		log.info("Goal objective {} soft-deleted from goal sheet {}", goalId, goalSheetId);
 	}
 
 	private void capturePreviousGoalVersion(Goal goal) {
@@ -661,6 +710,9 @@ public class GoalServiceImpl implements GoalService {
 		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
 		boolean corporateScorecard = "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode());
+		if (!corporateScorecard) {
+			requireGoalRatingWindowOpen(goalSheet);
+		}
 		if (corporateScorecard) {
 			if (goalSheet.getCorporateResultsSubmittedAt() != null
 					|| goalSheet.getCorporateResultsApprovedAt() != null) {
@@ -731,6 +783,9 @@ public class GoalServiceImpl implements GoalService {
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
 		if (!"CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())) {
 			throw new IllegalArgumentException("KPI results can only be updated on a Corporate Scorecard.");
+		}
+		if (manualScore != null) {
+			requireGoalRatingWindowOpen(goalSheet);
 		}
 		if (goalSheet.getStatus() != ApplicationStatus.ACCEPTED
 				&& goalSheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
@@ -836,6 +891,7 @@ public class GoalServiceImpl implements GoalService {
 	public void updateGoalSelfAssessment(Long goalSheetId, Long goalId, Long ratingScaleId, String feedback) {
 		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
 				.orElseThrow(() -> new IllegalArgumentException("Goal sheet not found."));
+		requireGoalRatingWindowOpen(goalSheet);
 		Goal goal = goalRepository.findById(goalId)
 				.orElseThrow(() -> new IllegalArgumentException("Goal not found."));
 		if (!goalSheetId.equals(goal.getGoalSheetId())) {
@@ -927,6 +983,17 @@ public class GoalServiceImpl implements GoalService {
 				|| status == ApplicationStatus.APPROVED
 				|| status == ApplicationStatus.ACCEPTED
 				|| status == ApplicationStatus.IN_PROGRESS;
+	}
+
+	private void requireGoalRatingWindowOpen(GoalSheet goalSheet) {
+		boolean ratingWindowOpen = goalSheet.getPerformanceCycleId() != null
+				&& performanceCycleRepository.findById(goalSheet.getPerformanceCycleId())
+						.filter(GoalRatingWindowPolicy::isOpen)
+						.isPresent();
+		if (!ratingWindowOpen) {
+			throw new IllegalStateException(
+					"Goal self-assessment and appraisal ratings are only available during the rating stage for the selected cycle type.");
+		}
 	}
 
 	private void validateGoalSheetEntry(GoalDTO dto) {
@@ -1279,9 +1346,7 @@ public class GoalServiceImpl implements GoalService {
 	@Override
 	public void deactivateGoal(Long id) {
 		Goal goal = goalRepository.findById(id).orElseThrow(() -> new RuntimeException("Goal not found with ID: " + id));
-		goal.setActive(false);
-		goalRepository.save(goal);
-		log.info("Goal deactivated successfully. ID: {}", id);
+		deleteGoalSheetGoal(goal.getGoalSheetId(), id);
 	}
 
 	@Override
@@ -1295,11 +1360,32 @@ public class GoalServiceImpl implements GoalService {
 	private GoalSheet requireEditableGoalSheet(Long goalSheetId) {
 		GoalSheet goalSheet = goalSheetRepository.findById(goalSheetId)
 				.orElseThrow(() -> new RuntimeException("Goal sheet not found with ID: " + goalSheetId));
-		if (goalSheet.getStatus() != ApplicationStatus.DRAFT
-				&& goalSheet.getStatus() != ApplicationStatus.REVISION_REQUESTED) {
-			throw new IllegalStateException("Goals can only be changed while the goal sheet is a draft or revision is requested.");
+		if (!isDraftOrRevisionRequested(goalSheet) && !isMidYearReview(goalSheet)) {
+			throw new IllegalStateException(
+					"Goals can only be changed while the goal sheet is a draft, revision is requested, or the performance cycle is in Mid-Year Review.");
 		}
 		return goalSheet;
+	}
+
+	private boolean isDraftOrRevisionRequested(GoalSheet goalSheet) {
+		return goalSheet.getStatus() == ApplicationStatus.DRAFT
+				|| goalSheet.getStatus() == ApplicationStatus.REVISION_REQUESTED;
+	}
+
+	private boolean isMidYearReview(GoalSheet goalSheet) {
+		return goalSheet.getPerformanceCycleId() != null
+				&& performanceCycleRepository.findById(goalSheet.getPerformanceCycleId())
+						.map(PerformanceCycle::getStatus)
+						.filter(status -> status == PerformanceCycleStatus.MID_YEAR_REVIEW)
+						.isPresent();
+	}
+
+	private void reopenGoalSheetForObjectiveReview(GoalSheet goalSheet) {
+		if (goalSheet.getStatus() == ApplicationStatus.ACCEPTED
+				|| goalSheet.getStatus() == ApplicationStatus.IN_PROGRESS) {
+			goalSheet.setStatus(ApplicationStatus.APPROVED);
+			goalSheetRepository.save(goalSheet);
+		}
 	}
 
 	private void recordProgressChange(Goal goal, Double previousProgress, String previousComment,

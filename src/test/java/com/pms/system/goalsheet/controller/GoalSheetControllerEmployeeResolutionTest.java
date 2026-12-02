@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
@@ -21,7 +22,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import com.pms.system.enums.ApplicationStatus;
+import com.pms.system.enums.AppraisalCycleType;
 import com.pms.system.enums.KpiStatus;
+import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.employee.service.EmployeeService;
 import com.pms.system.enums.GoalReviewStatus;
@@ -35,6 +38,8 @@ import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.EmployeeDTO;
 import com.pms.system.pms.entity.Employee;
+import com.pms.system.pms.entity.PerformanceCycle;
+import com.pms.system.pms.entity.PerformanceCycleAppraisalPeriod;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
@@ -431,12 +436,13 @@ class GoalSheetControllerEmployeeResolutionTest {
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		EmployeeService employeeService = mock(EmployeeService.class);
+		PerformanceCycleRepository performanceCycleRepository = ratingOpenCycleRepository(42L);
 		GoalSheetController controller = new GoalSheetController(
 				goalSheetService,
 				mock(GoalSheetExportService.class),
 				goalService,
 				mock(GoalSheetPermissionService.class),
-				mock(PerformanceCycleRepository.class),
+				performanceCycleRepository,
 				mock(RatingScaleRepository.class),
 				employeeService,
 				employeeRepository,
@@ -464,6 +470,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 		sheet.setSupervisorId(null);
 		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
 		sheet.setTemplateCode("STANDARD");
+		sheet.setPerformanceCycleId(42L);
 		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
 		GoalDTO assignedGoal = rateableGoal(2L, 1L, 30L);
 		assignedGoal.setStatus(KpiStatus.COMPLETED);
@@ -500,12 +507,13 @@ class GoalSheetControllerEmployeeResolutionTest {
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		EmployeeService employeeService = mock(EmployeeService.class);
+		PerformanceCycleRepository performanceCycleRepository = ratingOpenCycleRepository(42L);
 		GoalSheetController controller = new GoalSheetController(
 				goalSheetService,
 				mock(GoalSheetExportService.class),
 				goalService,
 				mock(GoalSheetPermissionService.class),
-				mock(PerformanceCycleRepository.class),
+				performanceCycleRepository,
 				mock(RatingScaleRepository.class),
 				employeeService,
 				employeeRepository,
@@ -525,6 +533,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 		sheet.setCreatedBy("CREATOR01");
 		sheet.setTemplateCode("STANDARD");
 		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
+		sheet.setPerformanceCycleId(42L);
 		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
 		GoalDTO goal = rateableGoal(2L, 1L, 30L);
 		when(goalService.getByGoalSheetId(1L)).thenReturn(List.of(goal));
@@ -558,6 +567,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 		GoalService goalService = mock(GoalService.class);
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
+		PerformanceCycleRepository performanceCycleRepository = ratingOpenCycleRepository(42L);
 		GoalSheetApprovalRoutingService approvalRoutingService = mock(GoalSheetApprovalRoutingService.class);
 		EmployeeService employeeService = mock(EmployeeService.class);
 		GoalSheetController controller = new GoalSheetController(
@@ -565,7 +575,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 				mock(GoalSheetExportService.class),
 				goalService,
 				mock(GoalSheetPermissionService.class),
-				mock(PerformanceCycleRepository.class),
+				performanceCycleRepository,
 				mock(RatingScaleRepository.class),
 				employeeService,
 				employeeRepository,
@@ -580,6 +590,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 		sheet.setCreatedBy("CREATOR01");
 		sheet.setTemplateCode("STANDARD");
 		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
+		sheet.setPerformanceCycleId(42L);
 		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
 		Employee subject = new Employee();
 		subject.setId(20L);
@@ -622,6 +633,117 @@ class GoalSheetControllerEmployeeResolutionTest {
 				() -> controller.rateGoal(1L, 2L, 5L, () -> "OTHERCHIEF", new RedirectAttributesModelMap()));
 		assertEquals(403, denied.getStatusCode().value());
 		verify(goalService).updateGoalRating(1L, 2L, 5L, chiefPrincipal.getName());
+	}
+
+	@Test
+	void appraiserCannotRateWhenTheCycleIsOutsideItsRatingWindow() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		GoalSheetController controller = new GoalSheetController(
+				goalSheetService,
+				mock(GoalSheetExportService.class),
+				goalService,
+				mock(GoalSheetPermissionService.class),
+				ratingCycleRepository(42L, AppraisalCycleType.ANNUAL, PerformanceCycleStatus.IN_PROGRESS),
+				mock(RatingScaleRepository.class),
+				employeeService,
+				employeeRepository,
+				mock(GoalRepository.class),
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
+
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(1L);
+		sheet.setEmployeeId(20L);
+		sheet.setCreatedBy("CREATOR01");
+		sheet.setTemplateCode("STANDARD");
+		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
+		sheet.setPerformanceCycleId(42L);
+		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
+		GoalDTO goal = rateableGoal(2L, 1L, 30L);
+		when(goalService.getByGoalSheetId(1L)).thenReturn(List.of(goal));
+		when(goalService.getGoalById(2L)).thenReturn(goal);
+		when(goalService.getNextGoalCode()).thenReturn("GOAL-TEST");
+		when(goalService.getActiveBscPerspectives()).thenReturn(List.of());
+		when(employeeService.getAllEmployees()).thenReturn(List.of());
+
+		ExtendedModelMap model = new ExtendedModelMap();
+		java.security.Principal principal = () -> "CREATOR01";
+		controller.viewGoalSheet(1L, model, principal);
+
+		assertEquals(java.util.Set.of(), model.getAttribute("canRateGoalIds"));
+		assertEquals(403, assertThrows(ResponseStatusException.class,
+				() -> controller.rateGoal(1L, 2L, 5L, principal, new RedirectAttributesModelMap()))
+				.getStatusCode().value());
+		verify(goalService, never()).updateGoalRating(1L, 2L, 5L, principal.getName());
+	}
+
+	@Test
+	void selfAssessmentControlsFollowTheSelectedCycleRatingWindow() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		PerformanceCycleRepository performanceCycleRepository = mock(PerformanceCycleRepository.class);
+		PerformanceCycle cycle = new PerformanceCycle();
+		cycle.setCycleType(AppraisalCycleType.MID_YEAR);
+		cycle.setStatus(PerformanceCycleStatus.DRAFT);
+		cycle.setActive(true);
+		cycle.setAppraisalPeriods(currentAppraisalPeriods(AppraisalCycleType.MID_YEAR, true));
+		when(performanceCycleRepository.findById(42L)).thenReturn(Optional.of(cycle));
+		GoalSheetController controller = new GoalSheetController(
+				goalSheetService,
+				mock(GoalSheetExportService.class),
+				goalService,
+				mock(GoalSheetPermissionService.class),
+				performanceCycleRepository,
+				mock(RatingScaleRepository.class),
+				employeeService,
+				employeeRepository,
+				mock(GoalRepository.class),
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
+
+		User employeeUser = new User();
+		employeeUser.setEmailAddress("employee@example.com");
+		when(userRepository.findByUsername("EMP001")).thenReturn(Optional.of(employeeUser));
+		Employee employee = new Employee();
+		employee.setId(20L);
+		employee.setEmployeeCode("EMP001");
+		when(employeeRepository.findByEmployeeCodeIgnoreCase("EMP001")).thenReturn(Optional.of(employee));
+		when(employeeRepository.findById(20L)).thenReturn(Optional.of(employee));
+		when(employeeService.getAllEmployees()).thenReturn(List.of());
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(1L);
+		sheet.setEmployeeId(20L);
+		sheet.setCreatedBy("EMP001");
+		sheet.setStatus(ApplicationStatus.ACCEPTED);
+		sheet.setTemplateCode("STANDARD");
+		sheet.setPerformanceCycleId(42L);
+		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
+		GoalDTO goal = rateableGoal(2L, 1L, 30L);
+		when(goalService.getByGoalSheetId(1L)).thenReturn(List.of(goal));
+		when(goalService.getNextGoalCode()).thenReturn("GOAL-TEST");
+		when(goalService.getActiveBscPerspectives()).thenReturn(List.of());
+		java.security.Principal principal = () -> "EMP001";
+
+		ExtendedModelMap midYearModel = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, midYearModel, principal);
+		assertEquals(Boolean.TRUE, midYearModel.getAttribute("canSelfAssessGoals"));
+
+		cycle.setStatus(PerformanceCycleStatus.APPRAISAL_OPEN);
+		ExtendedModelMap stillOpenModel = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, stillOpenModel, principal);
+		assertEquals(Boolean.TRUE, stillOpenModel.getAttribute("canSelfAssessGoals"));
+
+		cycle.getAppraisalPeriods().forEach(period -> period.setEndDate(LocalDate.now().minusDays(1)));
+		ExtendedModelMap closedModel = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, closedModel, principal);
+		assertEquals(Boolean.FALSE, closedModel.getAttribute("canSelfAssessGoals"));
 	}
 
 	@Test
@@ -777,12 +899,13 @@ class GoalSheetControllerEmployeeResolutionTest {
 		GoalService goalService = mock(GoalService.class);
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
+		PerformanceCycleRepository performanceCycleRepository = ratingOpenCycleRepository(42L);
 		GoalSheetController controller = new GoalSheetController(
 				goalSheetService,
 				mock(GoalSheetExportService.class),
 				goalService,
 				mock(GoalSheetPermissionService.class),
-				mock(PerformanceCycleRepository.class),
+				performanceCycleRepository,
 				mock(RatingScaleRepository.class),
 				mock(EmployeeService.class),
 				employeeRepository,
@@ -797,6 +920,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 		sheet.setCreatedBy("CREATOR01");
 		sheet.setTemplateCode("STANDARD");
 		sheet.setStatus(ApplicationStatus.IN_PROGRESS);
+		sheet.setPerformanceCycleId(42L);
 		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
 		GoalDTO goal = new GoalDTO();
 		goal.setId(2L);
@@ -844,13 +968,14 @@ class GoalSheetControllerEmployeeResolutionTest {
 		GoalService goalService = mock(GoalService.class);
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		UserRepository userRepository = mock(UserRepository.class);
+		PerformanceCycleRepository performanceCycleRepository = ratingOpenCycleRepository(42L);
 		GoalSheetApprovalRoutingService routingService = mock(GoalSheetApprovalRoutingService.class);
 		GoalSheetController controller = new GoalSheetController(
 				goalSheetService,
 				mock(GoalSheetExportService.class),
 				goalService,
 				mock(GoalSheetPermissionService.class),
-				mock(PerformanceCycleRepository.class),
+				performanceCycleRepository,
 				mock(RatingScaleRepository.class),
 				mock(EmployeeService.class),
 				employeeRepository,
@@ -865,6 +990,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 		sheet.setCreatedBy("SETTER01");
 		sheet.setTemplateCode("STANDARD");
 		sheet.setStatus(ApplicationStatus.ACCEPTED);
+		sheet.setPerformanceCycleId(42L);
 		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
 		GoalDTO goal = rateableGoal(2L, 1L, 30L);
 		goal.setStatus(com.pms.system.enums.KpiStatus.COMPLETED);
@@ -1078,6 +1204,45 @@ class GoalSheetControllerEmployeeResolutionTest {
 		goal.setEmployeeReviewStatus(GoalReviewStatus.ACCEPTED);
 		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
 		return goal;
+	}
+
+	private PerformanceCycleRepository ratingOpenCycleRepository(Long cycleId) {
+		return ratingCycleRepository(cycleId, AppraisalCycleType.ANNUAL, PerformanceCycleStatus.APPRAISAL_OPEN);
+	}
+
+	private PerformanceCycleRepository ratingCycleRepository(Long cycleId, AppraisalCycleType type,
+			PerformanceCycleStatus status) {
+		PerformanceCycleRepository repository = mock(PerformanceCycleRepository.class);
+		PerformanceCycle cycle = new PerformanceCycle();
+		cycle.setId(cycleId);
+		cycle.setCycleType(type);
+		cycle.setStatus(status);
+		cycle.setActive(true);
+		cycle.setAppraisalPeriods(currentAppraisalPeriods(type,
+				status == PerformanceCycleStatus.APPRAISAL_OPEN
+						|| status == PerformanceCycleStatus.MID_YEAR_REVIEW));
+		when(repository.findById(cycleId)).thenReturn(Optional.of(cycle));
+		return repository;
+	}
+
+	private List<PerformanceCycleAppraisalPeriod> currentAppraisalPeriods(AppraisalCycleType type, boolean open) {
+		int count = switch (type) {
+			case QUARTERLY -> 4;
+			case MID_YEAR -> 2;
+			case ANNUAL -> 1;
+			case MONTHLY -> 0;
+		};
+		LocalDate today = LocalDate.now();
+		LocalDate start = open ? today.minusDays(1) : today.minusDays(10);
+		LocalDate end = open ? today.plusDays(1) : today.minusDays(5);
+		List<PerformanceCycleAppraisalPeriod> periods = new java.util.ArrayList<>();
+		for (int index = 0; index < count; index++) {
+			PerformanceCycleAppraisalPeriod period = new PerformanceCycleAppraisalPeriod();
+			period.setStartDate(start);
+			period.setEndDate(end);
+			periods.add(period);
+		}
+		return periods;
 	}
 
 	private GoalSheetController createController(GoalSheetService goalSheetService, GoalService goalService,

@@ -1,5 +1,6 @@
 package com.pms.system.performancecycle.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.performancecycle.service.PerformanceCycleService;
+import com.pms.system.pms.dto.PerformanceCycleAppraisalPeriodDTO;
 import com.pms.system.pms.dto.PerformanceCycleDTO;
 
 import jakarta.validation.Valid;
@@ -45,26 +47,33 @@ public class PerformanceCycleController {
 	public String showPerformanceCycleForm(Model model) {
 		log.info("Get the performance cycle form");
 		PerformanceCycleDTO cycle = new PerformanceCycleDTO();
+		ensureAppraisalPeriodSlots(cycle);
 		model.addAttribute("cycle", cycle);
 		return DISPLAY_PERFORMANCE_CYCLE_FORM;
 	}
 
 	@PostMapping("/save")
 	public String savePerformanceCycle(@Valid @ModelAttribute("cycle") PerformanceCycleDTO cycleDTO, BindingResult result,
-			RedirectAttributes redirectAttributes) {
+			RedirectAttributes redirectAttributes, Model model) {
 
 		if (result.hasErrors()) {
-			log.info("error happened");
-			redirectAttributes.addFlashAttribute("error", "There was some error encountered, try again!.");
+			ensureAppraisalPeriodSlots(cycleDTO);
+			model.addAttribute("error", "There was some error encountered, try again.");
 			return DISPLAY_PERFORMANCE_CYCLE_FORM;
 		}
 
-		if (cycleDTO.getId() == null) {
-			performanceCycleService.createPerformanceCycle(cycleDTO);
-			redirectAttributes.addFlashAttribute("successMessage", "Performance cycle created successfully.");
-		} else {
-			performanceCycleService.updatePerformanceCycle(cycleDTO.getId(), cycleDTO);
-			redirectAttributes.addFlashAttribute("successMessage", "Performance cycle updated successfully.");
+		try {
+			if (cycleDTO.getId() == null) {
+				performanceCycleService.createPerformanceCycle(cycleDTO);
+				redirectAttributes.addFlashAttribute("successMessage", "Performance cycle created successfully.");
+			} else {
+				performanceCycleService.updatePerformanceCycle(cycleDTO.getId(), cycleDTO);
+				redirectAttributes.addFlashAttribute("successMessage", "Performance cycle updated successfully.");
+			}
+		} catch (IllegalArgumentException e) {
+			ensureAppraisalPeriodSlots(cycleDTO);
+			model.addAttribute("error", e.getMessage());
+			return DISPLAY_PERFORMANCE_CYCLE_FORM;
 		}
 
 		return "redirect:/performance-cycles/form";
@@ -86,8 +95,18 @@ public class PerformanceCycleController {
 	@GetMapping("/edit/{id}")
 	public String editPerformanceCycle(@PathVariable Long id, Model model) {
 		PerformanceCycleDTO cycle = performanceCycleService.getPerformanceCycleById(id);
+		ensureAppraisalPeriodSlots(cycle);
 		model.addAttribute("cycle", cycle);
 		return DISPLAY_PERFORMANCE_CYCLE_FORM;
+	}
+
+	private void ensureAppraisalPeriodSlots(PerformanceCycleDTO cycle) {
+		cycle.setAppraisalPeriods(cycle.getAppraisalPeriods() == null
+				? new ArrayList<>()
+				: new ArrayList<>(cycle.getAppraisalPeriods()));
+		while (cycle.getAppraisalPeriods().size() < 4) {
+			cycle.getAppraisalPeriods().add(new PerformanceCycleAppraisalPeriodDTO());
+		}
 	}
 
 	@GetMapping("/code/{cycleCode}")

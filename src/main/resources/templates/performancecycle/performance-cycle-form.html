@@ -126,17 +126,28 @@
 
             <section class="uf-card" aria-labelledby="cycle-appraisal-title">
                 <header class="uf-card-header">
-                    <h2 id="cycle-appraisal-title"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Appraisal Period</h2>
+                    <h2 id="cycle-appraisal-title"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Appraisal Periods</h2>
                 </header>
                 <div class="uf-card-body">
-                    <div class="uf-grid performance-cycle-fields">
+                    <p class="uf-field-help" id="appraisalPeriodHelp">
+                        Quarterly cycles require four periods, Mid-year cycles require two, and Annual cycles require one.
+                        Monthly check-ins do not use appraisal periods. Appraisal periods may be scheduled after the
+                        performance cycle ends, including in a later calendar year.
+                    </p>
+                    <div th:each="period, periodStat : ${cycle.appraisalPeriods}"
+                         class="uf-grid performance-cycle-fields"
+                             th:attr="data-appraisal-period=${periodStat.index}">
                         <div class="uf-field">
-                            <label for="appraisalStartDate" class="form-label">Appraisal Start Date</label>
-                            <input id="appraisalStartDate" type="date" th:field="*{appraisalStartDate}" class="form-control">
+                            <label th:for="|appraisalPeriods-${periodStat.index}-startDate|" class="form-label"
+                                   th:text="|Period ${periodStat.count} Start Date|">Period Start Date</label>
+                            <input th:id="|appraisalPeriods-${periodStat.index}-startDate|" type="date"
+                                   th:field="*{appraisalPeriods[__${periodStat.index}__].startDate}" class="form-control">
                         </div>
                         <div class="uf-field">
-                            <label for="appraisalEndDate" class="form-label">Appraisal End Date</label>
-                            <input id="appraisalEndDate" type="date" th:field="*{appraisalEndDate}" class="form-control">
+                            <label th:for="|appraisalPeriods-${periodStat.index}-endDate|" class="form-label"
+                                   th:text="|Period ${periodStat.count} End Date|">Period End Date</label>
+                            <input th:id="|appraisalPeriods-${periodStat.index}-endDate|" type="date"
+                                   th:field="*{appraisalPeriods[__${periodStat.index}__].endDate}" class="form-control">
                         </div>
                     </div>
                 </div>
@@ -180,5 +191,31 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const cycleType = document.getElementById("cycleType");
+        const periodCounts = {
+            QUARTERLY: 4,
+            MID_YEAR: 2,
+            ANNUAL: 1,
+            MONTHLY: 0
+        };
+
+        function updateAppraisalPeriodFields() {
+            const count = periodCounts[cycleType.value] || 0;
+            document.querySelectorAll("[data-appraisal-period]").forEach(function(period) {
+                const visible = Number(period.dataset.appraisalPeriod) < count;
+                period.hidden = !visible;
+                period.querySelectorAll("input").forEach(function(input) {
+                    input.disabled = !visible;
+                    input.required = visible;
+                });
+            });
+        }
+
+        cycleType.addEventListener("change", updateAppraisalPeriodFields);
+        updateAppraisalPeriodFields();
+    });
+</script>
 </body>
 </html>

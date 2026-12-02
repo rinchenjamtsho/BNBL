@@ -1,6 +1,7 @@
 package com.pms.system.goalsheet.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -8,11 +9,13 @@ import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 
 import java.util.Optional;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.ui.ExtendedModelMap;
 
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.employee.service.EmployeeService;
@@ -23,6 +26,9 @@ import com.pms.system.goalsheet.service.GoalSheetExportService;
 import com.pms.system.master.service.GoalSheetPermissionService;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.GoalSheetDTO;
+import com.pms.system.pms.entity.PerformanceCycle;
+import com.pms.system.enums.GoalReviewStatus;
+import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
@@ -35,6 +41,93 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class GoalSheetControllerAssignmentBindingTest {
+
+	@Test
+	void midYearReviewAllowsGoalSetterToEditAcceptedObjectives() {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		PerformanceCycleRepository performanceCycleRepository = mock(PerformanceCycleRepository.class);
+		EmployeeService employeeService = mock(EmployeeService.class);
+		User admin = new User();
+		Role adminRole = new Role();
+		adminRole.setRoleName("ADMIN");
+		admin.addRole(adminRole);
+		when(userRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
+
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(1L);
+		sheet.setStatus(com.pms.system.enums.ApplicationStatus.ACCEPTED);
+		sheet.setPerformanceCycleId(42L);
+		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
+		PerformanceCycle cycle = new PerformanceCycle();
+		cycle.setStatus(PerformanceCycleStatus.MID_YEAR_REVIEW);
+		cycle.setPerformanceYear(2026);
+		when(performanceCycleRepository.findById(42L)).thenReturn(Optional.of(cycle));
+		GoalDTO acceptedGoal = new GoalDTO();
+		acceptedGoal.setId(2L);
+		acceptedGoal.setGoalSheetId(1L);
+		acceptedGoal.setEmployeeReviewStatus(GoalReviewStatus.ACCEPTED);
+		when(goalService.getByGoalSheetId(1L)).thenReturn(List.of(acceptedGoal));
+		when(goalService.getActiveBscPerspectives()).thenReturn(List.of());
+		when(goalService.getNextGoalCode()).thenReturn("GOAL-2026001");
+		when(employeeService.getAllEmployees()).thenReturn(List.of());
+
+		GoalSheetController controller = new GoalSheetController(
+				goalSheetService,
+				mock(GoalSheetExportService.class),
+				goalService,
+				mock(GoalSheetPermissionService.class),
+				performanceCycleRepository,
+				mock(RatingScaleRepository.class),
+				employeeService,
+				mock(EmployeeRepository.class),
+				mock(GoalRepository.class),
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
+		ExtendedModelMap model = new ExtendedModelMap();
+
+		controller.viewGoalSheet(1L, model, () -> "admin");
+
+		assertTrue((Boolean) model.getAttribute("canEditGoals"));
+		assertEquals(java.util.Set.of(2L), model.getAttribute("canEditGoalIds"));
+	}
+
+	@Test
+	void deletesGoalThroughTheGoalSheetService() throws Exception {
+		GoalSheetService goalSheetService = mock(GoalSheetService.class);
+		GoalService goalService = mock(GoalService.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		User admin = new User();
+		Role adminRole = new Role();
+		adminRole.setRoleName("ADMIN");
+		admin.addRole(adminRole);
+		when(userRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
+		GoalSheetDTO sheet = new GoalSheetDTO();
+		sheet.setId(1L);
+		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
+
+		GoalSheetController controller = new GoalSheetController(
+				goalSheetService,
+				mock(GoalSheetExportService.class),
+				goalService,
+				mock(GoalSheetPermissionService.class),
+				mock(PerformanceCycleRepository.class),
+				mock(RatingScaleRepository.class),
+				mock(EmployeeService.class),
+				mock(EmployeeRepository.class),
+				mock(GoalRepository.class),
+				userRepository,
+				mock(GoalSheetApprovalRoutingService.class));
+		MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
+
+		mockMvc.perform(post("/goal-sheets/view/1/goals/2/delete")
+				.principal(() -> "admin"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/goal-sheets/view/1"));
+
+		verify(goalService).deleteGoalSheetGoal(1L, 2L);
+	}
 
 	@Test
 	void bindsAssignedKpiOwnerWhenSavingCorporateScorecardObjective() throws Exception {

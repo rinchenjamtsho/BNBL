@@ -34,6 +34,8 @@ public interface GoalService {
 
 	GoalDTO saveGoalSheetGoal(Long goalSheetId, GoalDTO dto);
 
+	void deleteGoalSheetGoal(Long goalSheetId, Long goalId);
+
 	void acceptGoalObjective(Long goalSheetId, Long goalId);
 
 	void requestGoalObjectiveRevision(Long goalSheetId, Long goalId, String comments);

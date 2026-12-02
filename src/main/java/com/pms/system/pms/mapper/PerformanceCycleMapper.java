@@ -12,11 +12,13 @@ import com.pms.system.pms.entity.PerformanceCycle;
 @Mapper(componentModel = "spring")
 public interface PerformanceCycleMapper {
 
+	@Mapping(target = "appraisalPeriods", ignore = true)
 	PerformanceCycleDTO toDTO(PerformanceCycle entity);
 
 	@Mapping(target = "id", ignore = true)
 	@Mapping(target = "createdAt", ignore = true)
 	@Mapping(target = "updatedAt", ignore = true)
+	@Mapping(target = "appraisalPeriods", ignore = true)
 	PerformanceCycle toEntity(PerformanceCycleDTO dto);
 
 	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -25,5 +27,6 @@ public interface PerformanceCycleMapper {
 	@Mapping(target = "createdBy", ignore = true)
 	@Mapping(target = "updatedAt", ignore = true)
 	@Mapping(target = "updatedBy", ignore = true)
+	@Mapping(target = "appraisalPeriods", ignore = true)
 	void updateEntity(PerformanceCycleDTO dto, @MappingTarget PerformanceCycle entity);
 }

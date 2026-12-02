@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import java.time.LocalDate;
 import java.util.Locale;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,14 +14,19 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockServletContext;
+import org.springframework.web.servlet.View;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.WebContext;
 import org.thymeleaf.web.servlet.JakartaServletWebApplication;
+import org.thymeleaf.spring6.view.ThymeleafViewResolver;
 
 import com.pms.system.dashboard.service.DashboardService;
 import com.pms.system.enums.ReviewStatus;
 import com.pms.system.enums.ReviewType;
+import com.pms.system.enums.AppraisalCycleType;
 import com.pms.system.pms.dto.PerformanceReviewDTO;
+import com.pms.system.pms.dto.PerformanceCycleAppraisalPeriodDTO;
+import com.pms.system.pms.dto.PerformanceCycleDTO;
 import com.pms.system.pms.dto.RatingDistributionDTO;
 import com.pms.system.pms.dto.RatingConvergenceHistoryDTO;
 import com.pms.system.pms.dto.Feedback360SummaryDTO;
@@ -38,8 +44,37 @@ class PmsApplicationTests {
 	@Autowired
 	private TemplateEngine templateEngine;
 
+	@Autowired
+	private ThymeleafViewResolver thymeleafViewResolver;
+
 	@Test
 	void contextLoads() {
+	}
+
+	@Test
+	void rendersCycleFormWithFourConfigurableAppraisalPeriodSlots() throws Exception {
+		PerformanceCycleDTO cycle = new PerformanceCycleDTO();
+		cycle.setCycleType(AppraisalCycleType.QUARTERLY);
+		cycle.setAppraisalPeriods(new java.util.ArrayList<>());
+		for (int index = 0; index < 4; index++) {
+			cycle.getAppraisalPeriods().add(new PerformanceCycleAppraisalPeriodDTO());
+		}
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		org.springframework.validation.BindingResult bindingResult =
+				new org.springframework.validation.BeanPropertyBindingResult(cycle, "cycle");
+		request.setAttribute(org.springframework.validation.BindingResult.MODEL_KEY_PREFIX + "cycle", bindingResult);
+		View view = thymeleafViewResolver.resolveViewName("performancecycle/performance-cycle-form",
+				Locale.getDefault());
+		view.render(Map.of("cycle", cycle,
+				org.springframework.validation.BindingResult.MODEL_KEY_PREFIX + "cycle", bindingResult),
+				request, response);
+		String rendered = response.getContentAsString();
+
+		assertTrue(rendered.contains("Period 4 Start Date"));
+		assertTrue(rendered.contains("Period 4 End Date"));
+		assertTrue(rendered.contains("data-appraisal-period=\"3\""));
 	}
 
 	@Test

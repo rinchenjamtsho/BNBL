@@ -26,9 +26,30 @@ import com.pms.system.pms.repository.GoalSheetRepository;
 import com.pms.system.pms.repository.OkrRepository;
 import com.pms.system.pms.repository.StrategicObjectiveRepository;
 import com.pms.system.user.entity.User;
+import com.pms.system.user.entity.Role;
 import com.pms.system.user.repository.UserRepository;
 
 class GoalControllerEmployeeResolutionTest {
+
+	@Test
+	void goalDeactivationRequiresAnAuthorizedGoalSheetEditor() {
+		UserRepository userRepository = mock(UserRepository.class);
+		GoalService goalService = mock(GoalService.class);
+		GoalController controller = controller(mock(EmployeeRepository.class), userRepository,
+				mock(GoalSheetRepository.class), mock(GoalRepository.class), goalService);
+		User admin = new User();
+		Role adminRole = new Role();
+		adminRole.setRoleName("ADMIN");
+		admin.addRole(adminRole);
+		when(userRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
+		GoalDTO goal = new GoalDTO();
+		goal.setGoalSheetId(5L);
+		when(goalService.getGoalById(2L)).thenReturn(goal);
+
+		controller.deactivateGoal(2L, () -> "admin");
+
+		verify(goalService).deactivateGoal(2L);
+	}
 
 	@Test
 	void resolvesEmployeeCodeBeforeAmbiguousEmailWhenListingGoals() {
