@@ -93,7 +93,7 @@
                                     <a th:if="${editableGoalSheetIds.contains(goalSheet.id)}"
                                        th:href="@{/goal-sheets/edit/{id}(id=${goalSheet.id})}"
                                        class="users-edit-button">
-                                        <i class="bi bi-pencil" aria-hidden="true"></i> Manage
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                                     </a>
                                     <a th:unless="${editableGoalSheetIds.contains(goalSheet.id)}"
                                        th:href="@{/goal-sheets/view/{id}(id=${goalSheet.id})}"

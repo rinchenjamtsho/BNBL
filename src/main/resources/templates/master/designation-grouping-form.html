@@ -1,58 +1,119 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-	<meta charset="UTF-8">
-	<title>Designation Performance Group</title>
-	<th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
-    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${grouping.id == null ? 'Add Designation Group' : 'Edit Designation Group'}">Add Designation Group</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <style>
+        .grouping-form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .grouping-form-help {
+            grid-column: 1 / -1;
+            margin: 0;
+            color: var(--bsc-muted);
+            font-size: .75rem;
+        }
+
+        .grouping-active-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .grouping-active-field .form-check-input {
+            float: none;
+            margin: 0;
+        }
+
+        .grouping-active-field .form-check-label {
+            color: #30364d;
+            font-size: .76rem;
+            font-weight: 650;
+        }
+
+        @media (max-width: 575.98px) {
+            .grouping-form-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
 </head>
 <body>
-	<div class="container-fluid page-title-bar">
-		<h5 class="mb-0">Designation Grouping Master</h5>
-	</div>
-	<div class="container-fluid mt-3">
-		<div class="card">
-			<div class="card-header">
-				<h5 class="mb-0" th:text="${grouping.id == null ? 'Add Designation Group' : 'Edit Designation Group'}">Add Designation Group</h5>
-			</div>
-			<div class="card-body">
-				<div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-				<form th:action="@{/designation-groupings/save}" th:object="${grouping}" method="post">
-					<input type="hidden" th:field="*{id}">
-					<div class="mb-3">
-						<label for="designationCode" class="form-label">Designation <span class="text-danger">*</span></label>
-						<select id="designationCode" th:field="*{designationCode}" class="form-select"
-								th:disabled="${grouping.id != null}" required>
-							<option value="">Select designation</option>
-							<option th:each="designation : ${designations}" th:value="${designation.designationCode}"
-									th:text="${designation.designationName}"></option>
-						</select>
-						<input th:if="${grouping.id != null}" type="hidden" th:field="*{designationCode}">
-						<div class="text-danger" th:if="${#fields.hasErrors('designationCode')}" th:errors="*{designationCode}"></div>
-					</div>
-					<div class="mb-3">
-						<label for="employeeGroupId" class="form-label">Performance Group <span class="text-danger">*</span></label>
-						<select id="employeeGroupId" th:field="*{employeeGroupId}" class="form-select" required>
-							<option value="">Select Group A, B, C, or D</option>
-							<option th:each="group : ${performanceGroups}" th:value="${group.id}"
-									th:text="${group.groupName}"></option>
-						</select>
-						<div class="text-danger" th:if="${#fields.hasErrors('employeeGroupId')}" th:errors="*{employeeGroupId}"></div>
-					</div>
-					<div class="form-check mb-4" th:if="${grouping.id != null}">
-						<input id="active" class="form-check-input" type="checkbox" th:field="*{active}">
-						<label for="active" class="form-check-label">Active mapping</label>
-					</div>
-					<p class="text-muted small">
-						Saving an active mapping assigns this group to employees with this designation. Employee records cannot choose a different group manually.
-					</p>
-					<div class="d-flex gap-2">
-						<button class="btn btn-primary" type="submit">Save Mapping</button>
-						<a class="btn btn-outline-secondary" th:href="@{/designation-groupings/all}">Cancel</a>
-					</div>
-				</form>
-			</div>
-		</div>
-	</div>
+<section>
+    <main class="uf-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-diagram-3"></i></span>
+            <div>
+                <h1 class="uf-page-title"
+                    th:text="${grouping.id == null ? 'Add Designation Group' : 'Edit Designation Group'}">Add Designation Group</h1>
+                <p class="uf-page-description">Assign a performance group to a designation.</p>
+            </div>
+        </header>
+
+        <div th:if="${error}" class="alert alert-danger uf-message" role="alert" th:text="${error}"></div>
+
+        <form th:action="@{/designation-groupings/save}" th:object="${grouping}" method="post" class="uf-form">
+            <input type="hidden" th:field="*{id}">
+
+            <section class="uf-card" aria-labelledby="designation-group-details-title">
+                <header class="uf-card-header">
+                    <h2 id="designation-group-details-title">
+                        <i class="bi bi-sliders" aria-hidden="true"></i>Designation Group Details
+                    </h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid grouping-form-grid">
+                        <div class="uf-field">
+                            <label for="designationCode" class="form-label">Designation <span class="uf-required">*</span></label>
+                            <select id="designationCode" th:field="*{designationCode}" class="form-select"
+                                    th:disabled="${grouping.id != null}" required>
+                                <option value="">Select designation</option>
+                                <option th:each="designation : ${designations}" th:value="${designation.designationCode}"
+                                        th:text="${designation.designationName}"></option>
+                            </select>
+                            <input th:if="${grouping.id != null}" type="hidden" th:field="*{designationCode}">
+                            <div class="text-danger" th:if="${#fields.hasErrors('designationCode')}"
+                                 th:errors="*{designationCode}"></div>
+                        </div>
+
+                        <div class="uf-field">
+                            <label for="employeeGroupId" class="form-label">Performance Group <span class="uf-required">*</span></label>
+                            <select id="employeeGroupId" th:field="*{employeeGroupId}" class="form-select" required>
+                                <option value="">Select Group A, B, C, or D</option>
+                                <option th:each="group : ${performanceGroups}" th:value="${group.id}"
+                                        th:text="${group.groupName}"></option>
+                            </select>
+                            <div class="text-danger" th:if="${#fields.hasErrors('employeeGroupId')}"
+                                 th:errors="*{employeeGroupId}"></div>
+                        </div>
+
+                        <div class="uf-field grouping-active-field" th:if="${grouping.id != null}">
+                            <input id="active" class="form-check-input" type="checkbox" th:field="*{active}">
+                            <label for="active" class="form-check-label">Active mapping</label>
+                        </div>
+
+                        <p class="grouping-form-help">
+                            Saving an active mapping assigns this group to employees with this designation.
+                            Employee records cannot choose a different group manually.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="uf-actions">
+                <a class="btn uf-btn-secondary" th:href="@{/designation-groupings/all}">Cancel</a>
+                <button class="btn uf-btn-primary" type="submit">
+                    <i class="bi bi-floppy" aria-hidden="true"></i> Save Mapping
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 </body>
 </html>

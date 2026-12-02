@@ -432,7 +432,7 @@
                                       th:action="@{/goal-sheets/view/{id}/goals/{goalId}/accept(id=${goalSheet.id},goalId=${goal.id})}"
                                       method="post"></form>
                                 <button type="submit" class="goal-save-button"
-                                        th:attr="form=|accept-goal-${goal.id}|">Accept objective</button>
+                                        th:attr="form=|accept-goal-${goal.id}|">Accept</button>
                                 <form th:id="|return-goal-${goal.id}|"
                                       th:action="@{/goal-sheets/view/{id}/goals/{goalId}/request-revision(id=${goalSheet.id},goalId=${goal.id})}"
                                       method="post">

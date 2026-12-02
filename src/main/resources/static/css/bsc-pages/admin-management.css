@@ -352,12 +352,8 @@
 
 .uf-role-menu-page .uf-role-menu-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-}
-
-.uf-role-menu-page .uf-role-menu-grid > .uf-field:first-child {
-    max-width: 420px;
 }
 
 .uf-role-menu-page .uf-role-menu-tree {
@@ -396,6 +392,22 @@
 .uf-role-menu-page .menu-tree ul {
     margin-top: 5px;
     border-left: 1px solid var(--bsc-line);
+}
+
+.uf-role-mapping-page .uf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.uf-role-mapping-page .uf-role-mapping-notice {
+    border-color: var(--bsc-line);
+    border-left: 4px solid var(--bsc-red);
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+}
+
+.uf-role-mapping-page .uf-role-mapping-notice code {
+    color: var(--bsc-navy-dark);
+    font-weight: 700;
 }
 
 .uf-role-mapping-page .uf-role-checkbox-field {
@@ -994,6 +1006,14 @@
 
     .users-summary {
         grid-template-columns: 1fr;
+    }
+
+    .uf-role-mapping-page .uf-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .uf-role-mapping-page .uf-role-checkbox-field {
+        grid-column: auto;
     }
 
     .users-table-card .dataTables_wrapper .dataTables_length,

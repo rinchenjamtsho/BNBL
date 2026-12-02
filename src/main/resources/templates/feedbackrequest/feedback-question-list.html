@@ -22,9 +22,9 @@
             </div>
         </div>
         <div class="questionnaire-header-actions">
-            <a th:href="@{/feedback-requests/all}" class="btn questionnaire-back-button">
+            <!-- <a th:href="@{/feedback-requests/all}" class="btn questionnaire-back-button">
                 <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to requests
-            </a>
+            </a> -->
             <a th:href="@{/feedback-requests/questions/form}" class="btn users-add-button">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> Add question
             </a>
@@ -49,7 +49,7 @@
                 <span th:text="${successMessage}"></span>
             </div>
             <div class="table-responsive">
-                <table class="table users-table questionnaire-table align-middle">
+                <table id="questionnaireTable" class="table users-table questionnaire-table align-middle">
                     <thead>
                     <tr>
                         <th scope="col">Questionnaire set</th>
@@ -84,15 +84,10 @@
                                       method="post" class="d-inline">
                                     <input type="hidden" name="active" th:value="${!question.active}">
                                     <button class="btn btn-sm uf-btn-secondary" type="submit"
+                                            th:classappend="${question.active} ? ' is-deactivate' : ''"
                                             th:text="${question.active} ? 'Deactivate' : 'Activate'">Deactivate</button>
                                 </form>
                             </div>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(questions)}">
-                        <td colspan="6" class="questionnaire-empty">
-                            <i class="bi bi-inbox" aria-hidden="true"></i>
-                            <span>Add shared or group-specific assessment questions before assigning 360 feedback.</span>
                         </td>
                     </tr>
                     </tbody>
@@ -103,5 +98,19 @@
 </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#questionnaireTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50],
+            ordering: true,
+            searching: true,
+            order: [],
+            language: {
+                emptyTable: 'Add shared or group-specific assessment questions before assigning 360 feedback.'
+            }
+        });
+    });
+</script>
 </body>
 </html>

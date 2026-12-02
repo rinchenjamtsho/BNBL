@@ -23,14 +23,12 @@
             font-size: .75rem;
         }
 
-        .grouping-group-badge {
-            display: inline-flex;
-            padding: 4px 9px;
-            border-radius: 999px;
-            background: #e9ebf5;
-            color: var(--bsc-navy);
-            font-size: .68rem;
-            font-weight: 750;
+        .grouping-table th:last-child,
+        .grouping-table td:last-child {
+            width: 84px;
+            padding-right: 8px;
+            padding-left: 8px;
+            text-align: center;
             white-space: nowrap;
         }
 
@@ -104,10 +102,7 @@
                                               th:text="${mapping.designationName == null ? 'Unnamed designation' : mapping.designationName}"></span>
                                     </div>
                                 </td>
-                                <td>
-                                    <span class="grouping-group-badge"
-                                          th:text="${mapping.groupName == null ? 'Unassigned' : mapping.groupName}">Group A</span>
-                                </td>
+                                <td th:text="${mapping.groupName == null ? 'Unassigned' : mapping.groupName}">Group A</td>
                                 <td>
                                     <span th:if="${mapping.active == true}"
                                           class="users-status users-status-active">Active</span>

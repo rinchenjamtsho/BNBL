@@ -158,9 +158,10 @@
 }
 
 .my-feedback-content .privacy-alert {
-    border-color: #fde68a;
-    background: #fffbeb;
-    color: #92400e;
+    border-color: var(--bsc-line);
+    border-left: 4px solid var(--bsc-red);
+    background: #e9ebf5;
+    color: var(--bsc-navy);
 }
 
 .my-feedback-content .assigned-empty-alert {

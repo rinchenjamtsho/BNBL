@@ -30,12 +30,24 @@
 }
 
 .questionnaire-table {
-    min-width: 950px;
+    min-width: 760px;
 }
 
 .questionnaire-page .questionnaire-table th,
 .questionnaire-page .questionnaire-table td {
     vertical-align: middle;
+}
+
+.questionnaire-page .questionnaire-table th:last-child,
+.questionnaire-page .questionnaire-table td:last-child {
+    width: 170px;
+    padding-right: 8px;
+    padding-left: 8px;
+    text-align: left;
+}
+
+.questionnaire-page .questionnaire-row-actions {
+    justify-content: flex-start;
 }
 
 .questionnaire-page .questionnaire-table .questionnaire-order {
@@ -56,9 +68,10 @@
 }
 
 .questionnaire-question {
-    min-width: 280px;
+    min-width: 0;
     max-width: 560px;
     white-space: normal;
+    overflow-wrap: anywhere;
 }
 
 .questionnaire-status {
@@ -107,6 +120,19 @@
     color: #fff;
 }
 
+.questionnaire-row-actions .btn.is-deactivate {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #b4232a;
+}
+
+.questionnaire-row-actions .btn.is-deactivate:hover,
+.questionnaire-row-actions .btn.is-deactivate:focus-visible {
+    border-color: #fca5a5;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
 .questionnaire-back-button {
     display: inline-flex;
     align-items: center;
@@ -126,19 +152,6 @@
     border-color: var(--bsc-navy);
     background: var(--bsc-navy);
     color: #fff;
-}
-
-.questionnaire-empty {
-    padding: 40px 24px !important;
-    color: var(--bsc-muted);
-    text-align: center;
-}
-
-.questionnaire-empty i {
-    display: block;
-    margin-bottom: 10px;
-    color: var(--bsc-navy);
-    font-size: 1.5rem;
 }
 
 .questionnaire-page .questionnaire-card .questionnaire-alert {

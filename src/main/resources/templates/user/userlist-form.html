@@ -10,6 +10,16 @@
 <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
 <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
 <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<style>
+	#userTable th:last-child,
+	#userTable td:last-child {
+		width: 84px;
+		padding-right: 8px;
+		padding-left: 8px;
+		text-align: center;
+		white-space: nowrap;
+	}
+</style>
 <title>Users</title>
 </head>
 <body>
@@ -82,8 +92,6 @@
 									<td>
 										<span class="users-created-date" th:if="${user.createdat != null}"
 											th:text="${#temporals.format(user.createdat, 'dd MMM yyyy')}"></span>
-										<span class="users-created-time" th:if="${user.createdat != null}"
-											th:text="${#temporals.format(user.createdat, 'HH:mm')}"></span>
 										<span th:if="${user.createdat == null}">—</span>
 									</td>
 									<td>

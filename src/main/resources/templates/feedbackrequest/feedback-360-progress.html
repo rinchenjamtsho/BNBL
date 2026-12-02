@@ -30,10 +30,10 @@
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <a class="btn users-add-button"
+                <!-- <a class="btn users-add-button"
                    th:href="${selectedCycleId != null ? '/feedback-requests/annual-360?cycleId=' + selectedCycleId : '/feedback-requests/annual-360'}">
                     <i class="bi bi-gear" aria-hidden="true"></i> Create / manage cycles
-                </a>
+                </a> -->
                 <form th:if="${selectedCycle != null and selectedCycle.status == 'OPEN'}"
                       th:action="@{/feedback-requests/annual-360/{id}/close(id=${selectedCycle.id})}"
                       method="post">

@@ -56,6 +56,14 @@
     font-weight: 700;
 }
 
+.goal-sheet-list-page .goal-sheet-table th:last-child,
+.goal-sheet-list-page .goal-sheet-table td:last-child {
+    width: 84px;
+    padding-right: 8px;
+    padding-left: 8px;
+    white-space: nowrap;
+}
+
 .goal-sheet-list-page .goal-sheet-status-pending {
     background: #fffbeb;
     color: #92400e;
