@@ -23,7 +23,6 @@
     --warning: var(--warn);
     --warning-bg: var(--warn-bg);
     --error-bg: var(--err-bg);
-    --soft-white: #FFFFFF;
 }
 
 html, body {
@@ -49,9 +48,9 @@ header.app-header {
 	display: flex;
 	align-items: center;
 	padding: 6px 20px;
-	background: var(--bnb-navy) url("../images/Pattern_3.png") center center repeat;
-	color: #FFFFFF;
-	border-bottom: 3px solid var(--bnb-red);
+	background: var(--bg-body);
+	color: var(--bnb-navy);
+	border-bottom: 1px solid var(--line);
 	flex-shrink: 0;
 }
 
@@ -69,20 +68,20 @@ header.app-header {
 }
 
 .app-header-title {
-	color: #FFFFFF;
+	color: var(--bnb-navy);
 	font-size: 20px;
 	font-weight: 600;
 	white-space: nowrap;
 }
 
 .app-header-user {
-	color: var(--soft-white);
+	color: var(--bnb-navy);
 	font-weight: 600;
 }
 
 .app-header-logout {
 	padding: 0;
-	color: #FFFFFF;
+	color: var(--bnb-navy);
 	font-weight: 600;
 	text-decoration: underline;
 	text-decoration-color: var(--bnb-red);

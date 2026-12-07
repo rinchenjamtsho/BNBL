@@ -1,9 +1,13 @@
 package com.pms.system.component;
 
 import java.security.Principal;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +47,7 @@ public class GlobalControllerAdvice {
 
 		if (principal == null) {
 			model.addAttribute("currentEmployeeProfileUrl", null);
+			model.addAttribute("navigationGroups", List.of());
 			return Collections.emptyList();
 		}
 
@@ -50,12 +55,23 @@ public class GlobalControllerAdvice {
 
 		if (user == null) {
 			model.addAttribute("currentEmployeeProfileUrl", null);
+			model.addAttribute("currentUserDisplayName", principal.getName());
+			model.addAttribute("currentUserInitials", buildInitials(principal.getName()));
+			model.addAttribute("currentUserRole", "User");
+			model.addAttribute("navigationGroups", List.of());
 			return Collections.emptyList();
 		}
 
-		model.addAttribute("currentUserDisplayName", buildDisplayName(user));
+		String displayName = buildDisplayName(user);
+		model.addAttribute("currentUserDisplayName", displayName);
+		model.addAttribute("currentUserInitials", buildInitials(displayName));
+		model.addAttribute("currentUserRole", buildRoleDisplayName(user));
 
 		List<MenuDTO> menus = menuService.getMenusByUserId(user.getId());
+		if (menus == null) {
+			menus = Collections.emptyList();
+		}
+		applyMenuIcons(menus);
 		Employee employee = resolveEmployee(user, principal.getName());
 		model.addAttribute("currentEmployeeProfileUrl",
 				employee == null ? null : "/employees/" + employee.getId() + "/profile");
@@ -63,9 +79,11 @@ public class GlobalControllerAdvice {
 			if (containsEmployeeProfileLink(menus)) {
 				log.warn("Cannot resolve an employee profile menu link for user '{}'.", principal.getName());
 			}
+			model.addAttribute("navigationGroups", buildNavigationGroups(menus));
 			return menus;
 		}
 		replaceEmployeeProfileLinks(menus, employee.getId());
+		model.addAttribute("navigationGroups", buildNavigationGroups(menus));
 		return menus;
 	}
 
@@ -75,7 +93,7 @@ public class GlobalControllerAdvice {
 			return 0;
 		}
 		User user = userRepository.findByUsername(principal.getName()).orElse(null);
-		if (user == null || user.getEmailAddress() == null || user.getEmailAddress().isBlank()) {
+		if (user == null) {
 			return 0;
 		}
 		Employee employee = resolveEmployee(user, principal.getName());
@@ -89,6 +107,156 @@ public class GlobalControllerAdvice {
 				.map(String::trim)
 				.collect(java.util.stream.Collectors.joining(" "));
 		return fullName.isEmpty() ? user.getUsername() : fullName;
+	}
+
+	private String buildInitials(String displayName) {
+		if (displayName == null || displayName.isBlank()) {
+			return "U";
+		}
+		String[] nameParts = displayName.trim().split("\\s+");
+		String firstInitial = nameParts[0].substring(0, 1);
+		String lastInitial = nameParts.length > 1
+				? nameParts[nameParts.length - 1].substring(0, 1)
+				: nameParts[0].substring(0, Math.min(2, nameParts[0].length()));
+		return (firstInitial + lastInitial).toUpperCase(Locale.ROOT);
+	}
+
+	private String buildRoleDisplayName(User user) {
+		if (user.getUserRoles() == null) {
+			return "User";
+		}
+		return user.getUserRoles().stream()
+				.map(userRole -> userRole == null || userRole.getRole() == null
+						? null
+						: userRole.getRole().getRoleName())
+				.filter(roleName -> roleName != null && !roleName.isBlank())
+				.sorted(Comparator.comparingInt(this::rolePriority)
+						.thenComparing(String.CASE_INSENSITIVE_ORDER))
+				.map(this::formatRoleName)
+				.findFirst()
+				.orElse("User");
+	}
+
+	private int rolePriority(String roleName) {
+		String normalized = normalizeRoleName(roleName);
+		if (normalized.contains("ADMIN")) {
+			return 0;
+		}
+		return "USER".equals(normalized) ? 2 : 1;
+	}
+
+	private String formatRoleName(String roleName) {
+		String normalized = normalizeRoleName(roleName);
+		return switch (normalized) {
+			case "ADMIN" -> "Administrator";
+			case "HR_ADMIN", "HR_ADMINISTRATOR" -> "HR Administrator";
+			case "SUPER_ADMIN" -> "Super Administrator";
+			case "CHIEF_HR" -> "Chief HR";
+			default -> java.util.Arrays.stream(normalized.split("_"))
+					.filter(part -> !part.isBlank())
+					.map(part -> part.substring(0, 1) + part.substring(1).toLowerCase(Locale.ROOT))
+					.collect(java.util.stream.Collectors.joining(" "));
+		};
+	}
+
+	private String normalizeRoleName(String roleName) {
+		return roleName.trim().toUpperCase(Locale.ROOT).replaceFirst("^ROLE_", "");
+	}
+
+	private List<NavigationGroup> buildNavigationGroups(List<MenuDTO> menus) {
+		Map<String, List<MenuDTO>> groupedMenus = new LinkedHashMap<>();
+		groupedMenus.put("My Area", new ArrayList<>());
+		groupedMenus.put("Administration", new ArrayList<>());
+		groupedMenus.put("Performance", new ArrayList<>());
+		groupedMenus.put("Insights", new ArrayList<>());
+
+		for (MenuDTO menu : menus) {
+			groupedMenus.get(navigationGroup(menu.getMenuName())).add(menu);
+		}
+
+		return groupedMenus.entrySet().stream()
+				.filter(entry -> !entry.getValue().isEmpty())
+				.map(entry -> new NavigationGroup(entry.getKey(), List.copyOf(entry.getValue())))
+				.toList();
+	}
+
+	private String navigationGroup(String menuName) {
+		String normalized = menuName == null ? "" : menuName.toLowerCase(Locale.ROOT);
+		if (normalized.contains("dashboard") || normalized.contains("employee profile")
+				|| normalized.contains("my area") || normalized.startsWith("my ")) {
+			return "My Area";
+		}
+		if (normalized.contains("master") || normalized.contains("user")
+				|| normalized.contains("admin") || normalized.contains("configuration")
+				|| normalized.contains("permission")) {
+			return "Administration";
+		}
+		if (normalized.contains("report") || normalized.contains("analytic")
+				|| normalized.contains("notification") || normalized.contains("audit")
+				|| normalized.contains("organization") || normalized.contains("chart")) {
+			return "Insights";
+		}
+		return "Performance";
+	}
+
+	private void applyMenuIcons(List<MenuDTO> menus) {
+		if (menus == null) {
+			return;
+		}
+		for (MenuDTO menu : menus) {
+			String icon = menu.getIcon();
+			if (icon == null || icon.isBlank()) {
+				menu.setIcon(defaultMenuIcon(menu.getMenuName()));
+			} else {
+				icon = icon.trim();
+				if (icon.toLowerCase(Locale.ROOT).startsWith("bi ")) {
+					icon = icon.substring(3).trim();
+				}
+				menu.setIcon(icon);
+			}
+			applyMenuIcons(menu.getChildren());
+		}
+	}
+
+	private String defaultMenuIcon(String menuName) {
+		String normalized = menuName == null ? "" : menuName.toLowerCase(Locale.ROOT);
+		if (normalized.contains("dashboard")) {
+			return "bi-grid-1x2";
+		}
+		if (normalized.contains("profile")) {
+			return "bi-person";
+		}
+		if (normalized.contains("user")) {
+			return "bi-people";
+		}
+		if (normalized.contains("master") || normalized.contains("configuration")) {
+			return "bi-gear";
+		}
+		if (normalized.contains("report") || normalized.contains("analytic")) {
+			return "bi-graph-up";
+		}
+		if (normalized.contains("notification")) {
+			return "bi-bell";
+		}
+		if (normalized.contains("goal")) {
+			return "bi-bullseye";
+		}
+		if (normalized.contains("appraisal") || normalized.contains("review")) {
+			return "bi-clipboard-check";
+		}
+		if (normalized.contains("feedback")) {
+			return "bi-chat-square-text";
+		}
+		if (normalized.contains("organization") || normalized.contains("chart")) {
+			return "bi-diagram-3";
+		}
+		if (normalized.contains("performance")) {
+			return "bi-layers";
+		}
+		return "bi-circle";
+	}
+
+	public record NavigationGroup(String label, List<MenuDTO> items) {
 	}
 
 	private Employee resolveEmployee(User user, String username) {

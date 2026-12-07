@@ -201,7 +201,8 @@ html, body {
 }
 </style>
 
-    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+	<link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+	<link rel="stylesheet" th:href="@{/css/app-shell.css}">
 </head>
 <!-- <body>
 
@@ -233,30 +234,21 @@ html, body {
 
 <body>
 
-	<!-- Header -->
-	<div th:replace="~{fragments/header :: header}"></div>
-
-	<div class="app-layout">
-
-		<!-- Sidebar -->
+	<div class="app-shell">
 		<aside class="app-sidebar-wrapper" id="sidebarWrapper">
-
 			<div th:replace="~{fragments/sidebar :: sidebar}"></div>
-
 		</aside>
 
-		<!-- Overlay for mobile -->
-		<div id="sidebarOverlay" class="sidebar-overlay"></div>
-
-		<!-- Main Content -->
-		<main id="section" class="app-main">
-
-			<iframe id="contentFrame" name="contentFrame" class="content-frame"
-				th:src="@{/dashboard/content}"
-				title="PMS Content"> </iframe>
-
-		</main>
-
+		<div class="app-workspace">
+			<div th:replace="~{fragments/header :: header}"></div>
+			<div class="app-layout">
+				<div id="sidebarOverlay" class="sidebar-overlay"></div>
+				<main id="section" class="app-main">
+					<iframe id="contentFrame" name="contentFrame" class="content-frame"
+						th:src="@{/dashboard/content}" title="PMS Content"></iframe>
+				</main>
+			</div>
+		</div>
 	</div>
 
 
@@ -268,83 +260,83 @@ html, body {
 
 	<script>
 		document.addEventListener("DOMContentLoaded", function() {
-
 			const toggle = document.getElementById("sidebarToggle");
-
 			const sidebar = document.getElementById("sidebarWrapper");
-
 			const overlay = document.getElementById("sidebarOverlay");
+			const headerDate = document.getElementById("headerDate");
+			const pageTitle = document.getElementById("pageTitle");
+			const pageSubtitle = document.getElementById("pageSubtitle");
+
+			if (headerDate) {
+				headerDate.textContent = new Intl.DateTimeFormat(undefined, {
+					weekday: "short",
+					month: "short",
+					day: "numeric",
+					year: "numeric"
+				}).format(new Date());
+			}
 
 			function openSidebar() {
-
 				sidebar.classList.add("show");
 				overlay.classList.add("show");
-
+				if (toggle) toggle.setAttribute("aria-expanded", "true");
 			}
 
 			function closeSidebar() {
-
 				sidebar.classList.remove("show");
 				overlay.classList.remove("show");
-
+				if (toggle) toggle.setAttribute("aria-expanded", "false");
 			}
 
-			if (toggle) {
-
+			if (toggle && sidebar && overlay) {
 				toggle.addEventListener("click", function() {
-
-					if (sidebar.classList.contains("show")) {
-						closeSidebar();
-					} else {
-						openSidebar();
-					}
-
+					if (sidebar.classList.contains("show")) closeSidebar();
+					else openSidebar();
 				});
-
-			}
-
-			if (overlay) {
-
 				overlay.addEventListener("click", closeSidebar);
-
 			}
 
-			/*
-			 * Close sidebar after selecting menu
-			 * only on tablet/mobile.
-			 */
 			if (sidebar) {
-
 				sidebar.addEventListener("click", function(event) {
-
 					const link = event.target
 							.closest("a[target='contentFrame']");
+					if (!link) return;
 
-					if (link && window.innerWidth < 992) {
+					document.querySelectorAll(".sidebar .tree-link, .sidebar .submenu-link")
+						.forEach(function(item) {
+							item.classList.remove("active");
+							item.removeAttribute("aria-current");
+						});
+					link.classList.add("active");
+					link.setAttribute("aria-current", "page");
+					updatePageContext(link);
 
+					if (window.innerWidth < 992 && overlay) {
 						closeSidebar();
-
 					}
-
 				});
-
 			}
 
-			/*
-			 * Reset sidebar when returning
-			 * to desktop size.
-			 */
+			const notificationLink = document.querySelector(".app-notification-link");
+			if (notificationLink) {
+				notificationLink.addEventListener("click", function() {
+					updatePageContext(notificationLink);
+				});
+			}
+
+			function updatePageContext(link) {
+				const title = link.dataset.pageTitle || "Dashboard";
+				const group = link.dataset.pageGroup || "My Area";
+				if (pageTitle) pageTitle.textContent = title;
+				if (pageSubtitle) pageSubtitle.textContent = group + " / " + title;
+			}
+
 			window.addEventListener("resize", function() {
-
-				if (window.innerWidth >= 992) {
-
+				if (window.innerWidth >= 992 && sidebar && overlay) {
 					sidebar.classList.remove("show");
 					overlay.classList.remove("show");
-
 				}
-
 			});
-
 		});
 	</script>
 

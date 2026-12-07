@@ -39,3 +39,48 @@ body :where(small, .small, figcaption, caption, .caption, .text-caption, .form-t
     font-family: var(--font-body) !important;
     font-size: 6pt !important;
 }
+
+body :where(.app-page-title) {
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+}
+
+body :where(.sidebar-brand-name, .app-user-name) {
+    font-family: var(--font-heading) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+body :where(.app-user-avatar) {
+    font-family: var(--font-heading) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+}
+
+body :where(.app-page-subtitle, .app-header-date, .app-user-role, .sidebar-brand-tagline) {
+    font-family: var(--font-body) !important;
+    font-size: 10px !important;
+    font-weight: 400 !important;
+}
+
+body :where(.sidebar-group-label) {
+    font-family: var(--font-heading) !important;
+    font-size: 9px !important;
+    font-weight: 700 !important;
+}
+
+body :where(.sidebar .tree-parent, .sidebar .tree-link) {
+    font-family: var(--font-body) !important;
+    font-size: 11px !important;
+}
+
+body :where(.sidebar .submenu-link) {
+    font-family: var(--font-body) !important;
+    font-size: 10px !important;
+}
+
+body :where(.sidebar-count, .app-header-logout) {
+    font-family: var(--font-heading) !important;
+    font-size: 10px !important;
+}
