@@ -1,8 +1,8 @@
 :root {
     color-scheme: light;
     --org-navy: #252d60;
-    --org-navy-dark: #171c40;
-    --org-red: #e31e24;
+    --org-navy-dark: #252D60;
+    --org-red: #F40000;
     --org-background: #f4f5fa;
     --org-surface: #ffffff;
     --org-border: #e1e4f0;
@@ -76,7 +76,7 @@ body {
     border: 1px solid #e1e7f1;
     border-radius: 14px;
     background: var(--org-surface);
-    box-shadow: 0 8px 24px rgba(27, 43, 82, 0.06);
+    box-shadow: 0 8px 24px rgba(37, 45, 96, 0.06);
 }
 
 .organization-stat {
@@ -112,12 +112,12 @@ body {
 
 .stat-icon-employees {
     background: #e6f0fb;
-    color: #1f5fa8;
+    color: #252D60;
 }
 
 .stat-icon-departments {
     background: #fce8e9;
-    color: #b42318;
+    color: #F40000;
 }
 
 .stat-icon-heads {
@@ -217,7 +217,7 @@ body {
 }
 
 .organization-save:hover {
-    background: #1c2452;
+    background: #252D60;
 }
 
 .organization-remove-form {
@@ -230,7 +230,7 @@ body {
     min-height: 36px;
     padding: 6px 12px;
     background: #fff;
-    color: #a3202c;
+    color: #F40000;
     border: 1px solid #efb8bd;
 }
 
@@ -252,7 +252,7 @@ body {
 
 .organization-message-error {
     background: #fff0f0;
-    color: #8d1e27;
+    color: #F40000;
 }
 
 .organization-controls label {
@@ -499,7 +499,7 @@ body {
 .organization-avatar.avatar-color-1,
 .avatar-color-1 .organization-avatar {
     background: #fce8e9;
-    color: #b42318;
+    color: #F40000;
 }
 
 .organization-avatar.avatar-color-2,
@@ -517,7 +517,7 @@ body {
 .organization-avatar.avatar-color-4,
 .avatar-color-4 .organization-avatar {
     background: #e6f0fb;
-    color: #1f5fa8;
+    color: #252D60;
 }
 
 .organization-person {
@@ -624,7 +624,7 @@ body {
 }
 
 .organization-node[data-level="DIRECTOR"] .organization-card {
-    border-top-color: #3785dc;
+    border-top-color: #252D60;
 }
 
 .organization-node[data-level="DIVISION_CHIEF"] .organization-card {

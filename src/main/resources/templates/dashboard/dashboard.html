@@ -89,7 +89,7 @@
         .kpi-head { display: block; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.25; }
         .kpi-icon { display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; border-radius: 7px; color: #fff; background: var(--navy); }
         .kpi-icon svg { width: 18px; height: 18px; }
-        .kpi-icon--blue { background: #1f67b5; }
+        .kpi-icon--blue { background: #252D60; }
         .kpi-icon--green { background: #19824e; }
         .kpi-icon--amber { background: #c98200; }
         .kpi-value { margin: 0; font: 700 28px "Segoe UI", Arial, sans-serif; letter-spacing: -0.02em; color: var(--navy); font-feature-settings: "tnum" on, "lnum" on; line-height: 1.1; }
@@ -105,7 +105,7 @@
         .workflow-tile:last-child { border-right: 0; }
         .workflow-dot { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: var(--navy); }
         .workflow-tile:nth-child(1) .workflow-dot { background: var(--ok-line); }
-        .workflow-tile:nth-child(2) .workflow-dot { background: #2768b5; }
+        .workflow-tile:nth-child(2) .workflow-dot { background: #252D60; }
         .workflow-tile:nth-child(3) .workflow-dot { background: var(--warn-line); }
         .workflow-tile:nth-child(4) .workflow-dot { background: var(--err); }
         .workflow-tile:nth-child(5) .workflow-dot { background: #9aa0b5; }
@@ -139,7 +139,7 @@
         .chart-value { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
         .chart-track, .trend-track { height: 5px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
         .chart-fill, .trend-fill { height: 100%; min-width: 0; border-radius: inherit; transition: width 0.5s ease; }
-        .chart-fill { background: #c40000; }
+        .chart-fill { background: #F40000; }
         .rating-row:nth-child(2) .chart-fill { background: #f59e0b; }
         .rating-row:nth-child(3) .chart-fill { background: #d4b106; }
         .rating-row:nth-child(4) .chart-fill { background: #34a06a; }
@@ -226,7 +226,7 @@
             display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
             border: 1px solid var(--navy); border-bottom: 2px solid var(--red); border-radius: 5px; transition: var(--transition);
         }
-        .open-link:hover { color: #fff; background: var(--navy-dark, #171c40); }
+        .open-link:hover { color: #fff; background: var(--navy-dark, #252D60); }
 
         /* States */
         .empty, .loading, .error { 
@@ -290,6 +290,7 @@
         }
     </style>
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
 </head>
 <body>
 <main class="app-shell">

@@ -122,11 +122,11 @@
         .btn-edit:hover { background-color: var(--text-primary); color: #fff; border-color: var(--text-primary); }
 
         .btn-delete {
-            color: #dc3545;
+            color: #F40000;
             background-color: transparent;
             border: 1px solid #f8d7da;
         }
-        .btn-delete:hover { background-color: #dc3545; color: #fff; border-color: #dc3545; }
+        .btn-delete:hover { background-color: #F40000; color: #fff; border-color: #F40000; }
 
         .btn-submit-sm {
             font-size: 0.75rem;
@@ -304,16 +304,16 @@
         }
 
         .btn-delete {
-            color: #c40000;
+            color: #F40000;
             background: #fff;
-            border: 1px solid #c40000;
+            border: 1px solid #F40000;
         }
 
         .btn-delete:hover,
         .btn-delete:focus-visible {
-            color: #c40000;
+            color: #F40000;
             background: #fef2f2;
-            border-color: #c40000;
+            border-color: #F40000;
         }
 
         .embedded-form {
@@ -375,10 +375,10 @@
 
         :root {
             --bsc-navy: #252d60;
-            --bsc-navy-dark: #1a2045;
+            --bsc-navy-dark: #252D60;
             --bsc-red: #f40000;
             --bsc-page: #f6f7fb;
-            --bsc-text: #1b2040;
+            --bsc-text: #252D60;
             --bsc-muted: #5d6385;
             --bsc-line: #d9dcea;
             --bsc-table-head: #e9ebf5;
@@ -445,7 +445,7 @@
             border: 0;
             border-bottom: 4px solid var(--bsc-red);
             border-radius: 9px;
-            background: linear-gradient(135deg, #3b4583, var(--bsc-navy-dark));
+            background: linear-gradient(135deg, #252D60, var(--bsc-navy-dark));
             box-shadow: 0 7px 15px rgba(37, 45, 96, .2);
             color: #fff;
             font-weight: 700;
@@ -456,7 +456,7 @@
         .btn-add:hover,
         .btn-add:focus-visible {
             transform: translateY(-2px);
-            background: linear-gradient(135deg, var(--bsc-navy), #111735);
+            background: linear-gradient(135deg, var(--bsc-navy), #252D60);
             box-shadow: 0 10px 18px rgba(37, 45, 96, .25);
             color: #fff;
         }
@@ -636,16 +636,16 @@
         }
 
         .btn-delete {
-            border: 1px solid #c40000;
+            border: 1px solid #F40000;
             background: #fff;
-            color: #c40000;
+            color: #F40000;
         }
 
         .btn-delete:hover,
         .btn-delete:focus-visible {
-            border-color: #c40000;
+            border-color: #F40000;
             background: #fff0f0;
-            color: #c40000;
+            color: #F40000;
         }
 
         .btn-submit-sm {

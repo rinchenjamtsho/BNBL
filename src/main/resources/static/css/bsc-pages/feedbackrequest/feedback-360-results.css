@@ -2,7 +2,7 @@
 :root {
     --bsc-navy: #1e293b;
     --bsc-navy-dark: #0f172a;
-    --bsc-red: #ef4444;
+    --bsc-red: #F40000;
     --bsc-field: #cbd5e1;
     --bsc-line: #e2e8f0;
     --bsc-text: #334155;
@@ -208,7 +208,7 @@
 
 .result-pill-primary {
     background: #eff6ff;
-    color: #2563eb;
+    color: #252D60;
     border-color: #dbeafe;
 }
 

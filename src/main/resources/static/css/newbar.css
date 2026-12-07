@@ -17,7 +17,7 @@
     padding: 7px 5px !important;
     margin: 3px 2px !important;
 
-    background-color: #432DD7 !important;
+    background-color: #252D60 !important;
     color: #ffffff;
     text-decoration: none;
 
@@ -34,7 +34,7 @@
 
 /* Active parent */
 .menu-link.active-parent {
-    background-color: #0d6efd;
+    background-color: #252D60;
     color: #fff;
     font-weight: 500;
 }
@@ -73,21 +73,21 @@
 /* hover */
 .submenu-link:hover {
     background-color: #E2E8F0;
-    color: #432DD7 !important;
+    color: #252D60 !important;
 }
 
 /* active submenu */
 
 /* ACTIVE SUBMENU */
 .submenu-link.active {
-    background-color: #0d6efd !important;
+    background-color: #252D60 !important;
     color: white !important;
     font-weight: 400;
 }
 
 /* ACTIVE PARENT (KEEP OPEN + HIGHLIGHT) */
 .menu-link.active-parent {
-    background-color: #0b5ed7;
+    background-color: #252D60;
     color: #fff !important;
     font-weight: 400;
 }

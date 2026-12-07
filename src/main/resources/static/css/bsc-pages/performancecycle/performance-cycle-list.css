@@ -98,7 +98,7 @@
 
         .badge-inactive {
             background: #fef2f2;
-            color: #c40000;
+            color: #F40000;
         }
 
         .btn-edit {
@@ -171,7 +171,7 @@
             border: 0;
             border-bottom: 4px solid var(--cycle-red);
             border-radius: 9px;
-            background: linear-gradient(135deg, #3b4583, var(--cycle-navy-dark));
+            background: linear-gradient(135deg, #252D60, var(--cycle-navy-dark));
             box-shadow: 0 7px 15px rgba(37, 45, 96, .2);
             color: #fff;
             font-weight: 700;
@@ -182,7 +182,7 @@
         .btn-add:hover,
         .btn-add:focus-visible {
             transform: translateY(-2px);
-            background: linear-gradient(135deg, var(--cycle-navy), #111735);
+            background: linear-gradient(135deg, var(--cycle-navy), #252D60);
             box-shadow: 0 10px 18px rgba(37, 45, 96, .25);
             color: #fff;
         }
@@ -294,7 +294,7 @@
 
         .badge-inactive {
             background: #fff0f0;
-            color: #c40000;
+            color: #F40000;
         }
 
         .btn-edit {

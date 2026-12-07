@@ -1,12 +1,12 @@
 :root {
     --bsc-navy: #252d60;
-    --bsc-navy-dark: #1a2045;
+    --bsc-navy-dark: #252D60;
     --bsc-red: #f40000;
     --bsc-page: #f6f7fb;
-    --bsc-text: #1b2040;
+    --bsc-text: #252D60;
     --bsc-muted: #5d6385;
     --bsc-line: #d9dcea;
     --bsc-field: #c9cde0;
     --bsc-placeholder: #8a90ae;
-    --bsc-danger: #c40000;
+    --bsc-danger: #F40000;
 }

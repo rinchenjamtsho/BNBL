@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68.96 68.74">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #252d60;
+      }
+
+      .cls-1, .cls-2 {
+        stroke-width: 0px;
+      }
+
+      .cls-2 {
+        fill: #f40000;
+      }
+    </style>
+  </defs>
+  <g id="Symbol_14_0_Layer0_0_FILL" data-name="Symbol 14 0 Layer0 0 FILL">
+    <path class="cls-2" d="M62.89,6.07v10.88h-4.47v6.07h10.54V0H0v23.03h10.54v-6.07h-4.47V6.07h56.82Z"/>
+    <path class="cls-1" d="M54.64,8.82h-6.07v41.59c-2.98.57-5.61,1.95-7.9,4.24h0c-2.29,2.29-3.67,4.93-4.24,7.9h-16.27V8.71h-6.07v60.03h40.55V8.82M48.57,62.78h-5.96c.46-1.37,1.15-2.52,2.29-3.67h0c1.15-1.15,2.29-1.95,3.67-2.29v5.96Z"/>
+  </g>
+  <g id="Duplicate_Items_Folder_Symbol_7_0_Layer0_0_FILL" data-name="Duplicate Items Folder Symbol 7 0 Layer0 0 FILL">
+    <path class="cls-2" d="M27.21,29.04h-2.98v10.65h2.98v-5.96l3.9,5.96h2.98v-10.65h-2.98v5.96l-3.9-5.96M44.39,31.22h-2.98v4.58c0,.46-.11.92-.34,1.15s-.57.34-1.03.34-.8-.11-1.03-.34c-.23-.34-.34-.69-.34-1.15v-4.58h-2.98v4.93c0,1.15.34,1.95.92,2.63.57.69,1.37,1.03,2.29,1.03.57,0,1.03-.11,1.49-.34s.8-.57,1.03-.92v1.26h2.98v-8.59Z"/>
+  </g>
+</svg>

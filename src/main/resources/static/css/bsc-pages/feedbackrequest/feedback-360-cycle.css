@@ -45,7 +45,7 @@
 .annual-360-content .annual-360-alert.alert-danger {
     border-color: #fecaca;
     background: #fef2f2;
-    color: #c40000;
+    color: #F40000;
 }
 
 .annual-360-content .annual-360-alert.alert-warning {
@@ -125,14 +125,14 @@
 }
 
 .annual-360-content .btn-cycle-close {
-    border: 1px solid #c40000;
+    border: 1px solid #F40000;
     background: #fff;
-    color: #c40000;
+    color: #F40000;
 }
 
 .annual-360-content .btn-cycle-close:hover,
 .annual-360-content .btn-cycle-close:focus-visible {
-    background: #c40000;
+    background: #F40000;
     color: #fff;
 }
 

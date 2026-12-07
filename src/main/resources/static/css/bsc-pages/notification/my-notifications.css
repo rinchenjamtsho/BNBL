@@ -21,7 +21,7 @@
 .priority-chip.priority-urgent,
 .priority-chip.priority-high {
     background: #fff0f0;
-    color: #c40000;
+    color: #F40000;
 }
 
 .priority-chip.priority-medium {
@@ -60,7 +60,7 @@
 
 .badge-unread {
     background: #fff0f0;
-    color: #c40000;
+    color: #F40000;
 }
 
 .my-notifications-page .notifications-card {

@@ -1,0 +1,41 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap");
+
+:root {
+    --font-heading: "Poppins", sans-serif;
+    --font-body: "Noto Serif", serif;
+}
+
+body,
+body :where(*:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(small):not(.small):not(figcaption):not(caption):not(.caption):not(.text-caption):not(.form-text):not([role="heading"]):not(svg):not(svg *):not(code):not(code *):not(pre):not(pre *):not([class~="bi"]):not([class~="fa"]):not([class*="bi-"]):not([class*="fa-"])) {
+    font-family: var(--font-body) !important;
+    font-size: 10pt !important;
+}
+
+body :where(
+    h3, h4, h5, h6,
+    [role="heading"]:not([aria-level="1"]):not([aria-level="2"]),
+    .section-title, .section-heading, .card-title, .modal-title, .app-header-title,
+    [class*="title"]:not([class*="icon"]):not([class*="cell"]):not([class*="field"]):not([class*="subtitle"]),
+    [class*="heading"]:not([class*="icon"]),
+    [class*="subtitle"]
+) {
+    font-family: var(--font-heading) !important;
+    font-size: 16pt !important;
+    font-weight: 700 !important;
+}
+
+body :where(
+    h1, h2,
+    [role="heading"][aria-level="1"], [role="heading"][aria-level="2"],
+    .page-title, .page-heading, .dashboard-title, .feedback-page-title,
+    .users-page-title, .uf-page-title, .users-page-heading, .brand-title
+) {
+    font-family: var(--font-heading) !important;
+    font-size: 26pt !important;
+    font-weight: 700 !important;
+}
+
+body :where(small, .small, figcaption, caption, .caption, .text-caption, .form-text) {
+    font-family: var(--font-body) !important;
+    font-size: 6pt !important;
+}

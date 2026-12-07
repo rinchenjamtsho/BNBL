@@ -1,12 +1,12 @@
 :root {
     --navy: #252d60;
-    --navy-dark: #1a2045;
-    --navy-light: #3b4285;
+    --navy-dark: #252D60;
+    --navy-light: #252D60;
     --red: #f40000;
 
     --bg-body: #f6f7fb;
     --bg-card: #ffffff;
-    --ink: #1b2040;
+    --ink: #252D60;
     --muted: #5d6385;
     --line: #d9dcea;
     --line-light: #e9ebf5;
@@ -18,6 +18,6 @@
     --warn: #92400e;
     --warn-bg: #fffbeb;
     --warn-line: #f59e0b;
-    --err: #c40000;
+    --err: #F40000;
     --err-bg: #fef2f2;
 }

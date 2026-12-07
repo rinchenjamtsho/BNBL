@@ -271,8 +271,8 @@ to {
 
 #sidebarWrapper {
 	padding: 0;
-	background: #252d60;
-	scrollbar-color: #465080 #1c2350;
+	background: #252d60 url("../images/Pattern_3.png") center top / cover no-repeat;
+	scrollbar-color: #252D60 #252D60;
 	scrollbar-width: thin;
 }
 
@@ -281,23 +281,23 @@ to {
 }
 
 #sidebarWrapper::-webkit-scrollbar-thumb {
-	border: 2px solid #1c2350;
+	border: 2px solid #252D60;
 	border-radius: 8px;
-	background: #465080;
+	background: #252D60;
 }
 
 #sidebarWrapper::-webkit-scrollbar-track {
-	background: #1c2350;
+	background: #252D60;
 }
 
 .sidebar {
 	min-height: 100%;
-	background: #252d60;
-	color: #fff;
+	background: transparent;
+	color: #FFFFFF;
 }
 
 .sidebar .tree-menu {
-	background: #252d60;
+	background: transparent;
 }
 
 .sidebar .tree-menu::before,
@@ -307,38 +307,38 @@ to {
 
 .sidebar .tree-item:last-child::after,
 .sidebar .submenu li:last-child::after {
-	background: #252d60;
+	background: transparent;
 }
 
 .sidebar .tree-parent,
 .sidebar .tree-link {
 	background: transparent;
-	color: #c3c8e6;
+	color: #FFFFFF;
 }
 
 .sidebar .tree-parent:hover,
 .sidebar .tree-link:hover {
 	background: rgb(255 255 255 / 8%);
-	color: #fff;
+	color: #FFFFFF;
 }
 
 .sidebar .tree-parent.active {
 	padding-left: 22px;
 	border-left: 3px solid #f40000;
 	background: rgb(255 255 255 / 10%);
-	color: #fff;
+	color: #FFFFFF;
 }
 
 .sidebar .plus-icon {
 	border: 1px solid #7d86b5;
 	background: transparent;
-	color: #e2e5f5;
+	color: #FFFFFF;
 }
 
 .sidebar .tree-parent.active .plus-icon {
 	border-color: #f40000;
 	background: #f40000;
-	color: #fff;
+	color: #FFFFFF;
 }
 
 .sidebar .plus-icon.empty {
@@ -346,7 +346,7 @@ to {
 }
 
 .sidebar .submenu {
-	background: #1c2350;
+	background: transparent;
 }
 
 .sidebar .submenu::before,
@@ -355,7 +355,7 @@ to {
 }
 
 .sidebar .submenu-link {
-	color: #c3c8e6;
+	color: #FFFFFF;
 }
 
 .sidebar .submenu-link::before {
@@ -364,14 +364,14 @@ to {
 
 .sidebar .submenu-link:hover {
 	background: rgb(255 255 255 / 8%);
-	color: #fff;
+	color: #FFFFFF;
 }
 
 .sidebar .submenu-link.active {
 	padding-left: 3px;
 	border-left: 3px solid #f40000;
 	background: rgb(255 255 255 / 10%);
-	color: #fff;
+	color: #FFFFFF;
 	font-weight: 600;
 }
 
@@ -380,6 +380,6 @@ to {
 }
 
 .sidebar .badge-count {
-	background: #3b4285;
-	color: #fff;
+	background: #252D60;
+	color: #FFFFFF;
 }

@@ -1,10 +1,10 @@
 /* Employee profile — BNB palette
-   navy #252D60 · red #E31E24 · page #F4F5FA · borders #E1E4F0 */
+   navy #252D60 · red #F40000 · page #F4F5FA · borders #E1E4F0 */
 
 main.employee-profile-page {
     --profile-navy: #252d60;
     --profile-navy-soft: #eef0f8;
-    --profile-red: #e31e24;
+    --profile-red: #F40000;
     --profile-ink: #1b1f3b;
     --profile-copy: #3a3f5c;
     --profile-muted: #6b7090;
@@ -692,7 +692,7 @@ main.employee-profile-page > section {
 }
 
 .employee-profile-page .profile-upload-button:hover {
-    background: #1b2250;
+    background: #252D60;
 }
 
 .profile-empty-docs {
@@ -755,7 +755,7 @@ main.employee-profile-page > section {
 }
 
 .employee-profile-page .profile-download-link {
-    color: #2f5bd3;
+    color: #252D60;
     font-size: 13px;
     font-weight: 600;
     text-decoration: none;

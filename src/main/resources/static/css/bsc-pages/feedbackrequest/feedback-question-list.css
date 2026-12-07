@@ -123,14 +123,14 @@
 .questionnaire-row-actions .btn.is-deactivate {
     border-color: #fecaca;
     background: #fef2f2;
-    color: #b4232a;
+    color: #F40000;
 }
 
 .questionnaire-row-actions .btn.is-deactivate:hover,
 .questionnaire-row-actions .btn.is-deactivate:focus-visible {
     border-color: #fca5a5;
     background: #fee2e2;
-    color: #991b1b;
+    color: #F40000;
 }
 
 .questionnaire-back-button {

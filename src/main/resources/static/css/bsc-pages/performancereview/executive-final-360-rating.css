@@ -1,21 +1,21 @@
 body {
     background: #f3f5fa !important;
-    color: #202744;
+    color: #252D60;
 }
 
 .feedback-report {
     --report-navy: #252d60;
-    --report-navy-dark: #1a2045;
+    --report-navy-dark: #252D60;
     --report-red: #f40000;
     --report-muted: #68708d;
     --report-line: #e2e6f0;
-    --report-blue: #536fe8;
+    --report-blue: #252D60;
     --report-teal: #138477;
     width: min(100% - 32px, 1360px);
     max-width: 1360px;
     margin: 0 auto;
     padding: 32px 0 56px;
-    color: #202744;
+    color: #252D60;
 }
 
 .feedback-report .users-page-header {
@@ -105,7 +105,7 @@ body {
     border-bottom: 1px solid var(--report-line);
     border-top: 4px solid var(--report-navy);
     background: linear-gradient(110deg, #fff 0%, #f7f8fc 100%);
-    color: #202744;
+    color: #252D60;
 }
 
 .feedback-report .report-cycle-heading {
@@ -152,7 +152,7 @@ body {
 }
 
 .feedback-report .total-pill span {
-    color: #5c668e;
+    color: #252D60;
     font-size: .7rem;
     font-weight: 800;
     letter-spacing: .08em;
@@ -364,7 +364,7 @@ body {
 }
 
 .feedback-report .feedback-radar-self {
-    fill: rgb(83 111 232 / 15%);
+    fill: rgb(37 45 96 / 15%);
     stroke: var(--report-blue);
     stroke-width: 2.5;
 }
@@ -437,7 +437,7 @@ body {
 .feedback-report .table th {
     padding: 13px 15px;
     border-bottom: 1px solid #d8deed;
-    color: #4a5273;
+    color: #252D60;
     font-size: .7rem;
     font-weight: 800;
     letter-spacing: .055em;
@@ -449,7 +449,7 @@ body {
 .feedback-report .table td {
     padding: 13px 15px;
     border-bottom: 1px solid #edf0f6;
-    color: #333b59;
+    color: #252D60;
     font-size: .87rem;
     line-height: 1.5;
 }
@@ -538,7 +538,7 @@ body {
     border: 1px solid #d9e3fb;
     border-radius: 11px;
     background: #f1f5ff;
-    color: #3e4d7b;
+    color: #252D60;
     line-height: 1.55;
 }
 

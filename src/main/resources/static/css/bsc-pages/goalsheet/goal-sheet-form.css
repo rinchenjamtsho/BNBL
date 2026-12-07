@@ -155,7 +155,7 @@ body {
     border-left: 3px solid var(--bsc-warn-line, #f59e0b);
     border-radius: 4px;
     background: var(--bsc-warn-bg, #fffbeb);
-    color: var(--bsc-ink, #1b2040);
+    color: var(--bsc-ink, #252D60);
     font-size: .8rem;
 }
 
@@ -364,7 +364,7 @@ body {
 
 .card-header h4 {
 	font-weight: 600;
-	color: #2c3e50;
+	color: #252D60;
 	letter-spacing: -0.5px;
 }
 
@@ -398,7 +398,7 @@ body {
 .form-label {
 	font-weight: 500;
 	font-size: 0.85rem;
-	color: #525f7f;
+	color: #252D60;
 	margin-bottom: 8px;
 }
 
@@ -436,9 +436,9 @@ textarea.form-control {
 }
 
 .btn-primary {
-	background-color: #2c3e50;
+	background-color: #252D60;
 	/* Dark Slate Blue instead of bright Bootstrap blue */
-	border-color: #2c3e50;
+	border-color: #252D60;
 }
 
 .btn-primary:hover {

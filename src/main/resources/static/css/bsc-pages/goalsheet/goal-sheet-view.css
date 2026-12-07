@@ -157,7 +157,7 @@
 
         .goal-alert-error {
             background: #ffebee;
-            color: #b71c1c;
+            color: #F40000;
         }
 
         .goals-table .objective-cell {
@@ -242,7 +242,7 @@
         }
 
         .goal-export-button:hover {
-            background-color: #1a2045;
+            background-color: #252D60;
             color: white;
         }
 
@@ -321,7 +321,7 @@
             border: 0;
             border-bottom: 3px solid var(--goal-red);
             border-radius: 8px;
-            background: linear-gradient(115deg, #303a78, #1a2045);
+            background: linear-gradient(115deg, #252D60, #252D60);
             color: #fff;
         }
 
@@ -417,7 +417,7 @@
         }
 
         .goal-export-button:hover {
-            background: #1a2045;
+            background: #252D60;
             color: #fff;
         }
 
@@ -599,7 +599,7 @@
 
         .goal-save-button:hover,
         .goal-add-button:hover {
-            background: #1a2045;
+            background: #252D60;
         }
 
         .goal-delete-button {
@@ -609,7 +609,7 @@
             margin-top: 5px;
             padding: 7px 10px;
             border: 0;
-            border-bottom: 3px solid #7d171e;
+            border-bottom: 3px solid #F40000;
             border-radius: 5px;
             background: var(--goal-red);
             color: #fff;
@@ -621,7 +621,7 @@
         }
 
         .goal-delete-button:hover {
-            background: #8f1f27;
+            background: #F40000;
         }
 
         .goal-review-status {
@@ -647,7 +647,7 @@
 
         .goal-review-returned {
             background: #fff0f0;
-            color: #bd1e2d;
+            color: #F40000;
         }
 
         .goal-review-comment {
@@ -663,15 +663,15 @@
         }
 
         .goal-revision-button {
-            border: 1px solid #bd1e2d;
-            border-bottom: 1px solid #bd1e2d;
+            border: 1px solid #F40000;
+            border-bottom: 1px solid #F40000;
             background: #fff;
-            color: #bd1e2d;
+            color: #F40000;
         }
 
         .goal-revision-button:hover {
             background: #fff0f0;
-            color: #a31522;
+            color: #F40000;
         }
 
         .goal-add-title {

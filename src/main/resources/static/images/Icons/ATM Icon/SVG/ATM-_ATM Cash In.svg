@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 91.42 60.5">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #f40000;
+        stroke-width: 0px;
+      }
+    </style>
+  </defs>
+  <g id="Symbol_16_0_Layer0_0_1_STROKES" data-name="Symbol 16 0 Layer0 0 1 STROKES">
+    <path class="cls-1" d="M73.27,49.72h-5.86v-27.08c-4.24-.59-7.98-2.48-11.15-5.64-3.17-3.13-5.06-6.87-5.64-11.15h-26.61v43.87h-5.86V0h55.11v49.72ZM56.55,5.86c.52,2.66,1.79,4.97,3.84,6.99,2.06,2.06,4.37,3.33,7.02,3.86V5.86h-10.86Z"/>
+  </g>
+  <g id="Symbol_16_0_Layer0_0_2_STROKES" data-name="Symbol 16 0 Layer0 0 2 STROKES">
+    <polygon class="cls-1" points="91.42 60.5 0 60.5 0 31.63 13.88 31.63 13.88 37.48 5.86 37.48 5.86 54.64 85.56 54.64 85.56 37.48 77.54 37.48 77.54 31.63 91.42 31.63 91.42 60.5"/>
+  </g>
+  <g id="Symbol_16_0_Layer0_0_3_STROKES" data-name="Symbol 16 0 Layer0 0 3 STROKES">
+    <path class="cls-1" d="M43.92,48.96c-.78,0-1.52-.31-2.07-.86l-10.48-10.48,4.14-4.14,5.48,5.48v-21.63h5.86v21.63l5.48-5.48,4.14,4.14-10.48,10.48c-.55.55-1.29.86-2.07.86Z"/>
+  </g>
+</svg>

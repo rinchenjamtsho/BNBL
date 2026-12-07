@@ -110,7 +110,7 @@
 .admin-card-body .alert-danger {
     border-color: #fecaca;
     background: #fef2f2;
-    color: #c40000;
+    color: #F40000;
 }
 
 .admin-card-body .alert-info {
@@ -317,7 +317,7 @@
     border: 1px solid var(--bsc-line);
     border-radius: 12px;
     background: #fff;
-    box-shadow: 0 12px 36px rgb(26 32 69 / 25%);
+    box-shadow: 0 12px 36px rgb(37 45 96 / 25%);
 }
 
 .admin-preview-modal.uf-menu-preview {
@@ -337,7 +337,7 @@
     position: fixed;
     z-index: 999;
     inset: 0;
-    background: rgb(26 32 69 / 40%);
+    background: rgb(37 45 96 / 40%);
 }
 
 .admin-content .hr-with-text {
@@ -555,7 +555,7 @@
 }
 
 .users-summary-inactive {
-    border-left-color: #c40000;
+    border-left-color: #F40000;
 }
 
 .users-summary-label {
@@ -799,7 +799,7 @@
     border: 1px solid #fecaca;
     border-radius: 5px;
     background: #fff;
-    color: #c40000;
+    color: #F40000;
     font-size: .68rem;
     font-weight: 700;
     text-decoration: none;
@@ -807,8 +807,8 @@
 
 .users-delete-button:hover,
 .users-delete-button:focus-visible {
-    border-color: #c40000;
-    background: #c40000;
+    border-color: #F40000;
+    background: #F40000;
     color: #fff;
 }
 
@@ -882,7 +882,7 @@
 
 .users-status-inactive {
     background: #fff0f0;
-    color: #c40000;
+    color: #F40000;
 }
 
 .users-status-other {
