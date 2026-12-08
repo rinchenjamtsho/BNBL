@@ -290,7 +290,95 @@
         }
     </style>
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
-<link rel="stylesheet" th:href="@{/css/typography.css}">
+    <link rel="stylesheet" th:href="@{/css/typography.css}">
+    <style>
+        .app-shell :where(*:not(svg):not(svg *):not([class*="bi-"]):not([class*="fa-"])) {
+            font-family: var(--font-body) !important;
+            font-size: 12px !important;
+        }
+
+        .app-shell #greeting {
+            font-family: var(--font-heading) !important;
+            font-size: 26px !important;
+            line-height: 1.2;
+        }
+
+        .app-shell h2 {
+            font-family: var(--font-heading) !important;
+            font-size: 16px !important;
+            line-height: 1.3;
+        }
+
+        .app-shell h3 {
+            font-family: var(--font-heading) !important;
+            font-size: 11px !important;
+        }
+
+        .app-shell .kpi-value,
+        .app-shell .workflow-number {
+            font-family: var(--font-body) !important;
+            font-size: 24px !important;
+            font-variant-numeric: lining-nums tabular-nums;
+            line-height: 1.1;
+        }
+
+        .app-shell .completion-cell {
+            min-width: 145px;
+        }
+
+        .app-shell .completion-caption {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            margin-bottom: 7px;
+            line-height: 1.3;
+        }
+
+        .app-shell .completion-caption span:first-child {
+            color: var(--navy);
+            font-family: var(--font-body) !important;
+            font-size: 12px !important;
+            font-variant-numeric: lining-nums tabular-nums;
+            font-weight: 700;
+        }
+
+        .app-shell .completion-caption span:last-child {
+            color: var(--muted);
+            font-size: 10px !important;
+        }
+
+        .app-shell .table-progress {
+            height: 5px;
+        }
+
+        .app-shell .kpi-head,
+        .app-shell .kpi-caption,
+        .app-shell .workflow-label,
+        .app-shell .panel-subtitle,
+        .app-shell .intro .subtitle,
+        .app-shell .scope-note,
+        .app-shell .filters label,
+        .app-shell .status-head,
+        .app-shell .chart-label,
+        .app-shell .chart-value,
+        .app-shell .chart-empty,
+        .app-shell .table-controls,
+        .app-shell .table-footer,
+        .app-shell .table-panel tbody td {
+            font-size: 11px !important;
+            line-height: 1.4;
+        }
+
+        .app-shell .eyebrow,
+        .app-shell .cycle-status-title,
+        .app-shell .cycle-status-row,
+        .app-shell .cycle-status-row strong,
+        .app-shell .sheet-code,
+        .app-shell .footer-note {
+            font-size: 10px !important;
+        }
+    </style>
 </head>
 <body>
 <main class="app-shell">

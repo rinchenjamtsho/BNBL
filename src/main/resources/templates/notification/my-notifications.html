@@ -14,15 +14,8 @@
 <body>
     <section layout:fragment="content">
     <main class="content-area admin-content users-page my-notifications-page">
-        <header class="users-page-header">
-            <div class="users-page-heading">
-                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-bell"></i></span>
-                <div>
-                    <h1 class="users-page-title">My Notifications</h1>
-                    <p class="users-page-description">Stay up to date with your latest performance and workflow notifications.</p>
-                </div>
-            </div>
-            <form th:if="${hasEmployeeProfile}" th:action="@{/notifications/my/read-all}" method="post">
+        <header class="users-page-header" th:if="${hasEmployeeProfile}">
+            <form th:action="@{/notifications/my/read-all}" method="post">
                 <button type="submit" class="btn users-add-button">
                     <i class="bi bi-check2-all" aria-hidden="true"></i> Mark all as read
                 </button>

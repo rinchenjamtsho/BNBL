@@ -14,14 +14,6 @@
 <body>
 <section layout:fragment="content">
     <main class="uf-content">
-        <header class="uf-page-header">
-            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-list-nested"></i></span>
-            <div>
-                <h1 class="uf-page-title">Menu Management</h1>
-                <p class="uf-page-description">Configure application menus and their navigation hierarchy.</p>
-            </div>
-        </header>
-
         <div th:if="${message}" class="alert alert-success uf-message" role="status"
              th:text="${message}"></div>
         <div th:if="${errorMessage}" class="alert alert-danger uf-message" role="alert"
@@ -31,7 +23,7 @@
               autocomplete="off" id="menuForm" class="uf-form">
             <section class="uf-card" aria-labelledby="menu-details-title">
                 <header class="uf-card-header">
-                    <h2 id="menu-details-title"><i class="bi bi-list-nested" aria-hidden="true"></i>Menu Details</h2>
+                    <h2 id="menu-details-title" class="menu-details-section-title"><i class="bi bi-list-nested" aria-hidden="true"></i>Menu Details</h2>
                 </header>
                 <div class="uf-card-body">
                     <div class="uf-grid">
@@ -89,10 +81,14 @@
              aria-modal="true" aria-labelledby="menu-preview-title" style="display: none;">
             <header class="uf-card-header uf-menu-preview-header">
                 <h2 id="menu-preview-title"><i class="bi bi-eye" aria-hidden="true"></i>Menu Preview</h2>
+                <button type="button" class="uf-menu-preview-close" id="closePreview"
+                        aria-label="Close menu preview" title="Close">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
             </header>
             <div class="uf-menu-preview-body">
                 <div class="table-responsive">
-                    <table class="table uf-menu-preview-table align-middle">
+                    <table id="menuPreviewTable" class="table uf-menu-preview-table align-middle">
                         <thead>
                             <tr>
                                 <th scope="col">ID</th>
@@ -110,16 +106,10 @@
                                 <td th:text="${menu.parent != null ? menu.parent.menuName : 'None'}"></td>
                                 <td><span class="uf-menu-preview-status">Active</span></td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(menus)}">
-                                <td colspan="5" class="uf-menu-preview-empty">No menus found.</td>
-                            </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-            <footer class="uf-menu-preview-actions">
-                <button type="button" class="btn uf-btn-primary" id="closePreview">Close</button>
-            </footer>
         </div>
         <div id="overlay" class="admin-preview-overlay" style="display: none;"></div>
     </main>
@@ -131,10 +121,25 @@
         const previewModal = document.getElementById("previewModal");
         const overlay = document.getElementById("overlay");
         const closePreview = document.getElementById("closePreview");
+        const menuPreviewTable = window.jQuery("#menuPreviewTable").DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50],
+            paging: true,
+            pagingType: "simple_numbers",
+            scrollY: "50vh",
+            scrollCollapse: true,
+            ordering: true,
+            searching: true,
+            order: [],
+            language: {
+                emptyTable: "No menus found."
+            }
+        });
 
         previewBtn.addEventListener("click", function() {
             previewModal.style.display = "block";
             overlay.style.display = "block";
+            menuPreviewTable.columns.adjust().draw(false);
         });
 
         closePreview.addEventListener("click", function() {

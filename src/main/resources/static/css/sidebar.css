@@ -249,16 +249,16 @@
 	animation: fadeIn .2s ease;
 }
 
-@
-keyframes fadeIn {from { opacity:0;
-	transform: translateY(-2px);
-}
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(-2px);
+	}
 
-to {
-	opacity: 1;
-	transform: translateY(0);
-}
-
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
 }
 
 /* ACTIVE CHILD MENU */
@@ -271,7 +271,7 @@ to {
 
 #sidebarWrapper {
 	padding: 0;
-	background: #252d60 url("../images/Pattern_3.png") center top / cover no-repeat;
+	background: #252d60 url("../images/Patterns/SVG/Seamless_Pattern%203.svg") center top / cover no-repeat;
 	scrollbar-color: #252D60 #252D60;
 	scrollbar-width: thin;
 }

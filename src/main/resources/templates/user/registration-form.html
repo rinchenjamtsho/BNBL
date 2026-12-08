@@ -11,21 +11,13 @@
 <body>
 <section layout:fragment="content">
     <main class="uf-content">
-        <header class="uf-page-header">
-            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-person-plus"></i></span>
-            <div>
-                <h1 class="uf-page-title">Add User</h1>
-                <!-- <p class="uf-page-description">Create a user account and enter their contact and sign-in details.</p> -->
-            </div>
-        </header>
-
         <div th:if="${message}" class="alert alert-success uf-message" role="status" th:text="${message}"></div>
 
         <form th:action="@{/user/save}" th:object="${user}" method="post"
               autocomplete="off" id="registrationForm" class="uf-form">
             <section class="uf-card" aria-labelledby="personal-details-title">
                 <header class="uf-card-header">
-                    <h2 id="personal-details-title"><i class="bi bi-person-vcard" aria-hidden="true"></i>Personal Details</h2>
+                    <h2 id="personal-details-title" class="add-user-section-title"><i class="bi bi-person-vcard" aria-hidden="true"></i>Personal Details</h2>
                 </header>
                 <div class="uf-card-body">
                     <div class="uf-grid uf-grid-personal">
@@ -66,7 +58,7 @@
 
             <section class="uf-card uf-signin-card" aria-labelledby="signin-details-title">
                 <header class="uf-card-header">
-                    <h2 id="signin-details-title"><i class="bi bi-lock" aria-hidden="true"></i>Sign-in Details</h2>
+                    <h2 id="signin-details-title" class="add-user-section-title"><i class="bi bi-lock" aria-hidden="true"></i>Sign-in Details</h2>
                 </header>
                 <div class="uf-card-body">
                     <div class="uf-grid uf-grid-signin">

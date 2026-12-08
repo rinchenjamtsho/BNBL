@@ -70,6 +70,9 @@ header.app-header {
 .app-page-title {
 	margin: 0;
 	color: #252D60;
+	font-family: var(--font-heading);
+	font-size: 20px !important;
+	font-weight: 600;
 	line-height: 1.2;
 }
 
