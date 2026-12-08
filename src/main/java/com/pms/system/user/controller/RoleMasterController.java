@@ -27,8 +27,8 @@ public class RoleMasterController {
 	// this is used for the logging the error
 	private static final Logger logger = LoggerFactory.getLogger(RoleMasterController.class);
 
-	private static String DISPLAY_ROLE_MANAGEMENT_FRM = "RoleMasterFrm";
-	private static String DISPLY_LIST_ROLES = "ListRolesFrm";
+	private static final String DISPLAY_ROLE_MANAGEMENT_FRM = "user/role-form";
+	private static final String DISPLY_LIST_ROLES = "user/role-list";
 
 //	call the repository
 

@@ -615,5 +615,19 @@
 
 </div>
 
+<section class="section-card">
+    <div class="section-header"><h2>Detailed PMS Reports</h2></div>
+    <div class="report-links">
+        <a th:each="link : ${reportLinks}" th:href="@{/reports/{code}(code=${link.code})}"
+           th:text="${link.title}">Detailed report</a>
+    </div>
+</section>
+<style>
+    .report-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .report-links a { display: block; padding: 12px 14px; border: 1px solid var(--border); border-radius: 6px;
+        color: var(--primary); background: #fff; text-decoration: none; font-weight: 600; }
+    .report-links a:hover { background: #f3f4f6; }
+</style>
+
 </body>
 </html>

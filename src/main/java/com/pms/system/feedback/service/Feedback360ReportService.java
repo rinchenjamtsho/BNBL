@@ -23,6 +23,7 @@ import com.pms.system.pms.entity.FeedbackAnswer;
 import com.pms.system.pms.entity.FeedbackCycle;
 import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequest;
+import com.pms.system.pms.entity.FeedbackRequestReviewer;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
 import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.entity.SystemConfig;
@@ -34,6 +35,7 @@ import com.pms.system.pms.repository.FeedbackQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
+import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
 import com.pms.system.pms.repository.SystemConfigRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
@@ -48,6 +50,7 @@ public class Feedback360ReportService {
 	private static final BigDecimal PERCENT = BigDecimal.valueOf(100);
 
 	private final FeedbackRequestRepository feedbackRequestRepository;
+	private final FeedbackRequestReviewerRepository feedbackRequestReviewerRepository;
 	private final FeedbackRepository feedbackRepository;
 	private final FeedbackAnswerRepository feedbackAnswerRepository;
 	private final FeedbackQuestionRepository feedbackQuestionRepository;
@@ -258,6 +261,54 @@ public class Feedback360ReportService {
 				.filter(this::isApprovedRequestCycle)
 				.map(request -> buildApprovedFinalReport(request, employeeId))
 				.toList();
+	}
+
+	public Map<String, BigDecimal> getApprovedReviewerCategoryAverages(Long employeeId, Integer appraisalYear) {
+		if (employeeId == null || appraisalYear == null) {
+			throw new IllegalArgumentException("Employee and appraisal year are required for category summaries.");
+		}
+		Map<Long, String> categoriesByReviewer = new HashMap<>();
+		Map<Long, Feedback> responsesById = new HashMap<>();
+		Map<String, List<BigDecimal>> scoresByCategory = new HashMap<>();
+		for (FeedbackRequest request : feedbackRequestRepository.findByEmployeeIdOrderByCreatedAtDesc(employeeId)) {
+			if (!"360".equalsIgnoreCase(request.getFeedbackType())
+					|| !isAnnualCycleContext(request.getContextType()) || request.getContextId() == null
+					|| !("COMPLETED".equalsIgnoreCase(request.getStatus())
+							|| "EXPIRED".equalsIgnoreCase(request.getStatus()))
+					|| !isApprovedRequestCycle(request)
+					|| !Objects.equals(
+							getAnnualCycleInfo(request.getContextType(), request.getContextId()).year(), appraisalYear)) {
+				continue;
+			}
+			categoriesByReviewer.clear();
+			for (FeedbackRequestReviewer assignment : feedbackRequestReviewerRepository
+					.findByFeedbackRequestId(request.getId())) {
+				if (assignment.getReviewerId() != null && assignment.getReviewerType() != null) {
+					categoriesByReviewer.put(assignment.getReviewerId(),
+							assignment.getReviewerType().trim().toUpperCase(Locale.ROOT));
+				}
+			}
+			List<Feedback> responses = feedbackRepository.findByFeedbackRequestId(request.getId());
+			responsesById.clear();
+			responses.forEach(response -> responsesById.put(response.getId(), response));
+			if (responsesById.isEmpty()) {
+				continue;
+			}
+			for (FeedbackAnswer answer : feedbackAnswerRepository.findByFeedbackIdIn(responsesById.keySet())) {
+				Feedback response = responsesById.get(answer.getFeedback().getId());
+				if (response == null || answer.getScore() == null) {
+					continue;
+				}
+				String category = isSelf(response, request) ? "SELF"
+						: categoriesByReviewer.get(response.getReviewerId());
+				if (category != null) {
+					scoresByCategory.computeIfAbsent(category, ignored -> new ArrayList<>()).add(answer.getScore());
+				}
+			}
+		}
+		Map<String, BigDecimal> averages = new HashMap<>();
+		scoresByCategory.forEach((category, scores) -> averages.put(category, average(scores)));
+		return Map.copyOf(averages);
 	}
 
 	private Feedback360FinalReportDTO buildApprovedFinalReport(FeedbackRequest request, Long employeeId) {
