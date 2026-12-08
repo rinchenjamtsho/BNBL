@@ -21,6 +21,7 @@ import org.thymeleaf.web.servlet.JakartaServletWebApplication;
 import org.thymeleaf.spring6.view.ThymeleafViewResolver;
 
 import com.pms.system.dashboard.service.DashboardService;
+import com.pms.system.reports.service.PmsReportService;
 import com.pms.system.enums.ReviewStatus;
 import com.pms.system.enums.ReviewType;
 import com.pms.system.enums.AppraisalCycleType;
@@ -36,6 +37,7 @@ import com.pms.system.pms.dto.OrgChartDTO;
 import com.pms.system.pms.dto.OrganizationDepartmentDTO;
 import com.pms.system.pms.entity.PerformanceCycle;
 import com.pms.system.pms.entity.ErpEmployeeEventRecord;
+import com.pms.system.user.dto.RoleFrmBean;
 import com.pms.system.user.entity.Role;
 
 @SpringBootTest
@@ -49,6 +51,28 @@ class PmsApplicationTests {
 
 	@Test
 	void contextLoads() {
+	}
+
+	@Test
+	void rendersRoleManagementPages() {
+		RoleFrmBean role = new RoleFrmBean();
+		role.setRoleId(1L);
+		role.setRoleName("PERFORMANCE_MANAGER");
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("role", role);
+		context.setVariable("lstRoles", List.of(role));
+
+		String form = templateEngine.process("user/role-form", context);
+		String list = templateEngine.process("user/role-list", context);
+
+		assertTrue(form.contains("Add Role"));
+		assertTrue(form.contains("/role/addrole"));
+		assertTrue(list.contains("PERFORMANCE_MANAGER"));
+		assertTrue(list.contains("Application Roles"));
 	}
 
 	@Test
@@ -179,6 +203,57 @@ class PmsApplicationTests {
 		assertTrue(reports.contains("Overdue reviews"));
 		assertTrue(analytics.contains("Performance Cycle Status"));
 		assertTrue(performanceDashboard.contains("Cycle status"));
+	}
+
+	@Test
+	void rendersIndividualPmsReportPageWithFiltersAndExports() {
+		PerformanceCycle cycle = new PerformanceCycle();
+		cycle.setId(26L);
+		cycle.setCycleName("Annual Performance");
+		cycle.setPerformanceYear(2026);
+		com.pms.system.pms.entity.Employee employee = new com.pms.system.pms.entity.Employee();
+		employee.setId(15L);
+		employee.setEmployeeCode("EMP015");
+		employee.setEmployeeName("Example Employee");
+		employee.setDepartment("Finance");
+		PmsReportService.ReportFilters filters = PmsReportService.ReportFilters.empty();
+		PmsReportService.ReportData report = new PmsReportService.ReportData("goal-achievement",
+				"Goal Achievement Report", List.of("Goal ID", "Goal title"),
+				List.of(List.of("G-1", "Improve service")), filters, "BNB");
+		PmsReportService.ReportOptions options = new PmsReportService.ReportOptions(List.of(cycle), List.of(2026),
+				List.of(employee), List.of(new PmsReportService.FilterOption("FIN", "Finance")),
+				List.of(new PmsReportService.FilterOption("FIN-ANALYST", "Analyst")), List.of(), List.of("Customer"));
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("report", report);
+		context.setVariable("filters", filters);
+		context.setVariable("options", options);
+		context.setVariable("reportLinks", List.of(
+				new PmsReportService.ReportLink("goal-achievement", "Goal Achievement Report")));
+		context.setVariable("generatedAt", "2026-12-08T12:00");
+		context.setVariable("generatedBy", "reporter");
+
+		String rendered = templateEngine.process("reports/goal-achievement", context);
+
+		assertTrue(rendered.contains("Goal Achievement Report"));
+		assertTrue(rendered.contains("Search / Generate"));
+		assertTrue(rendered.contains("Export Excel"));
+		assertTrue(rendered.contains("Example Employee"));
+		assertTrue(rendered.contains("Improve service"));
+		assertTrue(rendered.contains("Compare goal targets with actual results"));
+		assertTrue(rendered.contains("Goal status"));
+		assertFalse(rendered.contains("Appraisal status"));
+
+		PmsReportService.ReportData topPerformers = new PmsReportService.ReportData("top-performers",
+				"Top Performers Report", List.of("Employee", "Rating"), List.of(), filters, "BNB");
+		context.setVariable("report", topPerformers);
+		String topRendered = templateEngine.process("reports/top-performers", context);
+		assertTrue(topRendered.contains("Top Performers Report"));
+		assertTrue(topRendered.contains("Rank employees using released appraisal ratings"));
+		assertTrue(topRendered.contains("Number of employees (ranked reports)"));
 	}
 
 	@Test

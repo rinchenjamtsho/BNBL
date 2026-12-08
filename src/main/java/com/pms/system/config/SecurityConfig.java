@@ -74,8 +74,11 @@ public class SecurityConfig {
 						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers(HttpMethod.PATCH, "/feedback-requests/**")
 						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
-						.requestMatchers("/feedback-requests/questions/**", "/feedback-requests/360-results/**",
-								"/feedback-requests/360-nominations/**", "/feedback-requests/annual-360/**")
+						.requestMatchers("/feedback-requests/questions/**")
+						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR",
+								"360_QUESTIONNAIRE_EDITOR")
+						.requestMatchers("/feedback-requests/360-results/**", "/feedback-requests/360-nominations/**",
+								"/feedback-requests/annual-360/**")
 						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
 						.requestMatchers("/feedback/all").hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
 						.requestMatchers("/feedback/edit/**", "/feedback/code/**", "/feedback/employee/**",

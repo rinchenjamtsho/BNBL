@@ -311,6 +311,27 @@ public class DashboardService {
 				visualization, feedbackTrends, measureOptions, canConfigureMeasures);
 	}
 
+	@Transactional(readOnly = true)
+	public Set<Long> getVisibleEmployeeIds(String username) {
+		User user = userRepository.findByUsername(username)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
+		Employee employee = EmployeeIdentityResolver
+				.resolve(employeeRepository, username, user.getEmailAddress()).orElse(null);
+		boolean administrator = user.getUserRoles() != null && user.getUserRoles().stream()
+				.map(userRole -> userRole.getRole() == null ? null : normalize(userRole.getRole().getRoleName()))
+				.filter(Objects::nonNull)
+				.anyMatch(role -> role.equals("admin") || role.equals("hr admin")
+						|| role.equals("hr administrator") || role.equals("approver"));
+		Scope scope = resolveScope(administrator, user, employee);
+		if (!scope.allEmployees()) {
+			return Set.copyOf(scope.employeeIds());
+		}
+		return employeeRepository.findAll().stream()
+				.map(Employee::getId)
+				.filter(Objects::nonNull)
+				.collect(Collectors.toUnmodifiableSet());
+	}
+
 	private List<FeedbackTrend> feedbackTrends(DashboardFilters filters, Set<Long> visibleEmployeeIds,
 			List<GoalSheet> visibleSheets, Map<Long, PerformanceCycle> cyclesById, LocalDate asOfDate) {
 		FeedbackTrendWindow window = feedbackTrendWindow(filters, cyclesById, asOfDate);

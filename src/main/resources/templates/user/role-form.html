@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <title>Add Role</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="uf-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-person-gear"></i></span>
+            <div>
+                <h1 class="uf-page-title">Add Role</h1>
+                <p class="uf-page-description">Create an application role for user access management.</p>
+            </div>
+        </header>
+
+        <div th:if="${message}" class="alert alert-success uf-message" role="status" th:text="${message}"></div>
+
+        <form th:action="@{/role/addrole}" method="post" class="uf-form">
+            <section class="uf-card" aria-labelledby="role-details-title">
+                <header class="uf-card-header">
+                    <h2 id="role-details-title"><i class="bi bi-shield-lock" aria-hidden="true"></i>Role Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid">
+                        <div class="uf-field">
+                            <label for="roleName" class="form-label">Role name <span class="uf-required">*</span></label>
+                            <input id="roleName" name="roleName" type="text" th:value="${role.roleName}"
+                                   class="form-control"
+                                   maxlength="100" placeholder="For example, PERFORMANCE_MANAGER" required>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="uf-actions">
+                <a class="btn uf-btn-secondary" th:href="@{/role/lstroles}">Cancel</a>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i> Save Role
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+</body>
+</html>

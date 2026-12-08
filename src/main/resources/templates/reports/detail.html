@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:fragment="page(pageSummary)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${report.title} + ' | PMS'">PMS Report</title>
+    <style>
+        :root { font-family: Arial, sans-serif; color: #172033; background: #f4f6fa; }
+        body { margin: 0; }
+        main { max-width: 1500px; margin: 0 auto; padding: 24px; }
+        h1 { margin: 0; font-size: 25px; }
+        .muted { color: #68748a; margin: 6px 0 20px; }
+        .card { background: white; border: 1px solid #dfe4ec; border-radius: 8px; padding: 18px; margin-bottom: 18px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+        input, select { box-sizing: border-box; width: 100%; padding: 9px; border: 1px solid #cbd3df; border-radius: 5px; background: #fff; }
+        button, .button { display: inline-block; border: 0; border-radius: 5px; padding: 9px 14px; background: #252d60; color: white; text-decoration: none; cursor: pointer; }
+        .button.secondary { background: #edf0f5; color: #172033; }
+        .actions, .report-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+        .report-nav { margin: 0 0 16px; }
+        .report-nav a { color: #252d60; text-decoration: none; padding: 5px 8px; background: #eef0f6; border-radius: 4px; font-size: 13px; }
+        .table-wrap { overflow-x: auto; }
+        table { border-collapse: collapse; width: 100%; min-width: 800px; }
+        th, td { border: 1px solid #dfe4ec; padding: 8px; text-align: left; vertical-align: top; font-size: 13px; }
+        th { background: #eef0f6; white-space: nowrap; }
+        .empty { color: #68748a; padding: 22px; text-align: center; }
+        @media print {
+            :root { background: white; }
+            main { max-width: none; padding: 0; }
+            .filters, .actions, .report-nav, .screen-only { display: none !important; }
+            .card { border: 0; padding: 0; margin: 0; }
+            table { min-width: 0; font-size: 9pt; }
+            th, td { padding: 4px; }
+            thead { display: table-header-group; }
+            tr { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+<main th:class="'report-page report-' + report.code">
+    <nav class="report-nav screen-only" aria-label="PMS reports">
+        <a th:each="link : ${reportLinks}" th:classappend="${link.code == report.code ? 'active' : ''}"
+           th:href="@{/reports/{code}(code=${link.code})}" th:text="${link.title}">Report</a>
+    </nav>
+
+    <header>
+        <h1 th:text="${report.title}">PMS Report</h1>
+        <p th:text="${pageSummary}">Report summary</p>
+        <p class="muted">
+            <span th:text="${report.organizationName}">Organization</span>
+            · Generated <span th:text="${generatedAt}"></span> by <span th:text="${generatedBy}"></span>
+            ·
+            <span th:text="${#lists.size(report.rows)}">0</span> records
+            <span th:if="${report.noResultsMessage() != ''}" th:text="${' — ' + report.noResultsMessage()}"></span>
+        </p>
+    </header>
+
+    <p class="muted" th:text="'Selected filters: ' + filters"></p>
+    <section class="card filters">
+        <form method="get" th:action="@{/reports/{code}(code=${report.code})}">
+            <div class="grid">
+                <div>
+                    <label for="financialYear">Financial year</label>
+                    <select id="financialYear" name="financialYear">
+                        <option value="">All years</option>
+                        <option th:each="year : ${options.financialYears}" th:value="${year}"
+                                th:selected="${filters.financialYear == year}" th:text="${year}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label for="performanceCycleId">Performance cycle</label>
+                    <select id="performanceCycleId" name="performanceCycleId">
+                        <option value="">All cycles</option>
+                        <option th:each="cycle : ${options.cycles}" th:value="${cycle.id}"
+                                th:selected="${filters.performanceCycleId == cycle.id}"
+                                th:text="${cycle.cycleName + ' (' + cycle.performanceYear + ')'}"></option>
+                    </select>
+                </div>
+                <div th:if="${report.code != 'corporate-performance' and report.code != 'kpi-achievement'}">
+                    <label for="departmentCode">Department</label>
+                    <select id="departmentCode" name="departmentCode">
+                        <option value="">All accessible departments</option>
+                        <option th:each="department : ${options.departments}" th:value="${department.value}"
+                                th:selected="${filters.departmentCode == department.value}"
+                                th:text="${department.label}"></option>
+                    </select>
+                </div>
+                <div th:if="${report.code == 'employee-performance' or report.code == 'goal-achievement' or report.code == 'goal-status' or report.code == 'appraisal-summary' or report.code == 'appraisal-status' or report.code == 'feedback-360' or report.code == 'top-performers' or report.code == 'low-performers' or report.code == 'consolidated-pms'}">
+                    <label for="employeeId">Employee</label>
+                    <select id="employeeId" name="employeeId">
+                        <option value="">All accessible employees</option>
+                        <option th:each="employee : ${options.employees}" th:value="${employee.id}"
+                                th:selected="${filters.employeeId == employee.id}"
+                                th:text="${employee.employeeCode + ' — ' + employee.employeeName}"></option>
+                    </select>
+                </div>
+                <div th:if="${report.code == 'employee-performance' or report.code == 'goal-achievement' or report.code == 'goal-status' or report.code == 'appraisal-summary' or report.code == 'appraisal-status' or report.code == 'top-performers' or report.code == 'low-performers' or report.code == 'consolidated-pms'}">
+                    <label for="employeeName">Employee name contains</label>
+                    <input id="employeeName" name="employeeName" type="search" maxlength="100"
+                           th:value="${filters.employeeName}">
+                </div>
+                <div th:if="${report.code == 'employee-performance' or report.code == 'goal-achievement' or report.code == 'goal-status' or report.code == 'appraisal-summary' or report.code == 'appraisal-status' or report.code == 'top-performers' or report.code == 'low-performers' or report.code == 'consolidated-pms'}">
+                    <label for="designationCode">Designation</label>
+                    <select id="designationCode" name="designationCode">
+                        <option value="">All designations</option>
+                        <option th:each="designation : ${options.designations}" th:value="${designation.value}"
+                                th:selected="${filters.designationCode == designation.value}"
+                                th:text="${designation.label}"></option>
+                    </select>
+                </div>
+                <div th:if="${report.code == 'goal-achievement' or report.code == 'goal-status' or report.code == 'department-performance' or report.code == 'department-comparison'}">
+                    <label for="goalStatus">Goal status</label>
+                    <select id="goalStatus" name="goalStatus">
+                        <option value="">All statuses</option>
+                        <option th:each="status : ${ {'DRAFT','APPROVED','IN_PROGRESS','COMPLETION_SUBMITTED','COMPLETED','CANCELLED','OVERDUE'} }"
+                                th:value="${status}" th:selected="${filters.goalStatus == status}" th:text="${status}"></option>
+                    </select>
+                </div>
+                <div th:if="${report.code == 'appraisal-summary' or report.code == 'appraisal-status'}">
+                    <label for="appraisalStatus">Appraisal status</label>
+                    <select id="appraisalStatus" name="appraisalStatus">
+                        <option value="">All statuses</option>
+                        <option th:each="status : ${ {'DRAFT','SELF_ASSESSMENT_COMPLETED','OSM_REVIEW_PENDING','HR_CHIEF_REVIEW_PENDING','SUPERVISOR_REVIEW_PENDING','MANAGER_ASSESSMENT_COMPLETED','FEEDBACK_360_PENDING','SUBMITTED','COMPLETED'} }"
+                                th:value="${status}" th:selected="${filters.appraisalStatus == status}" th:text="${status}"></option>
+                    </select>
+                </div>
+                <div th:if="${report.code == 'appraisal-summary' or report.code == 'appraisal-status' or report.code == 'top-performers' or report.code == 'low-performers'}">
+                    <label for="minimumRating">Minimum rating</label>
+                    <input id="minimumRating" name="minimumRating" type="number" min="0" max="5" step="0.01"
+                           th:value="${filters.minimumRating}">
+                </div>
+                <div th:if="${report.code == 'appraisal-summary' or report.code == 'appraisal-status' or report.code == 'top-performers' or report.code == 'low-performers'}">
+                    <label for="maximumRating">Maximum rating</label>
+                    <input id="maximumRating" name="maximumRating" type="number" min="0" max="5" step="0.01"
+                           th:value="${filters.maximumRating}">
+                </div>
+                <div th:if="${report.code == 'top-performers' or report.code == 'low-performers'}">
+                    <label for="employeeLimit">Number of employees (ranked reports)</label>
+                    <input id="employeeLimit" name="employeeLimit" type="number" min="1" max="500"
+                           th:value="${filters.employeeLimit == null ? 10 : filters.employeeLimit}">
+                </div>
+                <div th:if="${report.code == 'corporate-performance' or report.code == 'kpi-achievement'}">
+                    <label for="corporateScorecard">Corporate scorecard</label>
+                    <select id="corporateScorecard" name="corporateScorecard">
+                        <option value="">All scorecards</option>
+                        <option th:each="scorecard : ${options.corporateScorecards}" th:value="${scorecard}"
+                                th:selected="${filters.corporateScorecard == scorecard}" th:text="${scorecard}"></option>
+                    </select>
+                </div>
+                <div th:if="${report.code == 'corporate-performance' or report.code == 'kpi-achievement'}">
+                    <label for="kpiCategory">KPI category</label>
+                    <select id="kpiCategory" name="kpiCategory">
+                        <option value="">All categories</option>
+                        <option th:each="category : ${options.kpiCategories}" th:value="${category}"
+                                th:selected="${filters.kpiCategory == category}" th:text="${category}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="actions">
+                <button type="submit">Search / Generate</button>
+                <a class="button secondary" th:href="@{/reports/{code}(code=${report.code})}">Reset</a>
+                <a class="button secondary" th:href="@{/reports/{code}/export.xlsx(code=${report.code},performanceCycleId=${filters.performanceCycleId},financialYear=${filters.financialYear},departmentCode=${filters.departmentCode},employeeId=${filters.employeeId},employeeName=${filters.employeeName},designationCode=${filters.designationCode},goalStatus=${filters.goalStatus},appraisalStatus=${filters.appraisalStatus},minimumRating=${filters.minimumRating},maximumRating=${filters.maximumRating},employeeLimit=${filters.employeeLimit},corporateScorecard=${filters.corporateScorecard},kpiCategory=${filters.kpiCategory})}">Export Excel</a>
+                <a class="button secondary" th:href="@{/reports/{code}/export.pdf(code=${report.code},performanceCycleId=${filters.performanceCycleId},financialYear=${filters.financialYear},departmentCode=${filters.departmentCode},employeeId=${filters.employeeId},employeeName=${filters.employeeName},designationCode=${filters.designationCode},goalStatus=${filters.goalStatus},appraisalStatus=${filters.appraisalStatus},minimumRating=${filters.minimumRating},maximumRating=${filters.maximumRating},employeeLimit=${filters.employeeLimit},corporateScorecard=${filters.corporateScorecard},kpiCategory=${filters.kpiCategory})}">Export PDF</a>
+                <button class="secondary" type="button" onclick="window.print()">Print</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card table-wrap">
+        <table>
+            <thead>
+            <tr><th th:each="column : ${report.columns}" th:text="${column}">Column</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${report.rows}">
+                <td th:each="cell : ${row}" th:text="${cell}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(report.rows)}">
+                <td class="empty" th:colspan="${#lists.size(report.columns)}" th:text="${report.noResultsMessage()}">
+                    No records found for the selected filters.
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+</body>
+</html>

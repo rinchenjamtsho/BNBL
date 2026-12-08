@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.pms.system.dashboard.service.DashboardService;
 import com.pms.system.analytics.service.AnalyticsAuditService;
+import com.pms.system.reports.service.PmsReportService;
 
 class ReportsControllerTest {
 
@@ -21,7 +22,8 @@ class ReportsControllerTest {
 	void rendersScopedReportDataForAuthenticatedUser() {
 		DashboardService dashboardService = org.mockito.Mockito.mock(DashboardService.class);
 		AnalyticsAuditService auditService = org.mockito.Mockito.mock(AnalyticsAuditService.class);
-		ReportsController controller = new ReportsController(dashboardService, auditService);
+		PmsReportService pmsReportService = org.mockito.Mockito.mock(PmsReportService.class);
+		ReportsController controller = new ReportsController(dashboardService, auditService, pmsReportService);
 		ExtendedModelMap model = new ExtendedModelMap();
 		MockHttpServletRequest request = new MockHttpServletRequest();
 		DashboardService.DashboardFilters filters = new DashboardService.DashboardFilters(2026L, null, null, null,
@@ -42,7 +44,8 @@ class ReportsControllerTest {
 	@Test
 	void rejectsUnauthenticatedReportAccess() {
 		ReportsController controller = new ReportsController(org.mockito.Mockito.mock(DashboardService.class),
-				org.mockito.Mockito.mock(AnalyticsAuditService.class));
+				org.mockito.Mockito.mock(AnalyticsAuditService.class),
+				org.mockito.Mockito.mock(PmsReportService.class));
 
 		assertThrows(ResponseStatusException.class,
 				() -> controller.reports(null, null, null, null, null, null, null, null, null, new ExtendedModelMap(),

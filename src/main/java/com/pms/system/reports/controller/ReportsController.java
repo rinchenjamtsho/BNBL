@@ -17,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import com.pms.system.dashboard.service.DashboardService;
 import com.pms.system.dashboard.service.DashboardService.DashboardFilters;
 import com.pms.system.analytics.service.AnalyticsAuditService;
+import com.pms.system.reports.service.PmsReportService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +29,7 @@ public class ReportsController {
 
 	private final DashboardService dashboardService;
 	private final AnalyticsAuditService analyticsAuditService;
+	private final PmsReportService pmsReportService;
 
 	@GetMapping
 	public String reports(@RequestParam(required = false) Long cycleId,
@@ -48,6 +50,7 @@ public class ReportsController {
 		analyticsAuditService.recordView(principal.getName(), "Employee Performance Summary", filters, request);
 		model.addAttribute("generatedAt", OffsetDateTime.now(ZoneId.of("Asia/Thimphu")));
 		model.addAttribute("generatedBy", principal.getName());
+		model.addAttribute("reportLinks", pmsReportService.getReportLinks());
 		return "reports/reports";
 	}
 }

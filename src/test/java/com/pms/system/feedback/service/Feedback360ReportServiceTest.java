@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +27,7 @@ import com.pms.system.pms.entity.FeedbackAnswer;
 import com.pms.system.pms.entity.FeedbackCycle;
 import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequest;
+import com.pms.system.pms.entity.FeedbackRequestReviewer;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
 import com.pms.system.pms.entity.PerformanceCycle;
 import com.pms.system.pms.entity.RatingScale;
@@ -37,10 +39,55 @@ import com.pms.system.pms.repository.FeedbackQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
+import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
 
 class Feedback360ReportServiceTest {
+
+	@Test
+	void reportsApprovedReviewerCategoryAveragesWithoutReviewerIdentities() {
+		FeedbackRequestRepository requestRepository = mock(FeedbackRequestRepository.class);
+		FeedbackRequestReviewerRepository reviewerRepository = mock(FeedbackRequestReviewerRepository.class);
+		FeedbackRepository feedbackRepository = mock(FeedbackRepository.class);
+		FeedbackAnswerRepository answerRepository = mock(FeedbackAnswerRepository.class);
+		FeedbackCycleRepository cycleRepository = mock(FeedbackCycleRepository.class);
+		FeedbackCycle cycle = new FeedbackCycle();
+		cycle.setId(50L);
+		cycle.setCycleName("Annual 360");
+		cycle.setCycleYear(2026);
+		cycle.setStatus("RESULTS_APPROVED");
+		when(cycleRepository.findById(50L)).thenReturn(Optional.of(cycle));
+		FeedbackRequest request = request(100L, 1L);
+		request.setStatus("COMPLETED");
+		when(requestRepository.findByEmployeeIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(request));
+		FeedbackRequestReviewer peerAssignment = new FeedbackRequestReviewer();
+		peerAssignment.setReviewerId(2L);
+		peerAssignment.setReviewerType("PEER");
+		FeedbackRequestReviewer supervisorAssignment = new FeedbackRequestReviewer();
+		supervisorAssignment.setReviewerId(3L);
+		supervisorAssignment.setReviewerType("SUPERVISOR");
+		when(reviewerRepository.findByFeedbackRequestId(100L))
+				.thenReturn(List.of(peerAssignment, supervisorAssignment));
+		Feedback peerResponse = response(501L, 2L, 1L);
+		Feedback supervisorResponse = response(502L, 3L, 1L);
+		when(feedbackRepository.findByFeedbackRequestId(100L))
+				.thenReturn(List.of(peerResponse, supervisorResponse));
+		when(answerRepository.findByFeedbackIdIn(Set.of(501L, 502L)))
+				.thenReturn(List.of(answer(peerResponse, 10L, "4.00", null),
+						answer(supervisorResponse, 10L, "2.00", null)));
+		Feedback360ReportService service = new Feedback360ReportService(requestRepository, reviewerRepository,
+				feedbackRepository, answerRepository, mock(FeedbackQuestionRepository.class),
+				mock(FeedbackRequestQuestionRepository.class), cycleRepository,
+				mock(PerformanceCycleRepository.class), mock(EmployeeRepository.class),
+				mock(RatingScaleRepository.class), mock(SystemConfigRepository.class));
+
+		var averages = service.getApprovedReviewerCategoryAverages(1L, 2026);
+
+		assertEquals(new BigDecimal("4.00"), averages.get("PEER"));
+		assertEquals(new BigDecimal("2.00"), averages.get("SUPERVISOR"));
+		assertTrue(averages.keySet().stream().noneMatch(key -> key.matches("\\d+")));
+	}
 
 	@Test
 	void reportsUseTheLinkedAnnualPerformanceCycle() {
@@ -70,7 +117,8 @@ class Feedback360ReportServiceTest {
 				.thenReturn(List.of(ratingScale(1), ratingScale(5)));
 		when(employeeRepository.findById(1L)).thenReturn(Optional.of(employee(1L, "Appraisee")));
 
-		Feedback360ReportService service = new Feedback360ReportService(requestRepository, feedbackRepository,
+		Feedback360ReportService service = new Feedback360ReportService(requestRepository,
+				mock(FeedbackRequestReviewerRepository.class), feedbackRepository,
 				mock(FeedbackAnswerRepository.class), questionRepository, requestQuestionRepository, cycleRepository,
 				performanceCycleRepository, employeeRepository, ratingScaleRepository,
 				mock(SystemConfigRepository.class));
@@ -92,7 +140,8 @@ class Feedback360ReportServiceTest {
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		RatingScaleRepository ratingScaleRepository = mock(RatingScaleRepository.class);
 		SystemConfigRepository systemConfigRepository = mock(SystemConfigRepository.class);
-		Feedback360ReportService service = new Feedback360ReportService(requestRepository, feedbackRepository,
+		Feedback360ReportService service = new Feedback360ReportService(requestRepository,
+				mock(FeedbackRequestReviewerRepository.class), feedbackRepository,
 				answerRepository, questionRepository, requestQuestionRepository, cycleRepository,
 				mock(PerformanceCycleRepository.class), employeeRepository,
 				ratingScaleRepository, systemConfigRepository);
@@ -167,7 +216,8 @@ class Feedback360ReportServiceTest {
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		RatingScaleRepository ratingScaleRepository = mock(RatingScaleRepository.class);
 		SystemConfigRepository systemConfigRepository = mock(SystemConfigRepository.class);
-		Feedback360ReportService service = new Feedback360ReportService(requestRepository, feedbackRepository,
+		Feedback360ReportService service = new Feedback360ReportService(requestRepository,
+				mock(FeedbackRequestReviewerRepository.class), feedbackRepository,
 				answerRepository, questionRepository, requestQuestionRepository, cycleRepository,
 				mock(PerformanceCycleRepository.class), employeeRepository,
 				ratingScaleRepository, systemConfigRepository);
@@ -229,7 +279,8 @@ class Feedback360ReportServiceTest {
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		RatingScaleRepository ratingScaleRepository = mock(RatingScaleRepository.class);
 		SystemConfigRepository systemConfigRepository = mock(SystemConfigRepository.class);
-		Feedback360ReportService service = new Feedback360ReportService(requestRepository, feedbackRepository,
+		Feedback360ReportService service = new Feedback360ReportService(requestRepository,
+				mock(FeedbackRequestReviewerRepository.class), feedbackRepository,
 				answerRepository, questionRepository, requestQuestionRepository, cycleRepository,
 				mock(PerformanceCycleRepository.class), employeeRepository,
 				ratingScaleRepository, systemConfigRepository);
@@ -298,7 +349,8 @@ class Feedback360ReportServiceTest {
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		RatingScaleRepository ratingScaleRepository = mock(RatingScaleRepository.class);
 		SystemConfigRepository systemConfigRepository = mock(SystemConfigRepository.class);
-		Feedback360ReportService service = new Feedback360ReportService(requestRepository, feedbackRepository,
+		Feedback360ReportService service = new Feedback360ReportService(requestRepository,
+				mock(FeedbackRequestReviewerRepository.class), feedbackRepository,
 				answerRepository, questionRepository, requestQuestionRepository, cycleRepository,
 				mock(PerformanceCycleRepository.class), employeeRepository,
 				ratingScaleRepository, systemConfigRepository);
@@ -401,7 +453,8 @@ class Feedback360ReportServiceTest {
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		RatingScaleRepository ratingScaleRepository = mock(RatingScaleRepository.class);
 		SystemConfigRepository systemConfigRepository = mock(SystemConfigRepository.class);
-		Feedback360ReportService service = new Feedback360ReportService(requestRepository, feedbackRepository,
+		Feedback360ReportService service = new Feedback360ReportService(requestRepository,
+				mock(FeedbackRequestReviewerRepository.class), feedbackRepository,
 				answerRepository, questionRepository, requestQuestionRepository, cycleRepository,
 				mock(PerformanceCycleRepository.class), employeeRepository,
 				ratingScaleRepository, systemConfigRepository);

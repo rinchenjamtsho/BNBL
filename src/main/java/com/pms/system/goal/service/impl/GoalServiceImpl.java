@@ -24,6 +24,7 @@ import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.enums.KpiStatus;
 import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.goal.service.GoalService;
+import com.pms.system.goal.service.GoalAchievementCalculator;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.dto.BscPerspectiveDTO;
@@ -267,7 +268,8 @@ public class GoalServiceImpl implements GoalService {
 					.ifPresent(employee -> dto.setAssignedEmployeeName(employee.getEmployeeName()));
 		}
 		if (corporateScorecard) {
-			dto.setAchievementPercentage(calculateAchievementPercentage(goal.getTarget(), goal.getActualValue()));
+			dto.setAchievementPercentage(
+					GoalAchievementCalculator.calculatePercentage(goal.getTarget(), goal.getActualValue()));
 		}
 		if (corporateScorecard && goal.getManualScore() != null) {
 			dto.setRatingDone(goal.getManualScore().stripTrailingZeros().toPlainString());
@@ -296,28 +298,8 @@ public class GoalServiceImpl implements GoalService {
 		}
 	}
 
-	private BigDecimal calculateAchievementPercentage(String target, String actual) {
-		BigDecimal targetValue = parseNumericResult(target);
-		BigDecimal actualValue = parseNumericResult(actual);
-		if (targetValue == null || actualValue == null || targetValue.signum() == 0) {
-			return null;
-		}
-		return actualValue.multiply(BigDecimal.valueOf(100))
-				.divide(targetValue, 2, java.math.RoundingMode.HALF_UP);
-	}
-
 	private BigDecimal parseNumericResult(String value) {
-		if (value == null || value.isBlank()) {
-			return null;
-		}
-		String numericValue = value.trim();
-		if (numericValue.endsWith("%")) {
-			numericValue = numericValue.substring(0, numericValue.length() - 1).trim();
-		}
-		if (!numericValue.matches("[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)")) {
-			return null;
-		}
-		return new BigDecimal(numericValue);
+		return GoalAchievementCalculator.parseNumericResult(value);
 	}
 
 	private String formatGoalRating(RatingScale scale, Goal goal) {

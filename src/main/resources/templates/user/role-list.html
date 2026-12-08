@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <title>Roles</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-shield-lock"></i></span>
+                <div>
+                    <h1 class="users-page-title">Roles</h1>
+                    <p class="users-page-description">Review roles configured for application access.</p>
+                </div>
+            </div>
+            <a th:href="@{/role/addrolefrm}" class="btn users-add-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Role
+            </a>
+        </header>
+
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="roles-title">
+            <div class="table-card-header">
+                <h2 id="roles-title" class="table-card-title">Application Roles</h2>
+                <span class="total-pill" th:text="${#lists.size(lstRoles)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${message}" class="alert alert-success" role="status" th:text="${message}"></div>
+                <div class="table-responsive">
+                    <table id="roleTable" class="table users-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Role ID</th>
+                                <th scope="col">Role name</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="role : ${lstRoles}">
+                                <td th:text="${role.roleId}"></td>
+                                <td th:text="${role.roleName}"></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(lstRoles)}">
+                                <td colspan="2" class="text-center text-muted py-4">No roles have been configured.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+</body>
+</html>
