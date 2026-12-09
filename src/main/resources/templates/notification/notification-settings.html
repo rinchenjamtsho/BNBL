@@ -10,21 +10,11 @@
     <link rel="stylesheet" th:href="@{/css/bsc-pages/notification/notification-settings.css}">
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 <link rel="stylesheet" th:href="@{/css/typography.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard-page-layout.css}">
 </head>
 <body>
 
-    <main class="settings-page">
-        <header class="settings-page-header">
-            <div class="settings-heading">
-                <span class="settings-title-icon" aria-hidden="true"><i class="bi bi-bell"></i></span>
-                <div>
-                    <h1 class="settings-title">Notification Settings</h1>
-                    <p class="settings-description">Choose what you hear about, and how and when.</p>
-                </div>
-            </div>
-            <!-- <a href="/dashboard" class="btn-back">← Back to Dashboard</a> -->
-        </header>
-
+    <main class="settings-page dashboard-layout">
         <!-- Alerts -->
         <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show settings-success" role="alert">
             <span th:text="${successMessage}"></span>

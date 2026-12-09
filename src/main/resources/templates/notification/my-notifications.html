@@ -13,9 +13,9 @@
 </head>
 <body>
     <section layout:fragment="content">
-    <main class="content-area admin-content users-page my-notifications-page">
+    <main class="content-area admin-content users-page my-notifications-page dashboard-layout">
         <header class="users-page-header" th:if="${hasEmployeeProfile}">
-            <form th:action="@{/notifications/my/read-all}" method="post">
+            <form th:action="@{/notifications/my/read-all}" method="post" class="ms-auto">
                 <button type="submit" class="btn users-add-button">
                     <i class="bi bi-check2-all" aria-hidden="true"></i> Mark all as read
                 </button>

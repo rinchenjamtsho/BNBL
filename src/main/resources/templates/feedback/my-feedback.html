@@ -13,16 +13,9 @@
 </head>
 <body>
 <section layout:fragment="content">
-    <main class="content-area admin-content users-page my-feedback-content">
+    <main class="content-area admin-content users-page my-feedback-content dashboard-layout">
         <header class="users-page-header">
-            <div class="users-page-heading">
-                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-chat-square-text"></i></span>
-                <div>
-                    <h1 class="users-page-title">My Feedback</h1>
-                    <p class="users-page-description">Individual 360-degree responses, ratings, and comments are confidential and are not shown here.</p>
-                </div>
-            </div>
-            <a class="btn-outline-edit" th:href="@{/feedback-requests/my-360-summary}">
+            <a class="btn-outline-edit ms-auto" th:href="@{/feedback-requests/my-360-summary}">
                 View approved 360 summaries
             </a>
         </header>

@@ -697,6 +697,15 @@
     min-width: 150px;
 }
 
+.employee-list-page.users-page,
+.grouping-list-page.users-page {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    padding: 16px 30px 24px;
+    box-sizing: border-box;
+}
+
 .bsc-perspective-page .perspective-table {
     min-width: 900px;
 }
@@ -1050,5 +1059,19 @@
     .admin-btn-secondary,
     .admin-btn-preview {
         transition: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .employee-list-page.users-page,
+    .grouping-list-page.users-page {
+        padding: 16px 18px 24px;
+    }
+}
+
+@media (max-width: 520px) {
+    .employee-list-page.users-page,
+    .grouping-list-page.users-page {
+        padding: 14px 12px 20px;
     }
 }

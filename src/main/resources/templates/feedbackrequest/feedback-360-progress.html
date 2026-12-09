@@ -13,23 +13,10 @@
 </head>
 <body>
 <section layout:fragment="content">
-    <main class="content-area admin-content users-page feedback-progress-page">
-        <header class="users-page-header">
-            <div class="users-page-heading">
-                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></span>
-                <div>
-                    <h1 class="users-page-title">360 Feedback Results</h1>
-                    <p class="users-page-description"
-                       th:if="${selectedCycle != null}"
-                       th:text="${selectedCycle.cycleName + ' (' + selectedCycle.cycleYear + ') - ' + selectedCycle.status}">
-                        Annual feedback cycle
-                    </p>
-                    <p class="users-page-description" th:unless="${selectedCycle != null}">
-                        Review appraisee assignments and completion for annual 360 feedback.
-                    </p>
-                </div>
-            </div>
-            <div class="d-flex flex-wrap gap-2">
+    <main class="content-area admin-content users-page feedback-progress-page dashboard-layout">
+        <header class="users-page-header"
+                th:if="${selectedCycle != null and (selectedCycle.status == 'OPEN' or selectedCycle.status == 'CLOSED')}">
+            <div class="d-flex flex-wrap gap-2 ms-auto">
                 <!-- <a class="btn users-add-button"
                    th:href="${selectedCycleId != null ? '/feedback-requests/annual-360?cycleId=' + selectedCycleId : '/feedback-requests/annual-360'}">
                     <i class="bi bi-gear" aria-hidden="true"></i> Create / manage cycles
@@ -78,7 +65,7 @@
                  class="card table-card admin-data-card users-table-card feedback-progress-card"
                  aria-labelledby="appraisees-title">
             <div class="table-card-header">
-                <h2 id="appraisees-title" class="table-card-title">Appraisees and completion</h2>
+                <h2 id="appraisees-title" class="table-card-title">Appraisees and Completion</h2>
                 <span class="total-pill" th:text="${#lists.size(cycleRequests)} + ' appraisees'">0 appraisees</span>
             </div>
             <div class="admin-card-body">

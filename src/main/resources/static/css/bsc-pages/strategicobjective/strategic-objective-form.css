@@ -23,6 +23,23 @@
     margin: 0;
 }
 
+.strategic-objective-form-content .uf-card-header h2 {
+    color: #fff !important;
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.3;
+}
+
+.strategic-objective-form-content .uf-field .form-label,
+.strategic-objective-form-content .uf-field .form-control,
+.strategic-objective-form-content .uf-field .form-select,
+.strategic-objective-form-content .strategic-objective-active .form-check-label,
+.strategic-objective-form-content .uf-field-help {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+}
+
 .strategic-objective-form-content .strategic-objective-active .form-check-label {
     color: #30364d;
     font-size: .76rem;

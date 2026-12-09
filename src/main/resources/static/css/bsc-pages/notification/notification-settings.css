@@ -354,3 +354,26 @@ body {
         transition: none;
     }
 }
+
+.settings-page .section-heading h3 {
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    letter-spacing: normal;
+}
+
+.settings-page .settings-description,
+.settings-page .section-hint,
+.settings-page .panel-hint,
+.settings-page .setting-copy strong,
+.settings-page .setting-copy span,
+.settings-page .form-label,
+.settings-page .form-control,
+.settings-page .form-select,
+.settings-page .form-text,
+.settings-page .btn-save,
+.settings-page .btn-cancel,
+.settings-page .alert {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+}

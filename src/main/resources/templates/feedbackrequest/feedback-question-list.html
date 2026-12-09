@@ -12,30 +12,18 @@
 </head>
 <body>
 <section layout:fragment="content">
-<main class="content-area admin-content users-page questionnaire-page">
+<main class="content-area admin-content users-page questionnaire-page dashboard-layout">
     <header class="users-page-header">
-        <div class="users-page-heading">
-            <span class="users-page-icon" aria-hidden="true"><i class="bi bi-ui-checks"></i></span>
-            <div>
-                <h1 class="users-page-title">360 Questionnaire</h1>
-                <p class="users-page-description">Maintain shared and authorized-user-group questions used for annual 360-degree feedback.</p>
-            </div>
-        </div>
-        <div class="questionnaire-header-actions">
-            <!-- <a th:href="@{/feedback-requests/all}" class="btn questionnaire-back-button">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to requests
-            </a> -->
-            <a th:href="@{/feedback-requests/questions/form}" class="btn users-add-button">
-                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add question
-            </a>
-        </div>
+    <a th:href="@{/feedback-requests/questions/form}" class="btn users-add-button ms-auto">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Add question
+    </a>
     </header>
 
     <section class="card table-card admin-data-card users-table-card questionnaire-card"
              aria-labelledby="questionnaire-list-title">
         <header class="table-card-header">
             <div class="questionnaire-records-heading">
-                <h2 id="questionnaire-list-title" class="table-card-title">Questionnaire questions</h2>
+                <h2 id="questionnaire-list-title" class="table-card-title">Questionnaire</h2>
                 <span class="total-pill" th:text="${#lists.size(questions)} + ' records'">0 records</span>
             </div>
         </header>

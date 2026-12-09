@@ -12,19 +12,7 @@
 </head>
 <body>
 <section layout:fragment="content">
-    <main class="uf-content goal-sheet-form-content">
-        <header class="uf-page-header">
-            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-layers"></i></span>
-            <div>
-                <h1 class="uf-page-title"
-                    th:text="${goalSheet.id != null ? 'Edit Goal Sheet' : 'Create New Goal Sheet'}">Create New Goal Sheet</h1>
-                <p class="uf-page-description"
-                   th:text="${goalSheet.id != null ? 'Update the details and timeline for this goal sheet.' : 'Create a goal sheet for an employee and performance cycle.'}">
-                    Create a goal sheet for an employee and performance cycle.
-                </p>
-            </div>
-        </header>
-
+    <main class="uf-content goal-sheet-form-content dashboard-layout">
 		<div class="card uf-card form-card">
 			<div class="uf-card-header form-card-header">
 				<h2><i class="bi bi-journal-check" aria-hidden="true"></i>Goal Sheet Details</h2>

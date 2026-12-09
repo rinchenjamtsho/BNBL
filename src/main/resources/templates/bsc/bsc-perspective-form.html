@@ -11,19 +11,7 @@
 </head>
 <body>
 <section layout:fragment="content">
-    <main class="uf-content bsc-perspective-form-content">
-        <header class="uf-page-header">
-            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-layers"></i></span>
-            <div>
-                <h1 class="uf-page-title"
-                    th:text="${perspective.id == null ? 'Add BSC Perspective' : 'Edit BSC Perspective'}">Add BSC Perspective</h1>
-                <p class="uf-page-description"
-                   th:text="${perspective.id == null ? 'Create a new Balanced Scorecard perspective for your organization.' : 'Update the details of the existing Balanced Scorecard perspective.'}">
-                    Manage BSC Perspective details
-                </p>
-            </div>
-        </header>
-
+    <main class="uf-content bsc-perspective-form-content dashboard-layout">
         <div th:if="${successMessage}" class="alert alert-success uf-message" role="status">
             <span th:text="${successMessage}"></span>
         </div>

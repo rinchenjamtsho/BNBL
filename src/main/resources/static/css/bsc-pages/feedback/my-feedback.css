@@ -2,6 +2,22 @@
     margin-bottom: 22px;
 }
 
+.my-feedback-content .users-page-title {
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+    line-height: 1.3;
+}
+
+.my-feedback-content .users-page-description,
+.my-feedback-content .section-description,
+.my-feedback-content .privacy-alert,
+.my-feedback-content .assigned-empty-alert,
+.my-feedback-content .feedback-empty,
+.my-feedback-content .btn-outline-edit {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+}
+
 .my-feedback-content .assigned-requests-card,
 .my-feedback-content .feedback-records-card {
     margin-bottom: 18px;

@@ -11,22 +11,15 @@
 </head>
 <body>
 <section layout:fragment="content">
-    <main class="content-area admin-content users-page performance-cycle-list-page">
+    <main class="content-area admin-content users-page performance-cycle-list-page dashboard-layout">
         <header class="users-page-header">
-            <div class="users-page-heading">
-                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-calendar-range"></i></span>
-                <div>
-                    <h1 class="users-page-title">Performance Cycles</h1>
-                    <p class="users-page-description">Manage performance periods, timelines, and cycle status.</p>
-                </div>
-            </div>
-            <a th:href="@{/performance-cycles/form}" class="btn users-add-button">
+            <a th:href="@{/performance-cycles/form}" class="btn users-add-button ms-auto">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Cycle
             </a>
         </header>
 
         <section class="card table-card admin-data-card users-table-card" aria-labelledby="cycles-title">
-            <div class="table-card-header">
+            <div class="table-card-header d-flex justify-content-between align-items-center">
                 <h2 id="cycles-title" class="table-card-title">All Performance Cycles</h2>
                 <span class="total-pill" th:text="${#lists.size(cycles)} + ' records'">0 records</span>
             </div>

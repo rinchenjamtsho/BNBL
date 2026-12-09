@@ -96,7 +96,8 @@
 .uf-content .uf-card-header .menu-details-section-title,
 .uf-content .uf-card-header .role-menu-section-title,
 .uf-content .uf-card-header .user-role-mapping-section-title,
-.uf-content .uf-card-header .designation-group-section-title {
+.uf-content .uf-card-header .designation-group-section-title,
+.uf-content .uf-card-header .role-details-section-title {
     font-family: var(--font-heading) !important;
     font-size: 16px !important;
     line-height: 1.3;

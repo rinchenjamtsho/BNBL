@@ -201,3 +201,29 @@
         padding: 14px;
     }
 }
+
+.annual-360-content .uf-card-header h2 {
+    color: #fff !important;
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.3;
+}
+
+.annual-360-content .uf-field .form-label,
+.annual-360-content .uf-field .form-select,
+.annual-360-content .uf-btn-primary,
+.annual-360-content .annual-360-alert,
+.annual-360-content .cycle-dates,
+.annual-360-content .assignment-rules,
+.annual-360-content .cycle-actions .btn {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+}
+
+.annual-360-content .assignment-rules h3 {
+    color: var(--bsc-navy);
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+}

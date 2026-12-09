@@ -11,24 +11,17 @@
 </head>
 <body>
 <section layout:fragment="content">
-    <main class="content-area admin-content users-page strategic-objective-list-page">
+    <main class="content-area admin-content users-page strategic-objective-list-page dashboard-layout">
         <header class="users-page-header">
-            <div class="users-page-heading">
-                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
-                <div>
-                    <h1 class="users-page-title">Strategic Objectives</h1>
-                    <p class="users-page-description">Define and track the strategic objectives that guide your organization.</p>
-                </div>
-            </div>
-            <a th:href="@{/strategic-objectives/form}" class="btn users-add-button">
+            <a th:href="@{/strategic-objectives/form}" class="btn users-add-button ms-auto">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Objective
             </a>
         </header>
 
         <section class="card table-card admin-data-card users-table-card" aria-labelledby="objectives-title">
-            <div class="table-card-header">
+            <div class="table-card-header d-flex justify-content-between align-items-center">
                 <h2 id="objectives-title" class="table-card-title">All Strategic Objectives</h2>
-                <span class="total-pill" th:text="${#lists.size(objectives)} + ' records'">0 records</span>
+                <span class="total-pill ms-auto" th:text="${#lists.size(objectives)} + ' records'">0 records</span>
             </div>
             <div class="admin-card-body">
                 <div th:if="${successMessage}" class="alert alert-success" role="status"

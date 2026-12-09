@@ -11,19 +11,7 @@
 </head>
 <body>
 <section layout:fragment="content">
-    <main class="uf-content performance-cycle-form-content">
-        <header class="uf-page-header">
-            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-calendar-range"></i></span>
-            <div>
-                <h1 class="uf-page-title"
-                    th:text="${cycle.id == null ? 'Add Performance Cycle' : 'Edit Performance Cycle'}">Add Performance Cycle</h1>
-                <p class="uf-page-description"
-                   th:text="${cycle.id == null ? 'Set up the dates and configuration for a performance cycle.' : 'Update the dates and configuration for this performance cycle.'}">
-                    Set up a performance cycle.
-                </p>
-            </div>
-        </header>
-
+    <main class="uf-content performance-cycle-form-content dashboard-layout">
         <div th:if="${successMessage}" class="alert alert-success uf-message" role="status"
              th:text="${successMessage}"></div>
         <div th:if="${error}" class="alert alert-danger uf-message" role="alert"

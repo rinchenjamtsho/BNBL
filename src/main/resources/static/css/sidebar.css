@@ -441,11 +441,12 @@
 	margin-bottom: 20px;
 }
 
-.sidebar .sidebar-group-label {
+.sidebar .sidebar-group-label,
+body:not(.login-page):not(.login-body) .sidebar h2.sidebar-group-label {
 	margin: 0 0 7px;
 	padding: 0 9px;
 	color: #FFFFFF;
-	font-size: 9px;
+	font-size: 13px;
 	font-weight: 700;
 	letter-spacing: .12em;
 	text-transform: uppercase;

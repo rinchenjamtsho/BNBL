@@ -253,6 +253,14 @@
     margin: 0;
 }
 
+.feedback-progress-page .feedback-cycle-select-field .form-label,
+.feedback-progress-page .feedback-cycle-select-field .form-select,
+.feedback-progress-page .feedback-view-results-button,
+.feedback-progress-page .feedback-progress-empty {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+}
+
 .feedback-progress-page .alert {
     margin-bottom: 12px;
     font-size: .72rem;

@@ -156,7 +156,8 @@ body {
     border-radius: 4px;
     background: var(--bsc-warn-bg, #fffbeb);
     color: var(--bsc-ink, #252D60);
-    font-size: .8rem;
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
 }
 
 .goal-sheet-form-content .corporate-scorecard-weightage-status.is-complete {
@@ -301,7 +302,8 @@ body {
     border-radius: 999px;
     background: rgb(255 255 255 / 15%);
     color: #fff;
-    font-size: .68rem;
+    font-family: var(--font-body) !important;
+    font-size: 10px !important;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -311,6 +313,7 @@ body {
 }
 
 .goal-sheet-form-content .goal-objectives-card .goal-table-scroll {
+    margin-top: 8px;
     margin-bottom: 0;
     border: 0;
     border-radius: 0;
@@ -517,6 +520,31 @@ textarea.form-control {
 	border: 0;
 	border-radius: 8px;
 	box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+}
+
+.goal-sheet-form-content .uf-card-header h2 {
+    color: #fff !important;
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.3;
+}
+
+.goal-sheet-form-content .goal-objectives-card-title {
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.3;
+}
+
+.goal-sheet-form-content .form-label,
+.goal-sheet-form-content .form-control,
+.goal-sheet-form-content .form-select,
+.goal-sheet-form-content .form-text,
+.goal-sheet-form-content .uf-field-help,
+.goal-sheet-form-content .nav-tabs .nav-link {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
 }
 
 .form-card-header {
@@ -918,4 +946,19 @@ textarea.form-control {
     .goal-sheet-form-content .goals-table td {
         padding: 8px;
     }
+}
+
+.goal-sheet-form-content .goals-table :where(*:not([class*="bi-"]):not([class*="fa-"])) {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+}
+
+.goal-sheet-form-content .goals-table thead th {
+    font-family: var(--font-heading) !important;
+    font-size: 11px !important;
+}
+
+.goal-sheet-form-content .goals-table thead th :where(*) {
+    font-family: var(--font-heading) !important;
+    font-size: 11px !important;
 }

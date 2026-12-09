@@ -66,7 +66,7 @@ body :where(.app-page-subtitle, .app-header-date, .app-user-role, .sidebar-brand
 
 body :where(.sidebar-group-label) {
     font-family: var(--font-heading) !important;
-    font-size: 9px !important;
+    font-size: 13px !important;
     font-weight: 700 !important;
 }
 

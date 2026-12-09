@@ -135,57 +135,57 @@ aside {
 	background: var(--bg);
 }
 
-body:not(.login-page) {
+body:not(.login-page):not(.login-body) {
 	color: var(--text);
 	background: var(--bg);
 }
 
-body:not(.login-page) h1,
-body:not(.login-page) h2,
-body:not(.login-page) h3,
-body:not(.login-page) h4,
-body:not(.login-page) h5,
-body:not(.login-page) h6 {
+body:not(.login-page):not(.login-body) h1,
+body:not(.login-page):not(.login-body) h2,
+body:not(.login-page):not(.login-body) h3,
+body:not(.login-page):not(.login-body) h4,
+body:not(.login-page):not(.login-body) h5,
+body:not(.login-page):not(.login-body) h6 {
 	color: var(--bnb-navy);
 }
 
-body:not(.login-page) .form-control,
-body:not(.login-page) .form-select {
+body:not(.login-page):not(.login-body) .form-control,
+body:not(.login-page):not(.login-body) .form-select {
 	color: var(--text);
 	background-color: var(--bg-card);
 	border-color: var(--field);
 }
 
-body:not(.login-page) .form-control::placeholder {
+body:not(.login-page):not(.login-body) .form-control::placeholder {
 	color: var(--placeholder);
 }
 
-body:not(.login-page) .form-control:focus,
-body:not(.login-page) .form-select:focus {
+body:not(.login-page):not(.login-body) .form-control:focus,
+body:not(.login-page):not(.login-body) .form-select:focus {
 	border-color: var(--bnb-red);
 	box-shadow: 0 0 0 0.2rem rgb(244 0 0 / 12%);
 }
 
-body:not(.login-page) input[type="checkbox"] {
+body:not(.login-page):not(.login-body) input[type="checkbox"] {
 	accent-color: var(--bnb-red);
 }
 
-body:not(.login-page) .btn-primary {
+body:not(.login-page):not(.login-body) .btn-primary {
 	color: var(--bg);
 	background-color: var(--bnb-navy);
 	border-color: var(--bnb-navy);
 	border-bottom: 2px solid var(--bnb-red);
 }
 
-body:not(.login-page) .btn-primary:hover,
-body:not(.login-page) .btn-primary:active {
+body:not(.login-page):not(.login-body) .btn-primary:hover,
+body:not(.login-page):not(.login-body) .btn-primary:active {
 	color: var(--bg);
 	background-color: var(--bnb-navy-dark);
 	border-color: var(--bnb-navy-dark);
 	border-bottom-color: var(--bnb-red);
 }
 
-body:not(.login-page) .btn-primary:focus-visible {
+body:not(.login-page):not(.login-body) .btn-primary:focus-visible {
 	outline: 2px solid var(--bnb-red);
 	outline-offset: 2px;
 }
@@ -223,41 +223,13 @@ section {
 
 /* Example of overriding a conflicting style */
 fieldset {
-	border: 1px solid #666 !important;
-	Re-add the	border
-	padding
-	:
-	10px
-	!important;
-	Add
-	some
-	padding
+	border: 1px solid #666 !important; /* Re-add the border */
+	padding: 10px !important; /* Add some padding */
 }
 
 legend {
-	float: none;
-	Reset
-	float
-	issues
-	width
-	:
-	auto;
-	Ensure
-	legend
-	width
-	is
-	correct
-	padding
-	:
-	0
-	10px;
-	Add
-	padding
-	to
-	the
-	legend
-	text
-	font-size
-	:
-	20px;
+	float: none; /* Reset float issues */
+	width: auto; /* Ensure legend width is correct */
+	padding: 0 10px; /* Add padding to the legend text */
+	font-size: 20px;
 }

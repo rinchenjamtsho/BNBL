@@ -76,7 +76,7 @@
         .card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 9px; box-shadow: var(--shadow-sm); }
         .kpi {
             display: flex; align-items: center; gap: 10px;
-            padding: 12px 14px; min-height: 88px; position: relative; overflow: hidden;
+            padding: 10px 14px; min-height: 72px; position: relative; overflow: hidden;
             transition: var(--transition); animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0;
         }
         .kpi:nth-child(1) { animation-delay: 0.05s; }
@@ -85,7 +85,7 @@
         .kpi:nth-child(4) { animation-delay: 0.2s; }
         
         .kpi:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
-        .kpi-copy { min-width: 0; }
+        .kpi-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
         .kpi-head { display: block; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.25; }
         .kpi-icon { display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; border-radius: 7px; color: #fff; background: var(--navy); }
         .kpi-icon svg { width: 18px; height: 18px; }
@@ -93,15 +93,14 @@
         .kpi-icon--green { background: #19824e; }
         .kpi-icon--amber { background: #c98200; }
         .kpi-value { margin: 0; font: 700 28px "Segoe UI", Arial, sans-serif; letter-spacing: -0.02em; color: var(--navy); font-feature-settings: "tnum" on, "lnum" on; line-height: 1.1; }
-        .kpi-caption { color: var(--muted); font-size: 12px; margin-top: 3px; font-weight: 500; white-space: normal; }
-
         /* Dashboard panels */
         .workflow-strip { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: stretch; margin-bottom: 10px; overflow: hidden; }
         .workflow-heading { display: flex; flex-direction: column; justify-content: center; padding: 9px 12px; background: #fafbfe; border-right: 1px solid var(--line-light); }
         .workflow-heading h2 { font-size: 15px; }
         .workflow-heading .panel-subtitle { font-size: 11px; }
         .workflow-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-        .workflow-tile { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 8px 10px; border-right: 1px solid var(--line-light); }
+        .workflow-tile { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; padding: 8px 10px; border-right: 1px solid var(--line-light); text-align: center; }
+        .workflow-copy { display: flex; flex-direction: column; align-items: center; justify-content: center; }
         .workflow-tile:last-child { border-right: 0; }
         .workflow-dot { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: var(--navy); }
         .workflow-tile:nth-child(1) .workflow-dot { background: var(--ok-line); }
@@ -134,8 +133,11 @@
 
         .chart-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; align-items: stretch; }
         .chart-list { display: grid; gap: 8px; }
-        .chart-row, .trend-row { display: grid; grid-template-columns: minmax(52px, 0.8fr) minmax(50px, 2fr) 26px; gap: 8px; align-items: center; }
-        .chart-label, .chart-value { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+        .chart-row { display: grid; grid-template-columns: minmax(52px, 0.8fr) minmax(50px, 2fr) 26px; gap: 8px; align-items: center; }
+        .trend-row { display: grid; grid-template-columns: minmax(105px, 1.35fr) minmax(50px, 1.65fr) 46px; gap: 8px; align-items: center; }
+        .chart-label { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+        .trend-row .chart-label { overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.35; }
+        .chart-value { overflow: visible; color: var(--ink); font-size: 12px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .chart-value { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
         .chart-track, .trend-track { height: 5px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
         .chart-fill, .trend-fill { height: 100%; min-width: 0; border-radius: inherit; transition: width 0.5s ease; }
@@ -150,8 +152,8 @@
         .cycle-status-block { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line-light); }
         .cycle-status-title { margin: 0 0 6px; color: var(--navy); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
         .cycle-status-list { display: grid; gap: 4px; }
-        .cycle-status-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-radius: 4px; background: var(--line-light); color: var(--muted); font-size: 10px; }
-        .cycle-status-row strong { color: var(--navy); font-size: 10px; text-align: right; }
+        .cycle-status-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(92px, auto); align-items: start; gap: 8px; padding: 7px 8px; border-radius: 4px; background: var(--line-light); color: var(--muted); font-size: 12px; line-height: 1.35; }
+        .cycle-status-row strong { color: var(--navy); font-size: 11px; text-align: right; line-height: 1.35; }
 
         /* Table */
         .table-panel { padding: 0; overflow: hidden; animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
@@ -271,13 +273,13 @@
             .kpis { grid-template-columns: 1fr 1fr; gap: 7px; }
             .kpi { padding: 8px; gap: 7px; }
             .kpi-value { font-size: 26px; }
-            .kpi-caption { font-size: 10px; white-space: normal; }
             .workflow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .workflow-tile:nth-child(3) { border-right: 1px solid var(--line-light); }
             .workflow-tile:nth-child(even) { border-right: 0; }
             .panel { padding: 10px; }
             .chart-label, .chart-value { font-size: 11px; }
-            .chart-row, .trend-row { grid-template-columns: minmax(70px, 0.8fr) minmax(50px, 2fr) 36px; }
+            .chart-row { grid-template-columns: minmax(70px, 0.8fr) minmax(50px, 2fr) 36px; }
+            .trend-row { grid-template-columns: minmax(105px, 1.35fr) minmax(50px, 1.65fr) 46px; }
             .table-controls, .table-footer { align-items: flex-start; flex-direction: column; }
             .table-controls { gap: 8px; }
             .table-controls input { width: 100%; }
@@ -353,7 +355,6 @@
         }
 
         .app-shell .kpi-head,
-        .app-shell .kpi-caption,
         .app-shell .workflow-label,
         .app-shell .panel-subtitle,
         .app-shell .intro .subtitle,
@@ -372,8 +373,6 @@
 
         .app-shell .eyebrow,
         .app-shell .cycle-status-title,
-        .app-shell .cycle-status-row,
-        .app-shell .cycle-status-row strong,
         .app-shell .sheet-code,
         .app-shell .footer-note {
             font-size: 10px !important;
@@ -384,9 +383,7 @@
 <main class="app-shell">
     <section class="intro">
         <div>
-            <div class="eyebrow" id="scope-label">Performance overview</div>
             <h1 id="greeting">Good day</h1>
-            <p class="subtitle" id="intro-copy">A clear view of goals, progress and appraisal activity.</p>
             <div class="scope-note" role="note">
                 <span class="scope-dot"></span>
                 <span id="scope-description">Dashboard visibility follows your role and reporting scope.</span>
@@ -403,33 +400,32 @@
     <section class="kpis" aria-label="Performance summary">
         <article class="card kpi">
             <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.7m1 3.8h1.5a3.5 3.5 0 0 1 3.5 3.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-            <div class="kpi-copy"><div class="kpi-head">Employees in scope</div><div class="kpi-value" id="employee-count">—</div><div class="kpi-caption">People covered by this view</div></div>
+            <div class="kpi-copy"><div class="kpi-head">Employees in scope</div><div class="kpi-value" id="employee-count">—</div></div>
         </article>
         <article class="card kpi">
             <span class="kpi-icon kpi-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M9 13h6m-6 4h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-            <div class="kpi-copy"><div class="kpi-head">Goalsheets</div><div class="kpi-value" id="sheet-count">—</div><div class="kpi-caption">Goal sheets in scope</div></div>
+            <div class="kpi-copy"><div class="kpi-head">Goalsheets</div><div class="kpi-value" id="sheet-count">—</div></div>
         </article>
         <article class="card kpi">
             <span class="kpi-icon kpi-icon--green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7h4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <div class="kpi-copy"><div class="kpi-head">Average completion</div><div class="kpi-value" id="completion-rate">—</div><div class="kpi-caption" id="rated-caption">Across objectives with progress updates</div></div>
+            <div class="kpi-copy"><div class="kpi-head">Average completion</div><div class="kpi-value" id="completion-rate">—</div></div>
         </article>
         <article class="card kpi">
             <span class="kpi-icon kpi-icon--amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
-            <div class="kpi-copy"><div class="kpi-head">Objectives rated</div><div class="kpi-value" id="rated-count">—</div><div class="kpi-caption" id="goal-count-caption">of — objectives</div></div>
+            <div class="kpi-copy"><div class="kpi-head">Objectives rated</div><div class="kpi-value" id="rated-count">—</div></div>
         </article>
     </section>
 
     <section class="card workflow-strip" aria-label="Workflow snapshot">
         <div class="workflow-heading">
             <h2>Workflow snapshot</h2>
-            <div class="panel-subtitle">Where appraisal work stands</div>
         </div>
         <div class="workflow-grid">
-            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div><div class="workflow-label">Completed</div><div class="workflow-number" id="completed-count">—</div></div></div>
-            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div><div class="workflow-label">In progress</div><div class="workflow-number" id="in-progress-count">—</div></div></div>
-            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div><div class="workflow-label">Awaiting action</div><div class="workflow-number" id="awaiting-count">—</div></div></div>
-            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div><div class="workflow-label">Overdue reviews</div><div class="workflow-number" id="overdue-count">—</div></div></div>
-            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div><div class="workflow-label">Cancelled reviews</div><div class="workflow-number" id="cancelled-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div class="workflow-copy"><div class="workflow-label">Completed</div><div class="workflow-number" id="completed-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div class="workflow-copy"><div class="workflow-label">In progress</div><div class="workflow-number" id="in-progress-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div class="workflow-copy"><div class="workflow-label">Awaiting action</div><div class="workflow-number" id="awaiting-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div class="workflow-copy"><div class="workflow-label">Overdue reviews</div><div class="workflow-number" id="overdue-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div class="workflow-copy"><div class="workflow-label">Cancelled reviews</div><div class="workflow-number" id="cancelled-count">—</div></div></div>
         </div>
     </section>
 
@@ -438,7 +434,6 @@
             <div class="panel-head">
                 <div>
                     <h2>Performance distribution</h2>
-                    <div class="panel-subtitle">Objectives by appraiser rating for the selected cycle</div>
                 </div>
             </div>
             <div class="chart-list" id="rating-distribution" aria-live="polite">
@@ -449,7 +444,6 @@
             <div class="panel-head">
                 <div>
                     <h2>Performance trends</h2>
-                    <div class="panel-subtitle">Historical results across cycles in your scope</div>
                 </div>
                 <label class="visually-hidden" for="trend-metric">Trend metric</label>
                 <select id="trend-metric" class="chart-filter" aria-label="Select performance trend metric">
@@ -471,7 +465,6 @@
             <div class="panel-head">
                 <div>
                     <h2>Goalsheet status</h2>
-                    <div class="panel-subtitle">Workflow distribution for your view</div>
                 </div>
             </div>
             <div class="status-list" id="status-list"><div class="loading">Loading status summary…</div></div>
@@ -480,7 +473,7 @@
 
     <section class="card table-panel">
         <div class="panel-head">
-            <div><h2 id="table-title">Goalsheets</h2><div class="panel-subtitle" id="table-subtitle">Recent active goalsheets visible to you</div></div>
+            <div><h2 id="table-title">Goalsheets</h2></div>
         </div>
         <div class="table-controls">
             <label for="sheet-page-size">Show
@@ -783,22 +776,15 @@
             const data = await response.json();
             const summary = data.summary;
             document.getElementById('greeting').textContent = 'Good day' + (data.viewerName ? ', ' + data.viewerName : '');
-            document.getElementById('scope-label').textContent = data.scopeLabel || 'Performance overview';
             document.getElementById('scope-description').textContent =
                 scopeDescriptions[data.scope] || 'Dashboard visibility follows your role and reporting scope.';
-            document.getElementById('intro-copy').textContent = data.scope === 'individual'
-                ? 'Your goals, appraisal progress and next steps at a glance.'
-                : 'A clear view of goals, progress and appraisal activity across your scope.';
             document.getElementById('table-title').textContent =
                 data.scope === 'individual' ? 'My goalsheets' : 'Goalsheets in scope';
-            document.getElementById('table-subtitle').textContent =
-                data.scope === 'individual' ? 'Your recent active goalsheets' : 'Recent active goalsheets visible to you';
 
             document.getElementById('employee-count').textContent = summary.employeeCount;
             document.getElementById('sheet-count').textContent = summary.goalSheetCount;
             document.getElementById('completion-rate').textContent = Number(summary.completionRate).toFixed(1) + '%';
             document.getElementById('rated-count').textContent = summary.ratedGoalCount;
-            document.getElementById('goal-count-caption').textContent = 'of ' + summary.goalCount + ' objectives';
             document.getElementById('completed-count').textContent = summary.completedSheets;
             document.getElementById('in-progress-count').textContent = summary.inProgressSheets;
             document.getElementById('awaiting-count').textContent = summary.awaitingActionSheets;

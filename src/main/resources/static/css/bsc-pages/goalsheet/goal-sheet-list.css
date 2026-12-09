@@ -4,6 +4,7 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
+    margin-left: auto;
 }
 
 .goal-sheet-list-page .goal-sheet-permissions-button {
