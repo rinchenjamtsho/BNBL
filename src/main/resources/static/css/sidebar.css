@@ -409,12 +409,9 @@
 
 .sidebar-brand-logo {
 	display: block;
-	flex: 0 0 48px;
-	width: 48px;
-	height: 34px;
-	padding: 5px 7px;
-	border-radius: 6px;
-	background: #FFFFFF;
+	flex: 0 0 40px;
+	width: 40px;
+	height: 40px;
 	object-fit: contain;
 }
 
