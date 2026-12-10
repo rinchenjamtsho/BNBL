@@ -661,7 +661,8 @@ public class GoalSheetExportService {
 	}
 
 	private static void addExcelLogo(XSSFWorkbook workbook, Sheet sheet) throws IOException {
-		ClassPathResource resource = new ClassPathResource("static/images/bnblogo.png");
+		ClassPathResource resource = new ClassPathResource(
+				"static/images/Logos/Logos/Primary Logo/PNG/Logo_Primary.png");
 		try (InputStream input = resource.getInputStream()) {
 			int pictureIndex = workbook.addPicture(IOUtils.toByteArray(input), Workbook.PICTURE_TYPE_PNG);
 			CreationHelper helper = workbook.getCreationHelper();
@@ -675,7 +676,8 @@ public class GoalSheetExportService {
 	}
 
 	private static PdfPCell pdfLogoCell() throws IOException, DocumentException {
-		ClassPathResource resource = new ClassPathResource("static/images/bnblogo.png");
+		ClassPathResource resource = new ClassPathResource(
+				"static/images/Logos/Logos/Primary Logo/PNG/Logo_Primary.png");
 		try (InputStream input = resource.getInputStream()) {
 			Image logo = Image.getInstance(IOUtils.toByteArray(input));
 			logo.scaleToFit(105, 42);
