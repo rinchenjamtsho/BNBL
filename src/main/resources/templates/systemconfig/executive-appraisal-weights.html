@@ -3,55 +3,219 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Executive Final-Rating Weights</title>
+    <title>Final Rating Configuration</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
     <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/performancereview/executive-appraisal-weights.css}">
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
-    <style>
-        .weight-config-page { max-width: 760px; margin: 32px auto; padding: 0 20px; }
-        .weight-config-card { background: #fff; border: 1px solid #d9dcea; border-radius: 10px; padding: 24px; }
-        .weight-config-page h1 { color: #252d60; font-size: 1.5rem; }
-        .weight-config-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
-        .weight-config-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-        .weight-config-save { background: #252d60; border: 0; border-bottom: 4px solid #f40000; color: #fff; }
-        .weight-config-save:hover, .weight-config-save:focus-visible { background: #1d244f; color: #fff; }
-    </style>
 </head>
 <body>
-<main class="weight-config-page">
-    <header class="mb-4">
-        <h1>Executive Final-Rating Weights</h1>
-        <p class="text-secondary mb-0">
-            Set how the CEO, Chiefs, and Directors' final rating combines individual goalsheet and Corporate Scorecard ratings.
-            The two percentages must total 100%.
-        </p>
-    </header>
+<main class="content-area frc-page dashboard-layout">
+    <div class="frc-intro" role="note">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <span>Set how the final rating for executives combines their individual goal sheet rating and the Corporate
+            Scorecard rating. The two percentages must add up to 100%.</span>
+    </div>
 
-    <section class="weight-config-card">
-        <div th:if="${successMessage}" class="alert alert-success" role="status"
-             th:text="${successMessage}"></div>
-        <div th:if="${error}" class="alert alert-danger" role="alert"
-             th:text="${error}"></div>
-        <form method="post" th:action="@{/system-config/executive-weights}">
-            <div class="weight-config-fields">
-                <div>
-                    <label class="form-label" for="individualWeightPercent">Individual GoalSheet Rating (%)</label>
-                    <input class="form-control" id="individualWeightPercent" name="individualWeightPercent"
-                           type="number" min="0" max="100" step="0.01" required
-                           th:value="${individualWeightPercent}" th:disabled="${!canEditConfiguration}">
+    <div class="frc-card" role="region" aria-labelledby="frc-title">
+        <div class="frc-card-header">
+            <h2 id="frc-title">Executive final-rating weights</h2>
+            <span class="frc-pill" th:if="${lastUpdated != null}"
+                  th:text="'Last updated ' + ${lastUpdated}">Last updated 2 Dec 2026</span>
+        </div>
+
+        <form id="frcForm" method="post" th:action="@{/system-config/executive-weights}">
+            <div class="frc-body">
+                <div th:if="${successMessage}" class="alert alert-success frc-alert" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger frc-alert" role="alert"
+                     th:text="${error}"></div>
+
+                <div class="frc-applies" aria-label="Applies to executive roles">
+                    <span class="frc-applies-label">Applies to:</span>
+                    <span class="frc-chip">Chief Executive Officer</span>
+                    <span class="frc-chip">Chiefs</span>
+                    <span class="frc-chip">Directors</span>
                 </div>
-                <div>
-                    <label class="form-label" for="corporateWeightPercent">Corporate Scorecard Rating (%)</label>
-                    <input class="form-control" id="corporateWeightPercent" name="corporateWeightPercent"
-                           type="number" min="0" max="100" step="0.01" required
-                           th:value="${corporateWeightPercent}" th:disabled="${!canEditConfiguration}">
+
+                <div class="frc-weights">
+                    <div class="frc-weight frc-weight-individual">
+                        <label class="frc-weight-label" for="individualWeightPercent">Individual goal sheet rating</label>
+                        <p class="frc-weight-hint" id="individualWeightHelp">The executive's own goal sheet result.</p>
+                        <div class="frc-input-group">
+                            <input id="individualWeightPercent" name="individualWeightPercent"
+                                   type="number" min="0" max="100" step="1" required inputmode="numeric"
+                                   aria-describedby="individualWeightHelp"
+                                   th:value="${individualWeightPercent != null ? individualWeightPercent.stripTrailingZeros().toPlainString() : ''}"
+                                   th:disabled="${!canEditConfiguration}">
+                            <span class="frc-input-addon" aria-hidden="true">%</span>
+                        </div>
+                    </div>
+
+                    <div class="frc-weight frc-weight-corporate">
+                        <label class="frc-weight-label" for="corporateWeightPercent">Corporate Scorecard rating</label>
+                        <p class="frc-weight-hint" id="corporateWeightHelp">The bank-wide Corporate Scorecard result.</p>
+                        <div class="frc-input-group">
+                            <input id="corporateWeightPercent" name="corporateWeightPercent"
+                                   type="number" min="0" max="100" step="1" required inputmode="numeric"
+                                   aria-describedby="corporateWeightHelp"
+                                   th:value="${corporateWeightPercent != null ? corporateWeightPercent.stripTrailingZeros().toPlainString() : ''}"
+                                   th:disabled="${!canEditConfiguration}">
+                            <span class="frc-input-addon" aria-hidden="true">%</span>
+                        </div>
+                    </div>
                 </div>
+
+                <div class="frc-split" role="group" aria-labelledby="frc-split-title">
+                    <div class="frc-split-head">
+                        <h3 id="frc-split-title">How the final rating is split</h3>
+                        <span id="frcTotal" class="frc-total" role="status" aria-live="polite"></span>
+                    </div>
+                    <div id="frcBar" class="frc-bar" role="img" aria-label="Rating weight split">
+                        <span id="frcBarIndividual" class="frc-bar-individual"></span>
+                        <span id="frcBarCorporate" class="frc-bar-corporate"></span>
+                    </div>
+                    <div class="frc-legend" aria-hidden="true">
+                        <span><i class="frc-dot frc-dot-individual"></i>Individual <span id="frcLegendIndividual">—</span></span>
+                        <span><i class="frc-dot frc-dot-corporate"></i>Corporate <span id="frcLegendCorporate">—</span></span>
+                    </div>
+                </div>
+
+                <p class="frc-example">
+                    <strong>Example:</strong>
+                    individual rating <code class="frc-num">4.0</code> × <span id="frcExIndividual">—</span>
+                    + Corporate Scorecard <code class="frc-num">3.5</code> × <span id="frcExCorporate">—</span>
+                    = final rating <code class="frc-num" id="frcExResult">—</code>
+                </p>
             </div>
-            <div class="weight-config-actions">
-                <button class="btn weight-config-save" type="submit" th:if="${canEditConfiguration}">Save weights</button>
-                <a class="btn btn-outline-secondary" th:href="@{/system-config/all}">Back to configurations</a>
+
+            <div class="frc-footer">
+                <button id="frcSave" class="frc-btn frc-btn-primary" type="submit"
+                        th:if="${canEditConfiguration}">Save weights</button>
             </div>
         </form>
-    </section>
+    </div>
 </main>
+
+<script th:inline="javascript">
+    (function () {
+        var individualInput = document.getElementById("individualWeightPercent");
+        var corporateInput = document.getElementById("corporateWeightPercent");
+        var form = document.getElementById("frcForm");
+        var saveButton = document.getElementById("frcSave");
+        var total = document.getElementById("frcTotal");
+        var bar = document.getElementById("frcBar");
+        var barIndividual = document.getElementById("frcBarIndividual");
+        var barCorporate = document.getElementById("frcBarCorporate");
+
+        function setText(id, text) { document.getElementById(id).textContent = text; }
+
+        function fmt(n) { return n.toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%"; }
+
+        function readValue(input) {
+            if (input.value.trim() === "") return null;
+            var n = Number(input.value);
+            return Number.isFinite(n) ? n : null;
+        }
+
+        function update() {
+            var individual = readValue(individualInput);
+            var corporate = readValue(corporateInput);
+            var bothEntered = individual !== null && corporate !== null;
+            var inRange = bothEntered && individual >= 0 && individual <= 100 && corporate >= 0 && corporate <= 100;
+            var sum = bothEntered ? individual + corporate : 0;
+            var valid = inRange && Math.abs(sum - 100) < 1e-9;
+
+            var wi = inRange ? individual : 0;
+            var wc = inRange ? corporate : 0;
+            var scale = inRange && sum > 100 ? 100 / sum : 1;   // keep the bar inside its track
+            barIndividual.style.width = (wi * scale) + "%";
+            barCorporate.style.width = (wc * scale) + "%";
+            bar.setAttribute("aria-label", inRange
+                ? "Individual " + fmt(individual) + ", Corporate " + fmt(corporate)
+                : "Enter both rating weights between 0 and 100");
+
+            var li = individual !== null ? fmt(individual) : "—";
+            var lc = corporate !== null ? fmt(corporate) : "—";
+            setText("frcLegendIndividual", li);
+            setText("frcLegendCorporate", lc);
+            setText("frcExIndividual", li);
+            setText("frcExCorporate", lc);
+            setText("frcExResult", inRange ? (4.0 * individual / 100 + 3.5 * corporate / 100).toFixed(2) : "—");
+
+            total.classList.toggle("is-valid", valid);
+            total.classList.toggle("is-invalid", !valid);
+            if (valid) {
+                total.textContent = "\u2713 Total 100%";
+            } else if (!bothEntered) {
+                total.textContent = "Enter both weights";
+            } else if (!inRange) {
+                total.textContent = "Each weight must be 0\u2013100%";
+            } else {
+                total.textContent = "Total " + fmt(sum) + " \u2013 must be 100%";
+            }
+
+            if (saveButton) saveButton.disabled = !valid;
+        }
+
+        individualInput.addEventListener("input", update);
+        corporateInput.addEventListener("input", update);
+        form.addEventListener("submit", function (event) {
+            update();
+            if (saveButton && saveButton.disabled) event.preventDefault();
+        });
+        update();
+
+        if (window.parent !== window) {
+            const parentDocument = window.parent.document;
+            const currentPath = window.location.pathname.replace(/\/$/, "");
+            const menuLinks = parentDocument.querySelectorAll(
+                ".sidebar a.tree-link[target='contentFrame'], .sidebar a.submenu-link[target='contentFrame']"
+            );
+            let activeLink = null;
+            let systemConfigLink = null;
+
+            menuLinks.forEach(function (link) {
+                const linkPath = new URL(link.href, window.parent.location.href).pathname.replace(/\/$/, "");
+                if (linkPath === currentPath) {
+                    activeLink = link;
+                } else if (currentPath.endsWith("/system-config/executive-weights")
+                    && linkPath.endsWith("/system-config/all")) {
+                    systemConfigLink = link;
+                }
+                link.classList.remove("active");
+                link.removeAttribute("aria-current");
+            });
+
+            if (!activeLink) {
+                activeLink = systemConfigLink;
+            }
+
+            if (activeLink) {
+                activeLink.classList.add("active");
+                activeLink.setAttribute("aria-current", "page");
+                const submenu = activeLink.closest(".submenu");
+                const parentMenu = submenu && submenu.closest(".tree-item");
+                if (parentMenu) {
+                    parentMenu.classList.add("open");
+                    const parentButton = parentMenu.querySelector(":scope > .tree-parent");
+                    if (parentButton) {
+                        parentButton.classList.add("active");
+                        parentButton.setAttribute("aria-expanded", "true");
+                    }
+                }
+            }
+
+            const pageTitle = parentDocument.getElementById("pageTitle");
+            const pageSubtitle = parentDocument.getElementById("pageSubtitle");
+            if (pageTitle) {
+                pageTitle.textContent = "Final Rating Configuration";
+            }
+            if (pageSubtitle) {
+                pageSubtitle.textContent = "Administration / Final Rating Configuration";
+            }
+        }
+    }());
+</script>
 </body>
 </html>

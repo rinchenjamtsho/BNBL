@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.Locale;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -538,9 +539,29 @@ class PmsApplicationTests {
 		assertTrue(rendered.contains("Default weights are 72.5% and 27.5%"));
 
 		String configuration = templateEngine.process("systemconfig/executive-appraisal-weights", context);
-		assertTrue(configuration.contains("Executive Final-Rating Weights"));
+		assertTrue(configuration.contains("Executive final-rating weights"));
+		assertTrue(configuration.contains("Chief Executive Officer"));
+		assertTrue(configuration.contains("How the final rating is split"));
 		assertTrue(configuration.contains("value=\"72.5\""));
 		assertTrue(configuration.contains("value=\"27.5\""));
+	}
+
+	@Test
+	void rendersRatingScaleListWithSharedListLayout() {
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("ratingScales", List.of());
+		context.setVariable("usedRatingScaleIds", Set.of());
+
+		String rendered = templateEngine.process("ratingscale/rating-scale-list", context);
+
+		assertTrue(rendered.contains("rating-scale-list-page"));
+		assertTrue(rendered.contains("class=\"table-card-title\">Rating Scales</h2>"));
+		assertTrue(rendered.contains("Add Rating Scale"));
+		assertTrue(rendered.contains("No rating scales found."));
 	}
 
 }

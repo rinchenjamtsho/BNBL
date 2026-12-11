@@ -277,9 +277,11 @@
 </main>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
 <script>
+    var roleDataTable = null;
+
     $(document).ready(function() {
         if ($('#goalSheetRoleTable tbody input[name="roleIds"]').length) {
-            $('#goalSheetRoleTable').DataTable({
+            roleDataTable = $('#goalSheetRoleTable').DataTable({
                 pageLength: 10,
                 lengthMenu: [5, 10, 25, 50],
                 ordering: true,
@@ -300,6 +302,28 @@
 
         form.addEventListener('change', updateAllowedRoleCount);
         form.addEventListener('reset', () => window.requestAnimationFrame(updateAllowedRoleCount));
+        form.addEventListener('submit', () => {
+            form.querySelectorAll('input[data-role-submit-copy="true"]').forEach(input => input.remove());
+
+            if (!roleDataTable) {
+                return;
+            }
+
+            roleDataTable.rows({ page: 'all', search: 'none' }).nodes().toArray().forEach(row => {
+                row.querySelectorAll('input[name="roleIds"]:checked').forEach(roleSwitch => {
+                    if (form.contains(roleSwitch)) {
+                        return;
+                    }
+
+                    const hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'roleIds';
+                    hiddenInput.value = roleSwitch.value;
+                    hiddenInput.dataset.roleSubmitCopy = 'true';
+                    form.appendChild(hiddenInput);
+                });
+            });
+        });
         updateAllowedRoleCount();
     })();
 </script>
