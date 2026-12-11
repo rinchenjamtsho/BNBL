@@ -51,8 +51,7 @@ public final class GoalRatingWindowPolicy {
 			return 0;
 		}
 		return switch (cycleType) {
-			case QUARTERLY -> 4;
-			case MID_YEAR -> 2;
+			case QUARTERLY, MID_YEAR -> 1;
 			case ANNUAL -> 1;
 			case MONTHLY -> 0;
 		};

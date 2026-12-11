@@ -15,6 +15,7 @@ import com.pms.system.enums.AuditEntityType;
 import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.dto.ExecutiveAppraisalWeightProposalDTO;
 import com.pms.system.systemconfig.service.SystemConfigService;
+import com.pms.system.systemconfig.service.ExecutiveAppraisalWeightConfiguration;
 import com.pms.system.pms.dto.SystemConfigDTO;
 import com.pms.system.pms.entity.SystemConfig;
 import com.pms.system.pms.mapper.SystemConfigMapper;
@@ -34,6 +35,8 @@ import lombok.extern.slf4j.Slf4j;
 public class SystemConfigServiceImpl implements SystemConfigService {
 
 	private static final BigDecimal ONE_HUNDRED = BigDecimal.valueOf(100);
+	private static final BigDecimal DEFAULT_INDIVIDUAL_WEIGHT_PERCENT = BigDecimal.valueOf(60);
+	private static final BigDecimal DEFAULT_CORPORATE_WEIGHT_PERCENT = BigDecimal.valueOf(40);
 
 	private final SystemConfigRepository systemConfigRepository;
 	private final SystemConfigMapper systemConfigMapper;
@@ -71,7 +74,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 	@Transactional(readOnly = true)
 	public List<SystemConfigDTO> getAllSystemConfigs() {
 		return systemConfigRepository.findAll().stream()
-				.filter(config -> !Feedback360ThresholdConfigKeys.isManagedKey(config.getConfigKey()))
+				.filter(config -> !isManagedConfig(config))
 				.map(systemConfigMapper::toDTO).toList();
 	}
 
@@ -79,7 +82,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 	@Transactional(readOnly = true)
 	public List<SystemConfigDTO> getActiveSystemConfigs() {
 		return systemConfigRepository.findByActiveTrueOrderByConfigKeyAsc().stream()
-				.filter(config -> !Feedback360ThresholdConfigKeys.isManagedKey(config.getConfigKey()))
+				.filter(config -> !isManagedConfig(config))
 				.map(systemConfigMapper::toDTO).toList();
 	}
 
@@ -88,6 +91,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 	public SystemConfigDTO getSystemConfigById(Long id) {
 		SystemConfig config = systemConfigRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("System config not found with ID: " + id));
+		requireGenericConfigKey(config.getConfigKey());
 		return systemConfigMapper.toDTO(config);
 	}
 
@@ -103,7 +107,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 	@Transactional(readOnly = true)
 	public List<SystemConfigDTO> getByConfigType(String configType) {
 		return systemConfigRepository.findByConfigTypeOrderByConfigKeyAsc(configType).stream()
-				.filter(config -> !Feedback360ThresholdConfigKeys.isManagedKey(config.getConfigKey()))
+				.filter(config -> !isManagedConfig(config))
 				.map(systemConfigMapper::toDTO).toList();
 	}
 
@@ -216,6 +220,115 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 		recordWeightAudit(approver, AuditActionType.APPROVED, approvedIndividual.getId(),
 				oldValue, proposalValue(approved),
 				"Executive appraisal weights proposed by " + proposer + " were approved and activated.");
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public ExecutiveAppraisalWeightConfiguration getExecutiveAppraisalWeightConfiguration() {
+		return validatedConfiguration(
+				readWeight(ExecutiveAppraisalWeightKeys.INDIVIDUAL, DEFAULT_INDIVIDUAL_WEIGHT_PERCENT),
+				readWeight(ExecutiveAppraisalWeightKeys.CORPORATE, DEFAULT_CORPORATE_WEIGHT_PERCENT));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public ExecutiveAppraisalWeightConfiguration getExecutiveAppraisalWeightConfiguration(
+			Integer performanceYear, String designation) {
+		if (performanceYear == null || designation == null || designation.isBlank()) {
+			return getExecutiveAppraisalWeightConfiguration();
+		}
+		String individualKey = ExecutiveAppraisalWeightKeys.individual(performanceYear, designation);
+		String corporateKey = ExecutiveAppraisalWeightKeys.corporate(performanceYear, designation);
+		var individual = activeWeight(individualKey);
+		var corporate = activeWeight(corporateKey);
+		if (individual.isEmpty() && corporate.isEmpty()) {
+			return getExecutiveAppraisalWeightConfiguration();
+		}
+		if (individual.isEmpty() || corporate.isEmpty()) {
+			throw new IllegalStateException(
+					"Both approved executive appraisal weights must be configured for the year and designation.");
+		}
+		return validatedConfiguration(parseWeight(individual.get()), parseWeight(corporate.get()));
+	}
+
+	@Override
+	public void updateExecutiveAppraisalWeightConfiguration(
+			BigDecimal individualWeightPercent, BigDecimal corporateWeightPercent, String username) {
+		ExecutiveAppraisalWeightConfiguration updated =
+				validatedUpdateConfiguration(individualWeightPercent, corporateWeightPercent);
+		if (username == null || username.isBlank()) {
+			throw new IllegalArgumentException("An authenticated user is required to update executive appraisal weights.");
+		}
+		User actor = userRepository.findByUsername(username)
+				.orElseThrow(() -> new IllegalArgumentException("The signed-in user account could not be found."));
+		String oldValue = currentWeightValue(
+				ExecutiveAppraisalWeightKeys.INDIVIDUAL, ExecutiveAppraisalWeightKeys.CORPORATE);
+		SystemConfig savedIndividual = saveGlobalWeight(
+				ExecutiveAppraisalWeightKeys.INDIVIDUAL, updated.individualWeightPercent(), username);
+		saveGlobalWeight(ExecutiveAppraisalWeightKeys.CORPORATE, updated.corporateWeightPercent(), username);
+		String newValue = "individual=" + updated.individualWeightPercent().stripTrailingZeros().toPlainString()
+				+ "; corporate=" + updated.corporateWeightPercent().stripTrailingZeros().toPlainString();
+		recordWeightAudit(actor, AuditActionType.UPDATED, savedIndividual.getId(), oldValue, newValue,
+				"Default executive final-rating weights were updated.");
+	}
+
+	private BigDecimal readWeight(String key, BigDecimal defaultValue) {
+		return activeWeight(key).map(this::parseWeight).orElse(defaultValue);
+	}
+
+	private java.util.Optional<SystemConfig> activeWeight(String key) {
+		return systemConfigRepository.findByConfigKey(key)
+				.filter(config -> Boolean.TRUE.equals(config.getActive()));
+	}
+
+	private BigDecimal parseWeight(SystemConfig config) {
+		try {
+			BigDecimal value = new BigDecimal(config.getConfigValue());
+			if (value.signum() < 0 || value.compareTo(ONE_HUNDRED) > 0) {
+				throw new IllegalStateException("Executive appraisal weights must be between 0 and 100 percent.");
+			}
+			return value;
+		} catch (NumberFormatException | NullPointerException e) {
+			throw new IllegalStateException("Executive appraisal weight configuration is not a valid number.", e);
+		}
+	}
+
+	private ExecutiveAppraisalWeightConfiguration validatedConfiguration(
+			BigDecimal individual, BigDecimal corporate) {
+		if (individual == null || corporate == null
+				|| individual.signum() < 0 || individual.compareTo(ONE_HUNDRED) > 0
+				|| corporate.signum() < 0 || corporate.compareTo(ONE_HUNDRED) > 0
+				|| individual.add(corporate).compareTo(ONE_HUNDRED) != 0) {
+			throw new IllegalStateException("Executive appraisal weights must each be between 0 and 100 and total 100 percent.");
+		}
+		return new ExecutiveAppraisalWeightConfiguration(individual, corporate);
+	}
+
+	private ExecutiveAppraisalWeightConfiguration validatedUpdateConfiguration(
+			BigDecimal individual, BigDecimal corporate) {
+		if (individual == null || corporate == null
+				|| individual.signum() < 0 || individual.compareTo(ONE_HUNDRED) > 0
+				|| corporate.signum() < 0 || corporate.compareTo(ONE_HUNDRED) > 0
+				|| individual.add(corporate).compareTo(ONE_HUNDRED) != 0) {
+			throw new IllegalArgumentException(
+					"Executive appraisal weights must each be between 0 and 100 and total 100 percent.");
+		}
+		return new ExecutiveAppraisalWeightConfiguration(individual, corporate);
+	}
+
+	private SystemConfig saveGlobalWeight(String key, BigDecimal value, String username) {
+		SystemConfig config = systemConfigRepository.findByConfigKey(key).orElseGet(SystemConfig::new);
+		config.setConfigKey(key);
+		config.setConfigValue(value.stripTrailingZeros().toPlainString());
+		config.setDescription("Default executive final-rating weight configurable by an authorized role-menu user.");
+		config.setConfigType("APPRAISAL");
+		config.setIsEncrypted(false);
+		config.setActive(true);
+		if (config.getCreatedBy() == null) {
+			config.setCreatedBy(username);
+		}
+		config.setUpdatedBy(username);
+		return systemConfigRepository.save(config);
 	}
 
 	private void validateProposal(ExecutiveAppraisalWeightProposalDTO proposal) {
@@ -336,10 +449,17 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
 	private void requireGenericConfigKey(String key) {
 		if (ExecutiveAppraisalWeightKeys.isManagedKey(key)) {
-			throw new IllegalArgumentException("Executive appraisal weights must use the proposal and approval workflow.");
+			throw new IllegalArgumentException(
+					"Executive appraisal weights must use their dedicated configuration workflow.");
 		}
 		if (Feedback360ThresholdConfigKeys.isManagedKey(key)) {
 			throw new IllegalArgumentException("360 aggregate response thresholds are no longer used.");
 		}
+	}
+
+	private boolean isManagedConfig(SystemConfig config) {
+		String key = config.getConfigKey();
+		return Feedback360ThresholdConfigKeys.isManagedKey(key)
+				|| ExecutiveAppraisalWeightKeys.isManagedKey(key);
 	}
 }

@@ -40,6 +40,8 @@ import com.pms.system.pms.repository.PerformanceCycleRepository;
 import com.pms.system.pms.repository.PerformancePlanRepository;
 import com.pms.system.pms.repository.PerformanceReviewRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
+import com.pms.system.systemconfig.service.ExecutiveAppraisalWeightConfiguration;
+import com.pms.system.systemconfig.service.SystemConfigService;
 
 @ExtendWith(MockitoExtension.class)
 class ExecutiveFinalRatingServiceTest {
@@ -67,6 +69,8 @@ class ExecutiveFinalRatingServiceTest {
 	private EmployeeRepository employeeRepository;
 	@Mock
 	private Feedback360ReportService feedback360ReportService;
+	@Mock
+	private SystemConfigService systemConfigService;
 
 	@InjectMocks
 	private ExecutiveFinalRatingService service;
@@ -93,6 +97,13 @@ class ExecutiveFinalRatingServiceTest {
 
 		when(employeeRepository.existsById(EMPLOYEE_ID)).thenReturn(true);
 		when(employeeRepository.findDesignationNameByEmployeeId(EMPLOYEE_ID)).thenReturn(Optional.of("Director"));
+		ExecutiveAppraisalWeightConfiguration defaults =
+				new ExecutiveAppraisalWeightConfiguration(new BigDecimal("60"), new BigDecimal("40"));
+		lenient().when(systemConfigService.getExecutiveAppraisalWeightConfiguration()).thenReturn(defaults);
+		lenient().when(systemConfigService.getExecutiveAppraisalWeightConfiguration(2026, "Director"))
+				.thenReturn(defaults);
+		lenient().when(systemConfigService.getExecutiveAppraisalWeightConfiguration(
+				2026, "Chief Financial Officer")).thenReturn(defaults);
 		lenient().when(performanceReviewRepository.findById(REVIEW_ID)).thenReturn(Optional.of(review));
 		lenient().when(performancePlanRepository.findById(PLAN_ID)).thenReturn(Optional.of(plan));
 	}
@@ -347,6 +358,29 @@ class ExecutiveFinalRatingServiceTest {
 		assertEquals(0, new BigDecimal("40.000000").compareTo(review.getCorporateWeightPercent()));
 		assertEquals(0, new BigDecimal("3.18").compareTo(review.getFinalScore()));
 		verify(performanceReviewRepository).save(review);
+	}
+
+	@Test
+	void calculatesFinalRatingUsingConfiguredExecutiveWeights() {
+		prepareSheetsAndWeights();
+		PerformanceCycle cycle = new PerformanceCycle();
+		cycle.setPerformanceYear(2026);
+		when(performanceCycleRepository.findById(CYCLE_ID)).thenReturn(Optional.of(cycle));
+		when(systemConfigService.getExecutiveAppraisalWeightConfiguration(2026, "Director"))
+				.thenReturn(new ExecutiveAppraisalWeightConfiguration(
+						new BigDecimal("70"), new BigDecimal("30")));
+		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(INDIVIDUAL_SHEET_ID))
+				.thenReturn(List.of(goal(101L, 60, 1L), goal(102L, 40, 2L)));
+		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(CORPORATE_SHEET_ID))
+				.thenReturn(List.of(goal(103L, 25, 3L), goal(104L, 75, 4L)));
+		when(ratingScaleRepository.findById(1L)).thenReturn(Optional.of(rating(2)));
+		when(ratingScaleRepository.findById(2L)).thenReturn(Optional.of(rating(4)));
+
+		service.calculateAndSave(REVIEW_ID, EMPLOYEE_ID);
+
+		assertEquals(0, new BigDecimal("70.000000").compareTo(review.getIndividualWeightPercent()));
+		assertEquals(0, new BigDecimal("30.000000").compareTo(review.getCorporateWeightPercent()));
+		assertEquals(0, new BigDecimal("3.09").compareTo(review.getFinalScore()));
 	}
 
 	@Test

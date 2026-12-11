@@ -39,6 +39,7 @@ import com.pms.system.feedbackrequest.service.FeedbackRequestService;
 import com.pms.system.feedback.service.Feedback360ReportService;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.employee.EmployeeIdentityResolver;
+import com.pms.system.menu.service.RoleMenuPermissionService;
 import com.pms.system.user.repository.UserRepository;
 import com.pms.system.pms.dto.FeedbackRequestDTO;
 import com.pms.system.pms.dto.Feedback360NominationDTO;
@@ -61,6 +62,11 @@ public class FeedbackRequestController {
 	private final Feedback360ReportService feedback360ReportService;
 	private final EmployeeRepository employeeRepository;
 	private final UserRepository userRepository;
+	private final RoleMenuPermissionService roleMenuPermissionService;
+	private static final String REQUESTS_MENU_PATH = "/feedback-requests/all";
+	private static final String ANNUAL_360_MENU_PATH = "/feedback-requests/annual-360";
+	private static final String RESULTS_360_MENU_PATH = "/feedback-requests/360-results";
+	private static final String NOMINATIONS_360_MENU_PATH = "/feedback-requests/360-nominations";
 
 	private static String DISPLAY_REQUEST_FORM = "feedbackrequest/feedback-request-form";
 	private static String DISPLAY_REQUEST_LIST = "feedbackrequest/feedback-request-list";
@@ -72,7 +78,7 @@ public class FeedbackRequestController {
 
 	@GetMapping("/form")
 	public String showFeedbackRequestForm(Model model, Principal principal) {
-		requireFeedbackRequestAdministrator(principal);
+		requireMenuPermission(principal, REQUESTS_MENU_PATH, "CREATE");
 		log.info("Get the feedback request form");
 		FeedbackRequestDTO request = new FeedbackRequestDTO();
 		model.addAttribute("employees", employeeRepository.findAll());
@@ -83,7 +89,8 @@ public class FeedbackRequestController {
 	@PostMapping("/save")
 	public String saveFeedbackRequest(@Valid @ModelAttribute("request") FeedbackRequestDTO requestDTO, BindingResult result,
 			Model model, RedirectAttributes redirectAttributes, Principal principal) {
-		requireFeedbackRequestAdministrator(principal);
+		requireMenuPermission(principal, REQUESTS_MENU_PATH,
+				requestDTO.getId() == null ? new String[] { "CREATE" } : new String[] { "EDIT" });
 
 		if (result.hasErrors()) {
 			populateFormOptions(model);
@@ -118,20 +125,23 @@ public class FeedbackRequestController {
 	@GetMapping("/all")
 	public String showAllFeedbackRequests(Model model, Principal principal) {
 		log.info("Show all feedback requests");
-		boolean hrAdministrator = isHrAdministrator(principal);
 		List<FeedbackRequestDTO> requests = feedbackRequestService.getAllFeedbackRequests().stream()
 				.filter(request -> !"360".equalsIgnoreCase(request.getFeedbackType()))
 				.toList();
 		model.addAttribute("requests", requests);
-		model.addAttribute("canManage360", hrAdministrator);
-		model.addAttribute("canManageFeedbackRequests", isHrAdministrator(principal));
+		model.addAttribute("canManage360", hasMenuPermission(principal, ANNUAL_360_MENU_PATH, "VIEW"));
+		model.addAttribute("canCreateFeedbackRequests",
+				hasMenuPermission(principal, REQUESTS_MENU_PATH, "CREATE"));
+		model.addAttribute("canEditFeedbackRequests",
+				hasMenuPermission(principal, REQUESTS_MENU_PATH, "EDIT"));
 		return DISPLAY_REQUEST_LIST;
 	}
 
 	@GetMapping("/annual-360")
 	public String showAnnual360Dashboard(@RequestParam(required = false) Long cycleId, Model model,
 			Principal principal) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, ANNUAL_360_MENU_PATH, "VIEW");
+		addAnnual360Permissions(model, principal);
 		List<FeedbackCycleDTO> cycles = feedbackRequestService.getAnnual360Cycles();
 		Long selectedCycleId = cycleId != null ? cycleId : cycles.stream().findFirst()
 				.map(FeedbackCycleDTO::getId).orElse(null);
@@ -148,7 +158,7 @@ public class FeedbackRequestController {
 	@PostMapping("/annual-360/assign")
 	public String assignAnnual360(@RequestParam Long cycleId, Principal principal,
 			RedirectAttributes redirectAttributes) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, ANNUAL_360_MENU_PATH, "CREATE", "EDIT");
 		try {
 			String result = feedbackRequestService.assignAnnual360ForCycle(cycleId, principal.getName());
 			if (result.contains("Incomplete evaluator mixes:")) {
@@ -165,7 +175,7 @@ public class FeedbackRequestController {
 	@PostMapping("/annual-360/{cycleId}/requests/{requestId}/open")
 	public String openAnnual360Assignment(@PathVariable Long cycleId, @PathVariable Long requestId,
 			Principal principal, RedirectAttributes redirectAttributes) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, ANNUAL_360_MENU_PATH, "SUBMIT", "EDIT");
 		try {
 			FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(requestId);
 			if (!"PERFORMANCE_CYCLE".equalsIgnoreCase(request.getContextType())
@@ -184,7 +194,7 @@ public class FeedbackRequestController {
 	@PostMapping("/annual-360/{cycleId}/close")
 	public String closeAnnual360Cycle(@PathVariable Long cycleId, Principal principal,
 			RedirectAttributes redirectAttributes) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, ANNUAL_360_MENU_PATH, "SUBMIT", "EDIT");
 		try {
 			feedbackRequestService.closeAnnual360Cycle(cycleId, principal.getName());
 			redirectAttributes.addFlashAttribute("successMessage", "360 feedback cycle closed.");
@@ -197,7 +207,7 @@ public class FeedbackRequestController {
 	@PostMapping("/annual-360/{cycleId}/approve")
 	public String approveAnnual360Results(@PathVariable Long cycleId, Principal principal,
 			RedirectAttributes redirectAttributes) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, ANNUAL_360_MENU_PATH, "APPROVE");
 		try {
 			feedbackRequestService.approveAnnual360Results(cycleId, principal.getName());
 			redirectAttributes.addFlashAttribute("successMessage", "360 results approved.");
@@ -210,7 +220,7 @@ public class FeedbackRequestController {
 	@PostMapping("/annual-360/{cycleId}/archive")
 	public String archiveAnnual360Cycle(@PathVariable Long cycleId, Principal principal,
 			RedirectAttributes redirectAttributes) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, ANNUAL_360_MENU_PATH, "APPROVE");
 		try {
 			feedbackRequestService.archiveAnnual360Cycle(cycleId, principal.getName());
 			redirectAttributes.addFlashAttribute("successMessage", "360 feedback cycle archived.");
@@ -223,7 +233,12 @@ public class FeedbackRequestController {
 	@GetMapping("/360-results")
 	public String showAnnual360ResultsWithoutAssignment(@RequestParam(required = false) Long cycleId, Model model,
 			Principal principal) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW");
+		model.addAttribute("canEdit360", hasMenuPermission(principal, ANNUAL_360_MENU_PATH, "EDIT"));
+		model.addAttribute("canSubmit360", hasMenuPermission(principal, ANNUAL_360_MENU_PATH, "SUBMIT"));
+		model.addAttribute("canApprove360", hasMenuPermission(principal, ANNUAL_360_MENU_PATH, "APPROVE"));
+		model.addAttribute("canEdit360Nominations",
+				hasMenuPermission(principal, NOMINATIONS_360_MENU_PATH, "EDIT"));
 		List<FeedbackCycleDTO> cycles = feedbackRequestService.getAnnual360Cycles();
 		Long selectedCycleId = cycleId != null ? cycleId
 				: cycles.stream().findFirst().map(FeedbackCycleDTO::getId).orElse(null);
@@ -266,7 +281,7 @@ public class FeedbackRequestController {
 
 	@GetMapping("/360-results/{requestId}")
 	public String showAnnual360Results(@PathVariable Long requestId, Model model, Principal principal) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW");
 		model.addAttribute("report", feedback360ReportService.getDetailedReport(requestId));
 		model.addAttribute("requestId", requestId);
 		model.addAttribute("cycleId", feedbackRequestService.getFeedbackRequestById(requestId).getContextId());
@@ -284,7 +299,7 @@ public class FeedbackRequestController {
 
 	@GetMapping("/360-nominations/{requestId}")
 	public String editAnnual360Nominations(@PathVariable Long requestId, Model model, Principal principal) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, NOMINATIONS_360_MENU_PATH, "VIEW");
 		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(requestId);
 		if (!"360".equalsIgnoreCase(request.getFeedbackType())) {
 			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Annual 360 assignment not found.");
@@ -306,7 +321,7 @@ public class FeedbackRequestController {
 	public String saveAnnual360Nominations(@PathVariable Long requestId,
 			@ModelAttribute("nominations") Feedback360NominationDTO nominations,
 			Model model, RedirectAttributes redirectAttributes, Principal principal) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, NOMINATIONS_360_MENU_PATH, "EDIT");
 		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(requestId);
 		try {
 			feedbackRequestService.updateAnnual360Nominations(requestId, nominations);
@@ -332,7 +347,7 @@ public class FeedbackRequestController {
 
 	@GetMapping("/360-results/{requestId}/export")
 	public ResponseEntity<byte[]> exportAnnual360Results(@PathVariable Long requestId, Principal principal) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW");
 		var report = feedback360ReportService.getDetailedReport(requestId);
 		StringBuilder csv = new StringBuilder("Cycle,Appraisee,Response type,Evaluator,Total score,Average score,Percentage score,Question,Category,Rating,Comment\r\n");
 		for (var appraisee : report.getAppraisees()) {
@@ -374,7 +389,7 @@ public class FeedbackRequestController {
 
 	@GetMapping("/360-results/{requestId}/export.xlsx")
 	public ResponseEntity<byte[]> exportAnnual360ResultsExcel(@PathVariable Long requestId, Principal principal) {
-		requireHrAdministrator(principal);
+		requireMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW");
 		var report = feedback360ReportService.getDetailedReport(requestId);
 		String[] headers = { "Cycle", "Appraisee", "Response type", "Evaluator", "Total score",
 				"Average score", "Percentage score", "Question", "Category", "Rating", "Comment" };
@@ -474,13 +489,13 @@ public class FeedbackRequestController {
 
 	@GetMapping("/edit/{id}")
 	public String editFeedbackRequest(@PathVariable Long id, Model model, Principal principal) {
-		requireFeedbackRequestAdministrator(principal);
 		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(id);
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
-			requireHrAdministrator(principal);
+			requireMenuPermission(principal, RESULTS_360_MENU_PATH, "EDIT");
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
 					"Annual 360 assignments are immutable; rerun assignment only before responses are received.");
 		}
+		requireMenuPermission(principal, REQUESTS_MENU_PATH, "EDIT");
 		model.addAttribute("request", request);
 		populateFormOptions(model);
 		return DISPLAY_REQUEST_FORM;
@@ -491,7 +506,7 @@ public class FeedbackRequestController {
 			Principal principal) {
 		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestByCode(requestCode);
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
-			requireHrAdministrator(principal);
+			requireMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW");
 		}
 		return ResponseEntity.ok(request);
 	}
@@ -499,7 +514,8 @@ public class FeedbackRequestController {
 	@GetMapping("/employee/{employeeId}")
 	public ResponseEntity<List<FeedbackRequestDTO>> getByEmployeeId(@PathVariable Long employeeId, Principal principal) {
 		return ResponseEntity.ok(feedbackRequestService.getByEmployeeId(employeeId).stream()
-				.filter(request -> isHrAdministrator(principal) || !"360".equalsIgnoreCase(request.getFeedbackType()))
+				.filter(request -> hasMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW")
+						|| !"360".equalsIgnoreCase(request.getFeedbackType()))
 				.toList());
 	}
 
@@ -507,7 +523,7 @@ public class FeedbackRequestController {
 	public ResponseEntity<List<FeedbackRequestDTO>> getByFeedbackType(@PathVariable String feedbackType,
 			Principal principal) {
 		if ("360".equalsIgnoreCase(feedbackType)) {
-			requireHrAdministrator(principal);
+			requireMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW");
 		}
 		return ResponseEntity.ok(feedbackRequestService.getByFeedbackType(feedbackType));
 	}
@@ -515,30 +531,32 @@ public class FeedbackRequestController {
 	@GetMapping("/status/{status}")
 	public ResponseEntity<List<FeedbackRequestDTO>> getByStatus(@PathVariable String status, Principal principal) {
 		return ResponseEntity.ok(feedbackRequestService.getByStatus(status).stream()
-				.filter(request -> isHrAdministrator(principal) || !"360".equalsIgnoreCase(request.getFeedbackType()))
+				.filter(request -> hasMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW")
+						|| !"360".equalsIgnoreCase(request.getFeedbackType()))
 				.toList());
 	}
 
 	@PutMapping("/{id}")
 	public ResponseEntity<FeedbackRequestDTO> updateFeedbackRequest(@PathVariable Long id,
 			@RequestBody FeedbackRequestDTO dto, Principal principal) {
-		requireFeedbackRequestAdministrator(principal);
 		FeedbackRequestDTO existing = feedbackRequestService.getFeedbackRequestById(id);
 		if ("360".equalsIgnoreCase(existing.getFeedbackType()) || "360".equalsIgnoreCase(dto.getFeedbackType())) {
-			requireHrAdministrator(principal);
+			requireMenuPermission(principal, RESULTS_360_MENU_PATH, "EDIT");
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
 					"Annual 360 assignments are managed by authorized users through the annual feedback workflow.");
 		}
+		requireMenuPermission(principal, REQUESTS_MENU_PATH, "EDIT");
 		log.info("Request to update feedback request ID: {}", id);
 		return ResponseEntity.ok(feedbackRequestService.updateFeedbackRequest(id, dto));
 	}
 
 	@PatchMapping("/{id}/status")
 	public ResponseEntity<Void> updateStatus(@PathVariable Long id, @RequestParam String status, Principal principal) {
-		requireFeedbackRequestAdministrator(principal);
 		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(id);
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
-			requireHrAdministrator(principal);
+			requireMenuPermission(principal, RESULTS_360_MENU_PATH, "EDIT");
+		} else {
+			requireMenuPermission(principal, REQUESTS_MENU_PATH, "EDIT");
 		}
 		log.info("Request to update feedback request status ID: {}", id);
 		feedbackRequestService.updateStatus(id, status);
@@ -547,10 +565,11 @@ public class FeedbackRequestController {
 
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteFeedbackRequest(@PathVariable Long id, Principal principal) {
-		requireFeedbackRequestAdministrator(principal);
 		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(id);
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
-			requireHrAdministrator(principal);
+			requireMenuPermission(principal, RESULTS_360_MENU_PATH, "DELETE");
+		} else {
+			requireMenuPermission(principal, REQUESTS_MENU_PATH, "DELETE");
 		}
 		log.info("Request to delete feedback request ID: {}", id);
 		feedbackRequestService.deleteFeedbackRequest(id);
@@ -559,13 +578,6 @@ public class FeedbackRequestController {
 
 	private void populateFormOptions(Model model) {
 		model.addAttribute("employees", employeeRepository.findAll());
-	}
-
-	private void requireFeedbackRequestAdministrator(Principal principal) {
-		if (!isHrAdministrator(principal)) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-					"Only an authorized user can create or manage feedback requests.");
-		}
 	}
 
 	private Employee getCurrentEmployee(Principal principal) {
@@ -584,22 +596,23 @@ public class FeedbackRequestController {
 				"No unique employee profile is linked to this account. Use your employee code as the login ID or contact an administrator.");
 	}
 
-	private void requireHrAdministrator(Principal principal) {
-		if (!isHrAdministrator(principal)) {
+	private void requireMenuPermission(Principal principal, String menuPath, String... permissionCodes) {
+		if (principal == null || java.util.Arrays.stream(permissionCodes)
+				.noneMatch(permission -> hasMenuPermission(principal, menuPath, permission))) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-					"Only an authorized user can manage annual 360-degree feedback.");
+					"You do not have the required menu permission to access this feedback page or action.");
 		}
 	}
 
-	private boolean isHrAdministrator(Principal principal) {
-		return principal != null && userRepository.findByUsername(principal.getName()).stream()
-				.flatMap(user -> user.getUserRoles().stream())
-				.map(userRole -> userRole.getRole().getRoleName())
-				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
-						|| "APPROVER".equalsIgnoreCase(role) || "ROLE_APPROVER".equalsIgnoreCase(role)
-						|| "HR_ADMIN".equalsIgnoreCase(role) || "ROLE_HR_ADMIN".equalsIgnoreCase(role)
-						|| "HR_ADMINISTRATOR".equalsIgnoreCase(role)
-						|| "ROLE_HR_ADMINISTRATOR".equalsIgnoreCase(role)
-						|| "CHIEF_HR".equalsIgnoreCase(role) || "ROLE_CHIEF_HR".equalsIgnoreCase(role));
+	private boolean hasMenuPermission(Principal principal, String menuPath, String permissionCode) {
+		return principal != null
+				&& roleMenuPermissionService.hasPermission(principal.getName(), menuPath, permissionCode);
+	}
+
+	private void addAnnual360Permissions(Model model, Principal principal) {
+		model.addAttribute("canCreate360", hasMenuPermission(principal, ANNUAL_360_MENU_PATH, "CREATE"));
+		model.addAttribute("canEdit360", hasMenuPermission(principal, ANNUAL_360_MENU_PATH, "EDIT"));
+		model.addAttribute("canSubmit360", hasMenuPermission(principal, ANNUAL_360_MENU_PATH, "SUBMIT"));
+		model.addAttribute("canApprove360", hasMenuPermission(principal, ANNUAL_360_MENU_PATH, "APPROVE"));
 	}
 }

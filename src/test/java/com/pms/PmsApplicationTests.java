@@ -31,6 +31,7 @@ import com.pms.system.pms.dto.PerformanceCycleDTO;
 import com.pms.system.pms.dto.RatingDistributionDTO;
 import com.pms.system.pms.dto.RatingConvergenceHistoryDTO;
 import com.pms.system.pms.dto.Feedback360SummaryDTO;
+import com.pms.system.pms.dto.FeedbackCycleDTO;
 import com.pms.system.pms.dto.ExecutiveFinalRatingDTO;
 import com.pms.system.pms.dto.Feedback360FinalReportDTO;
 import com.pms.system.pms.dto.OrgChartDTO;
@@ -76,13 +77,11 @@ class PmsApplicationTests {
 	}
 
 	@Test
-	void rendersCycleFormWithFourConfigurableAppraisalPeriodSlots() throws Exception {
+	void rendersCycleFormWithOneConfigurableAppraisalPeriodSlot() throws Exception {
 		PerformanceCycleDTO cycle = new PerformanceCycleDTO();
 		cycle.setCycleType(AppraisalCycleType.QUARTERLY);
 		cycle.setAppraisalPeriods(new java.util.ArrayList<>());
-		for (int index = 0; index < 4; index++) {
-			cycle.getAppraisalPeriods().add(new PerformanceCycleAppraisalPeriodDTO());
-		}
+		cycle.getAppraisalPeriods().add(new PerformanceCycleAppraisalPeriodDTO());
 		MockServletContext servletContext = new MockServletContext();
 		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
 		MockHttpServletResponse response = new MockHttpServletResponse();
@@ -96,9 +95,9 @@ class PmsApplicationTests {
 				request, response);
 		String rendered = response.getContentAsString();
 
-		assertTrue(rendered.contains("Period 4 Start Date"));
-		assertTrue(rendered.contains("Period 4 End Date"));
-		assertTrue(rendered.contains("data-appraisal-period=\"3\""));
+		assertTrue(rendered.contains("Period 1 Start Date"));
+		assertTrue(rendered.contains("Period 1 End Date"));
+		assertTrue(rendered.contains("data-appraisal-period=\"0\""));
 	}
 
 	@Test
@@ -470,6 +469,66 @@ class PmsApplicationTests {
 		assertTrue(rendered.contains("Provides clear direction"));
 		assertTrue(rendered.contains("3.00"));
 		assertTrue(rendered.contains("Individual evaluator responses and comments remain confidential."));
+	}
+
+	@Test
+	void rendersAnnual360ActionsFromRoleMenuPermissions() {
+		FeedbackCycleDTO cycle = new FeedbackCycleDTO();
+		cycle.setId(1L);
+		cycle.setCycleName("Annual feedback");
+		cycle.setCycleYear(2026);
+		cycle.setStatus("OPEN");
+		cycle.setPerformanceCycleStatus("OPEN");
+
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("cycles", List.of(cycle));
+		context.setVariable("selectedCycle", cycle);
+		context.setVariable("selectedCycleId", 1L);
+		context.setVariable("canCreate360", false);
+		context.setVariable("canEdit360", false);
+		context.setVariable("canSubmit360", false);
+		context.setVariable("canApprove360", false);
+		context.setVariable("canEdit360Nominations", false);
+		context.setVariable("cycleRequests", List.of());
+
+		String readOnlyPage = templateEngine.process("feedbackrequest/feedback-360-cycle", context);
+		assertFalse(readOnlyPage.contains("Close cycle"));
+
+		String progressPage = templateEngine.process("feedbackrequest/feedback-360-progress", context);
+		assertTrue(progressPage.contains("Choose feedback cycle"));
+
+		context.setVariable("canSubmit360", true);
+		String editablePage = templateEngine.process("feedbackrequest/feedback-360-cycle", context);
+		assertTrue(editablePage.contains("Close cycle"));
+	}
+
+	@Test
+	void rendersConfiguredExecutiveFinalRatingWeights() {
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("finalRatings", List.of());
+		context.setVariable("canViewFinal360Rating", false);
+		context.setVariable("individualWeightPercent", "72.5");
+		context.setVariable("corporateWeightPercent", "27.5");
+		context.setVariable("canEditConfiguration", true);
+
+		String rendered = templateEngine.process("performancereview/executive-final-rating", context);
+
+		assertTrue(rendered.contains("Individual GoalSheet Rating (72.5%)"));
+		assertTrue(rendered.contains("Corporate Scorecard Rating (27.5%)"));
+		assertTrue(rendered.contains("Default weights are 72.5% and 27.5%"));
+
+		String configuration = templateEngine.process("systemconfig/executive-appraisal-weights", context);
+		assertTrue(configuration.contains("Executive Final-Rating Weights"));
+		assertTrue(configuration.contains("value=\"72.5\""));
+		assertTrue(configuration.contains("value=\"27.5\""));
 	}
 
 }

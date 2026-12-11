@@ -118,7 +118,7 @@
                 </header>
                 <div class="uf-card-body">
                     <p class="uf-field-help" id="appraisalPeriodHelp">
-                        Quarterly cycles require four periods, Mid-year cycles require two, and Annual cycles require one.
+                        Each performance cycle uses one appraisal period.
                         Monthly check-ins do not use appraisal periods. Appraisal periods may be scheduled after the
                         performance cycle ends, including in a later calendar year.
                     </p>
@@ -183,8 +183,8 @@
     document.addEventListener("DOMContentLoaded", function() {
         const cycleType = document.getElementById("cycleType");
         const periodCounts = {
-            QUARTERLY: 4,
-            MID_YEAR: 2,
+            QUARTERLY: 1,
+            MID_YEAR: 1,
             ANNUAL: 1,
             MONTHLY: 0
         };

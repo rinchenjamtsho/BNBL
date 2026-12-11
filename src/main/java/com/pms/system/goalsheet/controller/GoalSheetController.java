@@ -36,19 +36,21 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.enums.KpiStatus;
-import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.designation.DesignationTitleKey;
+import com.pms.system.goalsheet.ExecutiveGoalSheetRole;
 import com.pms.system.goalsheet.GoalSheetFinancialYear;
 import com.pms.system.goalsheet.GoalSheetApprovalPolicy;
 import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.goalsheet.GoalSheetWeightageValidator;
+import com.pms.system.master.service.ExecutiveGoalSheetSetterService;
 import com.pms.system.organization.service.ReportingHierarchyResolver;
 import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.goalsheet.service.GoalSheetExportService;
 import com.pms.system.goalsheet.GoalAppraiserEligibility;
 import com.pms.system.goalsheet.GoalRatingWindowPolicy;
+import com.pms.system.goalsheet.MidYearReviewWindowPolicy;
 import com.pms.system.goal.service.GoalService;
 import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.dto.GoalDTO;
@@ -85,6 +87,7 @@ public class GoalSheetController {
 	private final GoalRepository goalRepository;
 	private final UserRepository userRepository;
 	private final GoalSheetApprovalRoutingService approvalRoutingService;
+	private final ExecutiveGoalSheetSetterService executiveGoalSheetSetterService;
 
 	private static final ReportingHierarchyResolver REPORTING_HIERARCHY_RESOLVER = new ReportingHierarchyResolver();
 
@@ -129,6 +132,7 @@ public class GoalSheetController {
 		} else {
 			requireCanEditGoalSheet(goalSheetDTO.getId(), principal);
 		}
+		requireCanUseTemplate(goalSheetDTO.getTemplateCode(), principal);
 		if (result.hasErrors()) {
 			populateGoalSheetFormOptions(model, goalSheetDTO.getEmployeeId(), goalSheetDTO.getTemplateCode(), principal);
 			model.addAttribute("canSelectSupervisor", isAdmin(principal));
@@ -156,8 +160,10 @@ public class GoalSheetController {
 			if (!"CorporateScorecard_Assessment".equals(goalSheetDTO.getTemplateCode())) {
 				requireCanAssignToEmployee(goalSheetDTO.getEmployeeId(), principal);
 			}
-			if (!isAdmin(principal)
-					&& !canCreateGoalSheetForChiefExecutive(goalSheetDTO.getEmployeeId(), principal)) {
+			if (!"CorporateScorecard_Assessment".equals(goalSheetDTO.getTemplateCode())
+					&& !isAdmin(principal)
+					&& !canCreateGoalSheetForChiefExecutive(goalSheetDTO.getEmployeeId(), principal)
+					&& !canSetGoalSheetForEmployee(goalSheetDTO.getEmployeeId(), principal)) {
 				goalSheetDTO.setSupervisorId(getCurrentEmployee(principal).getId());
 			}
 			try {
@@ -214,7 +220,8 @@ public class GoalSheetController {
 		User currentUser = principal == null ? null
 				: userRepository.findByUsername(principal.getName()).orElse(null);
 		model.addAttribute("canCreateGoalSheet",
-				goalSheetPermissionService.canCreateGoalSheet(currentUser));
+				goalSheetPermissionService.canCreateGoalSheet(currentUser)
+						|| executiveGoalSheetSetterService.canSetAny(currentUser));
 		model.addAttribute("canManageGoalSheetPermissions",
 				goalSheetPermissionService.canManagePermissions(currentUser));
 		Set<Long> editableGoalSheetIds = goalSheets.stream()
@@ -247,6 +254,9 @@ public class GoalSheetController {
 		model.addAttribute("canSendRevisedSheetToEmployee",
 				goalSheet.getStatus() == ApplicationStatus.REVISION_REQUESTED
 						&& canEditGoalSheet(goalSheet, principal));
+		model.addAttribute("canSubmitExecutiveGoalSheet",
+				goalSheet.getStatus() == ApplicationStatus.DRAFT
+						&& isConfiguredExecutiveSetter(goalSheet, principal));
 		model.addAttribute("canSubmitCorporateScorecardForApproval",
 				"CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())
 						&& canSubmitCorporateScorecard(goalSheet, principal));
@@ -293,11 +303,17 @@ public class GoalSheetController {
 		model.addAttribute("performanceCycles", performanceCycleRepository.findAll());
 		boolean standardGoalSheet = !"CorporateScorecard_Assessment".equals(templateCode);
 		boolean chiefHrCreator = hasRole(principal, "CHIEF_HR");
+		User currentUser = principal == null ? null
+				: userRepository.findByUsername(principal.getName()).orElse(null);
+		boolean configuredExecutiveSetter = executiveGoalSheetSetterService.canSetAny(currentUser);
+		model.addAttribute("canCreateCorporateScorecard", canCreateCorporateScorecard(principal, currentUser));
+		boolean executiveSetterCorporateOfficeScope = configuredExecutiveSetter && !isAdmin(principal);
+		model.addAttribute("executiveSetterCorporateOfficeScope", executiveSetterCorporateOfficeScope);
 		Employee branchScopedCreator = !standardGoalSheet
-				? null : getBranchScopedGoalSheetCreator(principal);
+				|| configuredExecutiveSetter ? null : getBranchScopedGoalSheetCreator(principal);
 		boolean branchScoped = branchScopedCreator != null;
 		boolean hierarchyScoped = standardGoalSheet && !isGoalSheetScopeAdministrator(principal)
-				&& !hasRole(principal, "OSM", "CHIEF_HR");
+				&& !hasRole(principal, "OSM", "CHIEF_HR") && !configuredExecutiveSetter;
 		model.addAttribute("branchScopedGoalSheetCreator", branchScoped);
 		model.addAttribute("hierarchyScopedGoalSheetCreator", hierarchyScoped);
 		model.addAttribute("chiefHrGoalSheetCreator", chiefHrCreator);
@@ -305,6 +321,20 @@ public class GoalSheetController {
 				branchScoped ? branchLabel(branchScopedCreator.getBranch(), branchScopedCreator.getBranchCode()) : null);
 		List<EmployeeDTO> allEmployees = employeeService.getAllEmployees();
 		List<EmployeeDTO> employees = allEmployees;
+		Map<Long, Employee> employeesById = configuredExecutiveSetter && !isAdmin(principal)
+				? employeeRepository.findAll().stream()
+						.filter(employee -> employee.getId() != null)
+						.collect(Collectors.toMap(Employee::getId, employee -> employee, (first, duplicate) -> first))
+				: Map.of();
+		if (configuredExecutiveSetter && !isAdmin(principal)) {
+			employees = employees.stream().filter(employee -> {
+				Employee subject = employee.getId() == null ? null : employeesById.get(employee.getId());
+				return subject != null
+						&& isCorporateOffice(subject.getBranchCode(), subject.getBranch())
+						&& isExecutiveDesignation(subject)
+						&& executiveGoalSheetSetterService.canSetFor(currentUser, subject);
+			}).toList();
+		}
 		if (hierarchyScoped) {
 			Employee setter = branchScopedCreator == null ? findCurrentEmployee(principal) : branchScopedCreator;
 			if (setter == null || setter.getId() == null) {
@@ -327,13 +357,21 @@ public class GoalSheetController {
 		Map<String, String> designationOptions = new TreeMap<>();
 		Map<Long, String> designationKeysByEmployeeId = employees.stream()
 				.filter(employee -> employee.getId() != null)
-				.filter(employee -> !DesignationTitleKey.normalize(designationLabel(employee)).isEmpty())
+				.filter(employee -> !DesignationTitleKey
+						.normalize(executiveSetterCorporateOfficeScope
+								? executiveSetterDesignationLabel(employee)
+								: designationLabel(employee))
+						.isEmpty())
 				.collect(Collectors.toMap(
 						EmployeeDTO::getId,
-						employee -> DesignationTitleKey.normalize(designationLabel(employee)),
+						employee -> DesignationTitleKey.normalize(executiveSetterCorporateOfficeScope
+								? executiveSetterDesignationLabel(employee)
+								: designationLabel(employee)),
 						(first, duplicate) -> first));
 		for (EmployeeDTO employee : employees) {
-			String label = designationLabel(employee);
+			String label = executiveSetterCorporateOfficeScope
+					? executiveSetterDesignationLabel(employee)
+					: designationLabel(employee);
 			String key = DesignationTitleKey.normalize(label);
 			if (!key.isEmpty()) {
 				designationOptions.putIfAbsent(key, label);
@@ -342,11 +380,20 @@ public class GoalSheetController {
 		model.addAttribute("designationOptions", designationOptions);
 		model.addAttribute("designationKeyByEmployeeId", designationKeysByEmployeeId);
 		model.addAttribute("employees", employees);
-		model.addAttribute("branchOptions", getBranchOptions(employees));
+		model.addAttribute("configuredExecutiveGoalSheetSetter", configuredExecutiveSetter);
+		List<BranchOption> branchOptions = getBranchOptions(employees);
+		if (executiveSetterCorporateOfficeScope && branchOptions.isEmpty()) {
+			branchOptions = List.of(new BranchOption("NAME:CORPORATE OFFICE", "", "Corporate Office",
+					"Corporate Office"));
+		}
+		model.addAttribute("branchOptions", branchOptions);
+		if (executiveSetterCorporateOfficeScope && selectedEmployeeId == null) {
+			model.addAttribute("selectedBranchFilter", branchOptions.get(0).value());
+		}
 		String subjectDesignation = selectedEmployeeId == null ? null
 				: employeeRepository.findDesignationNameByEmployeeId(selectedEmployeeId).orElse(null);
 		model.addAttribute("appraiserCandidates",
-				getAppraiserCandidates(selectedEmployeeId != null && isChiefExecutiveEmployee(selectedEmployeeId)
+				getAppraiserCandidates(selectedEmployeeId != null && isExecutiveEmployeeId(selectedEmployeeId)
 						? allEmployees : employees, selectedEmployeeId, subjectDesignation));
 		model.addAttribute("supervisors", employees);
 		if (selectedEmployeeId != null) {
@@ -446,6 +493,7 @@ public class GoalSheetController {
 		boolean corporateScorecard = "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode());
 		boolean canApproveStandardGoalSheet = !corporateScorecard
 				&& goalSheet.getStatus() == ApplicationStatus.SUBMITTED
+				&& !usesExecutiveReportingHierarchy(goalSheet)
 				&& canApproveGoalSheet(goalSheet, principal);
 		model.addAttribute("canApproveStandardGoalSheet", canApproveStandardGoalSheet);
 		boolean finalReportingApproval = false;
@@ -453,8 +501,9 @@ public class GoalSheetController {
 			Employee subject = employeeRepository.findById(goalSheet.getEmployeeId()).orElse(null);
 			Employee currentAuthority = goalSheet.getSupervisorId() == null ? null
 					: employeeRepository.findById(goalSheet.getSupervisorId()).orElse(null);
-			finalReportingApproval = GoalSheetApprovalPolicy.isChiefExecutive(subject)
-					|| GoalSheetApprovalPolicy.isChiefExecutive(currentAuthority);
+			finalReportingApproval = !usesExecutiveReportingHierarchy(goalSheet)
+					&& (GoalSheetApprovalPolicy.isChiefExecutive(subject)
+							|| GoalSheetApprovalPolicy.isChiefExecutive(currentAuthority));
 		}
 		model.addAttribute("finalReportingApproval", finalReportingApproval);
 		model.addAttribute("canSubmitCorporateScorecardForApproval",
@@ -514,7 +563,9 @@ public class GoalSheetController {
 		model.addAttribute("canApproveAppraisalStep",
 				canApproveAppraisalStep(goalSheet, goals, principal));
 		model.addAttribute("appraisalFinalApprovalStep",
-				ceoGoalSheet || isFinalAppraisalStep(goalSheet, principal));
+				usesExecutiveReportingHierarchy(goalSheet)
+						? isFinalAppraisalStep(goalSheet, principal)
+						: ceoGoalSheet || isFinalAppraisalStep(goalSheet, principal));
 		model.addAttribute("appraisalFinalized",
 				individualGoalSheet && goalSheet.getStatus() == ApplicationStatus.COMPLETED);
 		boolean assignedEmployee = isAssignedEmployee(goalSheet, principal);
@@ -928,6 +979,8 @@ public class GoalSheetController {
 			redirectAttributes.addFlashAttribute("successMessage",
 					"CorporateScorecard_Assessment".equals(sheet.getTemplateCode())
 							? "Corporate Scorecard submitted for Board approval."
+							: usesExecutiveReportingHierarchy(sheet)
+									? "Goal sheet sent directly to the executive for review."
 							: "Goal sheet submitted for supervisor review.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
 			redirectAttributes.addFlashAttribute("error", e.getMessage());
@@ -1135,11 +1188,7 @@ public class GoalSheetController {
 				.flatMap(user -> user.getUserRoles().stream())
 				.map(userRole -> userRole.getRole().getRoleName())
 				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
-						|| "APPROVER".equalsIgnoreCase(role) || "ROLE_APPROVER".equalsIgnoreCase(role)
-						|| "HR_ADMIN".equalsIgnoreCase(role) || "ROLE_HR_ADMIN".equalsIgnoreCase(role)
-						|| "HR_ADMINISTRATOR".equalsIgnoreCase(role)
-						|| "ROLE_HR_ADMINISTRATOR".equalsIgnoreCase(role)
-						|| "CHIEF_HR".equalsIgnoreCase(role) || "ROLE_CHIEF_HR".equalsIgnoreCase(role));
+						|| "PMS_UNIT".equalsIgnoreCase(role) || "ROLE_PMS_UNIT".equalsIgnoreCase(role));
 	}
 
 	private Employee getCurrentEmployee(Principal principal) {
@@ -1185,16 +1234,30 @@ public class GoalSheetController {
 			}
 			return;
 		}
+		if (isConfiguredExecutiveSetter(sheet, principal)) {
+			return;
+		}
 		requireEmployeeActor(id, principal);
 	}
 
 	private boolean canSubmitCorporateScorecard(GoalSheetDTO sheet, Principal principal) {
 		return isAdmin(principal)
-				|| hasRole(principal, "OSM") && isGoalSheetCreator(sheet, principal);
+				|| isGoalSheetCreator(sheet, principal)
+						&& canCreateCorporateScorecard(principal,
+								userRepository.findByUsername(principal.getName()).orElse(null));
 	}
 
 	private boolean canEditGoalSheet(GoalSheetDTO goalSheet, Principal principal) {
 		if (isAdmin(principal)) {
+			return true;
+		}
+		if ("CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())
+				&& isGoalSheetCreator(goalSheet, principal)
+				&& canCreateCorporateScorecard(principal,
+						principal == null ? null : userRepository.findByUsername(principal.getName()).orElse(null))) {
+			return true;
+		}
+		if (isConfiguredExecutiveSetter(goalSheet, principal)) {
 			return true;
 		}
 		if (hasRole(principal, "OSM", "CHIEF_HR")
@@ -1222,7 +1285,7 @@ public class GoalSheetController {
 	private boolean isMidYearReview(GoalSheetDTO goalSheet) {
 		return goalSheet.getPerformanceCycleId() != null
 				&& performanceCycleRepository.findById(goalSheet.getPerformanceCycleId())
-						.map(cycle -> cycle.getStatus() == PerformanceCycleStatus.MID_YEAR_REVIEW)
+						.map(MidYearReviewWindowPolicy::isOpen)
 						.orElse(false);
 	}
 
@@ -1314,6 +1377,9 @@ public class GoalSheetController {
 		if (principal == null) {
 			return false;
 		}
+		if (usesExecutiveReportingHierarchy(sheet)) {
+			return false;
+		}
 		Employee subject = sheet.getEmployeeId() == null ? null
 				: employeeRepository.findById(sheet.getEmployeeId()).orElse(null);
 		Employee actor = findEmployeeForUser(principal);
@@ -1402,6 +1468,11 @@ public class GoalSheetController {
 			return;
 		}
 		GoalSheetDTO goalSheet = getGoalSheet(id);
+		if ("CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())
+				&& !canViewCorporateScorecard(goalSheet, principal)) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Your role is not authorized to view Corporate Scorecards.");
+		}
 		if (isGoalSheetCreator(goalSheet, principal) || isCorporateScorecardReviewer(goalSheet, principal)) {
 			return;
 		}
@@ -1424,21 +1495,43 @@ public class GoalSheetController {
 		if (isAdmin(principal)) {
 			return goalSheets;
 		}
+		boolean corporateReviewer = hasRole(principal, "BOARD", "COMPANY_SECRETARY", "CS", "CEO", "DIRECTOR",
+				"VERTICAL_DIRECTOR", "OSM");
+		User currentUser = principal == null ? null
+				: userRepository.findByUsername(principal.getName()).orElse(null);
+		boolean configuredCorporateSetter = executiveGoalSheetSetterService.canSetAny(currentUser);
+		List<GoalSheetDTO> visibleSheets = goalSheets.stream()
+				.filter(sheet -> !"CorporateScorecard_Assessment".equals(sheet.getTemplateCode())
+						|| corporateReviewer
+						|| configuredCorporateSetter && isGoalSheetCreator(sheet, principal))
+				.toList();
 		if (hasRole(principal, "BOARD")) {
-			return goalSheets.stream()
+			return visibleSheets.stream()
 					.filter(goalSheet -> "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode())
 							|| isChiefExecutiveGoalSheet(goalSheet))
 					.toList();
 		}
 		if (hasRole(principal, "COMPANY_SECRETARY", "CS")) {
-			return goalSheets.stream()
+			return visibleSheets.stream()
 					.filter(goalSheet -> "CorporateScorecard_Assessment".equals(goalSheet.getTemplateCode()))
 					.toList();
 		}
-		Employee actor = getCurrentEmployee(principal);
-		return goalSheets.stream()
-				.filter(goalSheet -> canViewGoalSheet(goalSheet, actor, principal))
+		Employee actor = findCurrentEmployee(principal);
+		return visibleSheets.stream()
+				.filter(goalSheet -> isGoalSheetCreator(goalSheet, principal)
+						|| actor != null && canViewGoalSheet(goalSheet, actor, principal))
 				.toList();
+	}
+
+	private boolean canViewCorporateScorecard(GoalSheetDTO sheet, Principal principal) {
+		if (isAdmin(principal) || isCorporateScorecardReviewer(sheet, principal)) {
+			return true;
+		}
+		if (!isGoalSheetCreator(sheet, principal)) {
+			return false;
+		}
+		User user = principal == null ? null : userRepository.findByUsername(principal.getName()).orElse(null);
+		return canCreateCorporateScorecard(principal, user);
 	}
 
 	private boolean canViewGoalSheet(GoalSheetDTO goalSheet, Employee actor, Principal principal) {
@@ -1481,6 +1574,20 @@ public class GoalSheetController {
 		return employeeRepository.findById(goalSheet.getEmployeeId())
 				.map(GoalSheetApprovalPolicy::isChiefExecutive)
 				.orElse(false);
+	}
+
+	private boolean usesExecutiveReportingHierarchy(GoalSheetDTO sheet) {
+		return sheet != null && Boolean.TRUE.equals(sheet.getExecutiveSetterManaged());
+	}
+
+	private boolean isConfiguredExecutiveSetter(GoalSheetDTO sheet, Principal principal) {
+		if (sheet == null || principal == null || !usesExecutiveReportingHierarchy(sheet)
+				|| !isGoalSheetCreator(sheet, principal) || sheet.getEmployeeId() == null) {
+			return false;
+		}
+		Employee subject = employeeRepository.findById(sheet.getEmployeeId()).orElse(null);
+		User user = userRepository.findByUsername(principal.getName()).orElse(null);
+		return executiveGoalSheetSetterService.canSetFor(user, subject);
 	}
 
 	private List<GoalDTO> goalsVisibleToAssignedAppraiser(GoalSheetDTO sheet, List<GoalDTO> goals,
@@ -1577,15 +1684,44 @@ public class GoalSheetController {
 
 	private void requireCanCreateGoalSheet(Principal principal) {
 		User user = principal == null ? null : userRepository.findByUsername(principal.getName()).orElse(null);
-		if (!goalSheetPermissionService.canCreateGoalSheet(user)) {
+		if (!goalSheetPermissionService.canCreateGoalSheet(user)
+				&& !executiveGoalSheetSetterService.canSetAny(user)) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
 					"Your role is not authorized to create goal sheets. Contact HR administration.");
 		}
 	}
 
+	private void requireCanUseTemplate(String templateCode, Principal principal) {
+		if ("CorporateScorecard_Assessment".equals(templateCode)
+				&& !canCreateCorporateScorecard(principal,
+						principal == null ? null : userRepository.findByUsername(principal.getName()).orElse(null))) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+					"Your role is not authorized to create Corporate Scorecards.");
+		}
+	}
+
+	private boolean canCreateCorporateScorecard(Principal principal, User user) {
+		return isAdmin(principal) || hasRole(principal, "OSM")
+				|| executiveGoalSheetSetterService.canSetAny(user);
+	}
+
 	private void requireCanAssignToEmployee(Long employeeId, Principal principal) {
 		Employee subject = employeeRepository.findById(employeeId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee profile not found."));
+		User currentUser = principal == null ? null
+				: userRepository.findByUsername(principal.getName()).orElse(null);
+		if (!isAdmin(principal) && executiveGoalSheetSetterService.canSetAny(currentUser)) {
+			if (!isCorporateOffice(subject.getBranchCode(), subject.getBranch())
+					|| !isExecutiveDesignation(subject)
+					|| !executiveGoalSheetSetterService.canSetFor(currentUser, subject)) {
+				throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+						"Executive goal-sheet setters may set standard goals only for configured Chief, Director, or CEO employees in the Corporate Office.");
+			}
+			return;
+		}
+		if (canSetGoalSheetForEmployee(subject.getId(), principal)) {
+			return;
+		}
 		if (hasRole(principal, "CHIEF_HR")) {
 			return;
 		}
@@ -1680,9 +1816,24 @@ public class GoalSheetController {
 				&& isChiefExecutiveEmployee(employeeId);
 	}
 
+	private boolean canSetGoalSheetForEmployee(Long employeeId, Principal principal) {
+		if (principal == null || employeeId == null) {
+			return false;
+		}
+		User user = userRepository.findByUsername(principal.getName()).orElse(null);
+		Employee employee = employeeRepository.findById(employeeId).orElse(null);
+		return executiveGoalSheetSetterService.canSetFor(user, employee);
+	}
+
 	private boolean isChiefExecutiveEmployee(Long employeeId) {
 		return employeeId != null && employeeRepository.findById(employeeId)
 				.map(GoalSheetApprovalPolicy::isChiefExecutive)
+				.orElse(false);
+	}
+
+	private boolean isExecutiveEmployeeId(Long employeeId) {
+		return employeeId != null && employeeRepository.findById(employeeId)
+				.map(GoalSheetController::isExecutiveEmployee)
 				.orElse(false);
 	}
 
@@ -1705,6 +1856,15 @@ public class GoalSheetController {
 	private boolean belongsToSameBranch(Employee employee, Employee candidate) {
 		return sameBranch(employee.getBranchCode(), employee.getBranch(),
 				candidate.getBranchCode(), candidate.getBranch());
+	}
+
+	private boolean isCorporateOffice(String branchCode, String branch) {
+		return "CORPORATE OFFICE".equals(normalize(branch))
+				|| "CORPORATE OFFICE".equals(normalize(branchCode));
+	}
+
+	private boolean isExecutiveDesignation(Employee employee) {
+		return ExecutiveGoalSheetRole.fromEmployee(employee).isPresent();
 	}
 
 	private boolean sameBranch(String firstBranchCode, String firstBranch,
@@ -1766,6 +1926,13 @@ public class GoalSheetController {
 			return employee.getPositionJobTitle().trim();
 		}
 		return employee.getDesignationCode() == null ? "" : employee.getDesignationCode().trim();
+	}
+
+	private String executiveSetterDesignationLabel(EmployeeDTO employee) {
+		if (employee.getPositionJobTitle() != null && !employee.getPositionJobTitle().isBlank()) {
+			return employee.getPositionJobTitle().trim();
+		}
+		return designationLabel(employee);
 	}
 
 	private record BranchOption(String value, String branchCode, String branchName, String label) {
@@ -1843,11 +2010,11 @@ public class GoalSheetController {
 			return false;
 		}
 		Employee employee = findEmployeeForUser(principal);
-		if (isChiefExecutiveGoalSheet(sheet)) {
+		if (isChiefExecutiveGoalSheet(sheet) && !usesExecutiveReportingHierarchy(sheet)) {
 			return goal.getAssignedEmployeeId() != null && employee != null
 					&& goal.getAssignedEmployeeId().equals(employee.getId());
 		}
-		if (isGoalSheetCreator(sheet, principal)) {
+		if (isGoalSheetCreator(sheet, principal) && !usesExecutiveReportingHierarchy(sheet)) {
 			return true;
 		}
 		boolean assignedExecutiveAppraiser = requiresAssignedAppraiser(sheet.getEmployeeId(), sheet.getTemplateCode())
@@ -1868,7 +2035,7 @@ public class GoalSheetController {
 		if (subject == null) {
 			return false;
 		}
-		Employee initialAuthority = approvalRoutingService.getInitialAuthority(subject);
+		Employee initialAuthority = getInitialAppraisalAuthority(subject, sheet);
 		return initialAuthority != null && actor.getId().equals(initialAuthority.getId());
 	}
 
@@ -1879,7 +2046,7 @@ public class GoalSheetController {
 		if (sheet.getStatus() == ApplicationStatus.ACCEPTED && !isAppraisalSubmissionReady(sheet, goals)) {
 			return false;
 		}
-		if (isChiefExecutiveGoalSheet(sheet)) {
+		if (isChiefExecutiveGoalSheet(sheet) && !usesExecutiveReportingHierarchy(sheet)) {
 			return hasRole(principal, "BOARD") && goals.stream()
 					.allMatch(goal -> goal.getAssignedEmployeeId() != null && goal.getRatingScaleId() != null);
 		}
@@ -1893,7 +2060,7 @@ public class GoalSheetController {
 						&& sheet.getStatus() != ApplicationStatus.IN_PROGRESS)) {
 			return false;
 		}
-		if (isChiefExecutiveGoalSheet(sheet)) {
+		if (isChiefExecutiveGoalSheet(sheet) && !usesExecutiveReportingHierarchy(sheet)) {
 			return hasRole(principal, "BOARD");
 		}
 		Employee actor = findEmployeeForUser(principal);
@@ -1905,20 +2072,28 @@ public class GoalSheetController {
 		}
 		Employee subject = sheet.getEmployeeId() == null ? null
 				: employeeRepository.findById(sheet.getEmployeeId()).orElse(null);
-		Employee initialAuthority = subject == null ? null : approvalRoutingService.getInitialAuthority(subject);
+		Employee initialAuthority = subject == null ? null : getInitialAppraisalAuthority(subject, sheet);
 		return initialAuthority != null && actor.getId().equals(initialAuthority.getId());
 	}
 
 	private boolean isFinalAppraisalStep(GoalSheetDTO sheet, Principal principal) {
-		if (isChiefExecutiveGoalSheet(sheet)) {
+		if (isChiefExecutiveGoalSheet(sheet) && !usesExecutiveReportingHierarchy(sheet)) {
 			return true;
 		}
 		if (principal == null) {
 			return false;
 		}
 		Employee actor = findEmployeeForUser(principal);
-		return actor != null && actor.getId() != null && actor.getId().equals(sheet.getSupervisorId())
-				&& GoalSheetApprovalPolicy.isChiefExecutive(actor);
+		if (actor == null || actor.getId() == null || !actor.getId().equals(sheet.getSupervisorId())) {
+			return false;
+		}
+		if (usesExecutiveReportingHierarchy(sheet)) {
+			Employee subject = sheet.getEmployeeId() == null ? null
+					: employeeRepository.findById(sheet.getEmployeeId()).orElse(null);
+			return subject != null && approvalRoutingService.getNextAuthority(
+					subject, sheet.getSupervisorId(), true) == null;
+		}
+		return GoalSheetApprovalPolicy.isChiefExecutive(actor);
 	}
 
 	private boolean isReportingAuthorityInGoalSheetHierarchy(GoalSheetDTO sheet, Employee actor) {
@@ -1929,8 +2104,20 @@ public class GoalSheetController {
 		if (subject == null) {
 			return false;
 		}
-		return approvalRoutingService.getApprovalChain(subject).stream()
+		return getAppraisalApprovalChain(subject, sheet).stream()
 				.anyMatch(authority -> actor.getId().equals(authority.getId()));
+	}
+
+	private Employee getInitialAppraisalAuthority(Employee subject, GoalSheetDTO sheet) {
+		return usesExecutiveReportingHierarchy(sheet)
+				? approvalRoutingService.getInitialAuthority(subject, true)
+				: approvalRoutingService.getInitialAuthority(subject);
+	}
+
+	private List<Employee> getAppraisalApprovalChain(Employee subject, GoalSheetDTO sheet) {
+		return usesExecutiveReportingHierarchy(sheet)
+				? approvalRoutingService.getApprovalChain(subject, true)
+				: approvalRoutingService.getApprovalChain(subject);
 	}
 
 	private boolean isSeniorReportingAuthority(Employee actor, Principal principal) {

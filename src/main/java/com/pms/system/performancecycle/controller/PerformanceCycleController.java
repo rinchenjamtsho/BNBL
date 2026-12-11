@@ -104,7 +104,10 @@ public class PerformanceCycleController {
 		cycle.setAppraisalPeriods(cycle.getAppraisalPeriods() == null
 				? new ArrayList<>()
 				: new ArrayList<>(cycle.getAppraisalPeriods()));
-		while (cycle.getAppraisalPeriods().size() < 4) {
+		if (cycle.getAppraisalPeriods().size() > 1) {
+			cycle.setAppraisalPeriods(new ArrayList<>(cycle.getAppraisalPeriods().subList(0, 1)));
+		}
+		if (cycle.getAppraisalPeriods().isEmpty()) {
 			cycle.getAppraisalPeriods().add(new PerformanceCycleAppraisalPeriodDTO());
 		}
 	}

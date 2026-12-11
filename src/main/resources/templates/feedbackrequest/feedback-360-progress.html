@@ -15,18 +15,18 @@
 <section layout:fragment="content">
     <main class="content-area admin-content users-page feedback-progress-page dashboard-layout">
         <header class="users-page-header"
-                th:if="${selectedCycle != null and (selectedCycle.status == 'OPEN' or selectedCycle.status == 'CLOSED')}">
+                th:if="${selectedCycle != null and ((selectedCycle.status == 'OPEN' and (canSubmit360 or canEdit360)) or (selectedCycle.status == 'CLOSED' and canApprove360))}">
             <div class="d-flex flex-wrap gap-2 ms-auto">
                 <!-- <a class="btn users-add-button"
                    th:href="${selectedCycleId != null ? '/feedback-requests/annual-360?cycleId=' + selectedCycleId : '/feedback-requests/annual-360'}">
                     <i class="bi bi-gear" aria-hidden="true"></i> Create / manage cycles
                 </a> -->
-                <form th:if="${selectedCycle != null and selectedCycle.status == 'OPEN'}"
+                <form th:if="${selectedCycle != null and selectedCycle.status == 'OPEN' and (canSubmit360 or canEdit360)}"
                       th:action="@{/feedback-requests/annual-360/{id}/close(id=${selectedCycle.id})}"
                       method="post">
                     <button class="btn users-add-button" type="submit">Close cycle</button>
                 </form>
-                <form th:if="${selectedCycle != null and selectedCycle.status == 'CLOSED'}"
+                <form th:if="${selectedCycle != null and selectedCycle.status == 'CLOSED' and canApprove360}"
                       th:action="@{/feedback-requests/annual-360/{id}/approve(id=${selectedCycle.id})}"
                       method="post">
                     <button class="btn users-add-button" type="submit">Approve results</button>
@@ -107,11 +107,11 @@
                                 <td>
                                     <div class="feedback-progress-actions">
                                         <a class="btn feedback-action-secondary"
-                                           th:if="${request.responsesReceived == 0 and !request.selfAssessmentSubmitted and request.status == 'NOMINATIONS'}"
+                                           th:if="${canEdit360Nominations and request.responsesReceived == 0 and !request.selfAssessmentSubmitted and request.status == 'NOMINATIONS'}"
                                            th:href="@{/feedback-requests/360-nominations/{id}(id=${request.id})}">
                                             Review nominees
                                         </a>
-                                        <form th:if="${request.status == 'NOMINATIONS' and (selectedCycle.status == 'NOMINATIONS' or selectedCycle.status == 'OPEN')}"
+                                        <form th:if="${(canSubmit360 or canEdit360) and request.status == 'NOMINATIONS' and (selectedCycle.status == 'NOMINATIONS' or selectedCycle.status == 'OPEN')}"
                                               th:action="@{/feedback-requests/annual-360/{cycleId}/requests/{requestId}/open(cycleId=${selectedCycle.id},requestId=${request.id})}"
                                               method="post">
                                             <button class="btn feedback-action-primary" type="submit"

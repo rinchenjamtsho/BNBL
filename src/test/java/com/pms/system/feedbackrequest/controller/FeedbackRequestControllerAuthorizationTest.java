@@ -18,6 +18,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.feedback.service.Feedback360ReportService;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
+import com.pms.system.menu.service.RoleMenuPermissionService;
 import com.pms.system.pms.dto.FeedbackRequestDTO;
 import com.pms.system.user.entity.Role;
 import com.pms.system.user.entity.User;
@@ -30,7 +31,8 @@ class FeedbackRequestControllerAuthorizationTest {
 		FeedbackRequestService requestService = mock(FeedbackRequestService.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		FeedbackRequestController controller = new FeedbackRequestController(requestService,
-				mock(Feedback360ReportService.class), mock(EmployeeRepository.class), userRepository);
+				mock(Feedback360ReportService.class), mock(EmployeeRepository.class), userRepository,
+				mock(RoleMenuPermissionService.class));
 		User employee = new User();
 		Role role = new Role();
 		role.setRoleName("EMPLOYEE");

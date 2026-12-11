@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
@@ -115,6 +116,70 @@ class SystemConfigExecutiveWeightApprovalTest {
 		assertThrows(IllegalArgumentException.class, () -> service.createSystemConfig(dto));
 	}
 
+	@Test
+	void updatesDefaultWeightsThroughDedicatedConfigurationAndAuditsTheChange() {
+		when(userRepository.findByUsername("menu-configured-user"))
+				.thenReturn(Optional.of(user("menu-configured-user", "ROLE_CUSTOM_CONFIGURATOR")));
+		when(systemConfigRepository.findByConfigKey(any(String.class))).thenReturn(Optional.empty());
+		when(systemConfigRepository.save(any(SystemConfig.class)))
+				.thenAnswer(invocation -> invocation.getArgument(0));
+
+		service.updateExecutiveAppraisalWeightConfiguration(
+				new BigDecimal("72.5"), new BigDecimal("27.5"), "menu-configured-user");
+
+		ArgumentCaptor<SystemConfig> savedConfigs = ArgumentCaptor.forClass(SystemConfig.class);
+		verify(systemConfigRepository, times(2)).save(savedConfigs.capture());
+		assertEquals("72.5", savedConfigs.getAllValues().get(0).getConfigValue());
+		assertEquals("27.5", savedConfigs.getAllValues().get(1).getConfigValue());
+		assertTrue(savedConfigs.getAllValues().stream().allMatch(config -> Boolean.TRUE.equals(config.getActive())));
+		assertEquals("menu-configured-user", savedConfigs.getAllValues().get(0).getUpdatedBy());
+
+		ArgumentCaptor<AuditLogDTO> audit = ArgumentCaptor.forClass(AuditLogDTO.class);
+		verify(auditLogService).createAuditLog(audit.capture());
+		assertEquals(AuditActionType.UPDATED, audit.getValue().getActionType());
+		assertEquals("menu-configured-user", audit.getValue().getUsername());
+	}
+
+	@Test
+	void rejectsDefaultWeightsThatDoNotTotalOneHundred() {
+		assertThrows(IllegalArgumentException.class,
+				() -> service.updateExecutiveAppraisalWeightConfiguration(
+						new BigDecimal("70"), new BigDecimal("35"), "menu-configured-user"));
+
+		verify(systemConfigRepository, org.mockito.Mockito.never()).save(any(SystemConfig.class));
+	}
+
+	@Test
+	void appliesApprovedYearAndDesignationWeightsOverGlobalDefaults() {
+		SystemConfig individual = new SystemConfig();
+		individual.setConfigValue("55");
+		individual.setActive(true);
+		SystemConfig corporate = new SystemConfig();
+		corporate.setConfigValue("45");
+		corporate.setActive(true);
+		when(systemConfigRepository.findByConfigKey(ExecutiveAppraisalWeightKeys.individual(2026, "Director")))
+				.thenReturn(Optional.of(individual));
+		when(systemConfigRepository.findByConfigKey(ExecutiveAppraisalWeightKeys.corporate(2026, "Director")))
+				.thenReturn(Optional.of(corporate));
+
+		var weights = service.getExecutiveAppraisalWeightConfiguration(2026, "Director");
+
+		assertEquals(new BigDecimal("55"), weights.individualWeightPercent());
+		assertEquals(new BigDecimal("45"), weights.corporateWeightPercent());
+	}
+
+	@Test
+	void hidesManagedExecutiveWeightsFromTheGenericSystemConfigList() {
+		SystemConfig globalIndividual = config(ExecutiveAppraisalWeightKeys.INDIVIDUAL, "60");
+		SystemConfig scopedIndividual = config(ExecutiveAppraisalWeightKeys.individual(2026, "Director"), "55");
+		SystemConfig unrelated = config("application.timezone", "Asia/Thimphu");
+		SystemConfigDTO unrelatedDto = new SystemConfigDTO();
+		when(systemConfigRepository.findAll()).thenReturn(List.of(globalIndividual, scopedIndividual, unrelated));
+		when(systemConfigMapper.toDTO(unrelated)).thenReturn(unrelatedDto);
+
+		assertEquals(List.of(unrelatedDto), service.getAllSystemConfigs());
+	}
+
 	private ExecutiveAppraisalWeightProposalDTO proposal(String designation, String individual, String corporate) {
 		return new ExecutiveAppraisalWeightProposalDTO(2026, designation,
 				new BigDecimal(individual), new BigDecimal(corporate));
@@ -127,6 +192,14 @@ class SystemConfigExecutiveWeightApprovalTest {
 		config.setActive(false);
 		config.setCreatedBy(proposer);
 		config.setUpdatedBy(proposer);
+		return config;
+	}
+
+	private SystemConfig config(String key, String value) {
+		SystemConfig config = new SystemConfig();
+		config.setConfigKey(key);
+		config.setConfigValue(value);
+		config.setActive(true);
 		return config;
 	}
 

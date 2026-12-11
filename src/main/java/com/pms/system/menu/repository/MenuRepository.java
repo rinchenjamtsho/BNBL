@@ -44,7 +44,7 @@ List<Menu> getSidebarMenus(@Param("userId") Long userId);
 	@Query("SELECT m FROM Menu m LEFT JOIN FETCH m.parent ORDER BY m.displayOrder ASC")
 	List<Menu> findAllWithParents();
 
-	Menu findByMenuUrl(String menuUrl);
+	List<Menu> findAllByMenuUrl(String menuUrl);
 
 	Optional<Menu> findFirstByMenuNameIgnoreCase(String menuName);
 

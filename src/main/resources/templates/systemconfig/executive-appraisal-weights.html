@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Executive Final-Rating Weights</title>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <style>
+        .weight-config-page { max-width: 760px; margin: 32px auto; padding: 0 20px; }
+        .weight-config-card { background: #fff; border: 1px solid #d9dcea; border-radius: 10px; padding: 24px; }
+        .weight-config-page h1 { color: #252d60; font-size: 1.5rem; }
+        .weight-config-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+        .weight-config-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+        .weight-config-save { background: #252d60; border: 0; border-bottom: 4px solid #f40000; color: #fff; }
+        .weight-config-save:hover, .weight-config-save:focus-visible { background: #1d244f; color: #fff; }
+    </style>
+</head>
+<body>
+<main class="weight-config-page">
+    <header class="mb-4">
+        <h1>Executive Final-Rating Weights</h1>
+        <p class="text-secondary mb-0">
+            Set how the CEO, Chiefs, and Directors' final rating combines individual goalsheet and Corporate Scorecard ratings.
+            The two percentages must total 100%.
+        </p>
+    </header>
+
+    <section class="weight-config-card">
+        <div th:if="${successMessage}" class="alert alert-success" role="status"
+             th:text="${successMessage}"></div>
+        <div th:if="${error}" class="alert alert-danger" role="alert"
+             th:text="${error}"></div>
+        <form method="post" th:action="@{/system-config/executive-weights}">
+            <div class="weight-config-fields">
+                <div>
+                    <label class="form-label" for="individualWeightPercent">Individual GoalSheet Rating (%)</label>
+                    <input class="form-control" id="individualWeightPercent" name="individualWeightPercent"
+                           type="number" min="0" max="100" step="0.01" required
+                           th:value="${individualWeightPercent}" th:disabled="${!canEditConfiguration}">
+                </div>
+                <div>
+                    <label class="form-label" for="corporateWeightPercent">Corporate Scorecard Rating (%)</label>
+                    <input class="form-control" id="corporateWeightPercent" name="corporateWeightPercent"
+                           type="number" min="0" max="100" step="0.01" required
+                           th:value="${corporateWeightPercent}" th:disabled="${!canEditConfiguration}">
+                </div>
+            </div>
+            <div class="weight-config-actions">
+                <button class="btn weight-config-save" type="submit" th:if="${canEditConfiguration}">Save weights</button>
+                <a class="btn btn-outline-secondary" th:href="@{/system-config/all}">Back to configurations</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

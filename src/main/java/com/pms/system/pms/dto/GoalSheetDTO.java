@@ -43,6 +43,7 @@ public class GoalSheetDTO {
 	private Integer performanceYear;
 
 	private Long supervisorId;
+	private Boolean executiveSetterManaged;
 
 	private String supervisorName;
 

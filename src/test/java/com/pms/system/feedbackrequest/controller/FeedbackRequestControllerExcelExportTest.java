@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyString;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -25,6 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.pms.system.feedback.service.Feedback360ReportService;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
+import com.pms.system.menu.service.RoleMenuPermissionService;
 import com.pms.system.pms.dto.Feedback360ReportDTO;
 import com.pms.system.pms.dto.FeedbackRequestDTO;
 import com.pms.system.user.entity.Role;
@@ -41,7 +43,7 @@ class FeedbackRequestControllerExcelExportTest {
 		Feedback360ReportService reportService = mock(Feedback360ReportService.class);
 		FeedbackRequestController controller = new FeedbackRequestController(
 				requestService, reportService,
-				mock(EmployeeRepository.class), userRepository);
+				mock(EmployeeRepository.class), userRepository, grantedMenuPermissions());
 		User approver = new User();
 		Role role = new Role();
 		role.setRoleName("APPROVER");
@@ -64,7 +66,7 @@ class FeedbackRequestControllerExcelExportTest {
 		UserRepository userRepository = mock(UserRepository.class);
 		FeedbackRequestController controller = new FeedbackRequestController(
 				mock(FeedbackRequestService.class), mock(Feedback360ReportService.class),
-				mock(EmployeeRepository.class), userRepository);
+				mock(EmployeeRepository.class), userRepository, mock(RoleMenuPermissionService.class));
 		var employee = new UsernamePasswordAuthenticationToken("employee", "password",
 				List.of(new SimpleGrantedAuthority("ROLE_EMPLOYEE")));
 
@@ -80,7 +82,7 @@ class FeedbackRequestControllerExcelExportTest {
 		Feedback360ReportService reportService = mock(Feedback360ReportService.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		FeedbackRequestController controller = new FeedbackRequestController(feedbackRequestService, reportService,
-				mock(EmployeeRepository.class), userRepository);
+				mock(EmployeeRepository.class), userRepository, grantedMenuPermissions());
 		Feedback360ReportDTO report = sampleReport();
 		when(reportService.getDetailedReport(44L)).thenReturn(report);
 		User hr = new User();
@@ -114,7 +116,7 @@ class FeedbackRequestControllerExcelExportTest {
 		Feedback360ReportService reportService = mock(Feedback360ReportService.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		FeedbackRequestController controller = new FeedbackRequestController(feedbackRequestService, reportService,
-				mock(EmployeeRepository.class), userRepository);
+				mock(EmployeeRepository.class), userRepository, grantedMenuPermissions());
 		when(reportService.getDetailedReport(44L)).thenReturn(sampleReport());
 		User hr = new User();
 		Role role = new Role();
@@ -138,7 +140,7 @@ class FeedbackRequestControllerExcelExportTest {
 		Feedback360ReportService reportService = mock(Feedback360ReportService.class);
 		UserRepository userRepository = mock(UserRepository.class);
 		FeedbackRequestController controller = new FeedbackRequestController(feedbackRequestService, reportService,
-				mock(EmployeeRepository.class), userRepository);
+				mock(EmployeeRepository.class), userRepository, grantedMenuPermissions());
 		Feedback360ReportDTO report = sampleReport();
 		report.getAppraisees().get(0).setResponseCount(1);
 		report.getAppraisees().get(0).setSelfResponseCount(0);
@@ -190,5 +192,11 @@ class FeedbackRequestControllerExcelExportTest {
 		report.setQuestions(List.of(question));
 		report.setAppraisees(List.of(appraisee));
 		return report;
+	}
+
+	private RoleMenuPermissionService grantedMenuPermissions() {
+		RoleMenuPermissionService permissions = mock(RoleMenuPermissionService.class);
+		when(permissions.hasPermission(anyString(), anyString(), anyString())).thenReturn(true);
+		return permissions;
 	}
 }

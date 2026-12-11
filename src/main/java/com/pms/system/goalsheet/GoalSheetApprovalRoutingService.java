@@ -22,6 +22,10 @@ public class GoalSheetApprovalRoutingService {
 	private final ReportingHierarchyResolver reportingHierarchyResolver;
 
 	public List<Employee> getApprovalChain(Employee subject) {
+		return getApprovalChain(subject, false);
+	}
+
+	public List<Employee> getApprovalChain(Employee subject, boolean followEmployeeReportingHierarchy) {
 		if (subject == null || subject.getId() == null) {
 			throw new IllegalArgumentException("A valid employee is required to resolve the approval hierarchy.");
 		}
@@ -38,7 +42,13 @@ public class GoalSheetApprovalRoutingService {
 					.resolveGoalSheetManager(reportee, employeesById);
 			Employee authority = resolution.manager();
 			if (authority == null) {
-				if (chain.isEmpty() && GoalSheetApprovalPolicy.isChiefExecutive(subject)
+				if (followEmployeeReportingHierarchy && GoalSheetApprovalPolicy.isChiefExecutive(subject)
+						&& !chain.isEmpty()
+						&& "No reporting authority is recorded for this employee.".equals(resolution.message())) {
+					return List.copyOf(chain);
+				}
+				if (!followEmployeeReportingHierarchy && chain.isEmpty()
+						&& GoalSheetApprovalPolicy.isChiefExecutive(subject)
 						&& hasReportingTarget(subject)
 						&& resolution.message() != null
 						&& resolution.message().startsWith("No employee in the master matches")) {
@@ -52,8 +62,8 @@ public class GoalSheetApprovalRoutingService {
 			}
 
 			chain.add(authority);
-			if (GoalSheetApprovalPolicy.isChiefExecutive(subject)
-					|| GoalSheetApprovalPolicy.isChiefExecutive(authority)) {
+			if (GoalSheetApprovalPolicy.isChiefExecutive(authority)
+					|| !followEmployeeReportingHierarchy && GoalSheetApprovalPolicy.isChiefExecutive(subject)) {
 				return List.copyOf(chain);
 			}
 			reportee = authority;
@@ -62,6 +72,11 @@ public class GoalSheetApprovalRoutingService {
 
 	public Employee getInitialAuthority(Employee subject) {
 		List<Employee> chain = getApprovalChain(subject);
+		return chain.isEmpty() ? null : chain.get(0);
+	}
+
+	public Employee getInitialAuthority(Employee subject, boolean followEmployeeReportingHierarchy) {
+		List<Employee> chain = getApprovalChain(subject, followEmployeeReportingHierarchy);
 		return chain.isEmpty() ? null : chain.get(0);
 	}
 
@@ -82,6 +97,20 @@ public class GoalSheetApprovalRoutingService {
 					return null;
 				}
 				throw new IllegalStateException("The reporting hierarchy does not reach the CEO.");
+			}
+		}
+		throw new IllegalStateException("The assigned approver is no longer in the employee's reporting hierarchy.");
+	}
+
+	public Employee getNextAuthority(Employee subject, Long currentAuthorityId,
+			boolean followEmployeeReportingHierarchy) {
+		List<Employee> chain = getApprovalChain(subject, followEmployeeReportingHierarchy);
+		if (chain.isEmpty()) {
+			throw new IllegalStateException("The reporting hierarchy does not contain an approval authority.");
+		}
+		for (int index = 0; index < chain.size(); index++) {
+			if (chain.get(index).getId().equals(currentAuthorityId)) {
+				return index + 1 < chain.size() ? chain.get(index + 1) : null;
 			}
 		}
 		throw new IllegalStateException("The assigned approver is no longer in the employee's reporting hierarchy.");

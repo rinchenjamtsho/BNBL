@@ -24,6 +24,7 @@ import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.goalsheet.service.GoalSheetExportService;
 import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.master.service.GoalSheetPermissionService;
+import com.pms.system.master.service.ExecutiveGoalSheetSetterService;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.repository.GoalRepository;
@@ -52,7 +53,8 @@ class GoalSheetWordExportControllerTest {
 				mock(EmployeeRepository.class),
 				mock(GoalRepository.class),
 				userRepository,
-				mock(GoalSheetApprovalRoutingService.class));
+				mock(GoalSheetApprovalRoutingService.class),
+				mock(ExecutiveGoalSheetSetterService.class));
 
 		GoalSheetDTO sheet = new GoalSheetDTO();
 		sheet.setId(42L);

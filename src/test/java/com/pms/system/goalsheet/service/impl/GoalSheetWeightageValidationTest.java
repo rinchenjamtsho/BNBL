@@ -27,6 +27,7 @@ import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
+import com.pms.system.master.service.ExecutiveGoalSheetSetterService;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.GoalRatingSubmissionRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
@@ -60,6 +61,8 @@ class GoalSheetWeightageValidationTest {
 	private GoalSheetMapper goalSheetMapper;
 	@Mock
 	private GoalSheetApprovalRoutingService approvalRoutingService;
+	@Mock
+	private ExecutiveGoalSheetSetterService executiveGoalSheetSetterService;
 
 	@InjectMocks
 	private GoalSheetServiceImpl service;

@@ -54,6 +54,9 @@ public class GoalSheet {
 	@Column(name = "supervisor_id")
 	private Long supervisorId;
 
+	@Column(name = "executive_setter_managed", nullable = false)
+	private boolean executiveSetterManaged;
+
 	@Enumerated(EnumType.STRING)
 	@Column(name = "status", nullable = false, length = 30)
 	private ApplicationStatus status = ApplicationStatus.DRAFT;

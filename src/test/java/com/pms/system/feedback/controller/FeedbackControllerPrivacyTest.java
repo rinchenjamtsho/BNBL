@@ -26,6 +26,7 @@ import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
 import com.pms.system.goal.service.GoalService;
 import com.pms.system.goalsheet.service.GoalSheetService;
+import com.pms.system.menu.service.RoleMenuPermissionService;
 import com.pms.system.pms.dto.FeedbackDTO;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.GoalSheetDTO;
@@ -67,6 +68,8 @@ class FeedbackControllerPrivacyTest {
 	private GoalSheetService goalSheetService;
 	@Mock
 	private GoalService goalService;
+	@Mock
+	private RoleMenuPermissionService roleMenuPermissionService;
 
 	private FeedbackController controller;
 
@@ -74,7 +77,7 @@ class FeedbackControllerPrivacyTest {
 	void setUp() {
 		controller = new FeedbackController(feedbackService, feedbackQuestionService, userRepository, employeeRepository,
 				feedbackRequestService, feedbackRequestRepository, reviewerRepository, feedbackRepository,
-				ratingScaleRepository, goalSheetService, goalService);
+				ratingScaleRepository, goalSheetService, goalService, roleMenuPermissionService);
 	}
 
 	@Test
@@ -327,6 +330,20 @@ class FeedbackControllerPrivacyTest {
 		var response = controller.getByEmployeeId(7L, () -> "employee");
 
 		assertEquals(List.of(ordinaryFeedback), response.getBody());
+	}
+
+	@Test
+	void roleMenuViewPermissionAllowsConfidential360ApiResponses() {
+		FeedbackDTO confidential = new FeedbackDTO();
+		confidential.setFeedbackType("360");
+		confidential.setFeedbackSource("360");
+		when(feedbackService.getByEmployeeId(7L)).thenReturn(List.of(confidential));
+		when(roleMenuPermissionService.hasPermission("feedback-manager", "/feedback/all", "VIEW"))
+				.thenReturn(true);
+
+		var response = controller.getByEmployeeId(7L, () -> "feedback-manager");
+
+		assertEquals(List.of(confidential), response.getBody());
 	}
 
 	@Test

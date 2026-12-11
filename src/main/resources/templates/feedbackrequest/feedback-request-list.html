@@ -31,12 +31,17 @@
                     <p class="feedback-page-description">Manage employee feedback requests, evaluator progress, and deadlines.</p>
                 </div>
             </div>
-            <a th:if="${canManageFeedbackRequests}" th:href="@{/feedback-requests/form}" class="btn btn-add">
+            <div class="d-flex gap-2">
+            <a th:if="${canManage360}" th:href="@{/feedback-requests/annual-360}" class="btn btn-outline-edit">
+                Manage annual 360 feedback
+            </a>
+            <a th:if="${canCreateFeedbackRequests}" th:href="@{/feedback-requests/form}" class="btn btn-add">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
                 </svg>
                 Add Feedback Request
             </a>
+            </div>
         </header>
 
         <section class="card table-card" aria-labelledby="feedback-requests-title">
@@ -96,7 +101,7 @@
                                     <span class="request-status-chip" th:text="${request.status}">Pending</span>
                                 </td>
                                 <td class="text-end">
-                                    <a th:if="${canManageFeedbackRequests and request.feedbackType != '360'}"
+                                    <a th:if="${canEditFeedbackRequests and request.feedbackType != '360'}"
                                        th:href="@{/feedback-requests/edit/{id}(id=${request.id})}" class="btn btn-outline-edit">
                                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                                             <path d="m14 5 5 5M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -117,7 +122,7 @@
                                             </svg>
                                         </div>
                                         <p class="mb-1">No feedback requests found.</p>
-                                        <small th:if="${canManageFeedbackRequests}"><a th:href="@{/feedback-requests/form}">Create one?</a></small>
+                                        <small th:if="${canCreateFeedbackRequests}"><a th:href="@{/feedback-requests/form}">Create one?</a></small>
                                     </div>
                                 </td>
                             </tr>

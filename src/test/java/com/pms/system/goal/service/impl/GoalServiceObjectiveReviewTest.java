@@ -192,7 +192,7 @@ class GoalServiceObjectiveReviewTest {
 		goal.setTarget("Original target");
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(performanceCycleRepository.findById(42L))
-				.thenReturn(Optional.of(cycle(PerformanceCycleStatus.MID_YEAR_REVIEW)));
+				.thenReturn(Optional.of(midYearCycle()));
 		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
 		when(goalRepository.save(any(Goal.class))).thenAnswer(invocation -> invocation.getArgument(0));
 		when(goalMapper.toDTO(any(Goal.class))).thenReturn(new GoalDTO());
@@ -219,7 +219,7 @@ class GoalServiceObjectiveReviewTest {
 		sheet.setPerformanceCycleId(42L);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(performanceCycleRepository.findById(42L))
-				.thenReturn(Optional.of(cycle(PerformanceCycleStatus.MID_YEAR_REVIEW)));
+				.thenReturn(Optional.of(midYearCycle()));
 		when(goalRepository.save(any(Goal.class))).thenAnswer(invocation -> invocation.getArgument(0));
 		when(goalMapper.toDTO(any(Goal.class))).thenReturn(new GoalDTO());
 
@@ -245,7 +245,7 @@ class GoalServiceObjectiveReviewTest {
 		Goal goal = goal(GoalReviewStatus.ACCEPTED);
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(performanceCycleRepository.findById(42L))
-				.thenReturn(Optional.of(cycle(PerformanceCycleStatus.MID_YEAR_REVIEW)));
+				.thenReturn(Optional.of(midYearCycle()));
 		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
 
 		goalService.deleteGoalSheetGoal(1L, 2L);
@@ -1167,12 +1167,19 @@ class GoalServiceObjectiveReviewTest {
 		return cycle;
 	}
 
+	private static PerformanceCycle midYearCycle() {
+		PerformanceCycle cycle = cycle(AppraisalCycleType.ANNUAL, PerformanceCycleStatus.IN_PROGRESS);
+		cycle.setActive(true);
+		cycle.setMidYearStartDate(LocalDate.now().minusDays(1));
+		cycle.setMidYearEndDate(LocalDate.now().plusDays(1));
+		return cycle;
+	}
+
 	private static PerformanceCycle cycleWithOpenPeriods(AppraisalCycleType type) {
 		PerformanceCycle cycle = cycle(type, PerformanceCycleStatus.DRAFT);
 		LocalDate today = LocalDate.now();
 		int count = switch (type) {
-			case QUARTERLY -> 4;
-			case MID_YEAR -> 2;
+			case QUARTERLY, MID_YEAR -> 1;
 			case ANNUAL -> 1;
 			case MONTHLY -> 0;
 		};

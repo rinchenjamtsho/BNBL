@@ -37,12 +37,9 @@ class PerformanceCycleServiceImplTest {
 	private PerformanceCycleServiceImpl service;
 
 	@Test
-	void createsQuarterlyCycleWithFourPersistedAppraisalPeriods() {
+	void createsQuarterlyCycleWithOnePersistedAppraisalPeriod() {
 		PerformanceCycleDTO dto = cycleWithPeriods(AppraisalCycleType.QUARTERLY,
-				period("2026-01-01", "2026-01-10"),
-				period("2026-04-01", "2026-04-10"),
-				period("2026-07-01", "2026-07-10"),
-				period("2026-10-01", "2026-10-10"));
+				period("2026-01-01", "2026-01-10"));
 		when(performanceCycleRepository.existsByCycleCode("QTR-2026")).thenReturn(false);
 		when(performanceCycleMapper.toEntity(dto)).thenReturn(new PerformanceCycle());
 		when(performanceCycleRepository.save(any(PerformanceCycle.class)))
@@ -53,17 +50,24 @@ class PerformanceCycleServiceImplTest {
 
 		ArgumentCaptor<PerformanceCycle> savedCycle = ArgumentCaptor.forClass(PerformanceCycle.class);
 		verify(performanceCycleRepository).save(savedCycle.capture());
-		assertEquals(4, savedCycle.getValue().getAppraisalPeriods().size());
+		assertEquals(1, savedCycle.getValue().getAppraisalPeriods().size());
 		assertEquals("2026-01-01", savedCycle.getValue().getAppraisalStartDate().toString());
 		assertEquals("2026-01-10", savedCycle.getValue().getAppraisalEndDate().toString());
 	}
 
 	@Test
-	void rejectsQuarterlyCycleWithoutFourCompletePeriods() {
+	void rejectsQuarterlyCycleWithoutAnAppraisalPeriod() {
+		PerformanceCycleDTO dto = cycleWithPeriods(AppraisalCycleType.QUARTERLY);
+		when(performanceCycleRepository.existsByCycleCode("QTR-2026")).thenReturn(false);
+
+		assertThrows(IllegalArgumentException.class, () -> service.createPerformanceCycle(dto));
+	}
+
+	@Test
+	void rejectsMoreThanOneAppraisalPeriod() {
 		PerformanceCycleDTO dto = cycleWithPeriods(AppraisalCycleType.QUARTERLY,
 				period("2026-01-01", "2026-01-10"),
-				period("2026-04-01", "2026-04-10"),
-				period("2026-07-01", "2026-07-10"));
+				period("2026-04-01", "2026-04-10"));
 		when(performanceCycleRepository.existsByCycleCode("QTR-2026")).thenReturn(false);
 
 		assertThrows(IllegalArgumentException.class, () -> service.createPerformanceCycle(dto));
