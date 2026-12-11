@@ -79,7 +79,7 @@ public class UserRegistrationController {
 
 		// checking the password and passwordconfirmation
 		if (!dto.getPassword().equals(dto.getConfirmpwd())) {
-			redirectAttributes.addFlashAttribute("message", "Password does not match, try again");
+			redirectAttributes.addFlashAttribute("warningMessage", "Password does not match, try again");
 			return "redirect:/user/registration-form";
 		}
 
@@ -89,16 +89,16 @@ public class UserRegistrationController {
 
 			if (savedUser.isPresent()) {
 
-				redirectAttributes.addFlashAttribute("message", "User registered successfully.");
+				redirectAttributes.addFlashAttribute("successMessage", "User registered successfully.");
 
 			} else {
 
-				redirectAttributes.addFlashAttribute("message", "Userid/username already exists.");
+				redirectAttributes.addFlashAttribute("warningMessage", "Userid/username already exists.");
 			}
 
 		} catch (Exception e) {
 
-			redirectAttributes.addFlashAttribute("message", "Unable to register user.");
+			redirectAttributes.addFlashAttribute("errorMessage", "Unable to register user.");
 		}
 
 		return "redirect:/user/registration-form";
@@ -238,17 +238,17 @@ public class UserRegistrationController {
 			boolean success = _userService.updateAdminActionStatus(dto);
 
 			if (success) {
-				redirectAttributes.addFlashAttribute("message", "User status updated successfully.");
+				redirectAttributes.addFlashAttribute("successMessage", "User status updated successfully.");
 
 			} else {
-				redirectAttributes.addFlashAttribute("error", "Failed to update user status.");
+				redirectAttributes.addFlashAttribute("errorMessage", "Failed to update user status.");
 			}
 
 		} catch (Exception e) {
 
 			logger.error("Error while loading applications", e);
 
-			redirectAttributes.addFlashAttribute("message", "System error occurred. Please try again later.");
+			redirectAttributes.addFlashAttribute("errorMessage", "System error occurred. Please try again later.");
 		}
 
 		return "redirect:/user/listusers";

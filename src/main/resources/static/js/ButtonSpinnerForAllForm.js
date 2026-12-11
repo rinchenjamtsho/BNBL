@@ -2,11 +2,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     document.querySelectorAll("form").forEach(function(form) {
 
-        form.addEventListener("submit", function() {
+        form.addEventListener("submit", function(event) {
 
             // Prevent duplicate submission
             if (form.dataset.submitted === "true") {
                 event.preventDefault();
+                return;
+            }
+
+            if (event.defaultPrevented) {
                 return;
             }
 
@@ -19,6 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
             buttons.forEach(function(btn) {
 
                 btn.disabled = true;
+                btn.setAttribute("aria-busy", "true");
 
                 if (btn.tagName === "BUTTON") {
 

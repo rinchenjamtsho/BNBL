@@ -113,8 +113,9 @@ public class SecurityConfig {
 				.formLogin(form -> form.loginPage("/user/login").loginProcessingUrl("/validateUser")
 						// VERY IMPORTANT
 						.usernameParameter("username").passwordParameter("password").failureHandler(failureHandler)
-								.successHandler(successHandler)
-						.defaultSuccessUrl("/dashboard", true).permitAll())
+						// the success handler redirects to /dashboard; do not add defaultSuccessUrl
+						// here, it would replace the custom success handler
+						.successHandler(successHandler).permitAll())
 
 				.logout(logout -> logout.logoutUrl("/logout").logoutSuccessHandler((request, response, authentication) -> {
 							if (authentication != null) {

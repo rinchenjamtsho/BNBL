@@ -434,43 +434,6 @@ body.login-body .login-page * {
 }
 
 /* =========================================
-   ALERTS
-========================================= */
-.login-card .alert {
-	padding: 10px 14px;
-	border-radius: 6px;
-	margin-bottom: 18px;
-	font-size: 14px;
-	font-weight: 600;
-	border: 1px solid;
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.login-card .alert i {
-	font-size: 18px;
-}
-
-.login-card .alert-danger {
-	background: #fef2f2;
-	color: var(--err);
-	border-color: #fca5a5;
-}
-
-.login-card .alert-success {
-	background: #e6f6ea;
-	color: #166534;
-	border-color: #86d39b;
-}
-
-.login-card .alert-warning {
-	background: #fffbeb;
-	color: #92400e;
-	border-color: #fcd34d;
-}
-
-/* =========================================
    RESPONSIVE
 ========================================= */
 @media ( max-width : 1024px) {
@@ -506,10 +469,6 @@ body.login-body .login-page * {
 	.btn-login {
 		height: 46px;
 	}
-	.login-card .alert {
-		margin-bottom: 12px;
-		padding: 8px 12px;
-	}
 }
 
 @media ( max-width : 760px) {
@@ -542,9 +501,56 @@ body.login-body .login-page * {
 }
 </style>
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <link rel="stylesheet" th:href="@{/css/top-toast.css}">
 </head>
 <body class="login-body"
 	th:style="|--pattern-outer: url(@{/images/Patterns/SVG/Seamless_Pattern%203.svg}); --pattern-inner: url(@{/images/Patterns/SVG/Seamless_Pattern%204.svg});|">
+
+	<!-- ======== TOP NOTIFICATION BAR (only the first match is shown) ======== -->
+	<div class="top-toast-stack">
+		<div th:if="${param.locked}" class="top-toast toast-warning" role="alert">
+			<span class="toast-icon"><i class="bi bi-shield-lock-fill"></i></span>
+			<span class="toast-text"><strong>Too many failed login attempts.</strong>
+				Please try again after 15 minutes.</span>
+			<button type="button" class="toast-close" aria-label="Close message">&times;</button>
+			<span class="toast-progress" aria-hidden="true"></span>
+		</div>
+
+		<div th:if="${param.disabled}" class="top-toast toast-error" role="alert">
+			<span class="toast-icon"><i class="bi bi-person-x-fill"></i></span>
+			<span class="toast-text">Your account is disabled. Please contact the administrator.</span>
+			<button type="button" class="toast-close" aria-label="Close message">&times;</button>
+			<span class="toast-progress" aria-hidden="true"></span>
+		</div>
+
+		<div th:if="${param.error != null}" class="top-toast toast-error" role="alert">
+			<span class="toast-icon"><i class="bi bi-exclamation-lg"></i></span>
+			<span class="toast-text">Invalid username or password.</span>
+			<button type="button" class="toast-close" aria-label="Close message">&times;</button>
+			<span class="toast-progress" aria-hidden="true"></span>
+		</div>
+
+		<div th:if="${error}" class="top-toast toast-error" role="alert">
+			<span class="toast-icon"><i class="bi bi-exclamation-lg"></i></span>
+			<span class="toast-text" th:text="${error}"></span>
+			<button type="button" class="toast-close" aria-label="Close message">&times;</button>
+			<span class="toast-progress" aria-hidden="true"></span>
+		</div>
+
+		<div th:if="${param.logout}" class="top-toast toast-success" role="status">
+			<span class="toast-icon"><i class="bi bi-check-lg"></i></span>
+			<span class="toast-text">You have been logged out successfully.</span>
+			<button type="button" class="toast-close" aria-label="Close message">&times;</button>
+			<span class="toast-progress" aria-hidden="true"></span>
+		</div>
+
+		<div th:if="${successMessage}" class="top-toast toast-success" role="status">
+			<span class="toast-icon"><i class="bi bi-check-lg"></i></span>
+			<span class="toast-text" th:text="${successMessage}"></span>
+			<button type="button" class="toast-close" aria-label="Close message">&times;</button>
+			<span class="toast-progress" aria-hidden="true"></span>
+		</div>
+	</div>
 
 	<main class="login-page">
 	<div class="login-shell">
@@ -575,39 +581,6 @@ body.login-body .login-page * {
 					<img th:src="@{/images/Logos/Logos/Official Logo/SVG/Official Red-White.svg}" class="mobile-logo" alt="BNB">
 					<h3>Sign in</h3>
 					<p>Enter your username and password to continue.</p>
-				</div>
-
-				<!-- ERROR MESSAGE -->
-				<div th:if="${param.error != null}" class="alert alert-danger">
-					<i class="bi bi-exclamation-circle-fill"></i> <span>Invalid
-						username or password.</span>
-				</div>
-
-				<!-- LOGOUT MESSAGE -->
-				<div th:if="${param.logout}" class="alert alert-success">
-					<i class="bi bi-check-circle-fill"></i> <span>You have been
-						logged out successfully.</span>
-				</div>
-
-				<!-- CUSTOM ERROR -->
-				<div th:if="${error}" class="alert alert-danger">
-					<i class="bi bi-exclamation-circle-fill"></i> <span
-						th:text="${error}"></span>
-				</div>
-
-				<div th:if="${successMessage}" class="alert alert-success">
-					<i class="bi bi-check-circle-fill"></i> <span
-						th:text="${successMessage}"></span>
-				</div>
-
-				<div th:if="${param.locked}" class="alert alert-warning">
-					<i class="bi bi-shield-lock-fill"></i>
-					<div>
-						<strong>Too many failed login attempts.</strong><br> <span
-							style="font-weight: 400; font-size: 13px;">For your
-							security, login has been temporarily restricted. Please try again
-							after 15 minutes.</span>
-					</div>
 				</div>
 
 				<!-- LOGIN FORM -->
@@ -674,6 +647,8 @@ body.login-body .login-page * {
 
 	<!-- <div th:replace="~{fragments/footer :: footer}"></div> -->
 	<div th:replace="~{fragments/commonresource_js :: common_resource_js}"></div>
+
+	<script th:src="@{/js/top-toast.js}"></script>
 
 	<!-- ======WHOLE PAGE RELOAD WHEN SESSION OUT======== -->
 	<script>

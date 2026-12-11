@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
 <head>
 <meta charset="UTF-8">
+<script th:src="@{/js/pms-popup.js}"></script>
 
 <script type="text/javascript">
 document.addEventListener("DOMContentLoaded", function() {
@@ -102,11 +103,32 @@ document.addEventListener("DOMContentLoaded", function() {
 
 document.addEventListener("click", function (e) {
 
-    if (e.target && e.target.id === "saveBtn") {
+    const saveTarget = e.target && e.target.closest ? e.target.closest("#saveBtn") : null;
+    if (saveTarget && !saveTarget.disabled) {
 
         console.log("🔥 Save button clicked");
 
         const roleId = document.getElementById("roleSelect").value;
+
+        if (!roleId) {
+            PmsPopup.show({
+                type: "warning",
+                title: "Select a role first",
+                message: "Choose the role whose menu access you want to save."
+            });
+            return;
+        }
+
+        const saveBtn = saveTarget;
+        const originalButtonHtml = saveBtn.innerHTML;
+        saveBtn.disabled = true;
+        saveBtn.setAttribute("aria-busy", "true");
+        saveBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2"
+                  role="status"
+                  aria-hidden="true"></span>
+            Processing...
+        `;
 
         const checkedIds = Array.from(
             document.querySelectorAll("#menuTree input[type='checkbox']:checked")
@@ -126,9 +148,30 @@ document.addEventListener("click", function (e) {
                 menuIds: checkedIds
             })
         })
-        .then(res => res.json())
-        .then(data => alert(data.message))
-        .catch(err => console.error(err));
+        .then(res => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+        })
+        .then(data => {
+            PmsPopup.show({
+                type: "success",
+                title: (data && data.message) || "Saved successfully",
+                message: "Menu access for this role has been updated."
+            });
+        })
+        .catch(err => {
+            console.error(err);
+            PmsPopup.show({
+                type: "error",
+                title: "Couldn't save",
+                message: "Menu access was not updated. Please try again."
+            });
+        })
+        .finally(() => {
+            saveBtn.disabled = false;
+            saveBtn.removeAttribute("aria-busy");
+            saveBtn.innerHTML = originalButtonHtml;
+        });
     }
 });
 </script>

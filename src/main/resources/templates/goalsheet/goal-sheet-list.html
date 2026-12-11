@@ -50,7 +50,7 @@
                             <tr>
                                 <th scope="col">Code</th>
                                 <th scope="col">Title</th>
-                                <th scope="col">Employee ID</th>
+                                <th scope="col">Employee Code</th>
                                 <th scope="col">Performance Cycle</th>
                                 <th scope="col">Status</th>
                                 <th scope="col">Action</th>
@@ -62,7 +62,7 @@
                                           th:text="${goalSheet.sheetCode}">CODE</span></td>
                                 <td class="goal-sheet-title"
                                     th:text="${goalSheet.sheetTitle}">Title</td>
-                                <td th:text="${goalSheet.employeeId != null ? goalSheet.employeeId : 'Organization-level'}">
+                                <td th:text="${goalSheet.employeeCode != null and !#strings.isEmpty(goalSheet.employeeCode) ? goalSheet.employeeCode : (goalSheet.employeeId != null ? '—' : 'Organization-level')}">
                                     123
                                 </td>
                                 <td th:text="${goalSheet.performanceCycleName != null ? goalSheet.performanceCycleName : '—'}">

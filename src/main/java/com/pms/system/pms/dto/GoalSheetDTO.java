@@ -30,6 +30,8 @@ public class GoalSheetDTO {
 
 	private Long employeeId;
 
+	private String employeeCode;
+
 	private String employeeName;
 
 	private String employeeDesignation;

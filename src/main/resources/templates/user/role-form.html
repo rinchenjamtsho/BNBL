@@ -11,8 +11,6 @@
 <body>
 <section layout:fragment="content">
     <main class="uf-content dashboard-layout">
-        <div th:if="${message}" class="alert alert-success uf-message" role="status" th:text="${message}"></div>
-
         <form th:action="@{/role/addrole}" method="post" class="uf-form">
             <section class="uf-card" aria-labelledby="role-details-title">
                 <header class="uf-card-header">
@@ -42,5 +40,6 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
 </body>
 </html>

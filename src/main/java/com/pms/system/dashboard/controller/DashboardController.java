@@ -12,10 +12,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.server.ResponseStatusException;
 
+import org.springframework.ui.Model;
+
 import com.pms.system.analytics.service.AnalyticsAuditService;
+import com.pms.system.component.CustomAuthenticationSuccessHandler;
 import com.pms.system.dashboard.service.DashboardService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 
 @Controller
@@ -27,7 +31,12 @@ public class DashboardController {
 	private final AnalyticsAuditService analyticsAuditService;
 
 	@GetMapping
-	public String dashboard() {
+	public String dashboard(HttpSession session, Model model) {
+		Object signedInUser = session.getAttribute(CustomAuthenticationSuccessHandler.LOGIN_SUCCESS_SESSION_KEY);
+		if (signedInUser != null) {
+			session.removeAttribute(CustomAuthenticationSuccessHandler.LOGIN_SUCCESS_SESSION_KEY);
+			model.addAttribute("loginSuccessUser", signedInUser);
+		}
 		return "layouts/dashboard";
 	}
 

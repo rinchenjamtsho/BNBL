@@ -1,0 +1,28 @@
+<th:block th:fragment="pms_flash_popup">
+    <script th:src="@{/js/pms-popup.js}"></script>
+    <span hidden th:if="${successMessage}" data-pms-flash-popup="success"
+          th:text="${successMessage}"></span>
+    <span hidden th:if="${warningMessage}" data-pms-flash-popup="warning"
+          th:text="${warningMessage}"></span>
+    <span hidden th:if="${errorMessage}" data-pms-flash-popup="error"
+          th:text="${errorMessage}"></span>
+    <script>
+        (function() {
+            const notice = document.querySelector("[data-pms-flash-popup]");
+            if (!notice || !window.PmsPopup) return;
+
+            const type = notice.dataset.pmsFlashPopup;
+            const titles = {
+                success: "Saved successfully",
+                warning: "Please check",
+                error: "Couldn't save"
+            };
+
+            window.PmsPopup.show({
+                type: type,
+                title: titles[type],
+                message: notice.textContent.trim()
+            });
+        })();
+    </script>
+</th:block>
