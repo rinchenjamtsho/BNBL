@@ -203,6 +203,7 @@ html, body {
 
 	<link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
 	<link rel="stylesheet" th:href="@{/css/app-shell.css}">
+	<link rel="stylesheet" th:href="@{/css/top-toast.css}">
 </head>
 <!-- <body>
 
@@ -234,6 +235,17 @@ html, body {
 
 <body>
 
+	<!-- SIGN-IN SUCCESS BAR (shown once, right after login) -->
+	<div th:if="${loginSuccessUser}" class="top-toast-stack">
+		<div class="top-toast toast-success" role="status">
+			<span class="toast-icon"><i class="bi bi-check-lg"></i></span>
+			<span class="toast-text">Signed in successfully. Welcome,
+				<strong th:text="${currentUserDisplayName} ?: ${loginSuccessUser}">user</strong>!</span>
+			<button type="button" class="toast-close" aria-label="Close message">&times;</button>
+			<span class="toast-progress" aria-hidden="true"></span>
+		</div>
+	</div>
+
 	<div class="app-shell">
 		<aside class="app-sidebar-wrapper" id="sidebarWrapper">
 			<div th:replace="~{fragments/sidebar :: sidebar}"></div>
@@ -256,6 +268,7 @@ html, body {
 	<th:block
 		th:replace="~{fragments/commonresource_js :: common_resource_js}">
 	</th:block>
+	<script th:src="@{/js/top-toast.js}"></script>
 
 
 	<script>

@@ -14,11 +14,6 @@
 <body>
 <section layout:fragment="content">
     <main class="uf-content dashboard-layout">
-        <div th:if="${message}" class="alert alert-success uf-message" role="status"
-             th:text="${message}"></div>
-        <div th:if="${errorMessage}" class="alert alert-danger uf-message" role="alert"
-             th:text="${errorMessage}"></div>
-
         <form th:action="@{/menus/add}" th:object="${menu}" method="post"
               autocomplete="off" id="menuForm" class="uf-form">
             <section class="uf-card" aria-labelledby="menu-details-title">
@@ -115,6 +110,7 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         const previewBtn = document.getElementById("previewBtn");

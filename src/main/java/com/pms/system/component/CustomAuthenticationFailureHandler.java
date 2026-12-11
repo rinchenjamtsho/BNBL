@@ -62,7 +62,7 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
 
 			log.warn("Login temporarily restricted for user: {}", username);
 
-			response.sendRedirect(request.getContextPath() + "/login?locked=true");
+			response.sendRedirect(request.getContextPath() + "/user/login?locked=true");
 
 			return;
 		}
@@ -79,11 +79,11 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
 
 				log.warn("Maximum login attempts reached for user: {}", username);
 
-				response.sendRedirect(request.getContextPath() + "/login?locked=true");
+				response.sendRedirect(request.getContextPath() + "/user/login?locked=true");
 
 			} else {
 
-				response.sendRedirect(request.getContextPath() + "/login?error=true");
+				response.sendRedirect(request.getContextPath() + "/user/login?error=true");
 			}
 
 			return;
@@ -95,7 +95,7 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
 
 		if (exception instanceof DisabledException) {
 
-			response.sendRedirect(request.getContextPath() + "/login?disabled=true");
+			response.sendRedirect(request.getContextPath() + "/user/login?disabled=true");
 
 			return;
 		}
@@ -104,7 +104,7 @@ public class CustomAuthenticationFailureHandler implements AuthenticationFailure
 		// OTHER AUTHENTICATION ERRORS
 		// =====================================================
 
-		response.sendRedirect(request.getContextPath() + "/login?error=true");
+		response.sendRedirect(request.getContextPath() + "/user/login?error=true");
 	}
 
 }

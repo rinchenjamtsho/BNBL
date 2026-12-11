@@ -4,195 +4,140 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Edit 360 Evaluators</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/feedbackrequest/feedback-360-nominations.css}">
     <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
-<link rel="stylesheet" th:href="@{/css/typography.css}">
 </head>
-<body class="bg-light">
-<main class="container py-4">
-    <div class="card shadow-sm">
-        <div class="card-header bg-white">
-            <h1 class="h4 mb-1">Edit annual 360 evaluator nominations</h1>
-            <div class="text-secondary">
-                <span th:text="${request.employeeName != null ? request.employeeName : 'Appraisee ' + request.employeeId}">Appraisee</span>
-                <span> · </span><span th:text="${request.requestCode}">Request code</span>
+<body>
+<section>
+    <main class="content-area admin-content users-page nominations-page dashboard-layout">
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="nominations-title">
+            <div class="table-card-header">
+                <h1 id="nominations-title" class="table-card-title">360 Evaluator Nominations</h1>
+                <span class="total-pill" th:text="${request.requestCode}">Request code</span>
             </div>
+            <div class="nominations-intro">
+                <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+                <p class="nominations-appraisee"
+                   th:text="${'Appraisee: ' + (request.employeeName != null ? request.employeeName : request.employeeId)}">Appraisee</p>
+                <div class="nominations-notice" role="note">
+                    <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+                    <p>
+                        Filter eligible employees by department and designation. Change departments to combine nominees from multiple departments; existing selections stay selected.
+                        Each person may be assigned only once. Nominations lock after the first response.
+                        Self-assessment is always assigned automatically and is separate from the external rater count.
+                    </p>
+                </div>
+                <div id="nomineeTotal" class="nominations-total" role="status" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <form id="nomineeForm" method="post" th:action="@{/feedback-requests/360-nominations/{id}(id=${request.id})}">
+            <th:block th:if="${subordinateOnly}">
+                <th:block th:replace="~{:: nomineePicker('executive', 'subordinateIds', 10,
+                    'Group A external evaluators: select exactly 10', ${subordinateCandidates}, ${nominations.subordinateIds})}"></th:block>
+            </th:block>
+            <th:block th:unless="${subordinateOnly}">
+                <th:block th:replace="~{:: nomineePicker('peer', 'peerIds', 3,
+                    'Same-performance-group peers: select exactly 3', ${peerCandidates}, ${nominations.peerIds})}"></th:block>
+                <th:block th:replace="~{:: nomineePicker('subordinate', 'subordinateIds', 3,
+                    'Relevant active Group C/D subordinates: select exactly 3', ${subordinateCandidates}, ${nominations.subordinateIds})}"></th:block>
+                <th:block th:replace="~{:: nomineePicker('additional', 'supervisorIds', 3,
+                    'Additional evaluators (any active employee role): select exactly 3', ${supervisorCandidates}, ${nominations.supervisorIds})}"></th:block>
+            </th:block>
+
+            <div id="nomineeValidation" class="alert alert-danger d-none" role="alert"></div>
+            <div class="nominations-actions">
+                <a class="btn admin-btn-secondary" th:href="@{/feedback-requests/all}">Cancel</a>
+                <button class="btn admin-btn-primary" type="submit">Save nominations</button>
+            </div>
+        </form>
+    </main>
+</section>
+
+<!-- One evaluator category. Not rendered here; only through th:replace above.
+     Paging hides rows instead of removing them (as DataTables would), so ticked
+     employees on other pages are still submitted with the form. -->
+<th:block th:if="${false}">
+    <section th:fragment="nomineePicker(prefix, fieldName, requiredCount, title, candidates, selectedIds)"
+             class="card table-card admin-data-card users-table-card nominee-picker"
+             th:attr="data-required-count=${requiredCount},aria-labelledby=${prefix + '-title'}">
+        <div class="table-card-header">
+            <h2 class="table-card-title" th:id="${prefix + '-title'}" th:text="${title}">Evaluators</h2>
+            <span class="total-pill selected-pill">0 selected</span>
         </div>
-        <div class="card-body">
-            <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
-            <div class="alert alert-warning">
-                Filter eligible employees by department and designation. Change departments to combine nominees from multiple departments; existing selections stay selected.
-                Each person may be assigned only once. Nominations lock after the first response.
-                Self-assessment is always assigned automatically and is separate from the external rater count.
+        <div class="admin-card-body">
+            <div class="nominee-filters">
+                <div>
+                    <label class="form-label" th:for="${prefix + '-department'}">Department</label>
+                    <select th:id="${prefix + '-department'}" class="form-select department-filter">
+                        <option value="">All departments</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" th:for="${prefix + '-designation'}">Designation</label>
+                    <select th:id="${prefix + '-designation'}" class="form-select designation-filter">
+                        <option value="">All designations</option>
+                    </select>
+                </div>
             </div>
-            <form id="nomineeForm" method="post" th:action="@{/feedback-requests/360-nominations/{id}(id=${request.id})}"
-                  th:object="${nominations}">
-                <div id="nomineeTotal" class="alert alert-primary" role="status" aria-live="polite"></div>
-                <div th:if="${subordinateOnly}" class="nominee-picker mb-4" data-category="subordinateIds"
-                     data-required-count="10">
-                    <h2 class="h6">Group A external evaluators: select exactly 10</h2>
-                    <p class="small text-secondary">Eligible active employees from any department and designation.</p>
-                    <div class="row g-2 mb-2">
-                        <div class="col-md-6">
-                            <label class="form-label" for="subordinateDepartment">Department</label>
-                            <select id="subordinateDepartment" class="form-select department-filter">
-                                <option value="">All departments</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label" for="subordinateDesignation">Designation</label>
-                            <select id="subordinateDesignation" class="form-select designation-filter">
-                                <option value="">All designations</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-striped table-hover align-middle">
-                            <thead><tr><th>Select</th><th>Department</th><th>Designation</th><th>Employee code</th><th>Employee name</th></tr></thead>
-                            <tbody>
-                            <tr class="nominee-row" th:each="employee : ${subordinateCandidates}"
+            <div class="dataTables_wrapper">
+                <div class="dataTables_length">
+                    <label>Show
+                        <select class="page-length">
+                            <option>5</option>
+                            <option selected>10</option>
+                            <option>25</option>
+                            <option>50</option>
+                            <option>100</option>
+                        </select>
+                        entries</label>
+                </div>
+                <div class="dataTables_filter">
+                    <label>Search:<input type="search" class="nominee-search"></label>
+                </div>
+                <div class="table-responsive">
+                    <table class="table users-table nominee-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Select</th>
+                                <th scope="col">Department</th>
+                                <th scope="col">Designation</th>
+                                <th scope="col">Employee code</th>
+                                <th scope="col">Employee name</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="nominee-row" th:each="employee : ${candidates}"
                                 th:attr="data-department-code=${employee.departmentCode},
                                          data-designation-code=${employee.designationCode}">
-                                <td><input class="form-check-input nominee-checkbox" type="checkbox" name="subordinateIds"
-                                           th:id="${'executive-nominee-' + employee.id}" th:value="${employee.id}"
-                                           th:checked="${nominations.subordinateIds.contains(employee.id)}"
+                                <td><input class="form-check-input nominee-checkbox" type="checkbox"
+                                           th:name="${fieldName}" th:value="${employee.id}"
+                                           th:id="${prefix + '-nominee-' + employee.id}"
+                                           th:checked="${selectedIds.contains(employee.id)}"
                                            th:attr="aria-label=${'Select ' + employee.employeeName}"></td>
                                 <td th:text="${employee.department ?: 'Unassigned'}">Department</td>
                                 <td th:text="${employee.positionJobTitle ?: 'Unassigned'}">Designation</td>
-                                <td th:text="${employee.employeeCode}">Employee code</td>
-                                <td th:text="${employee.employeeName}">Employee name</td>
+                                <td><span class="nominee-code" th:text="${employee.employeeCode}">Employee code</span></td>
+                                <td class="nominee-name" th:text="${employee.employeeName}">Employee name</td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(subordinateCandidates)}"><td colspan="5" class="text-center text-muted">No eligible active employees are available.</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="nominee-pagination d-flex justify-content-between align-items-center mt-2">
-                        <span class="small text-secondary pagination-summary" aria-live="polite"></span>
-                        <div class="btn-group btn-group-sm" role="group" aria-label="Group A evaluator pages">
-                            <button type="button" class="btn btn-outline-secondary page-previous">Previous</button>
-                            <button type="button" class="btn btn-outline-secondary page-next">Next</button>
-                        </div>
-                    </div>
+                            <tr class="nominee-empty-row" hidden>
+                                <td colspan="5" class="nominee-empty"
+                                    th:text="${#lists.isEmpty(candidates) ? 'No eligible active employees are available.' : 'No matching employees found.'}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <div th:unless="${subordinateOnly}">
-                    <div class="nominee-picker mb-4" data-category="peerIds" data-required-count="3">
-                        <h2 class="h6">Same-performance-group peers: select exactly 3</h2>
-                        <div class="row g-2 mb-2">
-                            <div class="col-md-6"><label class="form-label" for="peerDepartment">Department</label>
-                                <select id="peerDepartment" class="form-select department-filter"><option value="">All departments</option></select></div>
-                            <div class="col-md-6"><label class="form-label" for="peerDesignation">Designation</label>
-                                <select id="peerDesignation" class="form-select designation-filter"><option value="">All designations</option></select></div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-striped table-hover align-middle">
-                                <thead><tr><th>Select</th><th>Department</th><th>Designation</th><th>Employee code</th><th>Employee name</th></tr></thead>
-                                <tbody>
-                                <tr class="nominee-row" th:each="employee : ${peerCandidates}"
-                                    th:attr="data-department-code=${employee.departmentCode},
-                                             data-designation-code=${employee.designationCode}">
-                                    <td><input class="form-check-input nominee-checkbox" type="checkbox" name="peerIds"
-                                               th:id="${'peer-nominee-' + employee.id}" th:value="${employee.id}"
-                                               th:checked="${nominations.peerIds.contains(employee.id)}"
-                                               th:attr="aria-label=${'Select ' + employee.employeeName}"></td>
-                                    <td th:text="${employee.department ?: 'Unassigned'}">Department</td>
-                                    <td th:text="${employee.positionJobTitle ?: 'Unassigned'}">Designation</td>
-                                    <td th:text="${employee.employeeCode}">Employee code</td>
-                                    <td th:text="${employee.employeeName}">Employee name</td>
-                                </tr>
-                                <tr th:if="${#lists.isEmpty(peerCandidates)}"><td colspan="5" class="text-center text-muted">No eligible active employees are available.</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="nominee-pagination d-flex justify-content-between align-items-center mt-2">
-                            <span class="small text-secondary pagination-summary" aria-live="polite"></span>
-                            <div class="btn-group btn-group-sm" role="group" aria-label="Peer evaluator pages">
-                                <button type="button" class="btn btn-outline-secondary page-previous">Previous</button>
-                                <button type="button" class="btn btn-outline-secondary page-next">Next</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="nominee-picker mb-4" data-category="subordinateIds" data-required-count="3">
-                        <h2 class="h6">Relevant active Group C/D subordinates: select exactly 3</h2>
-                        <div class="row g-2 mb-2">
-                            <div class="col-md-6"><label class="form-label" for="groupBSubordinateDepartment">Department</label>
-                                <select id="groupBSubordinateDepartment" class="form-select department-filter"><option value="">All departments</option></select></div>
-                            <div class="col-md-6"><label class="form-label" for="groupBSubordinateDesignation">Designation</label>
-                                <select id="groupBSubordinateDesignation" class="form-select designation-filter"><option value="">All designations</option></select></div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-striped table-hover align-middle">
-                                <thead><tr><th>Select</th><th>Department</th><th>Designation</th><th>Employee code</th><th>Employee name</th></tr></thead>
-                                <tbody>
-                                <tr class="nominee-row" th:each="employee : ${subordinateCandidates}"
-                                    th:attr="data-department-code=${employee.departmentCode},
-                                             data-designation-code=${employee.designationCode}">
-                                    <td><input class="form-check-input nominee-checkbox" type="checkbox" name="subordinateIds"
-                                               th:id="${'subordinate-nominee-' + employee.id}" th:value="${employee.id}"
-                                               th:checked="${nominations.subordinateIds.contains(employee.id)}"
-                                               th:attr="aria-label=${'Select ' + employee.employeeName}"></td>
-                                    <td th:text="${employee.department ?: 'Unassigned'}">Department</td>
-                                    <td th:text="${employee.positionJobTitle ?: 'Unassigned'}">Designation</td>
-                                    <td th:text="${employee.employeeCode}">Employee code</td>
-                                    <td th:text="${employee.employeeName}">Employee name</td>
-                                </tr>
-                                <tr th:if="${#lists.isEmpty(subordinateCandidates)}"><td colspan="5" class="text-center text-muted">No eligible active employees are available.</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="nominee-pagination d-flex justify-content-between align-items-center mt-2">
-                            <span class="small text-secondary pagination-summary" aria-live="polite"></span>
-                            <div class="btn-group btn-group-sm" role="group" aria-label="Subordinate evaluator pages">
-                                <button type="button" class="btn btn-outline-secondary page-previous">Previous</button>
-                                <button type="button" class="btn btn-outline-secondary page-next">Next</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="nominee-picker mb-4" data-category="supervisorIds" data-required-count="3">
-                        <h2 class="h6">Additional evaluators (any active employee role): select exactly 3</h2>
-                        <div class="row g-2 mb-2">
-                            <div class="col-md-6"><label class="form-label" for="supervisorDepartment">Department</label>
-                                <select id="supervisorDepartment" class="form-select department-filter"><option value="">All departments</option></select></div>
-                            <div class="col-md-6"><label class="form-label" for="supervisorDesignation">Designation</label>
-                                <select id="supervisorDesignation" class="form-select designation-filter"><option value="">All designations</option></select></div>
-                        </div>
-                        <div class="table-responsive">
-                            <table class="table table-striped table-hover align-middle">
-                                <thead><tr><th>Select</th><th>Department</th><th>Designation</th><th>Employee code</th><th>Employee name</th></tr></thead>
-                                <tbody>
-                                <tr class="nominee-row" th:each="employee : ${supervisorCandidates}"
-                                    th:attr="data-department-code=${employee.departmentCode},
-                                             data-designation-code=${employee.designationCode}">
-                                    <td><input class="form-check-input nominee-checkbox" type="checkbox" name="supervisorIds"
-                                               th:id="${'additional-nominee-' + employee.id}" th:value="${employee.id}"
-                                               th:checked="${nominations.supervisorIds.contains(employee.id)}"
-                                               th:attr="aria-label=${'Select ' + employee.employeeName}"></td>
-                                    <td th:text="${employee.department ?: 'Unassigned'}">Department</td>
-                                    <td th:text="${employee.positionJobTitle ?: 'Unassigned'}">Designation</td>
-                                    <td th:text="${employee.employeeCode}">Employee code</td>
-                                    <td th:text="${employee.employeeName}">Employee name</td>
-                                </tr>
-                                <tr th:if="${#lists.isEmpty(supervisorCandidates)}"><td colspan="5" class="text-center text-muted">No eligible active employees are available.</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="nominee-pagination d-flex justify-content-between align-items-center mt-2">
-                            <span class="small text-secondary pagination-summary" aria-live="polite"></span>
-                            <div class="btn-group btn-group-sm" role="group" aria-label="Additional evaluator pages">
-                                <button type="button" class="btn btn-outline-secondary page-previous">Previous</button>
-                                <button type="button" class="btn btn-outline-secondary page-next">Next</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div id="nomineeValidation" class="alert alert-danger d-none" role="alert"></div>
-                <div class="d-flex justify-content-end gap-2">
-                    <a class="btn btn-outline-secondary" th:href="@{/feedback-requests/all}">Cancel</a>
-                    <button class="btn btn-primary" type="submit">Save nominations</button>
-                </div>
-            </form>
+                <div class="dataTables_info" aria-live="polite"></div>
+                <div class="dataTables_paginate" role="group" aria-label="Table pages"></div>
+            </div>
         </div>
-    </div>
-</main>
+    </section>
+</th:block>
+
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const pickers = Array.from(document.querySelectorAll('.nominee-picker'));
@@ -200,87 +145,109 @@
         const validation = document.getElementById('nomineeValidation');
         const form = document.getElementById('nomineeForm');
 
-        const addOptions = (select, entries) => {
-            const sorted = Array.from(entries.entries()).sort((a, b) => a[1].localeCompare(b[1]));
-            sorted.forEach(([id, name]) => {
-                const option = document.createElement('option');
-                option.value = id;
-                option.textContent = name;
-                select.appendChild(option);
-            });
+        const checkedIn = picker => Array.from(picker.querySelectorAll('.nominee-checkbox:checked'));
+
+        const fillOptions = (select, allLabel, entries, selectedValue) => {
+            select.replaceChildren(new Option(allLabel, ''));
+            Array.from(entries.entries())
+                .filter(([code]) => code)
+                .sort((a, b) => a[1].localeCompare(b[1]))
+                .forEach(([code, name]) => select.add(new Option(name, code)));
+            select.value = entries.has(selectedValue) ? selectedValue : '';
+        };
+
+        const renderPageButtons = (picker, currentPage, pageCount) => {
+            const container = picker.querySelector('.dataTables_paginate');
+            const addButton = (label, page, disabled, current) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'paginate_button' + (current ? ' current' : '') + (disabled ? ' disabled' : '');
+                button.textContent = label;
+                button.disabled = disabled;
+                if (current) button.setAttribute('aria-current', 'page');
+                button.addEventListener('click', () => {
+                    picker.dataset.currentPage = String(page);
+                    applyPagination(picker);
+                    // The buttons were just rebuilt, so keep keyboard focus on the new page.
+                    container.querySelector('.current').focus({ preventScroll: true });
+                });
+                container.append(button);
+            };
+            container.replaceChildren();
+            addButton('Previous', currentPage - 1, currentPage <= 1, false);
+            let lastShown = 0;
+            for (let page = 1; page <= pageCount; page++) {
+                if (page !== 1 && page !== pageCount && Math.abs(page - currentPage) > 1) continue;
+                if (page - lastShown > 1) container.append(' … ');
+                addButton(String(page), page, false, page === currentPage);
+                lastShown = page;
+            }
+            addButton('Next', currentPage + 1, currentPage >= pageCount, false);
         };
 
         const applyPagination = picker => {
             const rows = Array.from(picker.querySelectorAll('.nominee-row'));
             const filteredRows = rows.filter(row => row.dataset.filterMatch === 'true');
-            const pageSize = 10;
+            const pageSize = Number(picker.querySelector('.page-length').value);
             const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
             const currentPage = Math.min(Number(picker.dataset.currentPage || 1), pageCount);
             picker.dataset.currentPage = String(currentPage);
             const firstVisible = (currentPage - 1) * pageSize;
-            const lastVisible = firstVisible + pageSize;
-            const visibleRows = new Set(filteredRows.slice(firstVisible, lastVisible));
+            const visibleRows = new Set(filteredRows.slice(firstVisible, firstVisible + pageSize));
             rows.forEach(row => {
                 row.hidden = !visibleRows.has(row);
             });
+            picker.querySelector('.nominee-empty-row').hidden = filteredRows.length > 0;
 
-            const pagination = picker.querySelector('.nominee-pagination');
-            const summary = pagination.querySelector('.pagination-summary');
-            const previous = pagination.querySelector('.page-previous');
-            const next = pagination.querySelector('.page-next');
-            summary.textContent = filteredRows.length === 0
-                ? 'Showing 0 of 0 eligible employees'
-                : `Showing ${firstVisible + 1}-${Math.min(lastVisible, filteredRows.length)} of ${filteredRows.length} eligible employees (10 per page)`;
-            previous.disabled = currentPage <= 1;
-            next.disabled = currentPage >= pageCount;
-            pagination.classList.toggle('d-none', filteredRows.length <= pageSize);
+            picker.querySelector('.dataTables_info').textContent =
+                `Showing ${filteredRows.length ? firstVisible + 1 : 0} to ${firstVisible + visibleRows.size} of ${filteredRows.length} entries` +
+                (filteredRows.length < rows.length ? ` (filtered from ${rows.length} total entries)` : '');
+            renderPageButtons(picker, currentPage, pageCount);
         };
 
         const refreshPicker = picker => {
             const departmentSelect = picker.querySelector('.department-filter');
             const designationSelect = picker.querySelector('.designation-filter');
+            const search = picker.querySelector('.nominee-search').value.trim().toLowerCase();
             const rows = Array.from(picker.querySelectorAll('.nominee-row'));
+            // Read the choices first: rebuilding the options clears them.
+            const department = departmentSelect.value;
+            const designation = designationSelect.value;
             const departments = new Map();
             const designations = new Map();
             rows.forEach(row => {
-                const departmentCell = row.cells[1].textContent.trim();
-                const designationCell = row.cells[2].textContent.trim();
-                departments.set(row.dataset.departmentCode || '', departmentCell);
-                if (!departmentSelect.value || row.dataset.departmentCode === departmentSelect.value) {
-                    designations.set(row.dataset.designationCode || '', designationCell);
+                departments.set(row.dataset.departmentCode || '', row.cells[1].textContent.trim());
+                if (!department || row.dataset.departmentCode === department) {
+                    designations.set(row.dataset.designationCode || '', row.cells[2].textContent.trim());
                 }
             });
-            const selectedDesignation = designationSelect.value;
-            departmentSelect.replaceChildren(new Option('All departments', ''));
-            addOptions(departmentSelect, departments);
-            if (!departments.has(departmentSelect.value)) departmentSelect.value = '';
-            designationSelect.replaceChildren(new Option('All designations', ''));
-            addOptions(designationSelect, designations);
-            if (!designations.has(selectedDesignation)) designationSelect.value = '';
-            else designationSelect.value = selectedDesignation;
+            fillOptions(departmentSelect, 'All departments', departments, department);
+            fillOptions(designationSelect, 'All designations', designations, designation);
             rows.forEach(row => {
-                const matchesFilters = !(departmentSelect.value && row.dataset.departmentCode !== departmentSelect.value)
-                    && !(designationSelect.value && row.dataset.designationCode !== designationSelect.value);
-                row.dataset.filterMatch = matchesFilters ? 'true' : 'false';
+                const matches = (!departmentSelect.value || row.dataset.departmentCode === departmentSelect.value)
+                    && (!designationSelect.value || row.dataset.designationCode === designationSelect.value)
+                    && Array.from(row.cells).some(cell => cell.textContent.toLowerCase().includes(search));
+                row.dataset.filterMatch = String(matches);
             });
+            picker.dataset.currentPage = '1';
             applyPagination(picker);
         };
 
         const updateCounts = () => {
-            const selectedIds = pickers.flatMap(picker =>
-                Array.from(picker.querySelectorAll('.nominee-checkbox:checked')).map(checkbox => checkbox.value));
+            const selectedIds = pickers.flatMap(picker => checkedIn(picker).map(checkbox => checkbox.value));
             const uniqueSelectedIds = new Set(selectedIds);
-            const selectedTotal = pickers.reduce((sum, picker) =>
-                sum + picker.querySelectorAll('.nominee-checkbox:checked').length, 0);
-            const requiredTotal = pickers.reduce((sum, picker) =>
-                sum + Number(picker.dataset.requiredCount), 0);
+            const requiredTotal = pickers.reduce((sum, picker) => sum + Number(picker.dataset.requiredCount), 0);
             const counts = pickers.map(picker => {
-                const selected = picker.querySelectorAll('.nominee-checkbox:checked').length;
-                return `${selected}/${picker.dataset.requiredCount}`;
+                const selected = checkedIn(picker).length;
+                const required = Number(picker.dataset.requiredCount);
+                const pill = picker.querySelector('.selected-pill');
+                pill.textContent = `${selected} / ${required} selected`;
+                pill.classList.toggle('is-complete', selected === required);
+                return `${selected}/${required}`;
             });
-            total.textContent = `${selectedTotal}/${requiredTotal} external nominees selected` +
+            total.textContent = `${selectedIds.length}/${requiredTotal} external nominees selected` +
                 (counts.length > 1 ? ` (${counts.join(' + ')})` : '') +
-                `. ${uniqueSelectedIds.size}/${requiredTotal} unique nominees. Selections remain saved when you change filters.`;
+                `. ${uniqueSelectedIds.size}/${requiredTotal} unique nominees. Selections are kept when you change filters.`;
             return selectedIds.length === uniqueSelectedIds.size;
         };
 
@@ -288,19 +255,15 @@
             refreshPicker(picker);
             picker.querySelector('.department-filter').addEventListener('change', () => {
                 picker.querySelector('.designation-filter').value = '';
-                picker.dataset.currentPage = '1';
                 refreshPicker(picker);
             });
-            picker.querySelector('.designation-filter').addEventListener('change', () => {
+            picker.querySelector('.designation-filter').addEventListener('change', () => refreshPicker(picker));
+            picker.querySelector('.nominee-search').addEventListener('input', () => refreshPicker(picker));
+            picker.querySelector('.nominee-search').addEventListener('keydown', event => {
+                if (event.key === 'Enter') event.preventDefault(); // search only; do not submit the form
+            });
+            picker.querySelector('.page-length').addEventListener('change', () => {
                 picker.dataset.currentPage = '1';
-                refreshPicker(picker);
-            });
-            picker.querySelector('.page-previous').addEventListener('click', () => {
-                picker.dataset.currentPage = String(Math.max(1, Number(picker.dataset.currentPage || 1) - 1));
-                applyPagination(picker);
-            });
-            picker.querySelector('.page-next').addEventListener('click', () => {
-                picker.dataset.currentPage = String(Number(picker.dataset.currentPage || 1) + 1);
                 applyPagination(picker);
             });
             picker.querySelectorAll('.nominee-checkbox').forEach(checkbox =>
@@ -309,10 +272,10 @@
         updateCounts();
 
         form.addEventListener('submit', event => {
-            const invalid = pickers.filter(picker =>
-                picker.querySelectorAll('.nominee-checkbox:checked').length !== Number(picker.dataset.requiredCount));
+            const incomplete = pickers.some(picker =>
+                checkedIn(picker).length !== Number(picker.dataset.requiredCount));
             const hasUniqueNominees = updateCounts();
-            if (invalid.length || !hasUniqueNominees) {
+            if (incomplete || !hasUniqueNominees) {
                 event.preventDefault();
                 validation.textContent = hasUniqueNominees
                     ? 'Select the required number of nominees in each evaluator category before saving.'

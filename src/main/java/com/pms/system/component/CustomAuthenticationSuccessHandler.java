@@ -22,6 +22,8 @@ import jakarta.servlet.http.HttpServletResponse;
 @RequiredArgsConstructor
 public class CustomAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
 
+	public static final String LOGIN_SUCCESS_SESSION_KEY = "LOGIN_SUCCESS_USER";
+
 	private final AuditLogService auditLogService;
 	private final LoginAttemptService loginAttemptService;
 
@@ -38,6 +40,9 @@ public class CustomAuthenticationSuccessHandler implements AuthenticationSuccess
 				.userAgent(request.getHeader("User-Agent"))
 				.details("Authentication succeeded.")
 				.build());
+
+		// one-time flag: the dashboard shows the welcome bar once, then clears it
+		request.getSession().setAttribute(LOGIN_SUCCESS_SESSION_KEY, authentication.getName());
 
 		response.sendRedirect(request.getContextPath() + "/dashboard");
 	}

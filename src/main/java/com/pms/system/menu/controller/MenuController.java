@@ -104,7 +104,7 @@ public class MenuController {
 
 		// check the returntype
 		if (getResponse.isSuccess()) {
-			redirectAttributes.addFlashAttribute("message", getResponse.getMessage());
+			redirectAttributes.addFlashAttribute("successMessage", getResponse.getMessage());
 		} else {
 			redirectAttributes.addFlashAttribute("errorMessage", getResponse.getMessage());
 		}

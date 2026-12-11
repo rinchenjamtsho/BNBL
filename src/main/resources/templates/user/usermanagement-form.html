@@ -19,9 +19,6 @@
             </div>
         </header>
 
-        <div th:if="${message}" class="alert alert-success uf-message" role="status" th:text="${message}"></div>
-        <div th:if="${error}" class="alert alert-danger uf-message" role="alert" th:text="${error}"></div>
-
         <form th:action="@{/user/status-update}" th:object="${adminActionDto}" method="post" class="uf-form">
             <input type="hidden" th:field="*{applicationId}">
 
@@ -91,5 +88,6 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
 </body>
 </html>

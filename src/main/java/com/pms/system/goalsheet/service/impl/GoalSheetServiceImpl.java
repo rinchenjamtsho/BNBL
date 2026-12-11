@@ -3,8 +3,10 @@ package com.pms.system.goalsheet.service.impl;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -214,8 +216,22 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 	@Override
 	@Transactional(readOnly = true)
 	public List<GoalSheetDTO> getAllGoalSheets() {
-		return goalSheetRepository.findAll().stream().map(goalSheet -> {
+		List<GoalSheet> goalSheets = goalSheetRepository.findAll();
+		List<Long> employeeIds = goalSheets.stream()
+				.map(GoalSheet::getEmployeeId)
+				.filter(employeeId -> employeeId != null)
+				.distinct()
+				.toList();
+		Map<Long, Employee> employeesById = new HashMap<>();
+		employeeRepository.findAllById(employeeIds)
+				.forEach(employee -> employeesById.put(employee.getId(), employee));
+
+		return goalSheets.stream().map(goalSheet -> {
 			GoalSheetDTO dto = goalSheetMapper.toDTO(goalSheet);
+			Employee employee = employeesById.get(goalSheet.getEmployeeId());
+			if (employee != null) {
+				dto.setEmployeeCode(employee.getEmployeeCode());
+			}
 			if (goalSheet.getPerformanceCycleId() != null) {
 				performanceCycleRepository.findById(goalSheet.getPerformanceCycleId()).ifPresent(cycle -> {
 					dto.setPerformanceCycleName(cycle.getCycleName());

@@ -1,0 +1,157 @@
+/* Cards, tables, search and paging come from admin-management.css, as on
+   All Goal Sheets. Font rules need !important to beat typography.css. */
+
+.nominations-page .users-table-card {
+    margin-bottom: 18px;
+}
+
+.nominations-page .nominations-intro {
+    padding: 16px;
+}
+
+.nominations-page .nominations-appraisee {
+    margin: 0 0 12px;
+    color: var(--bsc-navy);
+    font-size: 13px !important;
+    font-weight: 700;
+}
+
+.nominations-page .nominations-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--bsc-line);
+    border-left: 3px solid var(--bsc-red);
+    border-radius: 6px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+}
+
+.nominations-page .nominations-notice > i {
+    color: var(--bsc-red);
+}
+
+.nominations-page .nominations-notice p,
+.nominations-page .nominations-total,
+.nominations-page .alert {
+    margin: 0;
+    font-size: 12px !important;
+    line-height: 1.6;
+}
+
+.nominations-page .nominations-total {
+    color: var(--bsc-navy);
+    font-weight: 700;
+}
+
+.nominations-page .alert {
+    margin-bottom: 12px;
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: var(--bsc-danger);
+}
+
+.nominations-page .users-table-card .total-pill.is-complete {
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.nominations-page .nominee-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 14px 16px 4px;
+}
+
+.nominations-page .nominee-filters .form-label {
+    margin-bottom: 6px;
+    font-size: 12px !important;
+    font-weight: 700;
+}
+
+.nominations-page .nominee-filters .form-select {
+    min-height: 36px;
+    padding: 7px 32px 7px 11px;
+    border: 1px solid var(--bsc-field);
+    border-radius: 5px;
+    font-size: 12px !important;
+}
+
+.nominations-page .dataTables_wrapper label {
+    font-size: 11px !important;
+}
+
+.nominations-page .nominee-table th:first-child,
+.nominations-page .nominee-table td:first-child {
+    width: 70px;
+    text-align: center;
+}
+
+.nominations-page .nominee-code {
+    display: inline-flex;
+    padding: 4px 8px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 5px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.nominations-page .nominee-name {
+    font-weight: 700;
+}
+
+.nominations-page .nominee-checkbox {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border-color: var(--bsc-muted);
+    cursor: pointer;
+}
+
+.nominations-page .nominee-checkbox:checked {
+    border-color: var(--bsc-navy);
+    background-color: var(--bsc-navy);
+}
+
+.nominations-page .nominee-checkbox:focus-visible,
+.nominations-page .paginate_button:focus-visible {
+    outline: 2px solid rgb(244 0 0 / 35%);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+
+.nominations-page .nominee-empty {
+    color: var(--bsc-muted) !important;
+    text-align: center;
+}
+
+.nominations-page .nominations-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+}
+
+.nominations-page .nominations-actions .btn {
+    min-height: 36px;
+    font-size: 12px !important;
+}
+
+@media (max-width: 575.98px) {
+    .nominations-page .nominee-filters {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .nominations-page .nominations-actions {
+        flex-direction: column-reverse;
+    }
+
+    .nominations-page .nominations-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

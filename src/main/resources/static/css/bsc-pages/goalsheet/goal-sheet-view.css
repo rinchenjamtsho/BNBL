@@ -978,4 +978,31 @@
                 position: static;
             }
         }
+
+        .goal-sheet-container :where(*:not([class*="bi-"]):not([class*="fa-"])) {
+            font-family: var(--font-body) !important;
+            font-size: 12px !important;
+        }
+
+        .goal-sheet-container .sheet-title,
+        .goal-sheet-container .goal-add-title,
+        .goal-sheet-container .approval-title {
+            font-family: var(--font-heading) !important;
+            font-size: 16px !important;
+        }
+
+        .goal-sheet-container .sheet-version {
+            font-family: var(--font-heading) !important;
+            font-size: 10px !important;
+        }
+
+        .goal-sheet-container .goals-table thead th {
+            font-family: var(--font-heading) !important;
+            font-size: 11px !important;
+        }
+
+        .goal-export-button {
+            font-family: var(--font-heading) !important;
+            font-size: 11px !important;
+        }
     

@@ -67,9 +67,9 @@ public class RoleMasterController {
 
 		// check the returntype
 		if (getResponse.isSuccess()) {
-			redirectAttributes.addFlashAttribute("message", getResponse.getMessage());
+			redirectAttributes.addFlashAttribute("successMessage", getResponse.getMessage());
 		} else {
-			redirectAttributes.addFlashAttribute("message", getResponse.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", getResponse.getMessage());
 		}
 
 		return "redirect:/role/addrolefrm";
