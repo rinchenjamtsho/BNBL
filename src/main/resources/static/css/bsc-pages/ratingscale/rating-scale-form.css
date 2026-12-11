@@ -1,0 +1,13 @@
+.rating-scale-form-page,
+.rating-scale-form-page :where(*:not([class*="bi-"]):not([class*="fa-"])) {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+}
+
+.rating-scale-form-page :where(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-heading) !important;
+}
+
+.rating-scale-form-page .form-card-header h3 {
+    font-size: 16px !important;
+}
