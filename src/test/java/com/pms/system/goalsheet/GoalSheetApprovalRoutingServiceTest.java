@@ -145,6 +145,17 @@ class GoalSheetApprovalRoutingServiceTest {
 		assertEquals(null, routingService.getNextAuthority(ceo, null));
 	}
 
+	@Test
+	void configuredExecutiveWorkflowFollowsTheCeoReportingPositionInsteadOfBoardSpecialCase() {
+		Employee ceo = employee(3L, "EMP-3", "Chief Executive Officer", "CEO", null, null, null);
+		reportTo(ceo, "BOD", "Board of Directors");
+		Employee board = employee(4L, "EMP-4", "Board of Directors", "BOD", null, null, null);
+		when(employeeRepository.findAll()).thenReturn(List.of(ceo, board));
+
+		assertEquals(List.of(board), routingService.getApprovalChain(ceo, true));
+		assertEquals(null, routingService.getNextAuthority(ceo, board.getId(), true));
+	}
+
 	private Employee employee(Long id, String code, String title, String designationCode,
 			String branchCode, String branch, String departmentCode) {
 		Employee employee = new Employee();

@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyString;
 
 import java.security.Principal;
 import java.util.List;
@@ -23,10 +24,10 @@ import com.pms.system.pms.dto.Feedback360SummaryDTO;
 import com.pms.system.pms.dto.FeedbackCycleDTO;
 import com.pms.system.pms.dto.FeedbackRequestDTO;
 import com.pms.system.pms.entity.Employee;
-import com.pms.system.user.entity.Role;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.menu.service.RoleMenuPermissionService;
 
 class FeedbackRequestControllerAnnual360Test {
 
@@ -37,7 +38,7 @@ class FeedbackRequestControllerAnnual360Test {
 		UserRepository userRepository = mock(UserRepository.class);
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		FeedbackRequestController controller = new FeedbackRequestController(requestService, reportService,
-				employeeRepository, userRepository);
+				employeeRepository, userRepository, mock(RoleMenuPermissionService.class));
 		User user = new User();
 		user.setEmailAddress("manager@example.com");
 		Employee manager = new Employee();
@@ -82,7 +83,8 @@ class FeedbackRequestControllerAnnual360Test {
 		UserRepository userRepository = mock(UserRepository.class);
 		EmployeeRepository employeeRepository = mock(EmployeeRepository.class);
 		FeedbackRequestController controller = new FeedbackRequestController(requestService,
-				mock(Feedback360ReportService.class), employeeRepository, userRepository);
+				mock(Feedback360ReportService.class), employeeRepository, userRepository,
+				mock(RoleMenuPermissionService.class));
 		User user = new User();
 		user.setEmailAddress("unlinked@example.com");
 		when(userRepository.findByUsername("unlinked")).thenReturn(Optional.of(user));
@@ -100,13 +102,11 @@ class FeedbackRequestControllerAnnual360Test {
 		FeedbackRequestService requestService = mock(FeedbackRequestService.class);
 		Feedback360ReportService reportService = mock(Feedback360ReportService.class);
 		UserRepository userRepository = mock(UserRepository.class);
+		RoleMenuPermissionService roleMenuPermissionService = mock(RoleMenuPermissionService.class);
 		FeedbackRequestController controller = new FeedbackRequestController(requestService, reportService,
-				mock(EmployeeRepository.class), userRepository);
+				mock(EmployeeRepository.class), userRepository, roleMenuPermissionService);
 		Principal chiefHr = () -> "chief-hr";
-		User user = new User();
-		Role role = new Role();
-		role.setRoleName("CHIEF_HR");
-		user.addRole(role);
+		when(roleMenuPermissionService.hasPermission(anyString(), anyString(), anyString())).thenReturn(true);
 
 		FeedbackCycleDTO cycle = new FeedbackCycleDTO();
 		cycle.setId(1L);
@@ -118,7 +118,6 @@ class FeedbackRequestControllerAnnual360Test {
 		assignment.setContextId(1L);
 		assignment.setStatus("NOMINATIONS");
 		assignment.setResponsesReceived(2);
-		when(userRepository.findByUsername("chief-hr")).thenReturn(Optional.of(user));
 		when(requestService.getAnnual360Cycles()).thenReturn(List.of(cycle));
 
 		ExtendedModelMap managementModel = new ExtendedModelMap();

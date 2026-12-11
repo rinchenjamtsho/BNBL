@@ -243,6 +243,11 @@ public class PerformanceReviewController {
 	public String showMyExecutiveFinalRating(Model model, Principal principal) {
 		Employee employee = getExecutiveEmployee(principal);
 		model.addAttribute("finalRatings", executiveFinalRatingService.getFinalRatings(employee.getId()));
+		var weights = executiveFinalRatingService.getWeightConfiguration();
+		model.addAttribute("individualWeightPercent",
+				weights.individualWeightPercent().stripTrailingZeros().toPlainString());
+		model.addAttribute("corporateWeightPercent",
+				weights.corporateWeightPercent().stripTrailingZeros().toPlainString());
 		model.addAttribute("canViewFinal360Rating", true);
 		return "performancereview/executive-final-rating";
 	}

@@ -57,7 +57,7 @@
                 <span aria-hidden="true">through</span>
                 <span th:text="${selectedCycle.submissionDeadline}">Deadline</span>
             </div>
-            <form th:if="${selectedCycle != null and (selectedCycle.status == 'DRAFT' or selectedCycle.status == 'NOMINATIONS')}" method="post"
+            <form th:if="${selectedCycle != null and (selectedCycle.status == 'DRAFT' or selectedCycle.status == 'NOMINATIONS') and (canCreate360 or canEdit360)}" method="post"
                   th:action="@{/feedback-requests/annual-360/assign}" class="d-flex flex-wrap gap-2 align-items-center">
                 <input type="hidden" name="cycleId" th:value="${selectedCycleId}">
                 <button class="btn uf-btn-primary" type="submit">
@@ -72,15 +72,15 @@
                 </ul>
             </div>
             <div th:if="${selectedCycle != null}" class="cycle-actions">
-                <form th:if="${selectedCycle.status == 'OPEN'}"
+                <form th:if="${selectedCycle.status == 'OPEN' and (canSubmit360 or canEdit360)}"
                       th:action="@{/feedback-requests/annual-360/{id}/close(id=${selectedCycle.id})}" method="post">
                     <button class="btn btn-cycle-close" type="submit"><i class="bi bi-lock" aria-hidden="true"></i> Close cycle</button>
                 </form>
-                <form th:if="${selectedCycle.status == 'CLOSED'}"
+                <form th:if="${selectedCycle.status == 'CLOSED' and canApprove360}"
                       th:action="@{/feedback-requests/annual-360/{id}/approve(id=${selectedCycle.id})}" method="post">
                     <button class="btn btn-cycle-approve" type="submit"><i class="bi bi-check2-circle" aria-hidden="true"></i> Approve results</button>
                 </form>
-                <form th:if="${selectedCycle.status == 'RESULTS_APPROVED'}"
+                <form th:if="${selectedCycle.status == 'RESULTS_APPROVED' and canApprove360}"
                       th:action="@{/feedback-requests/annual-360/{id}/archive(id=${selectedCycle.id})}" method="post">
                     <button class="btn btn-cycle-archive" type="submit"><i class="bi bi-archive" aria-hidden="true"></i> Archive cycle</button>
                 </form>

@@ -1,5 +1,6 @@
 package com.pms.system.systemconfig.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import com.pms.system.pms.dto.SystemConfigDTO;
@@ -30,4 +31,12 @@ public interface SystemConfigService {
 	void proposeExecutiveAppraisalWeights(ExecutiveAppraisalWeightProposalDTO proposal, String username);
 
 	void approveExecutiveAppraisalWeights(ExecutiveAppraisalWeightProposalDTO proposal, String username);
+
+	ExecutiveAppraisalWeightConfiguration getExecutiveAppraisalWeightConfiguration();
+
+	ExecutiveAppraisalWeightConfiguration getExecutiveAppraisalWeightConfiguration(
+			Integer performanceYear, String designation);
+
+	void updateExecutiveAppraisalWeightConfiguration(
+			BigDecimal individualWeightPercent, BigDecimal corporateWeightPercent, String username);
 }

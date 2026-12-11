@@ -27,7 +27,8 @@
                 <div class="uf-grid questionnaire-question-fields">
                     <div class="uf-field questionnaire-role-field">
                         <label for="appraiseeRole" class="form-label">Questionnaire set <span class="uf-required">*</span></label>
-                        <select id="appraiseeRole" th:field="*{appraiseeRole}" class="form-select" required>
+                        <select id="appraiseeRole" th:field="*{appraiseeRole}" class="form-select" required
+                                th:disabled="${!canSaveQuestion}">
                             <option value="">Select the authorized-user group</option>
                             <option th:each="role : ${appraiseeRoles}" th:value="${role.name()}"
                                     th:text="${role.displayName}"></option>
@@ -39,11 +40,12 @@
                     <div class="uf-field questionnaire-question-text">
                         <label for="questionText" class="form-label">Question <span class="uf-required">*</span></label>
                         <textarea id="questionText" th:field="*{questionText}" maxlength="1000" rows="3"
-                                  class="form-control" required></textarea>
+                                  class="form-control" required th:disabled="${!canSaveQuestion}"></textarea>
                     </div>
                     <div class="uf-field">
                         <label for="category" class="form-label">Category (optional)</label>
-                        <select id="category" th:field="*{category}" class="form-select">
+                        <select id="category" th:field="*{category}" class="form-select"
+                                th:disabled="${!canSaveQuestion}">
                             <option value="">Select a category</option>
                             <option th:each="category : ${questionCategories}"
                                     th:value="${category.displayName}"
@@ -52,7 +54,8 @@
                     </div>
                     <div class="uf-field">
                         <label for="displayOrder" class="form-label">Display order</label>
-                        <input id="displayOrder" type="number" th:field="*{displayOrder}" min="0" class="form-control">
+                        <input id="displayOrder" type="number" th:field="*{displayOrder}" min="0"
+                               class="form-control" th:disabled="${!canSaveQuestion}">
                     </div>
                 </div>
             </div>
@@ -60,7 +63,7 @@
         <input type="hidden" th:field="*{active}">
         <div class="uf-actions">
             <a th:href="@{/feedback-requests/questions}" class="btn uf-btn-secondary">Cancel</a>
-            <button class="btn uf-btn-primary" type="submit">
+            <button class="btn uf-btn-primary" type="submit" th:if="${canSaveQuestion}">
                 <i class="bi bi-floppy" aria-hidden="true"></i> Save question
             </button>
         </div>

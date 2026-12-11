@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -27,6 +26,7 @@ import com.pms.system.feedbackrequest.service.FeedbackRequestService;
 import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.menu.service.RoleMenuPermissionService;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.dto.FeedbackDTO;
@@ -62,6 +62,8 @@ public class FeedbackController {
 	private final RatingScaleRepository ratingScaleRepository;
 	private final GoalSheetService goalSheetService;
 	private final GoalService goalService;
+	private final RoleMenuPermissionService roleMenuPermissionService;
+	private static final String FEEDBACK_MENU_PATH = "/feedback/all";
 
 	private static String DISPLAY_FEEDBACK_FORM = "feedback/feedback-form";
 	private static String DISPLAY_FEEDBACK_LIST = "feedback/feedback-list";
@@ -269,20 +271,20 @@ public class FeedbackController {
 	}
 
 	@GetMapping("/all")
-	public String showAllFeedback(Model model, Authentication authentication) {
+	public String showAllFeedback(Model model, Principal principal) {
 		log.info("Show all feedback");
 		List<FeedbackDTO> feedbackList = feedbackService.getAllFeedback().stream()
 				.filter(feedback -> !is360Feedback(feedback)).toList();
 		model.addAttribute("feedbackList", feedbackList);
-		model.addAttribute("canManageFeedback", authentication.getAuthorities().stream()
-				.anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority())));
+		model.addAttribute("canManageFeedback", hasMenuPermission(principal, "CREATE")
+				|| hasMenuPermission(principal, "EDIT"));
 		return DISPLAY_FEEDBACK_LIST;
 	}
 
 	@GetMapping("/edit/{id}")
 	public String editFeedback(@PathVariable Long id, Model model, Principal principal) {
 		FeedbackDTO feedback = feedbackService.getFeedbackById(id);
-		requireHrAdministratorFor360(feedback, principal);
+		requireMenuPermissionFor360(feedback, principal, "EDIT");
 		model.addAttribute("feedback", feedback);
 		prepareFeedbackFormModel(model, principal, feedback);
 		return DISPLAY_FEEDBACK_FORM;
@@ -291,7 +293,7 @@ public class FeedbackController {
 	@GetMapping("/code/{feedbackCode}")
 	public ResponseEntity<FeedbackDTO> getFeedbackByCode(@PathVariable String feedbackCode, Principal principal) {
 		FeedbackDTO feedback = feedbackService.getFeedbackByCode(feedbackCode);
-		requireHrAdministratorFor360(feedback, principal);
+		requireMenuPermissionFor360(feedback, principal, "VIEW");
 		return ResponseEntity.ok(feedback);
 	}
 
@@ -318,7 +320,7 @@ public class FeedbackController {
 	@GetMapping("/type/{feedbackType}")
 	public ResponseEntity<List<FeedbackDTO>> getByFeedbackType(@PathVariable String feedbackType, Principal principal) {
 		if ("360".equalsIgnoreCase(feedbackType)) {
-			requireHrAdministrator(principal);
+			requireMenuPermission(principal, "VIEW");
 		}
 		return ResponseEntity.ok(filter360ForNonHr(feedbackService.getByFeedbackType(feedbackType), principal));
 	}
@@ -326,7 +328,7 @@ public class FeedbackController {
 	@GetMapping("/source/{feedbackSource}")
 	public ResponseEntity<List<FeedbackDTO>> getByFeedbackSource(@PathVariable String feedbackSource, Principal principal) {
 		if ("360".equalsIgnoreCase(feedbackSource)) {
-			requireHrAdministrator(principal);
+			requireMenuPermission(principal, "VIEW");
 		}
 		return ResponseEntity.ok(filter360ForNonHr(feedbackService.getByFeedbackSource(feedbackSource), principal));
 	}
@@ -340,14 +342,14 @@ public class FeedbackController {
 	public ResponseEntity<FeedbackDTO> updateFeedback(@PathVariable Long id, @RequestBody FeedbackDTO dto,
 			Principal principal) {
 		log.info("Request to update feedback ID: {}", id);
-		requireHrAdministratorFor360(feedbackService.getFeedbackById(id), principal);
+		requireMenuPermissionFor360(feedbackService.getFeedbackById(id), principal, "EDIT");
 		return ResponseEntity.ok(feedbackService.updateFeedback(id, dto));
 	}
 
 	@PatchMapping("/{id}/acknowledge")
 	public ResponseEntity<Void> acknowledgeFeedback(@PathVariable Long id, Principal principal) {
 		log.info("Request to acknowledge feedback ID: {}", id);
-		requireHrAdministratorFor360(feedbackService.getFeedbackById(id), principal);
+		requireMenuPermissionFor360(feedbackService.getFeedbackById(id), principal, "EDIT");
 		feedbackService.acknowledgeFeedback(id);
 		return ResponseEntity.noContent().build();
 	}
@@ -355,7 +357,7 @@ public class FeedbackController {
 	@DeleteMapping("/{id}")
 	public ResponseEntity<Void> deleteFeedback(@PathVariable Long id, Principal principal) {
 		log.info("Request to delete feedback ID: {}", id);
-		requireHrAdministratorFor360(feedbackService.getFeedbackById(id), principal);
+		requireMenuPermissionFor360(feedbackService.getFeedbackById(id), principal, "DELETE");
 		feedbackService.deleteFeedback(id);
 		return ResponseEntity.noContent().build();
 	}
@@ -475,46 +477,27 @@ public class FeedbackController {
 				.toList());
 	}
 
-	private boolean isAdmin(Principal principal) {
-		return principal != null && userRepository.findByUsername(principal.getName()).stream()
-				.flatMap(user -> user.getUserRoles().stream())
-				.map(userRole -> userRole.getRole().getRoleName())
-				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
-						|| "APPROVER".equalsIgnoreCase(role) || "ROLE_APPROVER".equalsIgnoreCase(role));
-	}
-
-	private boolean isHrAdministrator(Principal principal) {
-		boolean authorityMatch = principal instanceof Authentication authentication
-				&& authentication.getAuthorities().stream().anyMatch(authority ->
-						"ROLE_ADMIN".equals(authority.getAuthority())
-								|| "ROLE_HR_ADMIN".equals(authority.getAuthority())
-								|| "ROLE_HR_ADMINISTRATOR".equals(authority.getAuthority()));
-		boolean accountRoleMatch = principal != null && userRepository.findByUsername(principal.getName()).stream()
-				.flatMap(user -> user.getUserRoles().stream())
-				.map(userRole -> userRole.getRole().getRoleName())
-				.anyMatch(role -> "ADMIN".equalsIgnoreCase(role) || "ROLE_ADMIN".equalsIgnoreCase(role)
-						|| "HR_ADMIN".equalsIgnoreCase(role) || "ROLE_HR_ADMIN".equalsIgnoreCase(role)
-						|| "HR_ADMINISTRATOR".equalsIgnoreCase(role)
-						|| "ROLE_HR_ADMINISTRATOR".equalsIgnoreCase(role));
-		return authorityMatch || accountRoleMatch;
-	}
-
-	private void requireHrAdministrator(Principal principal) {
-		if (!isHrAdministrator(principal)) {
+	private void requireMenuPermission(Principal principal, String... permissionCodes) {
+		if (principal == null || java.util.Arrays.stream(permissionCodes)
+				.noneMatch(permission -> hasMenuPermission(principal, permission))) {
 			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,
-					"Only the HR Administrator can view confidential 360-degree feedback.");
+					"You do not have the required menu permission to view confidential 360-degree feedback.");
 		}
 	}
 
+	private boolean hasMenuPermission(Principal principal, String permissionCode) {
+		return principal != null && roleMenuPermissionService.hasPermission(
+				principal.getName(), FEEDBACK_MENU_PATH, permissionCode);
+	}
+
 	private List<FeedbackDTO> filter360ForNonHr(List<FeedbackDTO> feedbackList, Principal principal) {
-		return isHrAdministrator(principal) ? feedbackList
+		return hasMenuPermission(principal, "VIEW") ? feedbackList
 				: feedbackList.stream().filter(feedback -> !is360Feedback(feedback)).toList();
 	}
 
-	private void requireHrAdministratorFor360(FeedbackDTO feedback, Principal principal) {
-		if (is360Feedback(feedback) && !isHrAdministrator(principal)) {
-			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN,
-					"Only the HR Administrator can manage confidential 360-degree feedback.");
+	private void requireMenuPermissionFor360(FeedbackDTO feedback, Principal principal, String permissionCode) {
+		if (is360Feedback(feedback)) {
+			requireMenuPermission(principal, permissionCode);
 		}
 	}
 }

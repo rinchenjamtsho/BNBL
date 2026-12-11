@@ -70,7 +70,8 @@
                                             <label for="templateCode" class="form-label">Goalsheet Template <span class="uf-required">*</span></label>
                                             <select id="templateCode" th:field="*{templateCode}" class="form-select" required>
                                                 <option value="STANDARD">Standard Goalsheet</option>
-                                                <option value="CorporateScorecard_Assessment">CorporateScorecard_Assessment</option>
+                                                <option th:if="${canCreateCorporateScorecard}"
+                                                        value="CorporateScorecard_Assessment">Corporate Scorecard</option>
                                             </select>
                                         </div>
                                         <div class="uf-field">
@@ -104,7 +105,7 @@
                                             <th:block th:unless="${branchScopedGoalSheetCreator}">
                                                 <label for="branchFilter" class="form-label">Branch</label>
                                                 <select id="branchFilter" class="form-select">
-                                                    <option value="">All branches</option>
+                                                    <option th:unless="${executiveSetterCorporateOfficeScope}" value="">All branches</option>
                                                     <option th:each="branchOption : ${branchOptions}"
                                                             th:value="${branchOption.value}"
                                                             th:attr="data-branch-code=${branchOption.branchCode},data-branch-name=${branchOption.branchName}"
@@ -134,7 +135,11 @@
                                                         th:selected="${goalSheet.employeeId != null and goalSheet.employeeId == employee.id}"></option>
                                             </select>
                                             <small class="uf-field-help" th:if="${branchScopedGoalSheetCreator}">Employees are limited to your direct reports in your branch.</small>
-                                            <small class="uf-field-help" th:unless="${branchScopedGoalSheetCreator}"
+                                            <small class="uf-field-help" th:if="${executiveSetterCorporateOfficeScope}">
+                                                Executive setters can set standard goals for Chief, Director, and CEO positions in the Corporate Office.
+                                            </small>
+                                            <small class="uf-field-help"
+                                                   th:unless="${branchScopedGoalSheetCreator or executiveSetterCorporateOfficeScope}"
                                                    th:text="${chiefHrGoalSheetCreator ? 'Chief HR can set goals for all employees.' : (hierarchyScopedGoalSheetCreator ? 'Employees are limited to your direct reports.' : 'Employees are filtered by branch and designation.')}">
                                                 Employees are limited to your direct reports.
                                             </small>
@@ -526,6 +531,12 @@
                                 <form th:if="${goalSheet.templateCode != 'CorporateScorecard_Assessment'}"
                                       th:action="@{/goal-sheets/edit/{id}/cascade(id=${goalSheet.id})}" method="post">
                                     <button type="submit" class="btn btn-outline-primary btn-action">Share with Team</button>
+                                </form>
+                                <form th:if="${canSubmitExecutiveGoalSheet}"
+                                      th:action="@{/goal-sheets/{id}/submit(id=${goalSheet.id})}" method="post">
+                                    <button type="submit" class="btn btn-save btn-action">
+                                        Send goal sheet to executive for review
+                                    </button>
                                 </form>
                                 <form th:action="@{/goal-sheets/edit/{id}/save-draft(id=${goalSheet.id})}" method="post">
                                     <button type="submit" class="btn btn-cancel btn-action">Save as Draft</button>

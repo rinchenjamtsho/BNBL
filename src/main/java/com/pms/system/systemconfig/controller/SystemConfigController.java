@@ -1,7 +1,8 @@
 package com.pms.system.systemconfig.controller;
 
-import java.util.List;
+import java.math.BigDecimal;
 import java.security.Principal;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,12 +18,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.pms.system.systemconfig.service.SystemConfigService;
+import com.pms.system.menu.service.RoleMenuPermissionService;
 import com.pms.system.pms.dto.ExecutiveAppraisalWeightProposalDTO;
 import com.pms.system.pms.dto.SystemConfigDTO;
+import com.pms.system.systemconfig.service.ExecutiveAppraisalWeightConfiguration;
+import com.pms.system.systemconfig.service.SystemConfigService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -35,6 +39,7 @@ import lombok.extern.slf4j.Slf4j;
 public class SystemConfigController {
 
 	private final SystemConfigService systemConfigService;
+	private final RoleMenuPermissionService roleMenuPermissionService;
 
 	private static String DISPLAY_CONFIG_FORM = "systemconfig/system-config-form";
 	private static String DISPLAY_CONFIG_LIST = "systemconfig/system-config-list";
@@ -79,6 +84,40 @@ public class SystemConfigController {
 		List<SystemConfigDTO> configs = systemConfigService.getAllSystemConfigs();
 		model.addAttribute("configs", configs);
 		return DISPLAY_CONFIG_LIST;
+	}
+
+	@GetMapping("/executive-weights")
+	public String showExecutiveAppraisalWeights(Model model, Principal principal) {
+		ExecutiveAppraisalWeightConfiguration weights =
+				systemConfigService.getExecutiveAppraisalWeightConfiguration();
+		model.addAttribute("individualWeightPercent", weights.individualWeightPercent());
+		model.addAttribute("corporateWeightPercent", weights.corporateWeightPercent());
+		model.addAttribute("canEditConfiguration", principal != null
+				&& (roleMenuPermissionService.hasPermission(
+						principal.getName(), "/system-config/executive-weights", "CREATE")
+						|| roleMenuPermissionService.hasPermission(
+								principal.getName(), "/system-config/executive-weights", "EDIT")));
+		return "systemconfig/executive-appraisal-weights";
+	}
+
+	@PostMapping("/executive-weights")
+	public String updateExecutiveAppraisalWeights(
+			@RequestParam BigDecimal individualWeightPercent,
+			@RequestParam BigDecimal corporateWeightPercent,
+			Principal principal, RedirectAttributes redirectAttributes) {
+		if (principal == null) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
+					"Sign in to update executive appraisal weights.");
+		}
+		try {
+			systemConfigService.updateExecutiveAppraisalWeightConfiguration(
+					individualWeightPercent, corporateWeightPercent, principal.getName());
+			redirectAttributes.addFlashAttribute("successMessage",
+					"Executive final-rating weights were updated.");
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			redirectAttributes.addFlashAttribute("error", e.getMessage());
+		}
+		return "redirect:/system-config/executive-weights";
 	}
 
 	@GetMapping("/active")

@@ -10,6 +10,7 @@ import static org.mockito.ArgumentMatchers.any;
 
 import java.util.Optional;
 import java.util.List;
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -24,6 +25,7 @@ import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.goalsheet.service.GoalSheetExportService;
 import com.pms.system.master.service.GoalSheetPermissionService;
+import com.pms.system.master.service.ExecutiveGoalSheetSetterService;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.entity.PerformanceCycle;
@@ -61,8 +63,11 @@ class GoalSheetControllerAssignmentBindingTest {
 		sheet.setPerformanceCycleId(42L);
 		when(goalSheetService.getGoalSheetById(1L)).thenReturn(sheet);
 		PerformanceCycle cycle = new PerformanceCycle();
-		cycle.setStatus(PerformanceCycleStatus.MID_YEAR_REVIEW);
+		cycle.setStatus(PerformanceCycleStatus.IN_PROGRESS);
 		cycle.setPerformanceYear(2026);
+		cycle.setActive(true);
+		cycle.setMidYearStartDate(LocalDate.now().minusDays(1));
+		cycle.setMidYearEndDate(LocalDate.now().plusDays(1));
 		when(performanceCycleRepository.findById(42L)).thenReturn(Optional.of(cycle));
 		GoalDTO acceptedGoal = new GoalDTO();
 		acceptedGoal.setId(2L);
@@ -84,7 +89,8 @@ class GoalSheetControllerAssignmentBindingTest {
 				mock(EmployeeRepository.class),
 				mock(GoalRepository.class),
 				userRepository,
-				mock(GoalSheetApprovalRoutingService.class));
+				mock(GoalSheetApprovalRoutingService.class),
+				mock(ExecutiveGoalSheetSetterService.class));
 		ExtendedModelMap model = new ExtendedModelMap();
 
 		controller.viewGoalSheet(1L, model, () -> "admin");
@@ -118,7 +124,8 @@ class GoalSheetControllerAssignmentBindingTest {
 				mock(EmployeeRepository.class),
 				mock(GoalRepository.class),
 				userRepository,
-				mock(GoalSheetApprovalRoutingService.class));
+				mock(GoalSheetApprovalRoutingService.class),
+				mock(ExecutiveGoalSheetSetterService.class));
 		MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
 
 		mockMvc.perform(post("/goal-sheets/view/1/goals/2/delete")
@@ -156,7 +163,8 @@ class GoalSheetControllerAssignmentBindingTest {
 				mock(EmployeeRepository.class),
 				mock(GoalRepository.class),
 				userRepository,
-				mock(GoalSheetApprovalRoutingService.class));
+				mock(GoalSheetApprovalRoutingService.class),
+				mock(ExecutiveGoalSheetSetterService.class));
 		MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
 
 		mockMvc.perform(post("/goal-sheets/view/1/goals/add")

@@ -12,17 +12,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.pms.system.audit.service.AuditLogService;
+import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.goalsheet.GoalAppraiserEligibility;
 import com.pms.system.goalsheet.GoalSheetApprovalPolicy;
 import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.goalsheet.GoalRatingWindowPolicy;
+import com.pms.system.goalsheet.MidYearReviewWindowPolicy;
 import com.pms.system.goalsheet.GoalSheetWeightageValidator;
 import com.pms.system.enums.AuditActionType;
 import com.pms.system.enums.AuditEntityType;
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.GoalReviewStatus;
 import com.pms.system.enums.KpiStatus;
-import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.goal.service.GoalService;
 import com.pms.system.goal.service.GoalAchievementCalculator;
 import com.pms.system.pms.dto.GoalDTO;
@@ -32,7 +33,6 @@ import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalRatingSubmission;
 import com.pms.system.pms.entity.GoalSheet;
-import com.pms.system.pms.entity.PerformanceCycle;
 import com.pms.system.pms.entity.Task;
 import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.entity.StrategicObjective;
@@ -625,11 +625,18 @@ public class GoalServiceImpl implements GoalService {
 		goal.setEmployeeReviewComments(comments.trim());
 		goal.setEmployeeReviewedAt(LocalDateTime.now());
 		goalRepository.save(goal);
-		sheet.setStatus(ApplicationStatus.APPROVED);
+		sheet.setStatus(sheet.isExecutiveSetterManaged()
+				? ApplicationStatus.REVISION_REQUESTED : ApplicationStatus.APPROVED);
 		goalSheetRepository.save(sheet);
-		notifyGoalSupervisor(sheet.getSupervisorId(), goal, sheet.getSheetTitle(),
-				"Objective returned for revision", "The employee returned this objective: " + comments.trim(),
-				"/goal-sheets/view/" + goalSheetId);
+		if (sheet.isExecutiveSetterManaged()) {
+			notifyExecutiveGoalSheetSetter(sheet, "Objective returned for revision",
+					"The executive returned this objective: " + comments.trim(),
+					"/goal-sheets/edit/" + goalSheetId + "?tab=goals");
+		} else {
+			notifyGoalSupervisor(sheet.getSupervisorId(), goal, sheet.getSheetTitle(),
+					"Objective returned for revision", "The employee returned this objective: " + comments.trim(),
+					"/goal-sheets/view/" + goalSheetId);
+		}
 		log.info("Employee returned objective {} on goal sheet {} for revision", goalId, goalSheetId);
 	}
 
@@ -851,9 +858,13 @@ public class GoalServiceImpl implements GoalService {
 
 		Employee subject = employeeRepository.findById(goalSheet.getEmployeeId())
 				.orElseThrow(() -> new IllegalStateException("The assigned employee could not be found."));
-		Employee initialAuthority = approvalRoutingService.getInitialAuthority(subject);
+		boolean reportingHierarchyWorkflow = goalSheet.isExecutiveSetterManaged();
+		Employee initialAuthority = reportingHierarchyWorkflow
+				? approvalRoutingService.getInitialAuthority(subject, true)
+				: approvalRoutingService.getInitialAuthority(subject);
 		goalSheet.setSupervisorId(initialAuthority == null ? null : initialAuthority.getId());
-		if (!GoalSheetApprovalPolicy.isChiefExecutive(subject) && initialAuthority == null) {
+		if ((!GoalSheetApprovalPolicy.isChiefExecutive(subject) || reportingHierarchyWorkflow)
+				&& initialAuthority == null) {
 			throw new IllegalStateException(
 					"No reporting authority is assigned to this appraisal step.");
 		}
@@ -1259,6 +1270,24 @@ public class GoalServiceImpl implements GoalService {
 		notifyEmployee(employeeId, subject, message + " Goal sheet: " + sheetTitle, link);
 	}
 
+	private void notifyExecutiveGoalSheetSetter(GoalSheet sheet, String subject, String message, String link) {
+		String creatorLogin = sheet.getCreatedBy();
+		if (creatorLogin == null || creatorLogin.isBlank()) {
+			log.warn("Cannot notify setter for goal sheet {} because the creator is not recorded.", sheet.getId());
+			return;
+		}
+		Employee creator = userRepository.findByUsername(creatorLogin)
+				.flatMap(user -> EmployeeIdentityResolver.resolve(employeeRepository, creatorLogin,
+						user.getEmailAddress()))
+				.orElse(null);
+		if (creator == null) {
+			log.warn("Cannot notify setter {} for goal sheet {} because no employee profile is linked.",
+					creatorLogin, sheet.getId());
+			return;
+		}
+		notifyEmployee(creator.getId(), subject, message + " Goal sheet: " + sheet.getSheetTitle(), link);
+	}
+
 	private void notifyGoalSheetAppraiser(Long employeeId, GoalSheet goalSheet) {
 		notifyEmployee(employeeId, "Goal sheet appraisal action required",
 				"The goal sheet " + goalSheet.getSheetTitle()
@@ -1284,7 +1313,7 @@ public class GoalServiceImpl implements GoalService {
 
 	private List<Long> getGoalSheetAppraiserIds(GoalSheet goalSheet, List<Goal> goals,
 			Employee subject, Employee initialAuthority) {
-		if (GoalSheetApprovalPolicy.isChiefExecutive(subject)) {
+		if (GoalSheetApprovalPolicy.isChiefExecutive(subject) && !goalSheet.isExecutiveSetterManaged()) {
 			return goals.stream()
 					.map(Goal::getAssignedEmployeeId)
 					.filter(java.util.Objects::nonNull)
@@ -1357,8 +1386,7 @@ public class GoalServiceImpl implements GoalService {
 	private boolean isMidYearReview(GoalSheet goalSheet) {
 		return goalSheet.getPerformanceCycleId() != null
 				&& performanceCycleRepository.findById(goalSheet.getPerformanceCycleId())
-						.map(PerformanceCycle::getStatus)
-						.filter(status -> status == PerformanceCycleStatus.MID_YEAR_REVIEW)
+						.filter(MidYearReviewWindowPolicy::isOpen)
 						.isPresent();
 	}
 

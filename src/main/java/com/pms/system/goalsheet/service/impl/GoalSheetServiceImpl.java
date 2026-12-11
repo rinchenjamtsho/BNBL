@@ -16,8 +16,10 @@ import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.AuditActionType;
 import com.pms.system.enums.AuditEntityType;
 import com.pms.system.audit.service.AuditLogService;
+import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.goalsheet.GoalSheetApprovalPolicy;
+import com.pms.system.master.service.ExecutiveGoalSheetSetterService;
 import com.pms.system.goalsheet.GoalSheetWeightageValidator;
 import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.notification.service.NotificationService;
@@ -60,6 +62,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 	private final GoalSheetMapper goalSheetMapper;
 
 	private final GoalSheetApprovalRoutingService approvalRoutingService;
+	private final ExecutiveGoalSheetSetterService executiveGoalSheetSetterService;
 
 	private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -83,14 +86,18 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 
 		boolean corporateScorecard = isCorporateScorecard(goalSheet.getTemplateCode());
 		Employee employee = null;
+		boolean executiveSetterManaged = false;
 		if (corporateScorecard) {
 			goalSheet.setEmployeeId(null);
 		} else if (dto.getEmployeeId() != null) {
 			employee = findGoalSheetEmployee(dto.getEmployeeId());
 			goalSheet.setEmployeeId(employee.getId());
+			executiveSetterManaged = executiveGoalSheetSetterService.canSetForUsername(
+					GetCurrentUserUtil.getCurrentUsername(), employee);
 		} else {
 			throw new IllegalArgumentException("Select an employee for the goal sheet.");
 		}
+		goalSheet.setExecutiveSetterManaged(executiveSetterManaged);
 
 		if (dto.getPerformanceCycleId() != null) {
 			PerformanceCycle cycle = performanceCycleRepository.findById(dto.getPerformanceCycleId())
@@ -104,7 +111,9 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 					.orElseThrow(() -> new IllegalArgumentException("Select a valid supervisor."));
 			goalSheet.setSupervisorId(supervisor.getId());
 		} else if (!corporateScorecard) {
-			Employee authority = approvalRoutingService.getInitialAuthority(employee);
+			Employee authority = executiveSetterManaged
+					? approvalRoutingService.getInitialAuthority(employee, true)
+					: approvalRoutingService.getInitialAuthority(employee);
 			goalSheet.setSupervisorId(authority == null ? null : authority.getId());
 		}
 
@@ -119,9 +128,11 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		GoalSheet savedGoalSheet = goalSheetRepository.save(goalSheet);
 		recordGoalSheetChange(savedGoalSheet, AuditActionType.CREATED, null, savedGoalSheet.getStatus().name(),
 				"Goal sheet created.");
-		notifyEmployee(savedGoalSheet.getSupervisorId(), "GOAL_APPROVAL", "Goal sheet assigned",
-				"Goal sheet " + savedGoalSheet.getSheetTitle() + " is ready for supervisor review.",
-				"/goal-sheets/all");
+		if (!savedGoalSheet.isExecutiveSetterManaged()) {
+			notifyEmployee(savedGoalSheet.getSupervisorId(), "GOAL_APPROVAL", "Goal sheet assigned",
+					"Goal sheet " + savedGoalSheet.getSheetTitle() + " is ready for supervisor review.",
+					"/goal-sheets/all");
+		}
 
 		log.info("Goal sheet created successfully. ID: {}", savedGoalSheet.getId());
 
@@ -388,7 +399,9 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		} else {
 			Employee employee = employeeRepository.findById(goalSheet.getEmployeeId())
 					.orElseThrow(() -> new IllegalArgumentException("Select a valid employee."));
-			Employee authority = approvalRoutingService.getInitialAuthority(employee);
+			Employee authority = goalSheet.isExecutiveSetterManaged()
+					? approvalRoutingService.getInitialAuthority(employee, true)
+					: approvalRoutingService.getInitialAuthority(employee);
 			goalSheet.setSupervisorId(authority == null ? null : authority.getId());
 		}
 		goalSheet.setTotalWeightage(null);
@@ -456,8 +469,13 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		if (!corporateScorecard) {
 			Employee subject = employeeRepository.findById(goalSheet.getEmployeeId())
 					.orElseThrow(() -> new IllegalStateException("The assigned employee could not be found."));
-			Employee authority = approvalRoutingService.getInitialAuthority(subject);
+			Employee authority = goalSheet.isExecutiveSetterManaged()
+					? approvalRoutingService.getInitialAuthority(subject, true)
+					: approvalRoutingService.getInitialAuthority(subject);
 			goalSheet.setSupervisorId(authority == null ? null : authority.getId());
+			if (goalSheet.isExecutiveSetterManaged() && authority == null) {
+				throw new IllegalStateException("No reporting authority is assigned in tbl_employee for this executive.");
+			}
 			goalSheet.setApprovedAt(null);
 			goalSheet.setApprovedBy(null);
 		}
@@ -468,9 +486,18 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		goalSheet.setSubmittedAt(LocalDateTime.now());
 		goalSheetRepository.save(goalSheet);
 		recordGoalSheetChange(goalSheet, AuditActionType.SUBMITTED, previousStatus.name(),
-				goalSheet.getStatus().name(), "Goal sheet submitted for supervisor review.");
-		notifyEmployee(goalSheet.getSupervisorId(), "GOAL_APPROVAL", "Goal sheet approval required",
-				"Goal sheet " + goalSheet.getSheetTitle() + " is waiting for your review.", "/goal-sheets/all");
+				goalSheet.getStatus().name(), goalSheet.isExecutiveSetterManaged()
+						? "Goal sheet sent to the executive for objective review."
+						: "Goal sheet submitted for supervisor review.");
+		if (goalSheet.isExecutiveSetterManaged()) {
+			notifyEmployee(goalSheet.getEmployeeId(), "GOAL_APPROVAL", "Goal sheet ready for your review",
+					"Your goal sheet " + goalSheet.getSheetTitle()
+							+ " is ready. Review and accept each objective to begin your self-assessment.",
+					"/goal-sheets/all");
+		} else {
+			notifyEmployee(goalSheet.getSupervisorId(), "GOAL_APPROVAL", "Goal sheet approval required",
+					"Goal sheet " + goalSheet.getSheetTitle() + " is waiting for your review.", "/goal-sheets/all");
+		}
 
 		log.info("Goal sheet submitted successfully. ID: {}", id);
 	}
@@ -646,6 +673,14 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		if (goals.isEmpty()) {
 			throw new IllegalStateException("Add goal objectives before sending the revised sheet to the employee.");
 		}
+		if (goalSheet.isExecutiveSetterManaged()) {
+			goals.stream().filter(goal -> !Boolean.FALSE.equals(goal.getActive())).forEach(goal -> {
+				goal.setEmployeeReviewStatus(com.pms.system.enums.GoalReviewStatus.PENDING);
+				goal.setEmployeeReviewComments(null);
+				goal.setEmployeeReviewedAt(null);
+			});
+			goalRepository.saveAll(goals);
+		}
 		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.DRAFT);
 		goalSheetRepository.save(goalSheet);
@@ -674,7 +709,9 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		if (!corporateScorecard) {
 			Employee subject = employeeRepository.findById(goalSheet.getEmployeeId())
 					.orElseThrow(() -> new IllegalStateException("The assigned employee could not be found."));
-			Employee nextAuthority = approvalRoutingService.getNextAuthority(subject, goalSheet.getSupervisorId());
+			Employee nextAuthority = goalSheet.isExecutiveSetterManaged()
+					? approvalRoutingService.getNextAuthority(subject, goalSheet.getSupervisorId(), true)
+					: approvalRoutingService.getNextAuthority(subject, goalSheet.getSupervisorId());
 			if (nextAuthority != null) {
 				Long previousAuthorityId = goalSheet.getSupervisorId();
 				goalSheet.setSupervisorId(nextAuthority.getId());
@@ -728,7 +765,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 
 		Employee subject = employeeRepository.findById(goalSheet.getEmployeeId())
 				.orElseThrow(() -> new IllegalStateException("The assigned employee could not be found."));
-		if (GoalSheetApprovalPolicy.isChiefExecutive(subject)) {
+		if (GoalSheetApprovalPolicy.isChiefExecutive(subject) && !goalSheet.isExecutiveSetterManaged()) {
 			if (goalSheet.getSupervisorId() != null || goals.stream().anyMatch(goal ->
 					goal.getAssignedEmployeeId() == null || goal.getRatingScaleId() == null)) {
 				throw new IllegalStateException(
@@ -754,7 +791,9 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setSupervisorComments(comments);
-		Employee nextAuthority = approvalRoutingService.getNextAuthority(subject, goalSheet.getSupervisorId());
+		Employee nextAuthority = goalSheet.isExecutiveSetterManaged()
+				? approvalRoutingService.getNextAuthority(subject, goalSheet.getSupervisorId(), true)
+				: approvalRoutingService.getNextAuthority(subject, goalSheet.getSupervisorId());
 		if (nextAuthority != null) {
 			Long currentAuthorityId = goalSheet.getSupervisorId();
 			goalSheet.setSupervisorId(nextAuthority.getId());
@@ -829,9 +868,16 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 				goalSheet.getStatus().name(),
 				(requestedByEmployee ? "Employee requested revision: " : "Supervisor requested revision: ") + comments.trim());
 		if (requestedByEmployee) {
-			notifyEmployee(goalSheet.getSupervisorId(), "GOAL_REVISION", "Goal sheet revision requested",
-					"The employee returned " + goalSheet.getSheetTitle() + " for revision: " + comments.trim(),
-					"/goal-sheets/edit/" + goalSheet.getId() + "?tab=goals");
+			if (goalSheet.isExecutiveSetterManaged()) {
+				notifyGoalSheetCreator(goalSheet, "Goal sheet revision requested",
+						"The executive returned " + goalSheet.getSheetTitle()
+								+ " for revision: " + comments.trim(),
+						"/goal-sheets/edit/" + goalSheet.getId() + "?tab=goals");
+			} else {
+				notifyEmployee(goalSheet.getSupervisorId(), "GOAL_REVISION", "Goal sheet revision requested",
+						"The employee returned " + goalSheet.getSheetTitle() + " for revision: " + comments.trim(),
+						"/goal-sheets/edit/" + goalSheet.getId() + "?tab=goals");
+			}
 		} else {
 			notifyEmployee(goalSheet.getEmployeeId(), "GOAL_REVISION", "Goal sheet revision requested",
 					"Revision required for " + goalSheet.getSheetTitle() + ": " + comments.trim(), "/goal-sheets/all");
@@ -952,5 +998,23 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		notification.setLink(link);
 		notification.setPriority("HIGH");
 		notificationService.createNotification(notification);
+	}
+
+	private void notifyGoalSheetCreator(GoalSheet goalSheet, String subject, String message, String link) {
+		String creatorLogin = goalSheet.getCreatedBy();
+		if (creatorLogin == null || creatorLogin.isBlank()) {
+			log.warn("Cannot notify setter for goal sheet {} because the creator is not recorded.", goalSheet.getId());
+			return;
+		}
+		Employee creator = userRepository.findByUsername(creatorLogin)
+				.flatMap(user -> EmployeeIdentityResolver.resolve(employeeRepository, creatorLogin,
+						user.getEmailAddress()))
+				.orElse(null);
+		if (creator == null) {
+			log.warn("Cannot notify setter {} for goal sheet {} because no employee profile is linked.",
+					creatorLogin, goalSheet.getId());
+			return;
+		}
+		notifyEmployee(creator.getId(), "GOAL_REVISION", subject, message, link);
 	}
 }

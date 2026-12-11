@@ -19,9 +19,12 @@
             <div>
                 <h1 class="users-page-title">My Final Rating</h1>
                 <p class="users-page-description">
-                For the CEO, Chiefs, and Directors, the final rating uses only the individual goalsheet score at 60%
-                and the Corporate Scorecard score at 40%. 360-degree feedback is calculated separately.
-                Ratings use a scale of 1 (highest) to 5 (lowest).
+                    <span th:text="${'For the CEO, Chiefs, and Directors, the final rating uses the individual goalsheet score at '
+                        + individualWeightPercent + '% and the Corporate Scorecard score at '
+                        + corporateWeightPercent + '%. Approved year/designation overrides apply when configured. '
+                        + '360-degree feedback is calculated separately. Ratings use a scale of 1 (highest) to 5 (lowest).'}">
+                        For executives, the final rating uses configured individual goalsheet and Corporate Scorecard weights.
+                    </span>
                 </p>
             </div>
         </div>
@@ -52,8 +55,10 @@
                     <thead>
                     <tr>
                         <th scope="col">Performance cycle</th>
-                        <th scope="col" class="text-end">Individual GoalSheet Rating (60%)</th>
-                        <th scope="col" class="text-end">Corporate Scorecard Rating (40%)</th>
+                        <th scope="col" class="text-end"
+                            th:text="${'Individual GoalSheet Rating (' + individualWeightPercent + '%)'}">Individual GoalSheet Rating</th>
+                        <th scope="col" class="text-end"
+                            th:text="${'Corporate Scorecard Rating (' + corporateWeightPercent + '%)'}">Corporate Scorecard Rating</th>
                         <th scope="col" class="text-end">Final rating</th>
                         <th scope="col">Status</th>
                         <th scope="col">Action</th>
@@ -67,10 +72,16 @@
                                   th:if="${row.performanceYear != null}"
                                   th:text="${' (' + row.performanceYear + ')'}">(2026)</span>
                         </td>
-                        <td class="text-end"
-                            th:text="${row.individualGoalsheetScore() != null ? #numbers.formatDecimal(row.individualGoalsheetScore(), 1, 2) : '-'}">-</td>
-                        <td class="text-end"
-                            th:text="${row.corporateScore() != null ? #numbers.formatDecimal(row.corporateScore(), 1, 2) : '-'}">-</td>
+                        <td class="text-end">
+                            <span th:text="${row.individualGoalsheetScore() != null ? #numbers.formatDecimal(row.individualGoalsheetScore(), 1, 2) : '-'}">-</span>
+                            <small class="d-block text-secondary"
+                                   th:text="${'Weight: ' + #numbers.formatDecimal(row.individualWeightPercent(), 1, 2) + '%'}">Weight</small>
+                        </td>
+                        <td class="text-end">
+                            <span th:text="${row.corporateScore() != null ? #numbers.formatDecimal(row.corporateScore(), 1, 2) : '-'}">-</span>
+                            <small class="d-block text-secondary"
+                                   th:text="${'Weight: ' + #numbers.formatDecimal(row.corporateWeightPercent(), 1, 2) + '%'}">Weight</small>
+                        </td>
                         <td class="text-end final-score-cell"
                             th:text="${row.finalScore() != null ? #numbers.formatDecimal(row.finalScore(), 1, 2) : '-'}">-</td>
                         <td><span class="users-status users-status-other" th:text="${row.statusMessage()}">Awaiting scorecard ratings</span></td>
@@ -100,7 +111,12 @@
         Scores use the weighted ratings on your active goal sheets. Ratings must be complete and each sheet's goal weights must total 100%.
     </p>
     <p class="small text-secondary mt-2 mb-0 executive-final-rating-formula">
-        Formula: final rating = (individual goalsheet rating score × 60%) + (Corporate Scorecard rating score × 40%).
+        <span th:text="${'Formula per row: (individual goalsheet rating score × applicable individual weight) + '
+            + '(Corporate Scorecard rating score × applicable corporate weight). Default weights are '
+            + individualWeightPercent + '% and ' + corporateWeightPercent
+            + '%; approved year/designation overrides apply when configured.'}">
+            Formula uses the applicable configured individual goalsheet and Corporate Scorecard weights.
+        </span>
     </p>
 </main>
 </section>

@@ -27,26 +27,24 @@ class GoalRatingWindowPolicyTest {
 	}
 
 	@Test
-	void opensMidYearAndQuarterlyRatingsWithinAnyConfiguredPeriod() {
+	void opensMidYearAndQuarterlyRatingsWithinTheSingleConfiguredPeriod() {
 		PerformanceCycle midYear = cycle(AppraisalCycleType.MID_YEAR, PerformanceCycleStatus.COMPLETED);
-		midYear.setAppraisalPeriods(periods("2026-02-01", "2026-02-10", "2026-08-01", "2026-08-10"));
+		midYear.setAppraisalPeriods(periods("2026-08-01", "2026-08-10"));
 		assertTrue(GoalRatingWindowPolicy.isOpen(midYear, LocalDate.parse("2026-08-05")));
 		assertFalse(GoalRatingWindowPolicy.isOpen(midYear, LocalDate.parse("2026-07-31")));
 
 		PerformanceCycle quarterly = cycle(AppraisalCycleType.QUARTERLY, PerformanceCycleStatus.DRAFT);
 		quarterly.setAppraisalPeriods(periods(
-				"2026-01-01", "2026-01-10",
-				"2026-04-01", "2026-04-10",
-				"2026-07-01", "2026-07-10",
-				"2026-10-01", "2026-10-10"));
-		assertTrue(GoalRatingWindowPolicy.isOpen(quarterly, LocalDate.parse("2026-10-05")));
+				"2026-01-01", "2026-01-10"));
+		assertTrue(GoalRatingWindowPolicy.isOpen(quarterly, LocalDate.parse("2026-01-05")));
 	}
 
 	@Test
-	void requiresEveryPeriodAndDoesNotEnableMonthlyCheckIns() {
-		PerformanceCycle incompleteQuarterly = cycle(AppraisalCycleType.QUARTERLY, PerformanceCycleStatus.APPRAISAL_OPEN);
-		incompleteQuarterly.setAppraisalPeriods(periods("2026-04-01", "2026-04-10"));
-		assertFalse(GoalRatingWindowPolicy.isOpen(incompleteQuarterly, LocalDate.parse("2026-04-05")));
+	void rejectsMultipleAppraisalPeriodsAndDoesNotEnableMonthlyCheckIns() {
+		PerformanceCycle multipleQuarterly = cycle(AppraisalCycleType.QUARTERLY, PerformanceCycleStatus.APPRAISAL_OPEN);
+		multipleQuarterly.setAppraisalPeriods(periods(
+				"2026-04-01", "2026-04-10", "2026-08-01", "2026-08-10"));
+		assertFalse(GoalRatingWindowPolicy.isOpen(multipleQuarterly, LocalDate.parse("2026-04-05")));
 
 		PerformanceCycle monthly = cycle(AppraisalCycleType.MONTHLY, PerformanceCycleStatus.APPRAISAL_OPEN);
 		assertFalse(GoalRatingWindowPolicy.isOpen(monthly, LocalDate.parse("2026-04-05")));

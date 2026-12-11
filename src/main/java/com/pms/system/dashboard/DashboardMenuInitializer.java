@@ -30,7 +30,9 @@ public class DashboardMenuInitializer implements CommandLineRunner {
 	@Override
 	@Transactional
 	public void run(String... args) {
-		Menu dashboardMenu = menuRepository.findByMenuUrl(DASHBOARD_URL);
+		Menu dashboardMenu = menuRepository.findAllByMenuUrl(DASHBOARD_URL).stream()
+				.min(java.util.Comparator.comparing(Menu::getId))
+				.orElse(null);
 		if (dashboardMenu == null) {
 			dashboardMenu = new Menu();
 			dashboardMenu.setId(menuRepository.findAll().stream()

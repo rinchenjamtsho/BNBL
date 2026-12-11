@@ -15,9 +15,11 @@ public interface GoalSheetMapper {
 	GoalSheetDTO toDTO(GoalSheet entity);
 
 	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "executiveSetterManaged", ignore = true)
 	GoalSheet toEntity(GoalSheetDTO dto);
 
 	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "executiveSetterManaged", ignore = true)
 	void updateEntity(GoalSheetDTO dto, @MappingTarget GoalSheet entity);
 }

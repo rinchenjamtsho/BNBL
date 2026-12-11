@@ -18,10 +18,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.pms.system.master.service.GoalSheetPermissionService;
+import com.pms.system.menu.service.RoleMenuPermissionService;
 import com.pms.system.user.entity.Role;
-import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.RoleRepository;
-import com.pms.system.user.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,13 +29,15 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/goal-sheet-permissions")
 public class GoalSheetPermissionController {
 
+	private static final String MENU_PATH = "/goal-sheet-permissions";
+
 	private final GoalSheetPermissionService permissionService;
-	private final UserRepository userRepository;
+	private final RoleMenuPermissionService roleMenuPermissionService;
 	private final RoleRepository roleRepository;
 
 	@GetMapping
 	public String list(Model model, Principal principal) {
-		User user = requirePermissionAdministrator(principal);
+		requireMenuPermission(principal, "VIEW");
 		var roles = roleRepository.findAll().stream()
 				.sorted(java.util.Comparator.comparing(Role::getRoleName,
 						java.util.Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
@@ -47,7 +48,8 @@ public class GoalSheetPermissionController {
 		model.addAttribute("roleCodes", roles.stream()
 				.collect(Collectors.toMap(Role::getRoleId, role -> roleCode(role.getRoleName()))));
 		model.addAttribute("authorizedRoleIds", permissionService.getAuthorizedRoleIds());
-		model.addAttribute("canManage", permissionService.canManagePermissions(user));
+		model.addAttribute("canManage",
+				hasMenuPermission(principal, "CREATE") || hasMenuPermission(principal, "EDIT"));
 		return "master/goal-sheet-permission-list";
 	}
 
@@ -74,7 +76,7 @@ public class GoalSheetPermissionController {
 	@PostMapping
 	public String save(@RequestParam(name = "roleIds", required = false) Set<Long> roleIds,
 			Principal principal, RedirectAttributes redirectAttributes) {
-		requirePermissionAdministrator(principal);
+		requireMenuPermission(principal, "CREATE", "EDIT");
 		try {
 			permissionService.updateAuthorizedRoles(roleIds);
 			redirectAttributes.addFlashAttribute("successMessage",
@@ -85,16 +87,20 @@ public class GoalSheetPermissionController {
 		return "redirect:/goal-sheet-permissions";
 	}
 
-	private User requirePermissionAdministrator(Principal principal) {
+	private void requireMenuPermission(Principal principal, String... permissionCodes) {
 		if (principal == null) {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in to manage permissions.");
 		}
-		User user = userRepository.findByUsername(principal.getName())
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
-		if (!permissionService.canManagePermissions(user)) {
+		boolean allowed = java.util.Arrays.stream(permissionCodes)
+				.anyMatch(permission -> hasMenuPermission(principal, permission));
+		if (!allowed) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-					"Only an administrator, HR administrator, or Chief HR can manage goal-sheet permissions.");
+					"Your role does not have the required menu permission for goal-sheet permissions.");
 		}
-		return user;
+	}
+
+	private boolean hasMenuPermission(Principal principal, String permissionCode) {
+		return principal != null
+				&& roleMenuPermissionService.hasPermission(principal.getName(), MENU_PATH, permissionCode);
 	}
 }

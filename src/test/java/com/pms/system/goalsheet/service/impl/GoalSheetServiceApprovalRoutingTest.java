@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -22,6 +23,7 @@ import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.KpiStatus;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
+import com.pms.system.master.service.ExecutiveGoalSheetSetterService;
 import com.pms.system.notification.service.NotificationService;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Goal;
@@ -56,6 +58,8 @@ class GoalSheetServiceApprovalRoutingTest {
 	private GoalSheetMapper goalSheetMapper;
 	@Mock
 	private GoalSheetApprovalRoutingService approvalRoutingService;
+	@Mock
+	private ExecutiveGoalSheetSetterService executiveGoalSheetSetterService;
 
 	private GoalSheetServiceImpl service;
 
@@ -63,7 +67,7 @@ class GoalSheetServiceApprovalRoutingTest {
 	void setUp() {
 		service = new GoalSheetServiceImpl(goalSheetRepository, goalRepository, goalRatingSubmissionRepository,
 				notificationService, auditLogService, userRepository, employeeRepository, performanceCycleRepository,
-				goalSheetMapper, approvalRoutingService);
+				goalSheetMapper, approvalRoutingService, executiveGoalSheetSetterService);
 		org.mockito.Mockito.lenient().when(goalSheetRepository.save(any(GoalSheet.class)))
 				.thenAnswer(invocation -> invocation.getArgument(0));
 	}
@@ -137,6 +141,45 @@ class GoalSheetServiceApprovalRoutingTest {
 		assertEquals(3L, sheet.getSupervisorId());
 		assertNull(sheet.getApprovedAt());
 		verify(notificationService).createNotification(any());
+	}
+
+	@Test
+	void configuredExecutiveGoalSheetIsSentToTheExecutiveAndAppraisalUsesItsReportingChain() {
+		Employee ceo = employee(1L, "Chief Executive Officer");
+		Employee reportingAuthority = employee(2L, "Board of Directors");
+		Employee nextAuthority = employee(3L, "Chair");
+		GoalSheet sheet = submittedSheet(8L, 1L, 2L, "STANDARD");
+		sheet.setStatus(ApplicationStatus.DRAFT);
+		sheet.setExecutiveSetterManaged(true);
+		Goal goal = new Goal();
+		goal.setWeightage(100.0);
+		goal.setActive(true);
+		when(goalSheetRepository.findById(8L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(8L)).thenReturn(List.of(goal));
+		when(employeeRepository.findById(1L)).thenReturn(Optional.of(ceo));
+		when(approvalRoutingService.getInitialAuthority(ceo, true)).thenReturn(reportingAuthority);
+
+		service.submitGoalSheet(8L);
+
+		assertEquals(ApplicationStatus.SUBMITTED, sheet.getStatus());
+		assertEquals(2L, sheet.getSupervisorId());
+		verify(notificationService).createNotification(argThat(notification ->
+				notification.getEmployeeId().equals(ceo.getId())));
+		verify(approvalRoutingService, never()).getInitialAuthority(ceo);
+
+		GoalSheet appraisal = appraisalSheet(9L, 1L, 2L);
+		appraisal.setExecutiveSetterManaged(true);
+		Goal ratedGoal = ratedGoal(14L);
+		when(goalSheetRepository.findById(9L)).thenReturn(Optional.of(appraisal));
+		when(goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(9L)).thenReturn(List.of(ratedGoal));
+		when(approvalRoutingService.getNextAuthority(ceo, 2L, true)).thenReturn(nextAuthority);
+		when(employeeRepository.findById(3L)).thenReturn(Optional.of(nextAuthority));
+		when(goalRatingSubmissionRepository.existsByGoalIdAndRaterUsername(14L, "MANAGER01")).thenReturn(true);
+
+		service.approveAppraisalStep(9L, "Reviewed", "manager01");
+
+		assertEquals(3L, appraisal.getSupervisorId());
+		assertEquals(ApplicationStatus.IN_PROGRESS, appraisal.getStatus());
 	}
 
 	@Test

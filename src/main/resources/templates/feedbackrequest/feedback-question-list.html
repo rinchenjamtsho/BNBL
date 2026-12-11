@@ -14,7 +14,7 @@
 <section layout:fragment="content">
 <main class="content-area admin-content users-page questionnaire-page dashboard-layout">
     <header class="users-page-header">
-    <a th:href="@{/feedback-requests/questions/form}" class="btn users-add-button ms-auto">
+    <a th:if="${canCreateQuestion}" th:href="@{/feedback-requests/questions/form}" class="btn users-add-button ms-auto">
         <i class="bi bi-plus-lg" aria-hidden="true"></i> Add question
     </a>
     </header>
@@ -65,11 +65,12 @@
                         <td>
                             <div class="questionnaire-row-actions">
                                 <a th:href="@{/feedback-requests/questions/edit/{id}(id=${question.id})}"
-                                   class="btn btn-sm uf-btn-secondary" th:if="${question.active}">
+                                   class="btn btn-sm uf-btn-secondary"
+                                   th:if="${canEditQuestion and question.active}">
                                     <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit
                                 </a>
                                 <form th:action="@{/feedback-requests/questions/{id}/active(id=${question.id})}"
-                                      method="post" class="d-inline">
+                                      method="post" class="d-inline" th:if="${canEditQuestion}">
                                     <input type="hidden" name="active" th:value="${!question.active}">
                                     <button class="btn btn-sm uf-btn-secondary" type="submit"
                                             th:classappend="${question.active} ? ' is-deactivate' : ''"

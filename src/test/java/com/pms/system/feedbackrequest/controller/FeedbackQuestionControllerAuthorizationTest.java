@@ -1,63 +1,77 @@
 package com.pms.system.feedbackrequest.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.ui.ExtendedModelMap;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.pms.system.feedback.service.FeedbackQuestionService;
-import com.pms.system.user.repository.UserRepository;
+import com.pms.system.menu.service.RoleMenuPermissionService;
 
 class FeedbackQuestionControllerAuthorizationTest {
 
-	@Test
-	void recognizesAdministratorFromAuthenticatedAuthorities() {
-		FeedbackQuestionService questionService = mock(FeedbackQuestionService.class);
-		UserRepository userRepository = mock(UserRepository.class);
-		when(questionService.getAllQuestions()).thenReturn(List.of());
-		FeedbackQuestionController controller = new FeedbackQuestionController(questionService, userRepository);
-		var authentication = new UsernamePasswordAuthenticationToken("ttobgay", "password",
-				List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
+	private static final String MENU_PATH = "/feedback-requests/questions";
 
-		String view = controller.list(new ExtendedModelMap(), authentication);
+	@Test
+	void roleMenuViewPermissionAllowsQuestionnairePageWithoutSpecialRole() {
+		FeedbackQuestionService questionService = mock(FeedbackQuestionService.class);
+		RoleMenuPermissionService roleMenuPermissionService = mock(RoleMenuPermissionService.class);
+		when(roleMenuPermissionService.hasPermission("question-editor", MENU_PATH, "VIEW")).thenReturn(true);
+		when(roleMenuPermissionService.hasPermission("question-editor", MENU_PATH, "CREATE")).thenReturn(false);
+		when(roleMenuPermissionService.hasPermission("question-editor", MENU_PATH, "EDIT")).thenReturn(true);
+		when(questionService.getAllQuestions()).thenReturn(List.of());
+		FeedbackQuestionController controller = new FeedbackQuestionController(questionService,
+				roleMenuPermissionService);
+		var user = new UsernamePasswordAuthenticationToken("question-editor", "password", List.of());
+		ExtendedModelMap model = new ExtendedModelMap();
+
+		String view = controller.list(model, user);
 
 		assertEquals("feedbackrequest/feedback-question-list", view);
-		verifyNoInteractions(userRepository);
+		assertEquals(false, model.getAttribute("canCreateQuestion"));
+		assertEquals(true, model.getAttribute("canEditQuestion"));
 	}
 
 	@Test
-	void recognizesApproverAuthorityPromotedToAdministratorByUserService() {
+	void deniesQuestionnairePageWhenRoleMenuViewIsNotGranted() {
 		FeedbackQuestionService questionService = mock(FeedbackQuestionService.class);
-		UserRepository userRepository = mock(UserRepository.class);
-		when(questionService.getAllQuestions()).thenReturn(List.of());
-		FeedbackQuestionController controller = new FeedbackQuestionController(questionService, userRepository);
-		var authentication = new UsernamePasswordAuthenticationToken("approver", "password",
-				List.of(new SimpleGrantedAuthority("ROLE_APPROVER")));
+		RoleMenuPermissionService roleMenuPermissionService = mock(RoleMenuPermissionService.class);
+		when(roleMenuPermissionService.hasPermission("employee", MENU_PATH, "VIEW")).thenReturn(false);
+		FeedbackQuestionController controller = new FeedbackQuestionController(questionService,
+				roleMenuPermissionService);
+		var user = new UsernamePasswordAuthenticationToken("employee", "password", List.of());
 
-		String view = controller.list(new ExtendedModelMap(), authentication);
+		ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+				() -> controller.list(new ExtendedModelMap(), user));
 
-		assertEquals("feedbackrequest/feedback-question-list", view);
-		verifyNoInteractions(userRepository);
+		assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
+		verify(questionService, never()).getAllQuestions();
 	}
 
 	@Test
-	void allowsAssignedQuestionnaireEditorToManageQuestions() {
+	void roleMenuViewPermissionOpensQuestionFormWithoutCreatePermission() {
 		FeedbackQuestionService questionService = mock(FeedbackQuestionService.class);
-		UserRepository userRepository = mock(UserRepository.class);
-		when(questionService.getAllQuestions()).thenReturn(List.of());
-		FeedbackQuestionController controller = new FeedbackQuestionController(questionService, userRepository);
-		var editor = new UsernamePasswordAuthenticationToken("question-editor", "password",
-				List.of(new SimpleGrantedAuthority("ROLE_360_QUESTIONNAIRE_EDITOR")));
+		RoleMenuPermissionService roleMenuPermissionService = mock(RoleMenuPermissionService.class);
+		when(roleMenuPermissionService.hasPermission("question-editor", MENU_PATH, "VIEW")).thenReturn(true);
+		when(roleMenuPermissionService.hasPermission("question-editor", MENU_PATH, "CREATE")).thenReturn(false);
+		FeedbackQuestionController controller = new FeedbackQuestionController(questionService,
+				roleMenuPermissionService);
+		var user = new UsernamePasswordAuthenticationToken("question-editor", "password", List.of());
+		ExtendedModelMap model = new ExtendedModelMap();
 
-		String view = controller.list(new ExtendedModelMap(), editor);
+		String view = controller.form(model, user);
 
-		assertEquals("feedbackrequest/feedback-question-list", view);
+		assertEquals("feedbackrequest/feedback-question-form", view);
+		assertEquals(false, model.getAttribute("canSaveQuestion"));
 	}
 }

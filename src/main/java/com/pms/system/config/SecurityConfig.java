@@ -1,7 +1,10 @@
 package com.pms.system.config;
 
 import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -9,12 +12,17 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.http.HttpMethod;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.session.SessionInformationExpiredStrategy;
 
+import com.pms.system.menu.service.RoleMenuPermissionService;
 import com.pms.system.component.CustomAuthenticationFailureHandler;
 import com.pms.system.component.CustomAuthenticationSuccessHandler;
 import com.pms.system.audit.service.AuditLogService;
@@ -41,7 +49,8 @@ public class SecurityConfig {
 	public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationManager authenticationManager,
 			CustomAuthenticationFailureHandler failureHandler,
 			CustomAuthenticationSuccessHandler successHandler,
-			AuditLogService auditLogService) throws Exception {
+			AuditLogService auditLogService,
+			AuthorizationManager<RequestAuthorizationContext> roleMenuAuthorizationManager) throws Exception {
 
 		http.headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives("frame-ancestors 'self';"))
 				.frameOptions(frame -> frame.sameOrigin()).addHeaderWriter((request, response) -> {
@@ -56,59 +65,15 @@ public class SecurityConfig {
 				}))
 
 				.authorizeHttpRequests(auth -> auth
-						.requestMatchers(HttpMethod.POST, "/organization-chart/assignments",
-								"/organization-chart/assignments/**")
-						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
-						.requestMatchers("/goal-sheet-permissions/**")
-						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
-						.requestMatchers("/rmp/**", "/user/registration-form", "/user/save", "/user/listusers",
-								"/user/edit/**")
-						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
-						.requestMatchers("/designation-groupings/**")
-						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR")
-						.requestMatchers("/system-config/executive-weights/**")
-						.hasAnyRole("ADMIN", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
-						.requestMatchers(HttpMethod.PUT, "/feedback/**", "/feedback-requests/**")
-						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
-						.requestMatchers(HttpMethod.DELETE, "/feedback/**", "/feedback-requests/**")
-						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
-						.requestMatchers(HttpMethod.PATCH, "/feedback-requests/**")
-						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
-						.requestMatchers("/feedback-requests/questions/**")
-						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR",
-								"360_QUESTIONNAIRE_EDITOR")
-						.requestMatchers("/feedback-requests/360-results/**", "/feedback-requests/360-nominations/**",
-								"/feedback-requests/annual-360/**")
-						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR", "CHIEF_HR")
-						.requestMatchers("/feedback/all").hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
-						.requestMatchers("/feedback/edit/**", "/feedback/code/**", "/feedback/employee/**",
-								"/feedback/reviewer/**", "/feedback/goal-sheet/**", "/feedback/goal/**", "/feedback/type/**",
-								"/feedback/source/**", "/feedback/unacknowledged/**", "/feedback-requests/all",
-								"/feedback-requests/edit/**", "/feedback-requests/code/**", "/feedback-requests/employee/**",
-								"/feedback-requests/type/**", "/feedback-requests/status/**")
-						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
-						.requestMatchers("/appraisal-templates", "/appraisal-templates/**")
-						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
-						.requestMatchers("/admin/**", "/appraisal-templates", "/appraisal-templates/**",
-								"/calibration/**", "/workflow-config/**",
-								"/system-config/**", "/notifications/settings", "/notifications/settings/**",
-								"/notifications/deliveries", "/notifications/deliveries/**",
-								"/notifications/all", "/notifications/form",
-								"/notifications/edit/**", "/notifications/type/**", "/notifications/priority/**",
-								"/audit-logs/**", "/audit/access-logs/**",
-								"/audit/change-history/**", "/integration-logs/**", "/integration/status/**")
-						.hasAnyRole("ADMIN", "APPROVER", "HR_ADMIN", "HR_ADMINISTRATOR")
-						.requestMatchers("/feedback/my", "/feedback/request/**", "/performance-reviews/**",
-								"/notifications/my", "/notifications/my/**", "/notifications/employee/**",
-								"/notifications/unread/**").authenticated()
-						.requestMatchers("/dashboard", "/dashboard/**").authenticated()
 						.requestMatchers("/api/integrations/erpnext/employees")
 						.permitAll()
 						.requestMatchers("/", "/user/login", "/validateUser", "/css/**", "/images/**", "/js/**",
 								"/webfonts/**", "/api/activate",
 								"/user/request-password-reset", "/user/reset-password", "/user/forgot-password",
-								"/error-page")
-						.permitAll().anyRequest().authenticated())
+								"/error-page", "/error")
+						.permitAll()
+						.requestMatchers("/dashboard", "/dashboard/**").authenticated()
+						.anyRequest().access(roleMenuAuthorizationManager))
 
 				.formLogin(form -> form.loginPage("/user/login").loginProcessingUrl("/validateUser")
 						// VERY IMPORTANT
@@ -140,6 +105,65 @@ public class SecurityConfig {
 				.authenticationManager(authenticationManager);
 
 		return http.build();
+	}
+
+	@Bean
+	public AuthorizationManager<RequestAuthorizationContext> roleMenuAuthorizationManager(
+		    RoleMenuPermissionService roleMenuPermissionService) {
+		return (authenticationSupplier, context) -> {
+		    Authentication authentication = authenticationSupplier.get();
+		    if (authentication == null || !authentication.isAuthenticated()
+		            || authentication instanceof AnonymousAuthenticationToken) {
+		        return new AuthorizationDecision(false);
+		    }
+		    HttpServletRequest request = context.getRequest();
+		    String requestPath = request.getRequestURI().substring(request.getContextPath().length());
+		    if (!roleMenuPermissionService.hasMenu(requestPath)) {
+		        return new AuthorizationDecision(false);
+		    }
+		    return new AuthorizationDecision(requiredMenuPermissions(request).stream()
+		            .anyMatch(permission -> roleMenuPermissionService.hasPermission(
+		                    authentication.getName(), requestPath, permission)));
+		};
+	}
+
+	private List<String> requiredMenuPermissions(HttpServletRequest request) {
+		String method = request.getMethod().toUpperCase(Locale.ROOT);
+		if ("GET".equals(method) || "HEAD".equals(method) || "OPTIONS".equals(method)) {
+		    return List.of("VIEW");
+		}
+		if ("DELETE".equals(method)) {
+		    return List.of("DELETE");
+		}
+		if ("PUT".equals(method) || "PATCH".equals(method)) {
+		    return List.of("EDIT");
+		}
+		String path = request.getRequestURI().toLowerCase(Locale.ROOT);
+		if (path.contains("/delete")) {
+		    return List.of("DELETE");
+		}
+		if (path.contains("/submit")) {
+		    return List.of("SUBMIT");
+		}
+		if (path.contains("/open") || path.contains("/close")) {
+		    return List.of("SUBMIT", "EDIT");
+		}
+		if (path.contains("/approve") || path.contains("/accept") || path.contains("/reject")) {
+		    return List.of("APPROVE");
+		}
+		if (path.contains("/archive")) {
+		    return List.of("APPROVE");
+		}
+		if (path.endsWith("/active")) {
+		    return List.of("EDIT");
+		}
+		if (path.contains("/edit") || path.contains("/update")) {
+		    return List.of("EDIT");
+		}
+		if (path.contains("/nominations")) {
+		    return List.of("EDIT");
+		}
+		return List.of("CREATE", "EDIT");
 	}
 
 	@Bean

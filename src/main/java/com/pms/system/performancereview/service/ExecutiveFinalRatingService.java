@@ -28,6 +28,8 @@ import com.pms.system.pms.repository.PerformanceCycleRepository;
 import com.pms.system.pms.repository.PerformancePlanRepository;
 import com.pms.system.pms.repository.PerformanceReviewRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
+import com.pms.system.systemconfig.service.ExecutiveAppraisalWeightConfiguration;
+import com.pms.system.systemconfig.service.SystemConfigService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -40,8 +42,6 @@ public class ExecutiveFinalRatingService {
 	private static final String RECALCULATION_LOCKED_MESSAGE =
 			"Recalculation is locked after supervisor rating submission, sign-off, or convergence.";
 	private static final BigDecimal ONE_HUNDRED = BigDecimal.valueOf(100);
-	private static final BigDecimal INDIVIDUAL_WEIGHT_PERCENT = BigDecimal.valueOf(60);
-	private static final BigDecimal CORPORATE_WEIGHT_PERCENT = BigDecimal.valueOf(40);
 	private static final BigDecimal WEIGHT_TOLERANCE = BigDecimal.valueOf(0.01);
 
 	private final PerformanceReviewRepository performanceReviewRepository;
@@ -52,10 +52,12 @@ public class ExecutiveFinalRatingService {
 	private final RatingScaleRepository ratingScaleRepository;
 	private final EmployeeRepository employeeRepository;
 	private final Feedback360ReportService feedback360ReportService;
+	private final SystemConfigService systemConfigService;
 
 	@Transactional(readOnly = true)
 	public List<ExecutiveFinalRatingDTO> getFinalRatings(Long employeeId) {
 		requireExecutive(employeeId);
+		String designation = employeeRepository.findDesignationNameByEmployeeId(employeeId).orElse(null);
 		List<PerformancePlan> plans = performancePlanRepository.findByEmployeeIdOrderByCreatedAtDesc(employeeId);
 		List<ExecutiveFinalRatingDTO> rows = new ArrayList<>();
 		List<PerformancePlan> plansWithoutYearEndReview = new ArrayList<>();
@@ -70,7 +72,8 @@ public class ExecutiveFinalRatingService {
 					.findByPerformancePlanIdAndReviewType(plan.getId(), ReviewType.YEAR_END);
 			if (yearEndReview.isPresent()) {
 				PerformanceCycle cycle = performanceCycleRepository.findById(cycleId).orElse(null);
-				rows.add(buildRow(plan.getEmployeeId(), cycleId, plan.getPlanTitle(), yearEndReview.get(), cycle));
+				rows.add(buildRow(plan.getEmployeeId(), cycleId, plan.getPlanTitle(),
+						yearEndReview.get(), cycle, designation));
 				if (cycleId != null && !cyclesWithYearEndReview.contains(cycleId)) {
 					cyclesWithYearEndReview.add(cycleId);
 				}
@@ -88,7 +91,7 @@ public class ExecutiveFinalRatingService {
 			}
 			PerformanceCycle cycle = performanceCycleRepository.findById(cycleId).orElse(null);
 			if (cycle != null) {
-				rows.add(buildRow(employeeId, cycleId, plan.getPlanTitle(), null, cycle));
+				rows.add(buildRow(employeeId, cycleId, plan.getPlanTitle(), null, cycle, designation));
 				cyclesWithSyntheticRows.add(cycleId);
 			}
 		}
@@ -99,7 +102,7 @@ public class ExecutiveFinalRatingService {
 							&& !hasActiveCorporateScorecard(cycle.getId()))) {
 				continue;
 			}
-			rows.add(buildRow(employeeId, cycle.getId(), cycle.getCycleName(), null, cycle));
+			rows.add(buildRow(employeeId, cycle.getId(), cycle.getCycleName(), null, cycle, designation));
 		}
 		return rows;
 	}
@@ -125,8 +128,9 @@ public class ExecutiveFinalRatingService {
 		if (isCalculationLocked(review)) {
 			throw new IllegalStateException(RECALCULATION_LOCKED_MESSAGE);
 		}
-		performanceCycleRepository.findById(plan.getPerformanceCycleId())
+		PerformanceCycle cycle = performanceCycleRepository.findById(plan.getPerformanceCycleId())
 				.orElseThrow(() -> new IllegalStateException("Performance cycle not found for this review."));
+		String designation = employeeRepository.findDesignationNameByEmployeeId(employeeId).orElse(null);
 
 		ScoreResult individual = getSheetScore(employeeId, plan.getPerformanceCycleId(), false);
 		ScoreResult corporate = getSheetScore(employeeId, plan.getPerformanceCycleId(), true);
@@ -134,7 +138,7 @@ public class ExecutiveFinalRatingService {
 			throw new IllegalStateException("Final rating is not ready: " + scoreIssues(individual, corporate));
 		}
 
-		WeightConfiguration weights = getWeightConfiguration();
+		WeightConfiguration weights = getWeightConfiguration(cycle.getPerformanceYear(), designation);
 		review.setIndividualGoalsheetScore(individual.score());
 		review.setCorporateScore(corporate.score());
 		BigDecimal finalScore = calculateFinalScore(individual.score(), corporate.score(), weights);
@@ -146,12 +150,25 @@ public class ExecutiveFinalRatingService {
 
 	@Transactional(readOnly = true)
 	public WeightConfiguration getWeightConfiguration() {
-		return new WeightConfiguration(INDIVIDUAL_WEIGHT_PERCENT, CORPORATE_WEIGHT_PERCENT);
+		return toWeightConfiguration(systemConfigService.getExecutiveAppraisalWeightConfiguration());
+	}
+
+	private WeightConfiguration getWeightConfiguration(Integer performanceYear, String designation) {
+		if (performanceYear == null || designation == null || designation.isBlank()) {
+			return getWeightConfiguration();
+		}
+		return toWeightConfiguration(systemConfigService.getExecutiveAppraisalWeightConfiguration(
+				performanceYear, designation));
+	}
+
+	private WeightConfiguration toWeightConfiguration(ExecutiveAppraisalWeightConfiguration configuration) {
+		return new WeightConfiguration(configuration.individualWeightPercent(), configuration.corporateWeightPercent());
 	}
 
 	private ExecutiveFinalRatingDTO buildRow(Long employeeId, Long cycleId, String planTitle,
-			PerformanceReview review, PerformanceCycle cycle) {
-		WeightConfiguration weights = getWeightConfiguration();
+			PerformanceReview review, PerformanceCycle cycle, String designation) {
+		WeightConfiguration weights = getWeightConfiguration(
+				cycle == null ? null : cycle.getPerformanceYear(), designation);
 		ScoreResult individual = getSheetScore(employeeId, cycleId, false);
 		ScoreResult currentCorporate = getSheetScore(employeeId, cycleId, true);
 		ScoreResult corporate = currentCorporate;
@@ -168,7 +185,11 @@ public class ExecutiveFinalRatingService {
 		String status = cycle == null ? "Performance cycle not found."
 				: individual.score() == null || corporate.score() == null ? scoreIssues(individual, corporate)
 						: review == null ? "Calculated from goal sheets; no year-end review record to save."
-								: "Calculated using 60% individual and 40% Corporate Scorecard weights.";
+								: "Calculated using "
+										+ weights.individualWeightPercent().stripTrailingZeros().toPlainString()
+										+ "% individual and "
+										+ weights.corporateWeightPercent().stripTrailingZeros().toPlainString()
+										+ "% Corporate Scorecard weights.";
 		boolean calculationReady = ready;
 		boolean finalRatingReleased = review != null && review.getFinalRatingReleasedAt() != null;
 		BigDecimal finalScore = calculatedFinal;

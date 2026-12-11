@@ -37,8 +37,20 @@ class SecurityConfigAuthorizationTest {
 	}
 
 	@Test
+	void authenticatedUserCanOpenDashboardWithoutMenuPermission() throws Exception {
+		mockMvc.perform(get("/dashboard").with(user("employee").roles("EMPLOYEE")))
+				.andExpect(status().isOk());
+	}
+
+	@Test
 	void employeeCannotOpenRolePermissionConfiguration() throws Exception {
 		mockMvc.perform(get("/rmp/permission-config-form").with(user("employee").roles("EMPLOYEE")))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void employeeCannotOpenExecutiveGoalSheetSetterConfiguration() throws Exception {
+		mockMvc.perform(get("/executive-goal-sheet-setters").with(user("employee").roles("EMPLOYEE")))
 				.andExpect(status().isForbidden());
 	}
 

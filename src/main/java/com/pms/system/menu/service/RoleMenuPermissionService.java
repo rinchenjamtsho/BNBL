@@ -10,6 +10,8 @@ public interface RoleMenuPermissionService {
 
 	void savePermissions(Long roleId, List<RoleMenuPermissionDTO> permissions);
 
+	boolean hasMenu(String menuPath);
+
 	boolean hasPermission(String username, String menuCode, String permissionCode);
 
 }

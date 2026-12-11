@@ -33,7 +33,12 @@ public class OrganizationChartMenuInitializer implements CommandLineRunner {
 	@Transactional
 	public void run(String... args) {
 		Menu masterMenu = findMasterMenu();
-		Menu chartMenu = menuRepository.findByMenuUrl(ORGANIZATION_CHART_URL);
+		Menu chartMenu = menuRepository.findAllByMenuUrl(ORGANIZATION_CHART_URL).stream()
+				.filter(menu -> "Organization Chart".equalsIgnoreCase(menu.getMenuName()))
+				.findFirst()
+				.orElseGet(() -> menuRepository.findAllByMenuUrl(ORGANIZATION_CHART_URL).stream()
+						.min(java.util.Comparator.comparing(Menu::getId))
+						.orElse(null));
 		if (chartMenu == null) {
 			chartMenu = menuRepository.findFirstByMenuNameIgnoreCase("Organization Chart").orElse(null);
 		}
