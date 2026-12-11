@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 
 import com.pms.system.enums.FeedbackAppraiseeRole;
 import com.pms.system.enums.FeedbackQuestionCategory;
+import com.pms.system.enums.FeedbackRespondentType;
 import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.menu.service.RoleMenuPermissionService;
 import com.pms.system.pms.dto.FeedbackQuestionDTO;
@@ -35,6 +36,7 @@ public class FeedbackQuestionController {
 		requireMenuPermission(principal, "VIEW");
 		model.addAttribute("questions", questionService.getAllQuestions());
 		model.addAttribute("appraiseeRoles", FeedbackAppraiseeRole.values());
+		model.addAttribute("respondentTypes", FeedbackRespondentType.values());
 		model.addAttribute("canCreateQuestion", hasMenuPermission(principal, "CREATE"));
 		model.addAttribute("canEditQuestion", hasMenuPermission(principal, "EDIT"));
 		return "feedbackrequest/feedback-question-list";
@@ -45,6 +47,7 @@ public class FeedbackQuestionController {
 		requireMenuPermission(principal, "VIEW");
 		model.addAttribute("question", new FeedbackQuestionDTO());
 		model.addAttribute("appraiseeRoles", FeedbackAppraiseeRole.values());
+		model.addAttribute("respondentTypes", FeedbackRespondentType.values());
 		model.addAttribute("questionCategories", FeedbackQuestionCategory.values());
 		model.addAttribute("canSaveQuestion", hasMenuPermission(principal, "CREATE"));
 		return "feedbackrequest/feedback-question-form";
@@ -55,6 +58,7 @@ public class FeedbackQuestionController {
 		requireMenuPermission(principal, "VIEW");
 		model.addAttribute("question", questionService.getQuestion(id));
 		model.addAttribute("appraiseeRoles", FeedbackAppraiseeRole.values());
+		model.addAttribute("respondentTypes", FeedbackRespondentType.values());
 		model.addAttribute("questionCategories", FeedbackQuestionCategory.values());
 		model.addAttribute("canSaveQuestion", hasMenuPermission(principal, "EDIT"));
 		return "feedbackrequest/feedback-question-form";

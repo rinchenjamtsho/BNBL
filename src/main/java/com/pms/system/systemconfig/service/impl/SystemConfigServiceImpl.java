@@ -3,6 +3,7 @@ package com.pms.system.systemconfig.service.impl;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.security.access.AccessDeniedException;
@@ -21,7 +22,9 @@ import com.pms.system.pms.entity.SystemConfig;
 import com.pms.system.pms.mapper.SystemConfigMapper;
 import com.pms.system.pms.repository.SystemConfigRepository;
 import com.pms.system.systemconfig.ExecutiveAppraisalWeightKeys;
+import com.pms.system.systemconfig.Feedback360ScoreMapping;
 import com.pms.system.systemconfig.Feedback360ThresholdConfigKeys;
+import com.pms.system.pms.repository.FeedbackAnswerRepository;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
 
@@ -39,6 +42,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 	private static final BigDecimal DEFAULT_CORPORATE_WEIGHT_PERCENT = BigDecimal.valueOf(40);
 
 	private final SystemConfigRepository systemConfigRepository;
+	private final FeedbackAnswerRepository feedbackAnswerRepository;
 	private final SystemConfigMapper systemConfigMapper;
 	private final UserRepository userRepository;
 	private final AuditLogService auditLogService;
@@ -48,6 +52,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 
 		log.info("Creating system config: {}", dto.getConfigKey());
 		requireGenericConfigKey(dto.getConfigKey());
+		ensureScoreMappingCanChange(dto.getConfigKey());
 
 		if (systemConfigRepository.existsByConfigKey(dto.getConfigKey())) {
 			throw new RuntimeException("System config key already exists: " + dto.getConfigKey());
@@ -119,6 +124,19 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 				.orElseThrow(() -> new RuntimeException("System config not found with ID: " + id));
 		requireGenericConfigKey(config.getConfigKey());
 		requireGenericConfigKey(dto.getConfigKey());
+		String updatedKey = dto.getConfigKey() == null ? config.getConfigKey() : dto.getConfigKey();
+		if (Feedback360ScoreMapping.isScoreMappingKey(config.getConfigKey())
+				&& !updatedKey.equalsIgnoreCase(config.getConfigKey())) {
+			throw new IllegalArgumentException("360 score mapping keys cannot be renamed.");
+		}
+		boolean mappingKeyChanged = !Objects.equals(config.getConfigKey(), updatedKey)
+				|| !Objects.equals(config.getConfigValue(), dto.getConfigValue())
+				|| (dto.getActive() != null && !Objects.equals(config.getActive(), dto.getActive()));
+		if (mappingKeyChanged && (Feedback360ScoreMapping.isScoreMappingKey(config.getConfigKey())
+				|| Feedback360ScoreMapping.isScoreMappingKey(updatedKey))) {
+			ensureScoreMappingCanChange(Feedback360ScoreMapping.isScoreMappingKey(config.getConfigKey())
+					? config.getConfigKey() : updatedKey);
+		}
 
 		if (dto.getConfigKey() != null && !dto.getConfigKey().equalsIgnoreCase(config.getConfigKey())) {
 			if (systemConfigRepository.existsByConfigKey(dto.getConfigKey())) {
@@ -140,6 +158,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 		SystemConfig config = systemConfigRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("System config not found with ID: " + id));
 		requireGenericConfigKey(config.getConfigKey());
+		ensureScoreMappingCanChange(config.getConfigKey());
 		config.setActive(false);
 		systemConfigRepository.save(config);
 		log.info("System config deactivated successfully. ID: {}", id);
@@ -150,6 +169,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 		SystemConfig config = systemConfigRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("System config not found with ID: " + id));
 		requireGenericConfigKey(config.getConfigKey());
+		ensureScoreMappingCanChange(config.getConfigKey());
 		config.setActive(true);
 		systemConfigRepository.save(config);
 		log.info("System config activated successfully. ID: {}", id);
@@ -162,6 +182,7 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 		SystemConfig config = systemConfigRepository.findById(id)
 				.orElseThrow(() -> new RuntimeException("System config not found with ID: " + id));
 		requireGenericConfigKey(config.getConfigKey());
+		ensureScoreMappingCanChange(config.getConfigKey());
 
 		systemConfigRepository.delete(config);
 
@@ -461,5 +482,13 @@ public class SystemConfigServiceImpl implements SystemConfigService {
 		String key = config.getConfigKey();
 		return Feedback360ThresholdConfigKeys.isManagedKey(key)
 				|| ExecutiveAppraisalWeightKeys.isManagedKey(key);
+	}
+
+	private void ensureScoreMappingCanChange(String key) {
+		if (Feedback360ScoreMapping.isScoreMappingKey(key)
+				&& feedbackAnswerRepository.existsByFeedback_FeedbackTypeIgnoreCase("360")) {
+			throw new IllegalStateException(
+					"360 response score mapping cannot be changed after 360 answers have been submitted.");
+		}
 	}
 }

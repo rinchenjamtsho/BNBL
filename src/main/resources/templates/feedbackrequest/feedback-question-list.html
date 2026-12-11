@@ -41,6 +41,7 @@
                     <thead>
                     <tr>
                         <th scope="col">Questionnaire set</th>
+                        <th scope="col">Shown to</th>
                         <th scope="col">Order</th>
                         <th scope="col">Category</th>
                         <th scope="col">Question</th>
@@ -54,6 +55,7 @@
                             <span class="questionnaire-set"
                                   th:text="${question.appraiseeRole == null || question.appraiseeRole == 'SHARED' ? 'Shared across all groups' : question.appraiseeRole == 'GROUP_A' ? 'Group A' : 'Group B'}">Group A</span>
                         </td>
+                        <td th:text="${question.respondentType == 'SELF' ? 'Self rating' : question.respondentType == 'NOMINEE' ? 'Nominee rating' : 'Self and nominees'}">Self and nominees</td>
                         <td th:text="${question.displayOrder}">1</td>
                         <td th:text="${question.category != null ? question.category : '-'}">Leadership</td>
                         <td class="questionnaire-question" th:text="${question.questionText}">Question text</td>

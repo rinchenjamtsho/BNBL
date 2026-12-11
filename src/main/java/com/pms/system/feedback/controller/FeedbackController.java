@@ -153,7 +153,7 @@ public class FeedbackController {
 		}
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
 			try {
-				feedbackQuestionService.getQuestionsForRequest(requestId);
+				feedbackQuestionService.getQuestionsForRequest(requestId, employee.getId());
 			} catch (IllegalStateException e) {
 				throw new org.springframework.web.server.ResponseStatusException(
 						org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
@@ -167,7 +167,7 @@ public class FeedbackController {
 		feedback.setFeedbackSource("360".equalsIgnoreCase(request.getFeedbackType()) ? "360" : request.getFeedbackType());
 		feedback.setIsAnonymous("360".equalsIgnoreCase(request.getFeedbackType()));
 		if ("360".equalsIgnoreCase(request.getFeedbackType())) {
-			initializeQuestionnaireAnswers(feedback, requestId);
+			initializeQuestionnaireAnswers(feedback, requestId, employee.getId());
 		}
 		model.addAttribute("feedback", feedback);
 		model.addAttribute("isAssignedResponse", true);
@@ -396,7 +396,7 @@ public class FeedbackController {
 						model.addAttribute("appraiseeCode", request.getRequestCode());
 						model.addAttribute("isSelfAssessment", employee.getId().equals(request.getEmployeeId()));
 						add360RatingScaleModel(model);
-						initializeQuestionnaireAnswers(feedback, request.getId());
+						initializeQuestionnaireAnswers(feedback, request.getId(), employee.getId());
 						addQuestionnaireSectionsModel(model, feedback);
 					});
 			return;
@@ -426,8 +426,8 @@ public class FeedbackController {
 		model.addAttribute("feedbackGoals", goals);
 	}
 
-	private void initializeQuestionnaireAnswers(FeedbackDTO feedback, Long requestId) {
-		List<FeedbackQuestionDTO> questions = feedbackQuestionService.getQuestionsForRequest(requestId);
+	private void initializeQuestionnaireAnswers(FeedbackDTO feedback, Long requestId, Long reviewerId) {
+		List<FeedbackQuestionDTO> questions = feedbackQuestionService.getQuestionsForRequest(requestId, reviewerId);
 		java.util.Map<Long, FeedbackAnswerDTO> existingAnswers = feedback.getQuestionnaireAnswers() == null
 				? java.util.Map.of()
 				: feedback.getQuestionnaireAnswers().stream()

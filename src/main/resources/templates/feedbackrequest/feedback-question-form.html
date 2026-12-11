@@ -26,7 +26,7 @@
             <div class="uf-card-body">
                 <div class="uf-grid questionnaire-question-fields">
                     <div class="uf-field questionnaire-role-field">
-                        <label for="appraiseeRole" class="form-label">Questionnaire set <span class="uf-required">*</span></label>
+                        <label for="appraiseeRole" class="form-label">Appraisee group <span class="uf-required">*</span></label>
                         <select id="appraiseeRole" th:field="*{appraiseeRole}" class="form-select" required
                                 th:disabled="${!canSaveQuestion}">
                             <option value="">Select the authorized-user group</option>
@@ -34,7 +34,18 @@
                                     th:text="${role.displayName}"></option>
                         </select>
                         <small class="uf-field-help questionnaire-form-hint">
-                            Choose Shared across all groups for a question used by every appraisee, or select an authorized-user group for a group-specific question.
+                            Select the group of the person being assessed. Shared questions apply to both groups.
+                        </small>
+                    </div>
+                    <div class="uf-field">
+                        <label for="respondentType" class="form-label">Shown to <span class="uf-required">*</span></label>
+                        <select id="respondentType" th:field="*{respondentType}" class="form-select" required
+                                th:disabled="${!canSaveQuestion}">
+                            <option th:each="respondentType : ${respondentTypes}" th:value="${respondentType.name()}"
+                                    th:text="${respondentType.displayName}"></option>
+                        </select>
+                        <small class="uf-field-help questionnaire-form-hint">
+                            Choose separate Self rating and Nominee rating questions, or Both to reuse one question in both forms.
                         </small>
                     </div>
                     <div class="uf-field questionnaire-question-text">

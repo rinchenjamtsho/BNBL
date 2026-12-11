@@ -399,11 +399,11 @@ public class PmsReportService {
 						feedback360ReportService.getApprovedReviewerCategoryAverages(employee.getId(),
 								report.cycleYear());
 				String feedbackSummary = "Strengths: "
-						+ report.strengths().stream().map(Feedback360FinalReportDTO.CompetencyResult::category)
+						+ report.strengths().stream().map(Feedback360FinalReportDTO.QuestionInsight::questionText)
 								.collect(Collectors.joining(", "))
 						+ "; Areas for improvement: "
 						+ report.developmentNeeds().stream()
-								.map(Feedback360FinalReportDTO.CompetencyResult::category)
+								.map(Feedback360FinalReportDTO.QuestionInsight::questionText)
 								.collect(Collectors.joining(", "));
 				rows.add(List.of(text(employee.getEmployeeCode()), text(employee.getEmployeeName()),
 						departmentName(employee), report.cycleName(), decimal(selfScore),
@@ -671,7 +671,7 @@ public class PmsReportService {
 		return feedback360ReportService.getApprovedFinalReportsForEmployee(employeeId).stream()
 				.filter(report -> Objects.equals(report.cycleYear(), year))
 				.flatMap(report -> report.developmentNeeds().stream())
-				.map(Feedback360FinalReportDTO.CompetencyResult::category)
+				.map(Feedback360FinalReportDTO.QuestionInsight::questionText)
 				.collect(Collectors.joining("; "));
 	}
 

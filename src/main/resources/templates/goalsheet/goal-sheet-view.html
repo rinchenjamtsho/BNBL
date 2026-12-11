@@ -397,6 +397,8 @@
                                     type="submit" class="goal-save-button" th:attr="form=|rating-form-${goal.id}|">Save rating</button>
                             <span th:unless="${canRateGoalIds.contains(goal.id)}"
                                   th:text="${goal.ratingDone != null ? goal.ratingDone : '—'}">—</span>
+                            <small th:if="${!corporateScorecard and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}"
+                                  class="d-block text-muted">Employee self-assessment is required before appraisal rating.</small>
                             <small th:if="${ratedByCurrentUserGoalIds.contains(goal.id)}"
                                   class="d-block text-muted">Submitted by you; locked</small>
                         </td>

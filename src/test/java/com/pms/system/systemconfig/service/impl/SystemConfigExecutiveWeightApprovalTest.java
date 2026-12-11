@@ -29,7 +29,9 @@ import com.pms.system.pms.dto.SystemConfigDTO;
 import com.pms.system.pms.entity.SystemConfig;
 import com.pms.system.pms.mapper.SystemConfigMapper;
 import com.pms.system.pms.repository.SystemConfigRepository;
+import com.pms.system.pms.repository.FeedbackAnswerRepository;
 import com.pms.system.systemconfig.ExecutiveAppraisalWeightKeys;
+import com.pms.system.systemconfig.Feedback360ScoreMapping;
 import com.pms.system.user.entity.Role;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
@@ -40,6 +42,8 @@ class SystemConfigExecutiveWeightApprovalTest {
 	@Mock
 	private SystemConfigRepository systemConfigRepository;
 	@Mock
+	private FeedbackAnswerRepository feedbackAnswerRepository;
+	@Mock
 	private SystemConfigMapper systemConfigMapper;
 	@Mock
 	private UserRepository userRepository;
@@ -48,6 +52,24 @@ class SystemConfigExecutiveWeightApprovalTest {
 
 	@InjectMocks
 	private SystemConfigServiceImpl service;
+
+	@Test
+	void preventsChanging360ScoreMappingAfterResponsesHaveBeenSubmitted() {
+		SystemConfig config = new SystemConfig();
+		config.setId(40L);
+		config.setConfigKey(Feedback360ScoreMapping.OFTEN_KEY);
+		config.setConfigValue("7");
+		config.setActive(true);
+		SystemConfigDTO update = new SystemConfigDTO();
+		update.setId(40L);
+		update.setConfigKey(Feedback360ScoreMapping.OFTEN_KEY);
+		update.setConfigValue("8.5");
+		update.setActive(true);
+		when(systemConfigRepository.findById(40L)).thenReturn(Optional.of(config));
+		when(feedbackAnswerRepository.existsByFeedback_FeedbackTypeIgnoreCase("360")).thenReturn(true);
+
+		assertThrows(IllegalStateException.class, () -> service.updateSystemConfig(40L, update));
+	}
 
 	@Test
 	void proposalIsStoredInactiveAndAudited() {

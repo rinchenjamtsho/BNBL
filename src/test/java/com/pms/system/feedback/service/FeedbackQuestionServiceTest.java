@@ -18,10 +18,13 @@ import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
+import com.pms.system.pms.entity.FeedbackRequestReviewer;
+import com.pms.system.enums.FeedbackRespondentType;
 import com.pms.system.pms.repository.FeedbackAnswerRepository;
 import com.pms.system.pms.repository.FeedbackQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
+import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -30,6 +33,7 @@ class FeedbackQuestionServiceTest {
 	@Mock private FeedbackQuestionRepository questionRepository;
 	@Mock private FeedbackAnswerRepository answerRepository;
 	@Mock private FeedbackRequestQuestionRepository requestQuestionRepository;
+	@Mock private FeedbackRequestReviewerRepository reviewerRepository;
 	@Mock private FeedbackRequestRepository feedbackRequestRepository;
 	@Mock private FeedbackRepository feedbackRepository;
 	@Mock private EmployeeRepository employeeRepository;
@@ -63,7 +67,8 @@ class FeedbackQuestionServiceTest {
 				.thenAnswer(invocation -> invocation.getArgument(0));
 
 		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
-				requestQuestionRepository, feedbackRequestRepository, feedbackRepository, employeeRepository);
+				requestQuestionRepository, reviewerRepository, feedbackRequestRepository, feedbackRepository,
+				employeeRepository);
 
 		assertEquals("Provides clear direction", service.getQuestionsForRequest(41L).get(0).getQuestionText());
 		question.setQuestionText("Changed in the question bank");
@@ -90,7 +95,8 @@ class FeedbackQuestionServiceTest {
 				.thenAnswer(invocation -> invocation.getArgument(0));
 
 		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
-				requestQuestionRepository, feedbackRequestRepository, feedbackRepository, employeeRepository);
+				requestQuestionRepository, reviewerRepository, feedbackRequestRepository, feedbackRepository,
+				employeeRepository);
 		service.snapshotQuestionsForRequests(List.of(groupARequest, groupBRequest));
 
 		org.mockito.ArgumentCaptor<List<FeedbackRequestQuestion>> snapshots =
@@ -103,6 +109,39 @@ class FeedbackQuestionServiceTest {
 	}
 
 	@Test
+	void servesDifferentGroupAQuestionsToSelfAndNomineeReviewers() {
+		FeedbackRequest request = request(44L, 11L);
+		FeedbackQuestion selfQuestion = question(10L, "Self reflection", "GROUP_A");
+		selfQuestion.setRespondentType(FeedbackRespondentType.SELF.name());
+		FeedbackQuestion nomineeQuestion = question(11L, "Observed leadership", "GROUP_A");
+		nomineeQuestion.setRespondentType(FeedbackRespondentType.NOMINEE.name());
+		FeedbackRequestReviewer selfAssignment = assignment(11L, "SELF");
+		FeedbackRequestReviewer nomineeAssignment = assignment(22L, "SUBORDINATE");
+		FeedbackRequestQuestion selfSnapshot = snapshot(44L, 10L, "Self reflection", "SELF");
+		FeedbackRequestQuestion nomineeSnapshot = snapshot(44L, 11L, "Observed leadership", "NOMINEE");
+		when(feedbackRequestRepository.findById(44L)).thenReturn(Optional.of(request));
+		when(reviewerRepository.findByFeedbackRequestId(44L))
+				.thenReturn(List.of(selfAssignment, nomineeAssignment));
+		when(requestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(44L))
+				.thenReturn(List.of(), List.of(selfSnapshot, nomineeSnapshot));
+		when(employeeRepository.findById(11L)).thenReturn(Optional.of(employee("Director")));
+		when(questionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc())
+				.thenReturn(List.of(selfQuestion, nomineeQuestion));
+		when(requestQuestionRepository.saveAll(
+				org.mockito.ArgumentMatchers.<FeedbackRequestQuestion>anyList()))
+				.thenAnswer(invocation -> invocation.getArgument(0));
+
+		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
+				requestQuestionRepository, reviewerRepository, feedbackRequestRepository, feedbackRepository,
+				employeeRepository);
+
+		assertEquals(List.of(10L), service.getQuestionsForRequest(44L, 11L).stream()
+				.map(FeedbackQuestionDTO::getId).toList());
+		assertEquals(List.of(11L), service.getQuestionsForRequest(44L, 22L).stream()
+				.map(FeedbackQuestionDTO::getId).toList());
+	}
+
+	@Test
 	void blocksSnapshotWhenAnAppraiseeRoleHasNoActiveQuestions() {
 		FeedbackRequest request = request(41L, 11L);
 		FeedbackQuestion groupBQuestion = question(2L, "Supports the branch team", "GROUP_B");
@@ -111,7 +150,8 @@ class FeedbackQuestionServiceTest {
 		when(questionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc()).thenReturn(List.of(groupBQuestion));
 
 		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
-				requestQuestionRepository, feedbackRequestRepository, feedbackRepository, employeeRepository);
+				requestQuestionRepository, reviewerRepository, feedbackRequestRepository, feedbackRepository,
+				employeeRepository);
 
 		org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
 				() -> service.snapshotQuestionsForRequests(List.of(request)));
@@ -133,7 +173,8 @@ class FeedbackQuestionServiceTest {
 		when(requestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(43L)).thenReturn(List.of());
 
 		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
-				requestQuestionRepository, feedbackRequestRepository, feedbackRepository, employeeRepository);
+				requestQuestionRepository, reviewerRepository, feedbackRequestRepository, feedbackRepository,
+				employeeRepository);
 		service.snapshotQuestionsForRequests(List.of(request));
 
 		org.mockito.ArgumentCaptor<List<FeedbackRequestQuestion>> snapshots =
@@ -146,10 +187,12 @@ class FeedbackQuestionServiceTest {
 	@Test
 	void savesOnlyGroupSelectionsRatherThanDesignationSelections() {
 		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
-				requestQuestionRepository, feedbackRequestRepository, feedbackRepository, employeeRepository);
+				requestQuestionRepository, reviewerRepository, feedbackRequestRepository, feedbackRepository,
+				employeeRepository);
 		FeedbackQuestionDTO groupA = new FeedbackQuestionDTO();
 		groupA.setQuestionText("Guides the organization");
 		groupA.setAppraiseeRole("GROUP_A");
+		groupA.setRespondentType(FeedbackRespondentType.SELF.name());
 		groupA.setCategory("Leadership");
 		service.saveQuestion(groupA);
 
@@ -157,6 +200,7 @@ class FeedbackQuestionServiceTest {
 				org.mockito.ArgumentCaptor.forClass(FeedbackQuestion.class);
 		verify(questionRepository).save(savedQuestion.capture());
 		assertEquals("GROUP_A", savedQuestion.getValue().getAppraiseeRole());
+		assertEquals("SELF", savedQuestion.getValue().getRespondentType());
 		assertEquals("Leadership", savedQuestion.getValue().getCategory());
 
 		FeedbackQuestionDTO designationSpecific = new FeedbackQuestionDTO();
@@ -169,7 +213,8 @@ class FeedbackQuestionServiceTest {
 	@Test
 	void rejectsCategoriesOutsideTheFour360Options() {
 		FeedbackQuestionService service = new FeedbackQuestionService(questionRepository, answerRepository,
-				requestQuestionRepository, feedbackRequestRepository, feedbackRepository, employeeRepository);
+				requestQuestionRepository, reviewerRepository, feedbackRequestRepository, feedbackRepository,
+				employeeRepository);
 		FeedbackQuestionDTO question = new FeedbackQuestionDTO();
 		question.setQuestionText("Uses the correct category");
 		question.setAppraiseeRole("SHARED");
@@ -193,6 +238,22 @@ class FeedbackQuestionServiceTest {
 		question.setAppraiseeRole(appraiseeRole);
 		question.setDisplayOrder(id.intValue());
 		return question;
+	}
+
+	private FeedbackRequestReviewer assignment(Long reviewerId, String reviewerType) {
+		FeedbackRequestReviewer assignment = new FeedbackRequestReviewer();
+		assignment.setReviewerId(reviewerId);
+		assignment.setReviewerType(reviewerType);
+		return assignment;
+	}
+
+	private FeedbackRequestQuestion snapshot(Long requestId, Long questionId, String text, String respondentType) {
+		FeedbackRequestQuestion snapshot = new FeedbackRequestQuestion();
+		snapshot.setFeedbackRequestId(requestId);
+		snapshot.setQuestionId(questionId);
+		snapshot.setQuestionText(text);
+		snapshot.setRespondentType(respondentType);
+		return snapshot;
 	}
 
 	private Employee employee(String designationName) {

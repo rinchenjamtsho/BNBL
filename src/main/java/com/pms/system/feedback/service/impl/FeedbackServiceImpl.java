@@ -19,6 +19,7 @@ import com.pms.system.pms.entity.FeedbackAnswer;
 import com.pms.system.pms.entity.FeedbackQuestion;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
 import com.pms.system.pms.entity.RatingScale;
+import com.pms.system.enums.FeedbackRespondentType;
 import com.pms.system.pms.mapper.FeedbackMapper;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.pms.repository.FeedbackAnswerRepository;
@@ -28,6 +29,8 @@ import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
+import com.pms.system.pms.repository.SystemConfigRepository;
+import com.pms.system.systemconfig.Feedback360ScoreMapping;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,6 +48,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 	private final FeedbackQuestionRepository feedbackQuestionRepository;
 	private final FeedbackRequestQuestionRepository feedbackRequestQuestionRepository;
 	private final RatingScaleRepository ratingScaleRepository;
+	private final SystemConfigRepository systemConfigRepository;
 	private final NotificationService notificationService;
 
 	private final EmployeeRepository employeeRepository;
@@ -282,10 +286,17 @@ public class FeedbackServiceImpl implements FeedbackService {
 	}
 
 	private void validateQuestionnaireAnswers(FeedbackDTO dto, Long requestId, boolean selfAssessment) {
+		FeedbackRespondentType respondentType = selfAssessment
+				? FeedbackRespondentType.SELF : FeedbackRespondentType.NOMINEE;
 		List<FeedbackRequestQuestion> assignedQuestions = feedbackRequestQuestionRepository
-				.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(requestId);
+				.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(requestId).stream()
+				.filter(question -> FeedbackRespondentType.fromStoredValue(question.getRespondentType())
+						.map(questionType -> questionType.appliesTo(respondentType))
+						.orElseThrow(() -> new IllegalStateException(
+								"The saved questionnaire contains an invalid respondent type. Contact HR.")))
+				.toList();
 		if (assignedQuestions.isEmpty()) {
-			throw new IllegalStateException("The assigned 360 questionnaire has no questions. Contact HR.");
+			throw new IllegalStateException("No 360 questionnaire questions are assigned to this respondent. Contact HR.");
 		}
 		List<com.pms.system.pms.dto.FeedbackAnswerDTO> answers = dto.getQuestionnaireAnswers() == null
 				? List.of() : dto.getQuestionnaireAnswers();
@@ -306,14 +317,14 @@ public class FeedbackServiceImpl implements FeedbackService {
 			throw new IllegalArgumentException("Answer every assigned questionnaire question before submitting.");
 		}
 		List<RatingScale> activeScales = ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc();
-		java.util.Set<BigDecimal> allowedRatings = activeScales.stream().map(RatingScale::getRatingValue)
-				.filter(java.util.Objects::nonNull).map(BigDecimal::valueOf).collect(java.util.stream.Collectors.toSet());
+		List<BigDecimal> allowedRatings = activeScales.stream().map(RatingScale::getRatingValue)
+				.filter(java.util.Objects::nonNull).map(BigDecimal::valueOf).toList();
 		if (allowedRatings.isEmpty()) {
 			throw new IllegalStateException("Configure an active rating scale before submitting 360 feedback.");
 		}
 		for (var answer : answersByQuestion.values()) {
 			BigDecimal rating = answer.getScore();
-			if (rating == null || !allowedRatings.contains(rating)) {
+			if (rating == null || allowedRatings.stream().noneMatch(allowed -> allowed.compareTo(rating) == 0)) {
 				throw new IllegalArgumentException("Select a rating from the available rating scale.");
 			}
 			if (selfAssessment && (answer.getComment() == null || answer.getComment().isBlank())) {
@@ -324,6 +335,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 
 	private void saveQuestionnaireAnswers(Feedback feedback, Long requestId,
 			List<com.pms.system.pms.dto.FeedbackAnswerDTO> answers) {
+		Feedback360ScoreMapping scoreMapping = Feedback360ScoreMapping.load(systemConfigRepository);
 		java.util.Map<Long, FeedbackRequestQuestion> assignedQuestionsById = feedbackRequestQuestionRepository
 				.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(requestId).stream()
 				.collect(java.util.stream.Collectors.toMap(
@@ -340,7 +352,8 @@ public class FeedbackServiceImpl implements FeedbackService {
 			entity.setFeedback(feedback);
 			entity.setQuestion(question);
 			entity.setAnswerChoice("MANUAL");
-			entity.setScore(scoreForRating(answer.getScore()).setScale(2, java.math.RoundingMode.HALF_UP));
+			entity.setScore(scoreMapping.scoreForRating(answer.getScore())
+					.setScale(2, java.math.RoundingMode.HALF_UP));
 			entity.setComment(answer.getComment() == null ? null : answer.getComment().trim());
 			return entity;
 		}).toList();
@@ -348,26 +361,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 	}
 
 	static BigDecimal scoreForRating(BigDecimal rating) {
-		if (rating == null) {
-			return null;
-		}
-		BigDecimal normalized = rating.stripTrailingZeros();
-		if (normalized.compareTo(BigDecimal.ONE) == 0) {
-			return BigDecimal.valueOf(12);
-		}
-		if (normalized.compareTo(BigDecimal.valueOf(2)) == 0) {
-			return BigDecimal.valueOf(7);
-		}
-		if (normalized.compareTo(BigDecimal.valueOf(3)) == 0) {
-			return BigDecimal.valueOf(4);
-		}
-		if (normalized.compareTo(BigDecimal.valueOf(4)) == 0) {
-			return BigDecimal.valueOf(2);
-		}
-		if (normalized.compareTo(BigDecimal.valueOf(5)) == 0) {
-			return BigDecimal.ZERO;
-		}
-		return rating;
+		return Feedback360ScoreMapping.defaults().scoreForRating(rating);
 	}
 
 	static Integer scoreForChoice(String choice) {

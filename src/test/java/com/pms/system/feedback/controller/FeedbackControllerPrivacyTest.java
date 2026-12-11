@@ -366,7 +366,7 @@ class FeedbackControllerPrivacyTest {
 		when(reviewerRepository.existsByFeedbackRequestIdAndReviewerId(12L, 7L)).thenReturn(true);
 		when(feedbackRequestRepository.findById(12L)).thenReturn(Optional.of(request));
 		when(feedbackRepository.existsByFeedbackRequestIdAndReviewerId(12L, 7L)).thenReturn(false);
-		when(feedbackQuestionService.getQuestionsForRequest(12L)).thenReturn(List.of(question));
+		when(feedbackQuestionService.getQuestionsForRequest(12L, 7L)).thenReturn(List.of(question));
 
 		ExtendedModelMap model = new ExtendedModelMap();
 		controller.respondToRequest(12L, model, () -> "reviewer");

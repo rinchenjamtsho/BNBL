@@ -32,6 +32,9 @@ public class FeedbackQuestion {
 	@Column(name = "appraisee_role", length = 30)
 	private String appraiseeRole;
 
+	@Column(name = "respondent_type", length = 30)
+	private String respondentType;
+
 	@Column(name = "display_order", nullable = false)
 	private Integer displayOrder = 0;
 

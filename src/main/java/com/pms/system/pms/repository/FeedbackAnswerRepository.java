@@ -16,4 +16,6 @@ public interface FeedbackAnswerRepository extends JpaRepository<FeedbackAnswer, 
 	List<FeedbackAnswer> findByFeedbackIdIn(Collection<Long> feedbackIds);
 
 	boolean existsByQuestionId(Long questionId);
+
+	boolean existsByFeedback_FeedbackTypeIgnoreCase(String feedbackType);
 }

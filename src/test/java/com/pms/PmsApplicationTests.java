@@ -394,22 +394,32 @@ class PmsApplicationTests {
 				1, "Leadership", "Provides clear direction", new java.math.BigDecimal("8.00"),
 				new java.math.BigDecimal("8.50"), new java.math.BigDecimal("82.00"),
 				new java.math.BigDecimal("4"), new java.math.BigDecimal("66.67"),
+				new java.math.BigDecimal("70.83"), new java.math.BigDecimal("6.10"),
+				new java.math.BigDecimal("7.00"), new java.math.BigDecimal("8.50"),
+				new java.math.BigDecimal("10.00"), 2, 1, new java.math.BigDecimal("50.00"),
+				new java.math.BigDecimal("-0.50"), new java.math.BigDecimal("58.33"),
 				new java.math.BigDecimal("70.83"));
+		Feedback360FinalReportDTO.CompetencyResult competency =
+				new Feedback360FinalReportDTO.CompetencyResult("Leadership",
+						new java.math.BigDecimal("8.00"), new java.math.BigDecimal("8.50"),
+						new java.math.BigDecimal("82.00"), new java.math.BigDecimal("66.67"),
+						new java.math.BigDecimal("70.83"));
 		Feedback360FinalReportDTO report = new Feedback360FinalReportDTO("Annual 2026", 2026, "Director",
 				"Director", "Executive Office", "SR2026-01", true, new java.math.BigDecimal("3.00"),
 				"Calculated from 1 assessment question.",
 				List.of(question),
-				List.of(new Feedback360FinalReportDTO.CompetencyResult("Leadership",
-						new java.math.BigDecimal("8.00"), new java.math.BigDecimal("8.50"),
-						new java.math.BigDecimal("82.00"))),
-				List.of(new Feedback360FinalReportDTO.CompetencyResult("Leadership",
-						new java.math.BigDecimal("8.00"), new java.math.BigDecimal("8.50"),
-						new java.math.BigDecimal("82.00"))),
-				List.of(new Feedback360FinalReportDTO.CompetencyResult("Leadership",
-						new java.math.BigDecimal("8.00"), new java.math.BigDecimal("8.50"),
-						new java.math.BigDecimal("82.00"))),
-				"150.00,63.67 215.00,125.00 150.00,186.33 85.00,125.00",
-				"150.00,59.83 218.00,125.00 150.00,190.17 82.00,125.00");
+				List.of(competency),
+				List.of(new Feedback360FinalReportDTO.QuestionInsight(1, "Leadership",
+						"Provides clear direction", new java.math.BigDecimal("8.50"),
+						new java.math.BigDecimal("8.50"))),
+				List.of(new Feedback360FinalReportDTO.QuestionInsight(2, "Leadership",
+						"Builds alignment", new java.math.BigDecimal("4.00"),
+						new java.math.BigDecimal("7.00"))),
+				"", "", 100L, 3, new java.math.BigDecimal("35"), new java.math.BigDecimal("50"),
+				new java.math.BigDecimal("75"), new Feedback360FinalReportDTO.ScoreMapping(
+						new java.math.BigDecimal("12"), new java.math.BigDecimal("7"),
+						new java.math.BigDecimal("4"), new java.math.BigDecimal("2"),
+						java.math.BigDecimal.ZERO));
 		MockServletContext servletContext = new MockServletContext();
 		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
 		MockHttpServletResponse response = new MockHttpServletResponse();
@@ -424,6 +434,8 @@ class PmsApplicationTests {
 		assertTrue(rendered.contains("Provides clear direction"));
 		assertTrue(rendered.contains("8.50"));
 		assertTrue(rendered.contains("Percentiles and quartile ratings"));
+		assertTrue(rendered.contains("P35"));
+		assertTrue(rendered.contains("P100"));
 		assertTrue(rendered.contains("Distinguishing strengths"));
 		assertTrue(rendered.contains("Development opportunities"));
 		assertTrue(rendered.contains("Stakeholder Engagement"));

@@ -13,6 +13,7 @@ public class FeedbackQuestionDTO {
 	private String questionText;
 	private String category;
 	private String appraiseeRole;
+	private String respondentType;
 	private Integer displayOrder;
 	private Boolean active;
 }

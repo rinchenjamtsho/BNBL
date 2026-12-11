@@ -186,7 +186,8 @@ class Feedback360ReportServiceTest {
 		assertEquals(1, result.getResponseCount());
 		assertEquals(1, result.getEvaluatorScores().size());
 		assertEquals("External evaluator aggregate", result.getEvaluatorScores().get(0).getLabel());
-		assertEquals(new BigDecimal("2.3000"), result.getEvaluatorScores().get(0).getQuestionScores().get(0).getScore());
+		assertEquals(0, new BigDecimal("2.3")
+				.compareTo(result.getEvaluatorScores().get(0).getQuestionScores().get(0).getScore()));
 		assertEquals(new BigDecimal("2.30"), result.getEvaluatorScores().get(0).getAverageScore());
 		assertEquals(0, result.getSelfResponseCount());
 		assertNull(result.getSelfTotalScore());
@@ -249,18 +250,19 @@ class Feedback360ReportServiceTest {
 						ratingScale(5, 1, 1.49)));
 		when(employeeRepository.findById(1L)).thenReturn(Optional.of(employee(1L, "Appraisee")));
 		when(systemConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
-		assertEquals(new BigDecimal("3.00"), service.getApprovedRating(1L, 2026));
+		assertEquals(new BigDecimal("4.00"), service.getApprovedRating(1L, 2026));
 		var summary = service.getApprovedSummary(100L, 1L);
 		assertEquals(true, summary.isCategorySummaryReleased());
-		assertEquals(new BigDecimal("3.00"), summary.getFinalScore());
-		assertEquals(new BigDecimal("2.3000"), summary.getQuestionSummaries().get(0).getAverageScore());
-		assertEquals(new BigDecimal("3"), summary.getQuestionSummaries().get(0).getQuartileRating());
+		assertEquals(new BigDecimal("4.00"), summary.getFinalScore());
+		assertEquals(0, new BigDecimal("2.3")
+				.compareTo(summary.getQuestionSummaries().get(0).getAverageScore()));
+		assertEquals(new BigDecimal("4"), summary.getQuestionSummaries().get(0).getQuartileRating());
 		when(requestRepository.findByEmployeeIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(request));
 		var employeeReports = service.getApprovedFinalReportsForEmployee(1L);
 		assertEquals(1, employeeReports.size());
-		assertEquals(new BigDecimal("3.00"), employeeReports.get(0).finalScore());
-		assertEquals(new BigDecimal("2.3000"), employeeReports.get(0).questions().get(0).othersAverageScore());
-		assertEquals(new BigDecimal("3"), employeeReports.get(0).questions().get(0).quartileRating());
+		assertEquals(new BigDecimal("4.00"), employeeReports.get(0).finalScore());
+		assertEquals(0, new BigDecimal("2.3").compareTo(employeeReports.get(0).questions().get(0).othersAverageScore()));
+		assertEquals(new BigDecimal("4"), employeeReports.get(0).questions().get(0).quartileRating());
 		assertThrows(IllegalArgumentException.class, () -> service.getApprovedSummary(100L, 2L));
 
 		cycle.setStatus("CLOSED");
@@ -269,7 +271,7 @@ class Feedback360ReportServiceTest {
 	}
 
 	@Test
-	void convertsPerQuestionOrganizationalPercentilesIntoQuartileRatings() {
+	void matchesExcelPerQuestionPercentileCutoffsForQuartileRatings() {
 		FeedbackRequestRepository requestRepository = mock(FeedbackRequestRepository.class);
 		FeedbackRepository feedbackRepository = mock(FeedbackRepository.class);
 		FeedbackAnswerRepository answerRepository = mock(FeedbackAnswerRepository.class);
@@ -320,14 +322,15 @@ class Feedback360ReportServiceTest {
 					.thenReturn(List.of(answer(secondResponse, 10L, scores[index], null)));
 		}
 
-		assertEquals(new BigDecimal("1.00"), service.getApprovedRating(1L, 2026));
-		assertEquals(new BigDecimal("1.00"), service.getApprovedRating(2L, 2026));
-		assertEquals(new BigDecimal("3.00"), service.getApprovedRating(3L, 2026));
-		assertEquals(new BigDecimal("4.00"), service.getApprovedRating(4L, 2026));
+		assertEquals(new BigDecimal("4.00"), service.getApprovedRating(1L, 2026));
+		assertEquals(new BigDecimal("4.00"), service.getApprovedRating(2L, 2026));
+		assertEquals(new BigDecimal("2.00"), service.getApprovedRating(3L, 2026));
+		assertEquals(new BigDecimal("1.00"), service.getApprovedRating(4L, 2026));
 		var summary = service.getApprovedSummary(100L, 1L);
 		assertEquals(true, summary.isCategorySummaryReleased());
-		assertEquals(new BigDecimal("1.00"), summary.getFinalScore());
+		assertEquals(new BigDecimal("4.00"), summary.getFinalScore());
 		assertEquals(1, summary.getQuestionSummaries().size());
+		assertEquals(new BigDecimal("4"), summary.getQuestionSummaries().get(0).getQuartileRating());
 
 		when(systemConfigRepository.findByConfigKey("feedback.360.percentile.lower"))
 				.thenReturn(Optional.of(config("feedback.360.percentile.lower", "10")));
@@ -335,7 +338,7 @@ class Feedback360ReportServiceTest {
 				.thenReturn(Optional.of(config("feedback.360.percentile.median", "20")));
 		when(systemConfigRepository.findByConfigKey("feedback.360.percentile.upper"))
 				.thenReturn(Optional.of(config("feedback.360.percentile.upper", "30")));
-		assertEquals(new BigDecimal("4.00"), service.getApprovedRating(3L, 2026));
+		assertEquals(new BigDecimal("1.00"), service.getApprovedRating(3L, 2026));
 	}
 
 	@Test
@@ -371,7 +374,9 @@ class Feedback360ReportServiceTest {
 				question(20L, "Responds to change", "Adaptability", 3),
 				question(30L, "Works collaboratively", "Collaboration", 4),
 				question(40L, "Engages stakeholders", "Stakeholder Engagement", 5),
-				question(41L, "Maintains stakeholder relationships", "Stakeholder Engagement", 6));
+				question(41L, "Maintains stakeholder relationships", "Stakeholder Engagement", 6),
+				question(42L, "Overall, please rate the effectiveness of this employee as a leader",
+						"Leadership", 7));
 		when(requestRepository.findByEmployeeIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(target));
 		when(requestRepository.findById(100L)).thenReturn(Optional.of(target));
 		when(requestRepository.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", 50L, "360"))
@@ -392,9 +397,9 @@ class Feedback360ReportServiceTest {
 		when(feedbackRepository.findByFeedbackRequestId(100L)).thenReturn(targetResponses);
 		when(feedbackRepository.findByFeedbackRequestId(200L)).thenReturn(peerResponses);
 
-		String[] targetScores = {"10", "6", "12", "12", "8", "4"};
-		String[] peerScores = {"4", "4", "4", "4", "12", "12"};
-		String[] selfScores = {"9", "8", "7", "5", "3", "2"};
+		String[] targetScores = {"10", "6", "12", "12", "8", "4", "8"};
+		String[] peerScores = {"4", "4", "4", "4", "12", "12", "12"};
+		String[] selfScores = {"9", "8", "7", "5", "3", "2", "7"};
 		List<FeedbackAnswer> selfAnswers = new ArrayList<>();
 		List<FeedbackAnswer> targetAnswersOne = new ArrayList<>();
 		List<FeedbackAnswer> targetAnswersTwo = new ArrayList<>();
@@ -404,7 +409,9 @@ class Feedback360ReportServiceTest {
 			FeedbackRequestQuestion question = questions.get(index);
 			selfAnswers.add(answer(self, question.getQuestionId(), selfScores[index], null));
 			targetAnswersOne.add(answer(targetResponses.get(1), question.getQuestionId(), targetScores[index], null));
-			targetAnswersTwo.add(answer(targetResponses.get(2), question.getQuestionId(), targetScores[index], null));
+			if (index != 2) {
+				targetAnswersTwo.add(answer(targetResponses.get(2), question.getQuestionId(), targetScores[index], null));
+			}
 			peerAnswersOne.add(answer(peerResponses.get(0), question.getQuestionId(), peerScores[index], null));
 			peerAnswersTwo.add(answer(peerResponses.get(1), question.getQuestionId(), peerScores[index], null));
 		}
@@ -424,20 +431,39 @@ class Feedback360ReportServiceTest {
 		var report = reports.get(0);
 		assertEquals(true, report.scoreReleased());
 		assertEquals("SR2026-01", report.feedbackCode());
-		assertEquals(new BigDecimal("3.00"), report.finalScore());
+		assertEquals(new BigDecimal("2.29"), report.finalScore());
+		assertEquals(1L, report.employeeId());
+		assertEquals(2, report.raterCount());
 		assertEquals(0, new BigDecimal("100").compareTo(report.questions().get(0).percentileRank()));
 		assertEquals(new BigDecimal("9"), report.questions().get(0).selfAverageScore());
+		assertEquals(0, new BigDecimal("6.1").compareTo(report.questions().get(0).p35Score()));
+		assertEquals(0, new BigDecimal("7").compareTo(report.questions().get(0).p50Score()));
+		assertEquals(0, new BigDecimal("8.5").compareTo(report.questions().get(0).p75Score()));
+		assertEquals(0, new BigDecimal("10").compareTo(report.questions().get(0).p100Score()));
+		assertEquals(2, report.questions().get(0).validResponseCount());
+		assertEquals(0, report.questions().get(0).topBoxResponseCount());
+		assertEquals(new BigDecimal("0.00"), report.questions().get(0).topBoxPercentage());
+		assertEquals(new BigDecimal("-1.00"), report.questions().get(0).selfOthersDifference());
 		assertEquals(3, report.strengths().size());
 		assertEquals(1, report.developmentNeeds().size());
-		assertEquals("Leadership", report.strengths().get(0).category());
-		assertEquals(new BigDecimal("8.00"), report.strengths().get(0).othersAverageScore());
-		assertEquals(new BigDecimal("100.00000000"), report.strengths().get(0).percentileRank());
-		assertEquals("Stakeholder Engagement", report.developmentNeeds().get(0).category());
-		assertEquals(new BigDecimal("6.00"), report.developmentNeeds().get(0).othersAverageScore());
-		assertEquals(new BigDecimal("0E-8"), report.developmentNeeds().get(0).percentileRank());
+		assertEquals("Sets direction", report.strengths().get(0).questionText());
+		assertEquals(0, new BigDecimal("10").compareTo(report.strengths().get(0).averageScore()));
+		assertEquals(0, new BigDecimal("8.5")
+				.compareTo(report.strengths().get(0).percentileBenchmarkScore()));
+		assertEquals("Maintains stakeholder relationships", report.developmentNeeds().get(0).questionText());
+		assertEquals(0, new BigDecimal("4").compareTo(report.developmentNeeds().get(0).averageScore()));
+		assertEquals(0, new BigDecimal("8")
+				.compareTo(report.developmentNeeds().get(0).percentileBenchmarkScore()));
+		assertTrue(report.strengths().stream().noneMatch(result ->
+				result.questionText().contains("Overall, please rate")));
+		assertTrue(report.developmentNeeds().stream().noneMatch(result ->
+				result.questionText().contains("Overall, please rate")));
 		assertEquals("Stakeholder Engagement", report.competencies().get(3).category());
-		assertEquals(new BigDecimal("2.50"), report.competencies().get(3).selfAverageScore());
-		assertEquals(new BigDecimal("6.00"), report.competencies().get(3).othersAverageScore());
+		assertEquals(0, new BigDecimal("2.5").compareTo(report.competencies().get(3).selfAverageScore()));
+		assertEquals(0, new BigDecimal("6").compareTo(report.competencies().get(3).othersAverageScore()));
+		assertEquals(1, report.questions().get(2).validResponseCount());
+		assertEquals(1, report.questions().get(2).topBoxResponseCount());
+		assertEquals(new BigDecimal("100.00"), report.questions().get(2).topBoxPercentage());
 		assertEquals(4, report.selfRadarPoints().split(" ").length);
 		assertEquals(4, report.othersRadarPoints().split(" ").length);
 	}
@@ -467,20 +493,29 @@ class Feedback360ReportServiceTest {
 		FeedbackRequest request = request(100L, 1L);
 		request.setRequestCode("SR2026-01");
 		request.setStatus("EXPIRED");
+		FeedbackRequest inProgress = request(200L, 2L);
+		inProgress.setStatus("IN_PROGRESS");
 		FeedbackRequestQuestion question = question(10L, "Performance");
 		Feedback response = response(501L, 11L, 1L);
+		Feedback inProgressResponse = response(502L, 12L, 2L);
 		when(requestRepository.findByEmployeeIdOrderByCreatedAtDesc(1L)).thenReturn(List.of(request));
 		when(requestRepository.findByContextTypeAndContextIdAndFeedbackType("FEEDBACK_CYCLE", 50L, "360"))
-				.thenReturn(List.of(request));
+				.thenReturn(List.of(request, inProgress));
 		when(requestRepository.findById(100L)).thenReturn(Optional.of(request));
 		when(requestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(100L))
 				.thenReturn(List.of(question));
+		when(requestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(200L))
+				.thenReturn(List.of(question));
 		when(feedbackRepository.findByFeedbackRequestId(100L)).thenReturn(List.of(response));
+		when(feedbackRepository.findByFeedbackRequestId(200L)).thenReturn(List.of(inProgressResponse));
 		when(answerRepository.findByFeedbackIdIn(List.of(501L)))
 				.thenReturn(List.of(answer(response, 10L, "2.30", null)));
+		when(answerRepository.findByFeedbackIdIn(List.of(502L)))
+				.thenReturn(List.of(answer(inProgressResponse, 10L, "10.00", null)));
 		when(cycleRepository.findById(50L)).thenReturn(Optional.of(cycle));
 		when(ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc()).thenReturn(List.of(ratingScale(5)));
 		when(employeeRepository.findById(1L)).thenReturn(Optional.of(employee(1L, "Appraisee")));
+		when(employeeRepository.findById(2L)).thenReturn(Optional.of(employee(2L, "Pending Appraisee")));
 		when(systemConfigRepository.findByConfigKey(anyString())).thenReturn(Optional.empty());
 
 		var reports = service.getApprovedFinalReportsForEmployee(1L);
@@ -488,7 +523,9 @@ class Feedback360ReportServiceTest {
 		assertEquals(1, reports.size());
 		assertEquals("SR2026-01", reports.get(0).feedbackCode());
 		assertTrue(reports.get(0).scoreReleased());
-		assertEquals(new BigDecimal("2.3000"), reports.get(0).questions().get(0).othersAverageScore());
+		assertEquals(1, reports.get(0).raterCount());
+		assertEquals(0, new BigDecimal("2.3").compareTo(reports.get(0).questions().get(0).othersAverageScore()));
+		assertEquals(0, new BigDecimal("6.15").compareTo(reports.get(0).questions().get(0).p50Score()));
 	}
 
 	private Feedback response(Long id, Long reviewerId, Long employeeId) {

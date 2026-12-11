@@ -1974,10 +1974,11 @@ public class GoalSheetController {
 					&& sheet.getStatus() != ApplicationStatus.IN_PROGRESS) {
 				return false;
 			}
-		} else if ((sheet.getStatus() != ApplicationStatus.ACCEPTED
-				&& sheet.getStatus() != ApplicationStatus.IN_PROGRESS)
+		} else if (goal.getSelfRatingScaleId() == null
+				|| (sheet.getStatus() != ApplicationStatus.ACCEPTED
+						&& sheet.getStatus() != ApplicationStatus.IN_PROGRESS)
 				|| goal.getEmployeeReviewStatus() != GoalReviewStatus.ACCEPTED
-				|| goal.getEmployeeCompletionSavedAt() == null && goal.getStatus() != KpiStatus.COMPLETED) {
+				|| (goal.getEmployeeCompletionSavedAt() == null && goal.getStatus() != KpiStatus.COMPLETED)) {
 			return false;
 		}
 		if (!corporateScorecard && (principal == null

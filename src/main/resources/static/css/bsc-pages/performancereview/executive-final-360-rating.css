@@ -430,6 +430,10 @@ body {
     border-spacing: 0;
 }
 
+.feedback-report .question-percentile-table {
+    min-width: 1320px;
+}
+
 .feedback-report .table thead {
     background: #f1f3fa;
 }

@@ -76,10 +76,7 @@ public class SecurityConfig {
 						.anyRequest().access(roleMenuAuthorizationManager))
 
 				.formLogin(form -> form.loginPage("/user/login").loginProcessingUrl("/validateUser")
-						// VERY IMPORTANT
 						.usernameParameter("username").passwordParameter("password").failureHandler(failureHandler)
-						// the success handler redirects to /dashboard; do not add defaultSuccessUrl
-						// here, it would replace the custom success handler
 						.successHandler(successHandler).permitAll())
 
 				.logout(logout -> logout.logoutUrl("/logout").logoutSuccessHandler((request, response, authentication) -> {

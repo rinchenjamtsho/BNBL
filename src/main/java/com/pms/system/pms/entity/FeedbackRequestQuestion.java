@@ -35,6 +35,9 @@ public class FeedbackRequestQuestion {
 	@Column(name = "category", length = 100)
 	private String category;
 
+	@Column(name = "respondent_type", length = 30)
+	private String respondentType;
+
 	@Column(name = "display_order", nullable = false)
 	private Integer displayOrder;
 }

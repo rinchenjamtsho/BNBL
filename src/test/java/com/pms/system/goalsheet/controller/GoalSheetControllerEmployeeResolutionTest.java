@@ -735,8 +735,13 @@ class GoalSheetControllerEmployeeResolutionTest {
 
 		java.security.Principal principal = () -> "CREATOR01";
 		ExtendedModelMap model = new ExtendedModelMap();
+		goal.setSelfRatingScaleId(null);
 		controller.viewGoalSheet(1L, model, principal);
 
+		assertEquals(java.util.Set.of(), model.getAttribute("canRateGoalIds"));
+		goal.setSelfRatingScaleId(5L);
+		model = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, model, principal);
 		assertEquals(java.util.Set.of(2L), model.getAttribute("canRateGoalIds"));
 		assertEquals("redirect:/goal-sheets/view/1", controller.rateGoal(
 				1L, 2L, 5L, principal, new RedirectAttributesModelMap()));
@@ -1215,9 +1220,14 @@ class GoalSheetControllerEmployeeResolutionTest {
 		when(routingService.getApprovalChain(subject)).thenReturn(List.of(manager));
 
 		java.security.Principal principal = () -> "MANAGER01";
+		goal.setSelfRatingScaleId(null);
 		ExtendedModelMap model = new ExtendedModelMap();
 		controller.viewGoalSheet(1L, model, principal);
 
+		assertEquals(java.util.Set.of(), model.getAttribute("canRateGoalIds"));
+		goal.setSelfRatingScaleId(6L);
+		model = new ExtendedModelMap();
+		controller.viewGoalSheet(1L, model, principal);
 		assertTrue(((java.util.Set<?>) model.getAttribute("canRateGoalIds")).contains(2L));
 		assertEquals(Boolean.FALSE, model.getAttribute("canApproveAppraisalStep"));
 		controller.rateGoal(1L, 2L, 5L, principal, new RedirectAttributesModelMap());
@@ -1235,11 +1245,6 @@ class GoalSheetControllerEmployeeResolutionTest {
 
 		assertEquals(java.util.Set.of(), model.getAttribute("canRateGoalIds"));
 		assertEquals(Boolean.TRUE, model.getAttribute("isCurrentAppraisalApprover"));
-		assertEquals(Boolean.FALSE, model.getAttribute("canApproveAppraisalStep"));
-
-		goal.setSelfRatingScaleId(6L);
-		model = new ExtendedModelMap();
-		controller.viewGoalSheet(1L, model, principal);
 		assertEquals(Boolean.TRUE, model.getAttribute("canApproveAppraisalStep"));
 		assertEquals("redirect:/goal-sheets/view/1", controller.approveAppraisalStep(
 				1L, "Reviewed", principal, new RedirectAttributesModelMap()));
@@ -1404,6 +1409,7 @@ class GoalSheetControllerEmployeeResolutionTest {
 		goal.setGoalSheetId(goalSheetId);
 		goal.setAssignedEmployeeId(assignedEmployeeId);
 		goal.setEmployeeReviewStatus(GoalReviewStatus.ACCEPTED);
+		goal.setSelfRatingScaleId(5L);
 		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
 		return goal;
 	}

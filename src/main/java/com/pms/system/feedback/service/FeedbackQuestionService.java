@@ -12,9 +12,11 @@ import com.pms.system.pms.entity.FeedbackRequest;
 import com.pms.system.pms.entity.FeedbackRequestQuestion;
 import com.pms.system.enums.FeedbackAppraiseeRole;
 import com.pms.system.enums.FeedbackQuestionCategory;
+import com.pms.system.enums.FeedbackRespondentType;
 import com.pms.system.pms.repository.FeedbackAnswerRepository;
 import com.pms.system.pms.repository.FeedbackQuestionRepository;
 import com.pms.system.pms.repository.FeedbackRequestQuestionRepository;
+import com.pms.system.pms.repository.FeedbackRequestReviewerRepository;
 import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.FeedbackRequestRepository;
 
@@ -28,6 +30,7 @@ public class FeedbackQuestionService {
 	private final FeedbackQuestionRepository questionRepository;
 	private final FeedbackAnswerRepository answerRepository;
 	private final FeedbackRequestQuestionRepository requestQuestionRepository;
+	private final FeedbackRequestReviewerRepository reviewerRepository;
 	private final FeedbackRequestRepository feedbackRequestRepository;
 	private final FeedbackRepository feedbackRepository;
 	private final EmployeeRepository employeeRepository;
@@ -46,15 +49,27 @@ public class FeedbackQuestionService {
 
 	@Transactional
 	public List<FeedbackQuestionDTO> getQuestionsForRequest(Long requestId) {
+		return getQuestionsForRequest(requestId, null);
+	}
+
+	@Transactional
+	public List<FeedbackQuestionDTO> getQuestionsForRequest(Long requestId, Long reviewerId) {
+		FeedbackRequest request = feedbackRequestRepository.findById(requestId)
+				.orElseThrow(() -> new IllegalArgumentException("Feedback request not found."));
+		FeedbackRespondentType respondentType = reviewerId == null
+				? null : getRespondentType(request, reviewerId);
 		List<FeedbackRequestQuestion> assignedQuestions = requestQuestionRepository
 				.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(requestId);
 		if (assignedQuestions.isEmpty()) {
-			FeedbackRequest request = feedbackRequestRepository.findById(requestId)
-					.orElseThrow(() -> new IllegalArgumentException("Feedback request not found."));
 			assignedQuestions = snapshotQuestions(request);
 		}
+		if (respondentType != null) {
+			FeedbackRespondentType requestedType = respondentType;
+			assignedQuestions = assignedQuestions.stream()
+					.filter(question -> questionAppliesTo(question, requestedType)).toList();
+		}
 		if (assignedQuestions.isEmpty()) {
-			throw new IllegalStateException("The assigned 360 questionnaire has no questions. Contact HR.");
+			throw new IllegalStateException("No 360 questionnaire questions are configured for this respondent. Contact HR.");
 		}
 		return assignedQuestions.stream().map(this::toDTO).toList();
 	}
@@ -66,12 +81,7 @@ public class FeedbackQuestionService {
 			if (!requestQuestionRepository.findByFeedbackRequestIdOrderByDisplayOrderAscIdAsc(request.getId()).isEmpty()) {
 				continue;
 			}
-			FeedbackAppraiseeRole role = getAppraiseeRole(request);
-			List<FeedbackQuestion> questions = questionsForRole(activeQuestions, role);
-			if (questions.isEmpty()) {
-				throw new IllegalStateException("Configure and activate questionnaire questions for "
-						+ role.getDisplayName() + " appraisees before opening the cycle.");
-			}
+			List<FeedbackQuestion> questions = questionsForRequest(activeQuestions, getAppraiseeRole(request));
 			pendingSnapshots.add(new RequestQuestionSet(request, questions));
 		}
 		for (RequestQuestionSet pending : pendingSnapshots) {
@@ -81,17 +91,13 @@ public class FeedbackQuestionService {
 
 	private List<FeedbackRequestQuestion> snapshotQuestions(FeedbackRequest request) {
 		List<FeedbackQuestion> questions = questionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc();
-		FeedbackAppraiseeRole role = getAppraiseeRole(request);
-		List<FeedbackQuestion> roleQuestions = questionsForRole(questions, role);
-		if (roleQuestions.isEmpty()) {
-			throw new IllegalStateException("Configure and activate questionnaire questions for "
-					+ role.getDisplayName() + " appraisees before collecting 360 feedback.");
-		}
-		return saveQuestionSnapshots(request, roleQuestions);
+		List<FeedbackQuestion> requestQuestions = questionsForRequest(questions, getAppraiseeRole(request));
+		return saveQuestionSnapshots(request, requestQuestions);
 	}
 
-	private List<FeedbackQuestion> questionsForRole(List<FeedbackQuestion> questions, FeedbackAppraiseeRole role) {
-		return questions.stream()
+	private List<FeedbackQuestion> questionsForRequest(
+			List<FeedbackQuestion> questions, FeedbackAppraiseeRole appraiseeRole) {
+		List<FeedbackQuestion> roleQuestions = questions.stream()
 				.filter(question -> {
 					String savedRole = question.getAppraiseeRole();
 					if (savedRole == null) {
@@ -99,10 +105,19 @@ public class FeedbackQuestionService {
 					}
 					return FeedbackAppraiseeRole.fromStoredValue(savedRole)
 							.map(questionRole -> questionRole == FeedbackAppraiseeRole.SHARED
-									|| questionRole == role)
+									|| questionRole == appraiseeRole)
 							.orElse(false);
 				})
 				.toList();
+		boolean hasSelfQuestions = roleQuestions.stream()
+				.anyMatch(question -> respondentType(question) != FeedbackRespondentType.NOMINEE);
+		boolean hasNomineeQuestions = roleQuestions.stream()
+				.anyMatch(question -> respondentType(question) != FeedbackRespondentType.SELF);
+		if (!hasSelfQuestions || !hasNomineeQuestions) {
+			throw new IllegalStateException("Configure and activate questionnaire questions for both self ratings "
+					+ "and nominees in " + appraiseeRole.getDisplayName() + " before opening the cycle.");
+		}
+		return roleQuestions;
 	}
 
 	private FeedbackAppraiseeRole getAppraiseeRole(FeedbackRequest request) {
@@ -120,10 +135,40 @@ public class FeedbackQuestionService {
 			snapshot.setQuestionId(question.getId());
 			snapshot.setQuestionText(question.getQuestionText());
 			snapshot.setCategory(question.getCategory());
+			snapshot.setRespondentType(respondentType(question).name());
 			snapshot.setDisplayOrder(question.getDisplayOrder());
 			return snapshot;
 		}).toList();
 		return requestQuestionRepository.saveAll(snapshots);
+	}
+
+	private FeedbackRespondentType getRespondentType(FeedbackRequest request, Long reviewerId) {
+		return reviewerRepository.findByFeedbackRequestId(request.getId()).stream()
+				.filter(assignment -> assignment.getReviewerId().equals(reviewerId))
+				.findFirst()
+				.map(assignment -> "SELF".equalsIgnoreCase(assignment.getReviewerType())
+						|| assignment.getReviewerId().equals(request.getEmployeeId())
+								? FeedbackRespondentType.SELF : FeedbackRespondentType.NOMINEE)
+				.orElseThrow(() -> new IllegalStateException(
+						"The reviewer is not assigned to this 360 questionnaire."));
+	}
+
+	private boolean questionAppliesTo(
+			FeedbackRequestQuestion question, FeedbackRespondentType requestedType) {
+		FeedbackRespondentType questionType = FeedbackRespondentType.fromStoredValue(question.getRespondentType())
+				.orElseThrow(() -> new IllegalStateException(
+						"The saved questionnaire contains an invalid respondent type. Contact HR."));
+		return questionType.appliesTo(requestedType);
+	}
+
+	private FeedbackRespondentType respondentType(FeedbackQuestion question) {
+		String savedType = question.getRespondentType();
+		if (savedType == null || savedType.isBlank()) {
+			return FeedbackRespondentType.BOTH;
+		}
+		return FeedbackRespondentType.fromStoredValue(savedType)
+				.orElseThrow(() -> new IllegalStateException(
+						"Question " + question.getId() + " has an invalid respondent type."));
 	}
 
 	@Transactional(readOnly = true)
@@ -157,6 +202,12 @@ public class FeedbackQuestionService {
 			throw new IllegalArgumentException("Select Group A, Group B, or Shared across all groups.");
 		}
 		question.setAppraiseeRole(dto.getAppraiseeRole());
+		String respondentType = dto.getRespondentType() == null || dto.getRespondentType().isBlank()
+				? FeedbackRespondentType.BOTH.name() : dto.getRespondentType();
+		if (!FeedbackRespondentType.contains(respondentType)) {
+			throw new IllegalArgumentException("Select self rating, nominee rating, or both.");
+		}
+		question.setRespondentType(respondentType);
 		question.setDisplayOrder(dto.getDisplayOrder() == null ? 0 : dto.getDisplayOrder());
 		question.setActive(dto.getActive() == null || dto.getActive());
 		questionRepository.save(question);
@@ -187,6 +238,8 @@ public class FeedbackQuestionService {
 		dto.setQuestionText(snapshot.getQuestionText());
 		dto.setCategory(snapshot.getCategory());
 		dto.setAppraiseeRole(null);
+		dto.setRespondentType(FeedbackRespondentType.fromStoredValue(snapshot.getRespondentType())
+				.map(Enum::name).orElse(FeedbackRespondentType.BOTH.name()));
 		dto.setDisplayOrder(snapshot.getDisplayOrder());
 		dto.setActive(true);
 		return dto;
@@ -201,6 +254,7 @@ public class FeedbackQuestionService {
 				? FeedbackAppraiseeRole.SHARED.name()
 				: FeedbackAppraiseeRole.fromStoredValue(question.getAppraiseeRole())
 						.map(Enum::name).orElse(question.getAppraiseeRole()));
+		dto.setRespondentType(respondentType(question).name());
 		dto.setDisplayOrder(question.getDisplayOrder());
 		dto.setActive(question.getActive());
 		return dto;

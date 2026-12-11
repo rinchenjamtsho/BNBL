@@ -7,6 +7,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +40,7 @@ import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.entity.StrategicObjective;
 import com.pms.system.pms.entity.Okr;
 import com.pms.system.pms.entity.BscPerspective;
+import com.pms.system.user.entity.User;
 import com.pms.system.notification.service.NotificationService;
 import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.mapper.GoalMapper;
@@ -730,6 +733,10 @@ public class GoalServiceImpl implements GoalService {
 			throw new IllegalStateException(
 					"The employee must accept the objective and save its completion before the appraiser rates it.");
 		}
+		if (!corporateScorecard && goal.getSelfRatingScaleId() == null) {
+			throw new IllegalStateException(
+					"The employee must save a self-assessment before the appraiser can rate this objective.");
+		}
 
 		String normalizedRaterUsername = normalizeRaterUsername(raterUsername);
 		if (goalRatingSubmissionRepository.existsByGoalIdAndRaterUsername(goalId, normalizedRaterUsername)) {
@@ -746,6 +753,7 @@ public class GoalServiceImpl implements GoalService {
 		submission.setRaterUsername(normalizedRaterUsername);
 		submission.setRatingScaleId(ratingScale.getId());
 		goalRatingSubmissionRepository.save(submission);
+		recordAppraisalRating(goalSheet, goal, ratingScale, normalizedRaterUsername);
 	}
 
 	@Override
@@ -763,6 +771,33 @@ public class GoalServiceImpl implements GoalService {
 			throw new IllegalArgumentException("An authenticated user is required to submit an appraisal rating.");
 		}
 		return raterUsername.trim().toUpperCase(Locale.ROOT);
+	}
+
+	private void recordAppraisalRating(GoalSheet goalSheet, Goal goal, RatingScale ratingScale,
+			String raterUsername) {
+		User rater = userRepository.findByUsername(raterUsername).orElse(null);
+		String raterName = rater == null ? raterUsername : Stream.of(
+				rater.getFirstname(), rater.getMiddlename(), rater.getLastname())
+				.filter(name -> name != null && !name.isBlank())
+				.map(String::trim)
+				.collect(Collectors.joining(" "));
+		if (raterName.isBlank()) {
+			raterName = raterUsername;
+		}
+
+		String ratingValue = BigDecimal.valueOf(ratingScale.getRatingValue()).stripTrailingZeros().toPlainString()
+				+ " - " + ratingScale.getRatingName();
+		AuditLogDTO audit = new AuditLogDTO();
+		audit.setLogCode("AUD" + UUID.randomUUID().toString().replace("-", "").substring(0, 20));
+		audit.setUserId(rater == null ? null : rater.getId());
+		audit.setUsername(raterUsername);
+		audit.setActionType(AuditActionType.SUBMITTED);
+		audit.setEntityType(AuditEntityType.GOAL_SHEET);
+		audit.setEntityId(goalSheet.getId());
+		audit.setNewValue("Goal " + goal.getId() + " \"" + goal.getGoalTitle() + "\": " + ratingValue);
+		audit.setDetails("Appraisal rating submitted by " + raterName + " (" + raterUsername
+				+ ") for goal " + goal.getId() + " \"" + goal.getGoalTitle() + "\": " + ratingValue + ".");
+		auditLogService.createAuditLog(audit);
 	}
 
 	@Override
@@ -893,6 +928,10 @@ public class GoalServiceImpl implements GoalService {
 		if (!isGoalOpenForTracking(goalSheet.getStatus())
 				|| goal.getEmployeeReviewStatus() != GoalReviewStatus.ACCEPTED) {
 			throw new IllegalStateException("Self-assessment is available after the employee accepts this objective.");
+		}
+		if (goal.getRatingScaleId() != null) {
+			throw new IllegalStateException(
+					"Self-assessment must be saved before an appraiser submits a rating for this objective.");
 		}
 		if (feedback != null && feedback.length() > 1000) {
 			throw new IllegalArgumentException("Self-feedback must be 1,000 characters or fewer.");

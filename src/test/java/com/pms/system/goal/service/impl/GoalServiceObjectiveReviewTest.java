@@ -1,6 +1,7 @@
 package com.pms.system.goal.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -24,6 +25,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.pms.system.audit.service.AuditLogService;
+import com.pms.system.enums.AuditActionType;
+import com.pms.system.enums.AuditEntityType;
 import com.pms.system.enums.ApplicationStatus;
 import com.pms.system.enums.AppraisalCycleType;
 import com.pms.system.enums.GoalReviewStatus;
@@ -31,6 +34,7 @@ import com.pms.system.enums.PerformanceCycleStatus;
 import com.pms.system.goal.service.impl.GoalServiceImpl;
 import com.pms.system.goalsheet.GoalSheetApprovalRoutingService;
 import com.pms.system.notification.service.NotificationService;
+import com.pms.system.pms.dto.AuditLogDTO;
 import com.pms.system.pms.dto.GoalDTO;
 import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.entity.Employee;
@@ -51,6 +55,7 @@ import com.pms.system.pms.repository.RatingScaleRepository;
 import com.pms.system.pms.repository.StrategicObjectiveRepository;
 import com.pms.system.pms.repository.TaskRepository;
 import com.pms.system.employee.repository.EmployeeRepository;
+import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -385,16 +390,34 @@ class GoalServiceObjectiveReviewTest {
 	void appraiserCanRateAfterEmployeeAcceptsTheGoalSheet() {
 		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
 		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setGoalTitle("Improve service quality");
 		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		goal.setSelfRatingScaleId(9L);
 		RatingScale scale = ratingScale();
+		User rater = new User();
+		rater.setId(12L);
+		rater.setFirstname("Rater");
+		rater.setLastname("Example");
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(goalRepository.findByIdForRatingUpdate(2L)).thenReturn(Optional.of(goal));
 		when(ratingScaleRepository.findById(10L)).thenReturn(Optional.of(scale));
+		when(userRepository.findByUsername("RATER01")).thenReturn(Optional.of(rater));
 
 		goalService.updateGoalRating(1L, 2L, 10L, "RATER01");
 
 		assertEquals(10L, goal.getRatingScaleId());
 		verify(goalRepository).save(goal);
+		ArgumentCaptor<AuditLogDTO> auditCaptor = ArgumentCaptor.forClass(AuditLogDTO.class);
+		verify(auditLogService).createAuditLog(auditCaptor.capture());
+		AuditLogDTO audit = auditCaptor.getValue();
+		assertEquals(12L, audit.getUserId());
+		assertEquals("RATER01", audit.getUsername());
+		assertEquals(AuditActionType.SUBMITTED, audit.getActionType());
+		assertEquals(AuditEntityType.GOAL_SHEET, audit.getEntityType());
+		assertEquals(1L, audit.getEntityId());
+		assertTrue(audit.getDetails().contains("Rater Example (RATER01)"));
+		assertTrue(audit.getDetails().contains("Improve service quality"));
+		assertTrue(audit.getDetails().contains("4 - Exceeds expectations"));
 	}
 
 	@Test
@@ -415,6 +438,7 @@ class GoalServiceObjectiveReviewTest {
 		GoalSheet sheet = sheet(ApplicationStatus.IN_PROGRESS);
 		Goal goal = goal(GoalReviewStatus.ACCEPTED);
 		goal.setStatus(com.pms.system.enums.KpiStatus.COMPLETED);
+		goal.setSelfRatingScaleId(9L);
 		RatingScale scale = ratingScale();
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(goalRepository.findByIdForRatingUpdate(2L)).thenReturn(Optional.of(goal));
@@ -431,6 +455,7 @@ class GoalServiceObjectiveReviewTest {
 		GoalSheet sheet = sheet(ApplicationStatus.IN_PROGRESS);
 		Goal goal = goal(GoalReviewStatus.ACCEPTED);
 		goal.setStatus(com.pms.system.enums.KpiStatus.COMPLETED);
+		goal.setSelfRatingScaleId(9L);
 		RatingScale scale = ratingScale();
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(goalRepository.findByIdForRatingUpdate(2L)).thenReturn(Optional.of(goal));
@@ -448,6 +473,7 @@ class GoalServiceObjectiveReviewTest {
 		verify(goalRepository, org.mockito.Mockito.times(2)).save(goal);
 		verify(goalRatingSubmissionRepository, org.mockito.Mockito.times(2))
 				.save(any(com.pms.system.pms.entity.GoalRatingSubmission.class));
+		verify(auditLogService, org.mockito.Mockito.times(2)).createAuditLog(any(AuditLogDTO.class));
 	}
 
 	@Test
@@ -863,20 +889,33 @@ class GoalServiceObjectiveReviewTest {
 	}
 
 	@Test
-	void selfAssessmentCanBeSavedAfterAppraiserRating() {
+	void appraiserCannotRateBeforeSelfAssessment() {
+		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
+		Goal goal = goal(GoalReviewStatus.ACCEPTED);
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
+		when(goalRepository.findByIdForRatingUpdate(2L)).thenReturn(Optional.of(goal));
+
+		assertThrows(IllegalStateException.class,
+				() -> goalService.updateGoalRating(1L, 2L, 10L, "RATER01"));
+
+		verify(goalRepository).findByIdForRatingUpdate(2L);
+		verify(goalRepository, never()).save(any(Goal.class));
+	}
+
+	@Test
+	void selfAssessmentCannotBeSavedAfterAppraiserRating() {
 		GoalSheet sheet = sheet(ApplicationStatus.ACCEPTED);
 		Goal goal = goal(GoalReviewStatus.ACCEPTED);
 		goal.setRatingScaleId(11L);
-		RatingScale scale = ratingScale();
 		when(goalSheetRepository.findById(1L)).thenReturn(Optional.of(sheet));
 		when(goalRepository.findById(2L)).thenReturn(Optional.of(goal));
-		when(ratingScaleRepository.findById(10L)).thenReturn(Optional.of(scale));
 
-		goalService.updateGoalSelfAssessment(1L, 2L, 10L, "On track.");
+		assertThrows(IllegalStateException.class,
+				() -> goalService.updateGoalSelfAssessment(1L, 2L, 10L, "On track."));
 
-		assertEquals(10L, goal.getSelfRatingScaleId());
-		assertEquals(11L, goal.getRatingScaleId());
-		verify(goalRepository).save(goal);
+		assertNull(goal.getSelfRatingScaleId());
+		verify(goalRepository, never()).save(any(Goal.class));
 	}
 
 	@Test
