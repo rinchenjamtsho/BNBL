@@ -33,6 +33,34 @@ class RatingScaleControllerTest {
 	}
 
 	@Test
+	void invalidRatingValueUsesPopupErrorFlashAttribute() {
+		RatingScaleController controller = new RatingScaleController(mock(RatingScaleRepository.class),
+				mock(GoalRepository.class));
+		RatingScale scale = scale(null, 5.5);
+		RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+
+		assertEquals("redirect:/rating-scales/all", controller.save(scale, redirect));
+
+		assertEquals("Rating values must be between 1 and 5, with up to two decimal places.",
+				redirect.getFlashAttributes().get("errorMessage"));
+	}
+
+	@Test
+	void inUseRatingScaleDeleteUsesPopupErrorFlashAttribute() {
+		RatingScaleRepository ratingScaleRepository = mock(RatingScaleRepository.class);
+		GoalRepository goalRepository = mock(GoalRepository.class);
+		when(goalRepository.existsByRatingScaleId(5L)).thenReturn(true);
+		RatingScaleController controller = new RatingScaleController(ratingScaleRepository, goalRepository);
+		RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+
+		assertEquals("redirect:/rating-scales/all", controller.delete(5L, redirect));
+
+		assertEquals("A rating scale used in an appraisal cannot be deleted.",
+				redirect.getFlashAttributes().get("errorMessage"));
+		verify(ratingScaleRepository, never()).deleteById(5L);
+	}
+
+	@Test
 	void allowsGuidelineUpdatesButPreservesScoresForScalesAlreadyUsed() {
 		RatingScaleRepository ratingScaleRepository = mock(RatingScaleRepository.class);
 		GoalRepository goalRepository = mock(GoalRepository.class);

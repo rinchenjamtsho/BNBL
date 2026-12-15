@@ -983,7 +983,7 @@ public class GoalSheetController {
 									? "Goal sheet sent directly to the executive for review."
 							: "Goal sheet submitted for supervisor review.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/goal-sheets/all";
 	}
@@ -1057,7 +1057,7 @@ public class GoalSheetController {
 			goalSheetService.approveGoalSheet(id, comments);
 			redirectAttributes.addFlashAttribute("successMessage", "Goal sheet approved.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/goal-sheets/all";
 	}
@@ -1141,7 +1141,7 @@ public class GoalSheetController {
 			requestRevisionForActor(id, comments, principal);
 			redirectAttributes.addFlashAttribute("successMessage", "Revision requested and justification recorded.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/goal-sheets/all";
 	}
@@ -1154,7 +1154,7 @@ public class GoalSheetController {
 
 	@PostMapping("/{id}/accept")
 	public String acceptGoalSheetFromList(@PathVariable Long id, Principal principal, RedirectAttributes redirectAttributes) {
-		redirectAttributes.addFlashAttribute("error",
+		redirectAttributes.addFlashAttribute("errorMessage",
 				"Accept each objective individually from the goal sheet.");
 		return "redirect:/goal-sheets/all";
 	}

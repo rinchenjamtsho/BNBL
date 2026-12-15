@@ -3,6 +3,7 @@ package com.pms;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Locale;
 import java.util.List;
@@ -33,6 +34,10 @@ import com.pms.system.pms.dto.RatingDistributionDTO;
 import com.pms.system.pms.dto.RatingConvergenceHistoryDTO;
 import com.pms.system.pms.dto.Feedback360SummaryDTO;
 import com.pms.system.pms.dto.FeedbackCycleDTO;
+import com.pms.system.pms.dto.FeedbackRequestDTO;
+import com.pms.system.pms.dto.BscPerspectiveDTO;
+import com.pms.system.pms.dto.GoalDTO;
+import com.pms.system.pms.dto.NotificationDTO;
 import com.pms.system.pms.dto.ExecutiveFinalRatingDTO;
 import com.pms.system.pms.dto.Feedback360FinalReportDTO;
 import com.pms.system.pms.dto.OrgChartDTO;
@@ -99,6 +104,8 @@ class PmsApplicationTests {
 		assertTrue(rendered.contains("Period 1 Start Date"));
 		assertTrue(rendered.contains("Period 1 End Date"));
 		assertTrue(rendered.contains("data-appraisal-period=\"0\""));
+		assertTrue(rendered.contains("/js/ButtonSpinnerForAllForm.js"));
+		assertTrue(rendered.contains("/js/pms-popup.js"));
 	}
 
 	@Test
@@ -166,6 +173,8 @@ class PmsApplicationTests {
 		assertTrue(rendered.contains("type=\"reset\""));
 		assertTrue(rendered.contains("name=\"roleIds\""));
 		assertTrue(rendered.contains("checked=\"checked\""));
+		assertTrue(rendered.contains("/js/ButtonSpinnerForAllForm.js"));
+		assertTrue(rendered.contains("/js/pms-popup.js"));
 		assertFalse(rendered.contains("Search roles"));
 	}
 
@@ -485,6 +494,105 @@ class PmsApplicationTests {
 	}
 
 	@Test
+	void rendersMyFeedbackWithPopupAndProcessingFeedback() {
+		FeedbackRequestDTO requestDTO = new FeedbackRequestDTO();
+		requestDTO.setId(1L);
+		requestDTO.setRequestCode("REQ-1");
+		requestDTO.setStatus("PENDING");
+		requestDTO.setFeedbackType("360");
+
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("feedbackList", List.of());
+		context.setVariable("assignedRequests", List.of(requestDTO));
+		context.setVariable("successMessage", "Feedback created successfully.");
+
+		String rendered = templateEngine.process("feedback/my-feedback", context);
+
+		assertTrue(rendered.contains("Feedback created successfully."));
+		assertTrue(rendered.contains("data-processing-link"));
+		assertTrue(rendered.contains("href=\"/feedback/request/1\""));
+		assertTrue(rendered.contains("/js/NavigationLinkProcessing.js"));
+		assertTrue(rendered.contains("/js/pms-popup.js"));
+	}
+
+	@Test
+	void rendersOpenNotificationAsReadAndOpenAction() {
+		NotificationDTO notification = new NotificationDTO();
+		notification.setId(5L);
+		notification.setSubject("Feedback request");
+		notification.setMessage("You have a new request.");
+		notification.setLink("/feedback/my");
+		notification.setIsRead(false);
+
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("hasEmployeeProfile", true);
+		context.setVariable("notifications", List.of(notification));
+		context.setVariable("unreadNotificationCount", 1L);
+
+		String rendered = templateEngine.process("notification/my-notifications", context);
+
+		assertTrue(rendered.contains("action=\"/notifications/my/5/open\""));
+		assertTrue(rendered.contains("Mark read"));
+		assertTrue(rendered.contains("/js/ButtonSpinnerForAllForm.js"));
+		assertTrue(rendered.contains("pms-notification-count"));
+
+		context.setVariable("notificationTarget", "/feedback/my");
+		String openRedirect = templateEngine.process("notification/open-notification", context);
+		assertTrue(openRedirect.contains("window.location.replace(notificationTarget)"));
+		assertTrue(openRedirect.contains("/feedback/my"));
+		assertTrue(openRedirect.contains("pms-notification-count"));
+	}
+
+	@Test
+	void rendersUnreadCountOnlyOnMyNotificationsSidebarItem() {
+		Map<String, Object> myNotifications = new java.util.HashMap<>();
+		myNotifications.put("id", 2L);
+		myNotifications.put("menuName", "My Notifications");
+		myNotifications.put("displayName", "My Notifications");
+		myNotifications.put("icon", "bi-bell");
+		myNotifications.put("menuUrl", "/notifications/my");
+		myNotifications.put("count", null);
+		myNotifications.put("children", List.of());
+		Map<String, Object> notificationSettings = new java.util.HashMap<>();
+		notificationSettings.put("id", 3L);
+		notificationSettings.put("menuName", "Notification Settings");
+		notificationSettings.put("displayName", "Notification Settings");
+		notificationSettings.put("icon", "bi-gear");
+		notificationSettings.put("menuUrl", "/notification-settings");
+		notificationSettings.put("count", null);
+		notificationSettings.put("children", List.of());
+		Map<String, Object> notificationsMenu = new java.util.HashMap<>();
+		notificationsMenu.put("id", 1L);
+		notificationsMenu.put("menuName", "Notifications");
+		notificationsMenu.put("displayName", "Notifications");
+		notificationsMenu.put("icon", "bi-bell");
+		notificationsMenu.put("count", null);
+		notificationsMenu.put("children", List.of(myNotifications, notificationSettings));
+
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("navigationGroups", List.of(Map.of("label", "Insights", "items", List.of(notificationsMenu))));
+		context.setVariable("unreadNotificationCount", 17L);
+
+		String rendered = templateEngine.process("fragments/sidebar", context);
+
+		assertTrue(rendered.split("notification-unread-count", -1).length - 1 == 1);
+		assertTrue(rendered.indexOf("notification-unread-count") > rendered.indexOf("My Notifications"));
+		assertTrue(rendered.indexOf("notification-unread-count") < rendered.indexOf("Notification Settings"));
+	}
+
+	@Test
 	void rendersAnnual360ActionsFromRoleMenuPermissions() {
 		FeedbackCycleDTO cycle = new FeedbackCycleDTO();
 		cycle.setId(1L);
@@ -506,17 +614,52 @@ class PmsApplicationTests {
 		context.setVariable("canSubmit360", false);
 		context.setVariable("canApprove360", false);
 		context.setVariable("canEdit360Nominations", false);
-		context.setVariable("cycleRequests", List.of());
+		FeedbackRequestDTO progressRequest = new FeedbackRequestDTO();
+		progressRequest.setId(7L);
+		progressRequest.setRequestCode("2026-007");
+		progressRequest.setEmployeeName("Test Appraisee");
+		progressRequest.setAssignedReviewerCount(3);
+		progressRequest.setResponsesReceived(2);
+		progressRequest.setSelfAssessmentSubmitted(false);
+		progressRequest.setStatus("OPEN");
+		progressRequest.setCompletionStatus("IN_PROGRESS");
+		context.setVariable("cycleRequests", List.of(progressRequest));
+		context.setVariable("successMessage", "Cycle updated successfully.");
 
 		String readOnlyPage = templateEngine.process("feedbackrequest/feedback-360-cycle", context);
 		assertFalse(readOnlyPage.contains("Close cycle"));
+		assertTrue(readOnlyPage.contains("/js/pms-popup.js"));
+		assertTrue(readOnlyPage.contains("Cycle updated successfully."));
 
 		String progressPage = templateEngine.process("feedbackrequest/feedback-360-progress", context);
 		assertTrue(progressPage.contains("Choose feedback cycle"));
+		assertTrue(progressPage.contains("data-processing-link"));
+		assertTrue(progressPage.contains("/js/NavigationLinkProcessing.js"));
+		assertTrue(progressPage.contains("/js/pms-popup.js"));
 
 		context.setVariable("canSubmit360", true);
 		String editablePage = templateEngine.process("feedbackrequest/feedback-360-cycle", context);
 		assertTrue(editablePage.contains("Close cycle"));
+	}
+
+	@Test
+	void rendersQuestionnaireListWithPopupAndProcessingFeedback() {
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("questions", List.of());
+		context.setVariable("canCreateQuestion", true);
+		context.setVariable("canEditQuestion", true);
+		context.setVariable("successMessage", "Question saved.");
+
+		String rendered = templateEngine.process("feedbackrequest/feedback-question-list", context);
+
+		assertTrue(rendered.contains("Question saved."));
+		assertTrue(rendered.contains("data-processing-link"));
+		assertTrue(rendered.contains("/js/NavigationLinkProcessing.js"));
+		assertTrue(rendered.contains("/js/pms-popup.js"));
 	}
 
 	@Test
@@ -528,8 +671,8 @@ class PmsApplicationTests {
 				.buildExchange(request, response), Locale.getDefault());
 		context.setVariable("finalRatings", List.of());
 		context.setVariable("canViewFinal360Rating", false);
-		context.setVariable("individualWeightPercent", "72.5");
-		context.setVariable("corporateWeightPercent", "27.5");
+		context.setVariable("individualWeightPercent", new BigDecimal("72.5"));
+		context.setVariable("corporateWeightPercent", new BigDecimal("27.5"));
 		context.setVariable("canEditConfiguration", true);
 
 		String rendered = templateEngine.process("performancereview/executive-final-rating", context);
@@ -544,6 +687,8 @@ class PmsApplicationTests {
 		assertTrue(configuration.contains("How the final rating is split"));
 		assertTrue(configuration.contains("value=\"72.5\""));
 		assertTrue(configuration.contains("value=\"27.5\""));
+		assertTrue(configuration.contains("/js/ButtonSpinnerForAllForm.js"));
+		assertTrue(configuration.contains("/js/pms-popup.js"));
 	}
 
 	@Test
@@ -562,6 +707,123 @@ class PmsApplicationTests {
 		assertTrue(rendered.contains("class=\"table-card-title\">Rating Scales</h2>"));
 		assertTrue(rendered.contains("Add Rating Scale"));
 		assertTrue(rendered.contains("No rating scales found."));
+		assertTrue(rendered.contains("data-processing-link"));
+		assertTrue(rendered.contains("/js/NavigationLinkProcessing.js"));
+		assertTrue(rendered.contains("/js/pms-popup.js"));
+
+		context.setVariable("perspective", new BscPerspectiveDTO());
+		String form = templateEngine.process("bsc/bsc-perspective-form", context);
+		assertTrue(form.contains("/js/pms-popup.js"));
+		assertTrue(form.contains("/js/ButtonSpinnerForAllForm.js"));
+	}
+
+	@Test
+	void rendersPerformanceCycleListWithPopupAndProcessingFeedback() {
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("cycles", List.of());
+
+		String rendered = templateEngine.process("performancecycle/performance-cycle-list", context);
+
+		assertTrue(rendered.contains("data-processing-link"));
+		assertTrue(rendered.contains("/js/NavigationLinkProcessing.js"));
+		assertTrue(rendered.contains("/js/pms-popup.js"));
+	}
+
+	@Test
+	void rendersGoalSheetListWithPopupAndProcessingFeedback() {
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("goalSheets", List.of());
+		context.setVariable("canCreateGoalSheet", true);
+		context.setVariable("canManageGoalSheetPermissions", false);
+		context.setVariable("editableGoalSheetIds", Set.of());
+
+		String rendered = templateEngine.process("goalsheet/goal-sheet-list", context);
+
+		assertTrue(rendered.contains("data-processing-link"));
+		assertTrue(rendered.contains("/js/NavigationLinkProcessing.js"));
+		assertTrue(rendered.contains("/js/pms-popup.js"));
+	}
+
+	@Test
+	void rendersGoalListWithPopupAndProcessingFeedback() {
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		GoalDTO goal = new GoalDTO();
+		goal.setId(1L);
+		goal.setGoalTitle("Improve service quality");
+		context.setVariable("goals", List.of(goal));
+		context.setVariable("assignedAppraiserGoalIds", Set.of());
+
+		String rendered = templateEngine.process("goal/goal-list", context);
+
+		assertTrue(rendered.contains("data-processing-link"));
+		assertTrue(rendered.contains("/js/NavigationLinkProcessing.js"));
+		assertTrue(rendered.contains("/js/pms-popup.js"));
+	}
+
+	@Test
+	void rendersExecutiveGoalSheetSetterWithPopupAndFormProcessingFeedback() {
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("canCreateConfiguration", true);
+		context.setVariable("canEditConfiguration", true);
+		context.setVariable("canDeleteConfiguration", true);
+		context.setVariable("roles", List.of());
+		context.setVariable("executiveRoles", List.of());
+		context.setVariable("configurations", List.of());
+		context.setVariable("_csrf",
+				new org.springframework.security.web.csrf.DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "test-token"));
+
+		String rendered = templateEngine.process("master/executive-goal-sheet-setter-list", context);
+
+		assertTrue(rendered.contains("/js/ButtonSpinnerForAllForm.js"));
+		assertTrue(rendered.contains("/js/pms-popup.js"));
+	}
+
+	@Test
+	void rendersStrategicObjectiveListWithPopupAndProcessingFeedback() {
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("objectives", List.of());
+
+		String list = templateEngine.process("strategicobjective/strategic-objective-list", context);
+
+		assertTrue(list.contains("data-processing-link"));
+		assertTrue(list.contains("/js/NavigationLinkProcessing.js"));
+		assertTrue(list.contains("/js/pms-popup.js"));
+	}
+
+	@Test
+	void rendersBscPerspectiveListWithPopupAndProcessingFeedback() {
+		MockServletContext servletContext = new MockServletContext();
+		MockHttpServletRequest request = new MockHttpServletRequest(servletContext);
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		WebContext context = new WebContext(JakartaServletWebApplication.buildApplication(servletContext)
+				.buildExchange(request, response), Locale.getDefault());
+		context.setVariable("perspectives", List.of());
+
+		String rendered = templateEngine.process("bsc/bsc-perspective-list", context);
+
+		assertTrue(rendered.contains("data-processing-link"));
+		assertTrue(rendered.contains("/js/NavigationLinkProcessing.js"));
+		assertTrue(rendered.contains("/js/pms-popup.js"));
 	}
 
 }

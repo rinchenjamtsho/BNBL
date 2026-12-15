@@ -26,11 +26,6 @@
 
         <form id="frcForm" method="post" th:action="@{/system-config/executive-weights}">
             <div class="frc-body">
-                <div th:if="${successMessage}" class="alert alert-success frc-alert" role="status"
-                     th:text="${successMessage}"></div>
-                <div th:if="${error}" class="alert alert-danger frc-alert" role="alert"
-                     th:text="${error}"></div>
-
                 <div class="frc-applies" aria-label="Applies to executive roles">
                     <span class="frc-applies-label">Applies to:</span>
                     <span class="frc-chip">Chief Executive Officer</span>
@@ -217,5 +212,7 @@
         }
     }());
 </script>
+<script th:src="@{/js/ButtonSpinnerForAllForm.js}"></script>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
 </body>
 </html>

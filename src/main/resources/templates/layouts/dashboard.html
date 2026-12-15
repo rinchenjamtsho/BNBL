@@ -337,6 +337,27 @@ html, body {
 				});
 			}
 
+			const contentFrame = document.getElementById("contentFrame");
+			window.addEventListener("message", function(event) {
+				if (event.origin !== window.location.origin
+						|| !contentFrame || event.source !== contentFrame.contentWindow
+						|| !event.data || event.data.type !== "pms-notification-count"
+						|| !Number.isSafeInteger(event.data.count) || event.data.count < 0) {
+					return;
+				}
+
+				if (event.data.count === 0) {
+					document.querySelectorAll(".notification-unread-count, .notification-unread-indicator")
+						.forEach(function(badge) { badge.remove(); });
+					return;
+				}
+
+				const displayCount = event.data.count > 99 ? "99+" : String(event.data.count);
+				document.querySelectorAll(".notification-unread-count").forEach(function(badge) {
+					badge.textContent = displayCount;
+				});
+			});
+
 			function updatePageContext(link) {
 				const title = link.dataset.pageTitle || "Dashboard";
 				const group = link.dataset.pageGroup || "My Area";

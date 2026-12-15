@@ -13,7 +13,8 @@
 <section layout:fragment="content">
     <main class="content-area admin-content users-page bsc-perspective-page dashboard-layout">
         <header class="users-page-header">
-            <a th:href="@{/bsc-perspectives/form}" class="btn users-add-button ms-auto">
+            <a th:href="@{/bsc-perspectives/form}" class="btn users-add-button ms-auto"
+               data-processing-link>
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Perspective
             </a>
         </header>
@@ -24,8 +25,6 @@
                 <span class="total-pill" th:text="${#lists.size(perspectives)} + ' records'">0 records</span>
             </div>
             <div class="admin-card-body">
-                <div th:if="${successMessage}" class="alert alert-success" role="status"
-                     th:text="${successMessage}"></div>
                 <div th:if="${error}" class="alert alert-danger" role="alert"
                      th:text="${error}"></div>
                 <div class="table-responsive">
@@ -68,7 +67,8 @@
                                           class="users-status users-status-other">Unknown</span>
                                 </td>
                                 <td>
-                                    <a th:href="@{/bsc-perspectives/edit/{id}(id=${perspective.id})}" class="users-edit-button">
+                                    <a th:href="@{/bsc-perspectives/edit/{id}(id=${perspective.id})}"
+                                       class="users-edit-button" data-processing-link>
                                         <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                                     </a>
                                 </td>
@@ -81,6 +81,8 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
 <script>
     $(document).ready(function() {
         $('#perspectiveTable').DataTable({

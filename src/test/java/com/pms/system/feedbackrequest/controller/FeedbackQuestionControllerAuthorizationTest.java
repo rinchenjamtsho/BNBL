@@ -2,6 +2,7 @@ package com.pms.system.feedbackrequest.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -13,10 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.ui.ExtendedModelMap;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.pms.system.feedback.service.FeedbackQuestionService;
 import com.pms.system.menu.service.RoleMenuPermissionService;
+import com.pms.system.pms.dto.FeedbackQuestionDTO;
 
 class FeedbackQuestionControllerAuthorizationTest {
 
@@ -73,5 +76,25 @@ class FeedbackQuestionControllerAuthorizationTest {
 
 		assertEquals("feedbackrequest/feedback-question-form", view);
 		assertEquals(false, model.getAttribute("canSaveQuestion"));
+	}
+
+	@Test
+	void saveFailureUsesPopupErrorFlashAttribute() {
+		FeedbackQuestionService questionService = mock(FeedbackQuestionService.class);
+		RoleMenuPermissionService roleMenuPermissionService = mock(RoleMenuPermissionService.class);
+		when(roleMenuPermissionService.hasPermission("question-editor", MENU_PATH, "CREATE")).thenReturn(true);
+		org.mockito.Mockito.doThrow(new IllegalStateException("Question is already in use."))
+				.when(questionService).saveQuestion(org.mockito.ArgumentMatchers.any(FeedbackQuestionDTO.class));
+		FeedbackQuestionController controller = new FeedbackQuestionController(questionService,
+				roleMenuPermissionService);
+		FeedbackQuestionDTO question = new FeedbackQuestionDTO();
+		RedirectAttributesModelMap redirectAttributes = new RedirectAttributesModelMap();
+
+		assertEquals("redirect:/feedback-requests/questions/form",
+				controller.save(question, () -> "question-editor", redirectAttributes));
+
+		assertTrue(redirectAttributes.getFlashAttributes().containsKey("errorMessage"));
+		assertEquals("Question is already in use.",
+				redirectAttributes.getFlashAttributes().get("errorMessage"));
 	}
 }

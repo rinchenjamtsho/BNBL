@@ -193,7 +193,7 @@ public class EmployeeController {
 					documentType == EmployeeDocumentType.RESUME ? "Resume uploaded successfully."
 							: "Certification uploaded successfully.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/employees/" + id + "/profile?tab="
 				+ (documentType == EmployeeDocumentType.RESUME ? "resume" : "certifications");

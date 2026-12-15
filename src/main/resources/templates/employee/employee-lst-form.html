@@ -112,7 +112,8 @@
                                 </td>
                                 <td>
                                     <a th:if="${canManageEmployeeDocuments or emp.id == ownEmployeeId}"
-                                       th:href="@{/employees/{id}/profile(id=${emp.id})}" class="users-edit-button">
+                                       th:href="@{/employees/{id}/profile(id=${emp.id})}"
+                                       class="users-edit-button" data-processing-link>
                                         <i class="bi bi-eye" aria-hidden="true"></i> View
                                     </a>
                                 </td>
@@ -125,6 +126,7 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
 <script>
     $(document).ready(function() {
         $('#employeeTable').DataTable({

@@ -3,18 +3,22 @@ package com.pms.system.employee.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.mockito.ArgumentCaptor;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import com.pms.system.audit.service.AuditLogService;
 import com.pms.system.employee.dto.EmployeeDocumentDTO;
@@ -79,6 +83,33 @@ class EmployeeControllerProfileRoutingTest {
 		assertEquals(employee, model.getAttribute("employee"));
 		assertEquals(hierarchy, model.getAttribute("reportingHierarchy"));
 		assertEquals(List.of(lifecycleEvent), model.getAttribute("lifecycleHistory"));
+	}
+
+	@Test
+	void documentUploadFailureUsesPopupErrorFlashAttribute() {
+		EmployeeService employeeService = mock(EmployeeService.class);
+		EmployeeDocumentService documentService = mock(EmployeeDocumentService.class);
+		EmployeeLifecycleHistoryRepository lifecycleHistoryRepository = mock(EmployeeLifecycleHistoryRepository.class);
+		UserRepository userRepository = mock(UserRepository.class);
+		AuditLogService auditLogService = mock(AuditLogService.class);
+		ReportingHierarchyService reportingHierarchyService = mock(ReportingHierarchyService.class);
+		EmployeeController controller = new EmployeeController(employeeService, documentService,
+				lifecycleHistoryRepository, userRepository, auditLogService, reportingHierarchyService);
+
+		User user = new User();
+		user.setUsername("employee01");
+		when(userRepository.findByUsername("employee01")).thenReturn(Optional.of(user));
+		when(employeeService.getAllEmployees()).thenReturn(List.of(employee(42L, "EMPLOYEE01", "Example Employee")));
+		MockMultipartFile file = new MockMultipartFile("file", "resume.pdf", "application/pdf", new byte[] { 1 });
+		doThrow(new IllegalArgumentException("Unsupported file."))
+				.when(documentService).upload(42L, EmployeeDocumentType.RESUME, file, "employee01");
+		RedirectAttributesModelMap redirectAttributes = new RedirectAttributesModelMap();
+
+		String redirect = controller.uploadEmployeeDocument(42L, EmployeeDocumentType.RESUME, file,
+				() -> "employee01", redirectAttributes);
+
+		assertEquals("redirect:/employees/42/profile?tab=resume", redirect);
+		assertEquals(Map.of("errorMessage", "Unsupported file."), redirectAttributes.getFlashAttributes());
 	}
 
 	@Test

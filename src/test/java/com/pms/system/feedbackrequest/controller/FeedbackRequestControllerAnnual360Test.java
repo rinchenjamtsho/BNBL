@@ -2,6 +2,7 @@ package com.pms.system.feedbackrequest.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import com.pms.system.feedback.service.Feedback360ReportService;
 import com.pms.system.feedbackrequest.service.FeedbackRequestService;
@@ -95,6 +97,25 @@ class FeedbackRequestControllerAnnual360Test {
 				() -> controller.showMyAnnual360Summary(new ExtendedModelMap(), () -> "unlinked"));
 
 		assertEquals(HttpStatus.FORBIDDEN, exception.getStatusCode());
+	}
+
+	@Test
+	void assignmentFailureUsesPopupErrorFlashAttribute() {
+		FeedbackRequestService requestService = mock(FeedbackRequestService.class);
+		RoleMenuPermissionService roleMenuPermissionService = mock(RoleMenuPermissionService.class);
+		FeedbackRequestController controller = new FeedbackRequestController(requestService,
+				mock(Feedback360ReportService.class), mock(EmployeeRepository.class),
+				mock(UserRepository.class), roleMenuPermissionService);
+		when(roleMenuPermissionService.hasPermission(anyString(), anyString(), anyString())).thenReturn(true);
+		when(requestService.assignAnnual360ForCycle(4L, "chief-hr"))
+				.thenThrow(new IllegalStateException("Cycle is not ready."));
+		RedirectAttributesModelMap redirectAttributes = new RedirectAttributesModelMap();
+
+		assertEquals("redirect:/feedback-requests/annual-360?cycleId=4",
+				controller.assignAnnual360(4L, () -> "chief-hr", redirectAttributes));
+
+		assertTrue(redirectAttributes.getFlashAttributes().containsKey("errorMessage"));
+		assertEquals("Cycle is not ready.", redirectAttributes.getFlashAttributes().get("errorMessage"));
 	}
 
 	@Test

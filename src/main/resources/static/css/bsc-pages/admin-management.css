@@ -934,6 +934,27 @@
     color: #fff;
 }
 
+a[data-processing-link].is-processing {
+    pointer-events: none;
+    opacity: .8;
+}
+
+a[data-processing-link].is-processing::before {
+    width: 12px;
+    height: 12px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: navigation-link-spinner .7s linear infinite;
+    content: "";
+}
+
+@keyframes navigation-link-spinner {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 .users-table-card .dataTables_wrapper .dataTables_info,
 .users-table-card .dataTables_wrapper .dataTables_paginate {
     padding: 10px 16px 12px;

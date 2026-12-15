@@ -12,19 +12,6 @@
 <body>
 <section layout:fragment="content">
 <main class="uf-content annual-360-content dashboard-layout">
-    <div th:if="${error}" class="alert alert-danger annual-360-alert" role="alert">
-        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-        <span th:text="${error}"></span>
-    </div>
-    <div th:if="${warningMessage}" class="alert alert-warning annual-360-alert" role="alert">
-        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
-        <span th:text="${warningMessage}"></span>
-    </div>
-    <div th:if="${successMessage}" class="alert alert-success annual-360-alert" role="alert">
-        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-        <span th:text="${successMessage}"></span>
-    </div>
-
     <section class="uf-card annual-360-card" aria-labelledby="manage-cycle-title">
         <header class="uf-card-header">
             <h2 id="manage-cycle-title"><i class="bi bi-sliders" aria-hidden="true"></i>Manage cycle and evaluator assignments</h2>
@@ -90,5 +77,6 @@
 </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
 </body>
 </html>

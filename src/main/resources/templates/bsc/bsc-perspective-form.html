@@ -12,9 +12,6 @@
 <body>
 <section layout:fragment="content">
     <main class="uf-content bsc-perspective-form-content dashboard-layout">
-        <div th:if="${successMessage}" class="alert alert-success uf-message" role="status">
-            <span th:text="${successMessage}"></span>
-        </div>
         <div th:if="${error}" class="alert alert-danger uf-message" role="alert">
             <span th:text="${error}"></span>
         </div>
@@ -80,5 +77,6 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
 </body>
 </html>

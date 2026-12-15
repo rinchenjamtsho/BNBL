@@ -15,7 +15,7 @@
     <main class="content-area admin-content users-page rating-scale-list-page dashboard-layout">
         <header class="users-page-header">
             <nav class="rating-scale-header-actions" aria-label="Rating scale actions">
-                <a th:href="@{/rating-scales/form}" class="btn users-add-button">
+                <a th:href="@{/rating-scales/form}" class="btn users-add-button" data-processing-link>
                     <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Rating Scale
                 </a>
             </nav>
@@ -28,10 +28,6 @@
                 <span class="total-pill" th:text="${#lists.size(ratingScales)} + ' records'">0 records</span>
             </div>
             <div class="admin-card-body">
-                <div th:if="${successMessage}" class="alert alert-success" role="status"
-                     th:text="${successMessage}"></div>
-                <div th:if="${error}" class="alert alert-danger" role="alert"
-                     th:text="${error}"></div>
                 <div class="table-responsive">
                     <table id="ratingScaleTable" class="table users-table rating-scale-table align-middle">
                         <thead>
@@ -66,12 +62,13 @@
                             <td>
                                 <div class="rating-scale-actions">
                                     <a th:href="@{/rating-scales/edit/{id}(id=${scale.id})}"
-                                       class="users-edit-button">
+                                       class="users-edit-button" data-processing-link>
                                         <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                                     </a>
                                     <a th:if="${!usedRatingScaleIds.contains(scale.id)}"
                                        th:href="@{/rating-scales/delete/{id}(id=${scale.id})}"
                                        class="users-delete-button"
+                                       data-processing-link
                                        onclick="return confirm('Are you sure you want to delete this rating scale?')">
                                         <i class="bi bi-trash" aria-hidden="true"></i> Delete
                                     </a>
@@ -84,7 +81,7 @@
                             <td colspan="9" class="rating-scale-empty">
                                 <i class="bi bi-inbox" aria-hidden="true"></i>
                                 <p>No rating scales found.
-                                    <a th:href="@{/rating-scales/form}">Add a rating scale</a>.
+                                    <a th:href="@{/rating-scales/form}" data-processing-link>Add a rating scale</a>.
                                 </p>
                             </td>
                         </tr>
@@ -95,5 +92,7 @@
         </section>
     </main>
 </section>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@ package com.pms.system.master.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import com.pms.system.master.service.ExecutiveGoalSheetSetterService;
 import com.pms.system.menu.service.RoleMenuPermissionService;
@@ -47,5 +49,22 @@ class ExecutiveGoalSheetSetterControllerAuthorizationTest {
 				() -> controller.list(new ExtendedModelMap(), () -> "admin"));
 
 		assertEquals(HttpStatus.FORBIDDEN, denied.getStatusCode());
+	}
+
+	@Test
+	void saveValidationFailureUsesPopupErrorFlashAttribute() {
+		RoleMenuPermissionService menuPermissionService = mock(RoleMenuPermissionService.class);
+		ExecutiveGoalSheetSetterController controller = new ExecutiveGoalSheetSetterController(
+				mock(ExecutiveGoalSheetSetterService.class), menuPermissionService, mock(RoleRepository.class));
+		when(menuPermissionService.hasPermission("configured-user", "/executive-goal-sheet-setters", "CREATE"))
+				.thenReturn(true);
+		RedirectAttributesModelMap redirectAttributes = new RedirectAttributesModelMap();
+
+		assertEquals("redirect:/executive-goal-sheet-setters",
+				controller.save(1L, null, () -> "configured-user", redirectAttributes));
+
+		assertTrue(redirectAttributes.getFlashAttributes().containsKey("errorMessage"));
+		assertEquals("Select at least one executive role.",
+				redirectAttributes.getFlashAttributes().get("errorMessage"));
 	}
 }

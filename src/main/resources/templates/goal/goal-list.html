@@ -21,8 +21,6 @@
                 <span class="total-pill" th:text="${#lists.size(goals)} + ' records'">0 records</span>
             </div>
             <div class="admin-card-body">
-                <div th:if="${successMessage}" class="alert alert-success" role="status"
-                     th:text="${successMessage}"></div>
                 <div th:if="${error}" class="alert alert-danger" role="alert"
                      th:text="${error}"></div>
                 <div th:if="${#lists.isEmpty(goals)}" class="goals-empty">
@@ -84,11 +82,13 @@
                                 </td>
                                 <td>
                                     <a th:if="${assignedAppraiserGoalIds.contains(goal.id)}"
-                                       th:href="@{/goal-sheets/view/{id}(id=${goal.goalSheetId})}" class="users-edit-button">
+                                       th:href="@{/goal-sheets/view/{id}(id=${goal.goalSheetId})}"
+                                       class="users-edit-button" data-processing-link>
                                         <i class="bi bi-eye" aria-hidden="true"></i> View in Goal Sheet
                                     </a>
                                     <a th:unless="${assignedAppraiserGoalIds.contains(goal.id)}"
-                                       th:href="@{/goals/edit/{id}(id=${goal.id})}" class="users-edit-button">
+                                       th:href="@{/goals/edit/{id}(id=${goal.id})}"
+                                       class="users-edit-button" data-processing-link>
                                         <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                                     </a>
                                 </td>
@@ -101,6 +101,8 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
 <script>
     $(document).ready(function() {
         $('#goalsTable').DataTable({

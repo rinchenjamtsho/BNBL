@@ -163,7 +163,8 @@ public class UserRegistrationController {
 		requireHrAdministrator(authentication);
 
 		if (userId == null) {
-			redirectAttributes.addFlashAttribute("error", "Select a user before updating role assignments.");
+			redirectAttributes.addFlashAttribute("warningMessage",
+					"Select a user before updating role assignments.");
 			return "redirect:/user/userrolemapfrm";
 		}
 
@@ -178,12 +179,14 @@ public class UserRegistrationController {
 
 			_userRolesServices.assignRolesToUser(userId, roleIds);
 
-			redirectAttributes.addFlashAttribute("message", "Roles assigned successfully to user: " + userId);
+			redirectAttributes.addFlashAttribute("successMessage",
+					"Roles assigned successfully to user: " + userId);
 
 		} catch (Exception e) {
 			logger.error("Error assigning roles", e);
 
-			redirectAttributes.addFlashAttribute("message", "Failed to assign roles: " + e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage",
+					"Failed to assign roles. Please try again.");
 		}
 
 		return "redirect:/user/userrolemapfrm";

@@ -47,7 +47,8 @@
     <main class="content-area admin-content users-page grouping-list-page">
         <header class="users-page-header">
             <div class="grouping-page-actions">
-                <a th:href="@{/designation-groupings/form}" class="btn users-add-button">
+                <a th:href="@{/designation-groupings/form}" class="btn users-add-button"
+                   data-processing-link>
                     <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Group Mapping
                 </a>
             </div>
@@ -107,6 +108,7 @@
                                 </td>
                                 <td>
                                     <a class="users-edit-button"
+                                       data-processing-link
                                        th:href="@{/designation-groupings/edit/{id}(id=${mapping.id})}">
                                         <i class="bi bi-pencil" aria-hidden="true"></i> Edit
                                     </a>
@@ -120,6 +122,7 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
 <script>
     $(document).ready(function() {
         $('#groupingTable').DataTable({

@@ -64,7 +64,11 @@
                             </td>
                             <td class="notification-actions">
                                 <div class="d-inline-flex justify-content-end gap-2">
-                                    <a th:if="${notification.link != null}" th:href="${notification.link}" class="btn btn-sm btn-notification-action">Open</a>
+                                    <form th:if="${notification.link != null and not #strings.isEmpty(#strings.trim(notification.link))}"
+                                          th:action="@{/notifications/my/{id}/open(id=${notification.id})}"
+                                          method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-notification-action">Open</button>
+                                    </form>
                                     <form th:unless="${notification.isRead}" th:action="@{/notifications/my/{id}/read(id=${notification.id})}" method="post" class="d-inline">
                                         <button type="submit" class="btn btn-sm btn-notification-action">Mark read</button>
                                     </form>
@@ -78,5 +82,12 @@
         </section>
     </main>
     </section>
+    <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+    <script th:if="${hasEmployeeProfile}" th:inline="javascript">
+        window.parent.postMessage({
+            type: "pms-notification-count",
+            count: /*[[${unreadNotificationCount}]]*/ 0
+        }, window.location.origin);
+    </script>
 </body>
 </html>

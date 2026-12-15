@@ -65,7 +65,7 @@ public class RatingScaleController {
 		if (ratingScale.getRatingValue() == null || ratingScale.getRatingValue() < 1
 				|| ratingScale.getRatingValue() > 5
 				|| BigDecimal.valueOf(ratingScale.getRatingValue()).stripTrailingZeros().scale() > 2) {
-			redirectAttributes.addFlashAttribute("error",
+			redirectAttributes.addFlashAttribute("errorMessage",
 					"Rating values must be between 1 and 5, with up to two decimal places.");
 			return "redirect:/rating-scales/all";
 		}
@@ -99,7 +99,7 @@ public class RatingScaleController {
 	public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
 		log.info("Delete rating scale: {}", id);
 		if (isInUse(id)) {
-			redirectAttributes.addFlashAttribute("error",
+			redirectAttributes.addFlashAttribute("errorMessage",
 					"A rating scale used in an appraisal cannot be deleted.");
 			return "redirect:/rating-scales/all";
 		}
