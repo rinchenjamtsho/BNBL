@@ -21,7 +21,7 @@ public class FeedbackQuestionnaireEditorRoleInitializer implements CommandLineRu
 	@Override
 	@Transactional
 	public void run(String... args) {
-		if (roleRepository.findByRoleName(ROLE_NAME).isPresent()) {
+		if (roleRepository.existsByRoleName(ROLE_NAME)) {
 			return;
 		}
 		Role role = new Role();
