@@ -36,8 +36,8 @@
     <div class="alert results-confidentiality" role="note">
         <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
         <p class="mb-0">
-            Anonymous ratings from each external evaluator and the appraisee's self-assessment are shown separately.
-            Evaluator identities and comments remain confidential.
+            Ratings from each external evaluator are shown separately with an evaluator reference code. The appraisee's
+            self-assessment is shown separately, and evaluator comments remain confidential.
         </p>
     </div>
 
@@ -57,7 +57,7 @@
         </div>
 
         <section th:each="evaluator : ${appraisee.evaluatorScores}" class="evaluator-block"
-                 aria-label="Anonymous evaluator questionnaire">
+                 aria-label="External evaluator questionnaire">
             <div class="evaluator-header">
                 <h3 class="evaluator-title" th:text="${evaluator.label}">Evaluator 1</h3>
                 <div class="appraisee-metrics">

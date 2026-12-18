@@ -288,8 +288,9 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 	@Override
 	@Transactional(readOnly = true)
 	public List<FeedbackCycleDTO> getAnnual360Cycles() {
-		return performanceCycleRepository.findActiveByStatus(PerformanceCycleStatus.PLANNING_OPEN).stream()
-				.filter(cycle -> cycle.getCycleType() == AppraisalCycleType.ANNUAL)
+		return performanceCycleRepository.findByActiveTrueOrderByPerformanceYearDescStartDateDesc().stream()
+				.filter(cycle -> cycle.getStatus() == PerformanceCycleStatus.PLANNING_OPEN)
+				.filter(cycle -> cycle.getCycleType() == null || cycle.getCycleType() == AppraisalCycleType.ANNUAL)
 				.map(this::toCycleDTO).toList();
 	}
 

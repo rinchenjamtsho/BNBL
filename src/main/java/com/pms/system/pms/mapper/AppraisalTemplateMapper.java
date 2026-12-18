@@ -12,6 +12,7 @@ import com.pms.system.pms.entity.AppraisalTemplate;
 @Mapper(componentModel = "spring")
 public interface AppraisalTemplateMapper {
 
+	@Mapping(target = "employeeGroupName", ignore = true)
 	AppraisalTemplateDTO toDTO(AppraisalTemplate entity);
 
 	@Mapping(target = "id", ignore = true)

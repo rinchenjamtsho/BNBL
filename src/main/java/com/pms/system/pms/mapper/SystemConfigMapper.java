@@ -15,9 +15,13 @@ public interface SystemConfigMapper {
 	SystemConfigDTO toDTO(SystemConfig entity);
 
 	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "updatedAt", ignore = true)
+	@Mapping(target = "updatedBy", ignore = true)
 	SystemConfig toEntity(SystemConfigDTO dto);
 
 	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 	@Mapping(target = "id", ignore = true)
+	@Mapping(target = "updatedAt", ignore = true)
+	@Mapping(target = "updatedBy", ignore = true)
 	void updateEntity(SystemConfigDTO dto, @MappingTarget SystemConfig entity);
 }

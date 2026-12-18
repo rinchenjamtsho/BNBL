@@ -434,9 +434,10 @@
                     <h2 class="table-card-title" th:text="${'360 Degree Feedback Report for ' + report.cycleYear}">360 Degree Feedback Report</h2>
                     <p class="mb-0 text-secondary" th:text="${report.cycleName}">Annual 360 cycle</p>
                 </div>
-                <div th:if="${report.scoreReleased}" class="total-pill" aria-label="Released 360 rating">
-                    <span>360 rating</span>
-                    <strong th:text="${#numbers.formatDecimal(report.finalScore, 1, 2) + ' / 4'}">3.00 / 4</strong>
+                <div th:if="${report.scoreReleased}" class="total-pill"
+                     th:attr="aria-label=${'360 score for ' + report.cycleYear}">
+                    <span th:text="${'360 score for ' + report.cycleYear}">360 score for 2025</span>
+                    <strong th:text="${#numbers.formatDecimal(report.finalScore, 1, 2)}">2.13</strong>
                 </div>
                 <span th:unless="${report.scoreReleased}" class="report-status-pill">
                     <i class="bi bi-hourglass-split" aria-hidden="true"></i> Score unavailable
@@ -464,10 +465,12 @@
                             </div>
                         </div>
                         <p>
-                            The score averages the workbook's question-level ratings across the assessment questions.
-                            Each question is compared with the same annual-cycle cohort using the percentile cutoffs
-                            below. Self ratings are separate; evaluator identities and individual responses remain
-                            confidential. This is a feedback input, not your final appraisal rating.
+                            For each question, external evaluator scores are averaged and compared with the same
+                            annual-cycle cohort's percentile cutoffs below. Each question receives a rating from 1 to 4
+                            using the inverse percentile bands, and the final 360 score is the average of those
+                            question ratings, rounded to two decimal places. Self ratings are not used in this
+                            calculation; evaluator identities and individual responses remain confidential. This is
+                            a feedback input, not your final appraisal rating.
                         </p>
                     </section>
 
@@ -595,8 +598,6 @@
                                     <th scope="col" class="text-end"
                                         th:text="${'P' + report.upperPercentile}">P75</th>
                                     <th scope="col" class="text-end">P100</th>
-                                    <th scope="col" class="text-end">Self mean</th>
-                                    <th scope="col" class="text-end">Self − others</th>
                                     <th scope="col" class="text-end">Rating (1–4)</th>
                                 </tr>
                                 </thead>
@@ -610,11 +611,16 @@
                                     <td class="text-end" th:text="${#numbers.formatDecimal(question.p50Score, 1, 2)}">0.00</td>
                                     <td class="text-end" th:text="${#numbers.formatDecimal(question.p75Score, 1, 2)}">0.00</td>
                                     <td class="text-end" th:text="${#numbers.formatDecimal(question.p100Score, 1, 2)}">0.00</td>
-                                    <td class="text-end" th:text="${question.selfAverageScore != null ? #numbers.formatDecimal(question.selfAverageScore, 1, 2) : '—'}">—</td>
-                                    <td class="text-end" th:text="${question.selfOthersDifference != null ? #numbers.formatDecimal(question.selfOthersDifference, 1, 2) : '—'}">—</td>
                                     <td class="text-end" th:text="${#numbers.formatDecimal(question.quartileRating, 1, 0)}">1</td>
                                 </tr>
                                 </tbody>
+                                <tfoot>
+                                <tr>
+                                    <td colspan="8" class="text-end fw-bold">Average 360 rating</td>
+                                    <td class="text-end fw-bold"
+                                        th:text="${#numbers.formatDecimal(report.finalScore, 1, 2)}">2.13</td>
+                                </tr>
+                                </tfoot>
                             </table>
                         </div>
                         <p class="scoring-note">

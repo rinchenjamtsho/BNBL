@@ -39,6 +39,7 @@ public class EmployeeGroup {
     private String description;
 
     @Column(name = "active", nullable = false)
+    @Builder.Default
     private Boolean active = true;
 
     @Column(name = "created_at", updatable = false)

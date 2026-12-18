@@ -13,6 +13,10 @@ import com.pms.system.pms.entity.PerformanceReview;
 public interface PerformanceReviewMapper {
 
 	@Mapping(target = "ratingHistory", ignore = true)
+	@Mapping(target = "employeeId", ignore = true)
+	@Mapping(target = "supervisorId", ignore = true)
+	@Mapping(target = "performancePlanTitle", ignore = true)
+	@Mapping(target = "appraisalTemplateName", ignore = true)
 	PerformanceReviewDTO toDTO(PerformanceReview entity);
 
 	@Mapping(target = "id", ignore = true)
@@ -37,6 +41,9 @@ public interface PerformanceReviewMapper {
 	@Mapping(target = "supervisorSignedOffBy", ignore = true)
 	@Mapping(target = "finalRatingReleasedAt", ignore = true)
 	@Mapping(target = "finalRatingReleasedBy", ignore = true)
+	@Mapping(target = "individualWeightPercent", ignore = true)
+	@Mapping(target = "corporateWeightPercent", ignore = true)
+	@Mapping(target = "updatedAt", ignore = true)
 	PerformanceReview toEntity(PerformanceReviewDTO dto);
 
 	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -62,5 +69,8 @@ public interface PerformanceReviewMapper {
 	@Mapping(target = "supervisorSignedOffBy", ignore = true)
 	@Mapping(target = "finalRatingReleasedAt", ignore = true)
 	@Mapping(target = "finalRatingReleasedBy", ignore = true)
+	@Mapping(target = "individualWeightPercent", ignore = true)
+	@Mapping(target = "corporateWeightPercent", ignore = true)
+	@Mapping(target = "updatedAt", ignore = true)
 	void updateEntity(PerformanceReviewDTO dto, @MappingTarget PerformanceReview entity);
 }

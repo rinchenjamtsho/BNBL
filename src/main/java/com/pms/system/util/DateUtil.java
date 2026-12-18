@@ -316,11 +316,6 @@ public class DateUtil {
 		return expireDate;
 	}
 
-	private static Date getNow() {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
 	public static Calendar parseTimestamp(String timestamp) throws Exception {
 		SimpleDateFormat sdf = new SimpleDateFormat(format);
 		Date d = sdf.parse(timestamp);

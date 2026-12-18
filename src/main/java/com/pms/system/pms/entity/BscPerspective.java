@@ -39,5 +39,6 @@ public class BscPerspective {
     private Integer displayOrder;
 
     @Column(name = "active", nullable = false)
+    @Builder.Default
     private Boolean active = true;
 }

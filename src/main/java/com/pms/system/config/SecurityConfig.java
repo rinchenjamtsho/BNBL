@@ -1,6 +1,5 @@
 package com.pms.system.config;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -164,18 +163,10 @@ public class SecurityConfig {
 	}
 
 	@Bean
-	public DaoAuthenticationProvider authenticationProvider(UserService userService, PasswordEncoder passwordEncoder) {
-
-		DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userService); // ✅ constructor injection
-
-		authProvider.setPasswordEncoder(passwordEncoder);
-
-		return authProvider;
-	}
-
-	@Bean
-	public AuthenticationManager authenticationManager(DaoAuthenticationProvider daoAuthenticationProvider) {
-		return new ProviderManager(Collections.singletonList(daoAuthenticationProvider));
+	public AuthenticationManager authenticationManager(UserService userService, PasswordEncoder passwordEncoder) {
+		DaoAuthenticationProvider authenticationProvider = new DaoAuthenticationProvider(userService);
+		authenticationProvider.setPasswordEncoder(passwordEncoder);
+		return new ProviderManager(List.of(authenticationProvider));
 	}
 
 	@Bean

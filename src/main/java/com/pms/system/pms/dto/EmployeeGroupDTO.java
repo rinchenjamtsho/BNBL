@@ -30,6 +30,7 @@ public class EmployeeGroupDTO {
     @Size(max = 500, message = "Description cannot exceed 500 characters")
     private String description;
 
+    @Builder.Default
     private Boolean active = true;
 
     private LocalDateTime createdAt;

@@ -46,5 +46,6 @@ public class EmployeeReportingHistory {
     private LocalDate effectiveTo;
 
     @Column(name = "active", nullable = false)
+    @Builder.Default
     private Boolean active = true;
 }

@@ -10,8 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.pms.system.checkin.service.PerformanceCheckInService;
 import com.pms.system.enums.CheckInType;
 import com.pms.system.pms.dto.PerformanceCheckInDTO;
-import com.pms.system.pms.entity.Employee;
-import com.pms.system.pms.entity.GoalSheet;
 import com.pms.system.pms.entity.PerformanceCheckIn;
 import com.pms.system.pms.mapper.PerformanceCheckInMapper;
 import com.pms.system.employee.repository.EmployeeRepository;

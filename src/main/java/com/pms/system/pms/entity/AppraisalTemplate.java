@@ -42,11 +42,14 @@ public class AppraisalTemplate {
     private Long employeeGroupId;
 
     @Column(name = "self_assessment_required")
+    @Builder.Default
     private Boolean selfAssessmentRequired = true;
 
     @Column(name = "supervisor_assessment_required")
+    @Builder.Default
     private Boolean supervisorAssessmentRequired = true;
 
     @Column(name = "active", nullable = false)
+    @Builder.Default
     private Boolean active = true;
 }

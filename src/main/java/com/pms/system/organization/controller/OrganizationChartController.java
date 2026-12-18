@@ -1,12 +1,7 @@
 package com.pms.system.organization.controller;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,7 +16,6 @@ import com.pms.system.organization.entity.OrganizationAssignment;
 import com.pms.system.organization.entity.OrganizationRole;
 import com.pms.system.organization.service.OrganizationChartManagementService;
 import com.pms.system.organization.service.OrganizationHierarchyService;
-import com.pms.system.pms.dto.OrganizationDepartmentDTO;
 import com.pms.system.pms.dto.OrgChartDTO;
 import com.pms.system.pms.entity.Employee;
 
@@ -115,13 +109,5 @@ public class OrganizationChartController {
 		if (employee.getChildren() != null) {
 			employee.getChildren().forEach(child -> addEmployees(child, employees));
 		}
-	}
-
-	private String departmentName(String department) {
-		return department == null || department.isBlank() ? "Department not set" : department.trim();
-	}
-
-	private String value(String text) {
-		return text == null ? "" : text.trim();
 	}
 }

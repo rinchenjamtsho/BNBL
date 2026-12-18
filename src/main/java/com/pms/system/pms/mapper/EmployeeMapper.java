@@ -25,5 +25,6 @@ public interface EmployeeMapper {
 	@Mapping(target = "manager", ignore = true)
 	@Mapping(target = "subordinates", ignore = true)
 	@Mapping(target = "employmentStatusValue", ignore = true)
+	@Mapping(target = "cidNumber", ignore = true)
 	Employee toEntity(EmployeeDTO dto);
 }

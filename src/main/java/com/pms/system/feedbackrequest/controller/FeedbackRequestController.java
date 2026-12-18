@@ -282,9 +282,10 @@ public class FeedbackRequestController {
 	@GetMapping("/360-results/{requestId}")
 	public String showAnnual360Results(@PathVariable Long requestId, Model model, Principal principal) {
 		requireMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW");
-		model.addAttribute("report", feedback360ReportService.getDetailedReport(requestId));
+		FeedbackRequestDTO request = feedbackRequestService.getFeedbackRequestById(requestId);
+		model.addAttribute("report", feedback360ReportService.getIndividualDetailedReport(requestId));
 		model.addAttribute("requestId", requestId);
-		model.addAttribute("cycleId", feedbackRequestService.getFeedbackRequestById(requestId).getContextId());
+		model.addAttribute("cycleId", request.getContextId());
 		return "feedbackrequest/feedback-360-results";
 	}
 
@@ -348,7 +349,7 @@ public class FeedbackRequestController {
 	@GetMapping("/360-results/{requestId}/export")
 	public ResponseEntity<byte[]> exportAnnual360Results(@PathVariable Long requestId, Principal principal) {
 		requireMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW");
-		var report = feedback360ReportService.getDetailedReport(requestId);
+		var report = feedback360ReportService.getIndividualDetailedReport(requestId);
 		StringBuilder csv = new StringBuilder("Cycle,Appraisee,Response type,Evaluator,Total score,Average score,Percentage score,Question,Category,Rating,Comment\r\n");
 		for (var appraisee : report.getAppraisees()) {
 			for (int index = 0; index < report.getQuestions().size(); index++) {
@@ -390,7 +391,7 @@ public class FeedbackRequestController {
 	@GetMapping("/360-results/{requestId}/export.xlsx")
 	public ResponseEntity<byte[]> exportAnnual360ResultsExcel(@PathVariable Long requestId, Principal principal) {
 		requireMenuPermission(principal, RESULTS_360_MENU_PATH, "VIEW");
-		var report = feedback360ReportService.getDetailedReport(requestId);
+		var report = feedback360ReportService.getIndividualDetailedReport(requestId);
 		String[] headers = { "Cycle", "Appraisee", "Response type", "Evaluator", "Total score",
 				"Average score", "Percentage score", "Question", "Category", "Rating", "Comment" };
 		try (XSSFWorkbook workbook = new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {

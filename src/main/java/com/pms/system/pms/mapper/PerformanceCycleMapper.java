@@ -18,7 +18,10 @@ public interface PerformanceCycleMapper {
 	@Mapping(target = "id", ignore = true)
 	@Mapping(target = "createdAt", ignore = true)
 	@Mapping(target = "updatedAt", ignore = true)
+	@Mapping(target = "createdBy", ignore = true)
+	@Mapping(target = "updatedBy", ignore = true)
 	@Mapping(target = "appraisalPeriods", ignore = true)
+	@Mapping(target = "annual360Status", ignore = true)
 	PerformanceCycle toEntity(PerformanceCycleDTO dto);
 
 	@BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
@@ -28,5 +31,6 @@ public interface PerformanceCycleMapper {
 	@Mapping(target = "updatedAt", ignore = true)
 	@Mapping(target = "updatedBy", ignore = true)
 	@Mapping(target = "appraisalPeriods", ignore = true)
+	@Mapping(target = "annual360Status", ignore = true)
 	void updateEntity(PerformanceCycleDTO dto, @MappingTarget PerformanceCycle entity);
 }

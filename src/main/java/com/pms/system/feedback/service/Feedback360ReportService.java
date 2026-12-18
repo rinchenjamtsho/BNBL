@@ -2,6 +2,7 @@ package com.pms.system.feedback.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -9,6 +10,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -64,6 +66,43 @@ public class Feedback360ReportService {
 
 	public Feedback360ReportDTO getReport(Long requestId) {
 		return aggregateReport(getDetailedReport(requestId));
+	}
+
+	public Feedback360ReportDTO getIndividualDetailedReport(Long requestId) {
+		FeedbackRequest selectedRequest = feedbackRequestRepository.findById(requestId)
+				.filter(request -> "360".equalsIgnoreCase(request.getFeedbackType()))
+				.orElseThrow(() -> new IllegalArgumentException("360 feedback assignment not found."));
+		Feedback360ReportDTO report = getDetailedReport(requestId);
+		List<Feedback360ReportDTO.AppraiseeResult> selectedAppraisees = report.getAppraisees().stream()
+				.filter(appraisee -> Objects.equals(appraisee.getEmployeeId(), selectedRequest.getEmployeeId()))
+				.toList();
+		report.setAppraisees(selectedAppraisees);
+		if (selectedAppraisees.isEmpty()) {
+			return report;
+		}
+
+		Feedback360ReportDTO.AppraiseeResult appraisee = selectedAppraisees.get(0);
+		List<Feedback> externalResponses = feedbackRepository
+				.findByFeedbackRequestId(selectedRequest.getId()).stream()
+				.filter(response -> !isSelf(response, selectedRequest))
+				.sorted(Comparator.comparing(Feedback::getId)).toList();
+		if (externalResponses.size() != appraisee.getEvaluatorScores().size()) {
+			throw new IllegalStateException("The selected appraisee's evaluator responses do not match the report.");
+		}
+		AnnualCycleInfo cycle = getAnnualCycleInfo(selectedRequest.getContextType(), selectedRequest.getContextId());
+		for (int index = 0; index < externalResponses.size(); index++) {
+			Feedback response = externalResponses.get(index);
+			Employee evaluator = employeeRepository.findById(response.getReviewerId())
+					.orElseThrow(() -> new IllegalStateException(
+							"The employee profile for a 360 evaluator could not be found."));
+			String employeeCode = evaluator.getEmployeeCode();
+			if (employeeCode == null || employeeCode.isBlank()) {
+				throw new IllegalStateException("An employee code is required to identify a 360 evaluator.");
+			}
+			appraisee.getEvaluatorScores().get(index)
+					.setLabel(evaluatorReference(employeeCode, cycle.year(), selectedRequest.getContextId()));
+		}
+		return report;
 	}
 
 	public Feedback360ReportDTO getDetailedReport(Long requestId) {
@@ -135,6 +174,13 @@ public class Feedback360ReportService {
 						String.CASE_INSENSITIVE_ORDER))
 				.toList());
 		return report;
+	}
+
+	private String evaluatorReference(String employeeCode, int cycleYear, Long cycleId) {
+		UUID reference = UUID.nameUUIDFromBytes(
+				(employeeCode + ":" + cycleYear + ":" + cycleId).getBytes(StandardCharsets.UTF_8));
+		long referenceNumber = Long.remainderUnsigned(reference.getMostSignificantBits(), 100_000_000L);
+		return employeeCode + cycleYear + String.format(Locale.ROOT, "%08d", referenceNumber);
 	}
 
 	private Feedback360ReportDTO aggregateReport(Feedback360ReportDTO report) {

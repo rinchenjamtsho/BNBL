@@ -12,6 +12,10 @@ import com.pms.system.menu.entity.Menu;
 public interface MenuFrmBeanMapper {
 
 	//entity to frmbean
+		@Mapping(target = "icon", ignore = true)
+		@Mapping(target = "active", ignore = true)
+		@Mapping(target = "parent", ignore = true)
+		@Mapping(target = "children", ignore = true)
 		Menu toEntity(MenuFrmBean frmbean);
 		
 		//frmbean to entity
