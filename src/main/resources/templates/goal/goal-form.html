@@ -19,13 +19,6 @@
             </div>
 
             <div class="card-body uf-card-body form-card-body">
-                <!-- Alerts -->
-                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show uf-message" role="alert">
-                    <i class="bi bi-check-circle-fill me-2"></i>
-                    <span th:text="${successMessage}"></span>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-
                 <div th:if="${error}" class="alert alert-danger alert-dismissible fade show uf-message" role="alert">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i>
                     <span th:text="${error}"></span>
@@ -335,6 +328,7 @@
     </main>
 </section>
     <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+    <th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
     <script>
         // Automatically switch to tasks tab if URL parameter is present
         document.addEventListener('DOMContentLoaded', function() {

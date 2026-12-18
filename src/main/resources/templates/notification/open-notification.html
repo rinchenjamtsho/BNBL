@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Opening notification</title>
+</head>
+<body>
+    <p>Opening notification...</p>
+    <a th:href="${notificationTarget}">Continue</a>
+    <script th:inline="javascript">
+        const notificationTarget = /*[[${notificationTarget}]]*/ "/notifications/my";
+        const unreadNotificationCount = /*[[${unreadNotificationCount}]]*/ 0;
+        if (window.parent !== window) {
+            window.parent.postMessage({
+                type: "pms-notification-count",
+                count: unreadNotificationCount
+            }, window.location.origin);
+        }
+        window.setTimeout(function() {
+            window.location.replace(notificationTarget);
+        }, 50);
+    </script>
+</body>
+</html>

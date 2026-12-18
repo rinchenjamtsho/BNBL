@@ -11,13 +11,6 @@
 <section layout:fragment="content">
     <main class="employee-profile-page">
 
-        <div th:if="${successMessage}" class="alert alert-success" role="status">
-            <i class="bi bi-check-circle-fill"></i> <span th:text="${successMessage}"></span>
-        </div>
-        <div th:if="${error}" class="alert alert-danger" role="alert">
-            <i class="bi bi-exclamation-triangle-fill"></i> <span th:text="${error}"></span>
-        </div>
-
         <section class="profile-header-card">
             <div class="profile-cover" aria-hidden="true"></div>
             <header class="profile-hero"
@@ -353,6 +346,7 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
 <script>
     (() => {
         const tabs = Array.from(document.querySelectorAll("[data-profile-tab]"));

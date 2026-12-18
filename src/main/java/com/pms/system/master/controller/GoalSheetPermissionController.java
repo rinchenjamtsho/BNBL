@@ -82,7 +82,7 @@ public class GoalSheetPermissionController {
 			redirectAttributes.addFlashAttribute("successMessage",
 					"Goal-sheet creation permissions were updated.");
 		} catch (IllegalArgumentException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/goal-sheet-permissions";
 	}

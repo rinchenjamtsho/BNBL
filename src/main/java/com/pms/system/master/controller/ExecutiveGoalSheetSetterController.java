@@ -80,7 +80,7 @@ public class ExecutiveGoalSheetSetterController {
 									.map(this::roleDisplayName).collect(java.util.stream.Collectors.joining(", "))
 							+ ".");
 		} catch (IllegalArgumentException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/executive-goal-sheet-setters";
 	}
@@ -92,7 +92,7 @@ public class ExecutiveGoalSheetSetterController {
 			setterService.delete(id);
 			redirectAttributes.addFlashAttribute("successMessage", "Goal-sheet setter configuration was removed.");
 		} catch (IllegalArgumentException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/executive-goal-sheet-setters";
 	}

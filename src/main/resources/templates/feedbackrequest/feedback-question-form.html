@@ -73,7 +73,8 @@
         </section>
         <input type="hidden" th:field="*{active}">
         <div class="uf-actions">
-            <a th:href="@{/feedback-requests/questions}" class="btn uf-btn-secondary">Cancel</a>
+            <a th:href="@{/feedback-requests/questions}" class="btn uf-btn-secondary"
+               data-processing-link>Cancel</a>
             <button class="btn uf-btn-primary" type="submit" th:if="${canSaveQuestion}">
                 <i class="bi bi-floppy" aria-hidden="true"></i> Save question
             </button>
@@ -82,5 +83,6 @@
 </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
 </body>
 </html>

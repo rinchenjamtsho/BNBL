@@ -20,11 +20,6 @@
             <span>Choose which role can set goal sheets for each executive position.</span>
         </div>
 
-        <div th:if="${successMessage}" class="alert alert-success executive-setter-alert" role="status"
-             th:text="${successMessage}"></div>
-        <div th:if="${error}" class="alert alert-danger executive-setter-alert" role="alert"
-             th:text="${error}"></div>
-
         <section class="card table-card admin-data-card users-table-card executive-setter-card"
                  th:if="${canCreateConfiguration or canEditConfiguration}"
                  aria-labelledby="new-configuration-title">
@@ -159,6 +154,7 @@
 </section>
 
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
 <script>
     document.addEventListener("DOMContentLoaded", function() {
         if (window.jQuery && jQuery.fn.DataTable && document.getElementById("executiveSetterTable")) {

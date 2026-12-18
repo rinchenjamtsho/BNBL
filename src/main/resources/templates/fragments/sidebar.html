@@ -25,8 +25,8 @@
 						<span class="sidebar-count"
 							th:if="${menu.count != null and !#strings.contains(#strings.toLowerCase(menu.menuName), 'notification')}"
 							th:text="${menu.count}"></span>
-						<span class="sidebar-count"
-							th:if="${#strings.contains(#strings.toLowerCase(menu.menuName), 'notification') and unreadNotificationCount > 0}"
+						<span class="sidebar-count notification-unread-count"
+							th:if="${#strings.equalsIgnoreCase(menuLabel, 'My Notifications') and unreadNotificationCount > 0}"
 							th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}"></span>
 						<i class="bi bi-chevron-right menu-chevron" aria-hidden="true"></i>
 					</button>
@@ -43,8 +43,8 @@
 						<span class="sidebar-count"
 							th:if="${menu.count != null and !#strings.contains(#strings.toLowerCase(menu.menuName), 'notification')}"
 							th:text="${menu.count}"></span>
-						<span class="sidebar-count"
-							th:if="${#strings.contains(#strings.toLowerCase(menu.menuName), 'notification') and unreadNotificationCount > 0}"
+						<span class="sidebar-count notification-unread-count"
+							th:if="${#strings.equalsIgnoreCase(menuLabel, 'My Notifications') and unreadNotificationCount > 0}"
 							th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}"></span>
 					</a>
 
@@ -60,8 +60,8 @@
 								<span class="sidebar-count"
 									th:if="${child.count != null and !#strings.contains(#strings.toLowerCase(child.menuName), 'notification')}"
 									th:text="${child.count}"></span>
-								<span class="sidebar-count"
-									th:if="${#strings.contains(#strings.toLowerCase(child.menuName), 'notification') and unreadNotificationCount > 0}"
+								<span class="sidebar-count notification-unread-count"
+									th:if="${#strings.equalsIgnoreCase(childLabel, 'My Notifications') and unreadNotificationCount > 0}"
 									th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}"></span>
 							</a>
 						</li>

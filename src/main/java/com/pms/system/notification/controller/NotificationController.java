@@ -1,5 +1,6 @@
 package com.pms.system.notification.controller;
 
+import java.net.URI;
 import java.security.Principal;
 import java.util.List;
 
@@ -53,21 +54,36 @@ public class NotificationController {
 	@GetMapping("/my")
 	public String myNotifications(Model model, Principal principal) {
 		Employee employee = findCurrentEmployee(principal);
+		List<NotificationDTO> notifications = employee == null ? List.of()
+				: notificationService.getByEmployeeId(employee.getId());
 		model.addAttribute("hasEmployeeProfile", employee != null);
-		model.addAttribute("notifications", employee == null ? List.of()
-				: notificationService.getByEmployeeId(employee.getId()));
+		model.addAttribute("notifications", notifications);
+		model.addAttribute("unreadNotificationCount", notifications.stream()
+				.filter(notification -> !Boolean.TRUE.equals(notification.getIsRead()))
+				.count());
 		return "notification/my-notifications";
 	}
 
 	@PostMapping("/my/{id}/read")
 	public String markMyNotificationRead(@PathVariable Long id, Principal principal) {
 		Employee employee = getCurrentEmployee(principal);
-		NotificationDTO notification = notificationService.getNotificationById(id);
-		if (!employee.getId().equals(notification.getEmployeeId())) {
-			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only read your own notifications.");
-		}
+		NotificationDTO notification = getMyNotification(id, employee);
 		notificationService.markAsRead(id);
 		return "redirect:/notifications/my";
+	}
+
+	@PostMapping("/my/{id}/open")
+	public String openMyNotification(@PathVariable Long id, Principal principal, Model model) {
+		Employee employee = getCurrentEmployee(principal);
+		NotificationDTO notification = getMyNotification(id, employee);
+		String target = getNotificationTarget(notification.getLink());
+		if (!Boolean.TRUE.equals(notification.getIsRead())) {
+			notificationService.markAsRead(id);
+		}
+		model.addAttribute("notificationTarget", target);
+		model.addAttribute("unreadNotificationCount",
+				notificationService.getUnreadNotifications(employee.getId()).size());
+		return "notification/open-notification";
 	}
 
 	@PostMapping("/my/read-all")
@@ -188,6 +204,37 @@ public class NotificationController {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Your account is not linked to an employee profile.");
 		}
 		return employee;
+	}
+
+	private NotificationDTO getMyNotification(Long id, Employee employee) {
+		NotificationDTO notification = notificationService.getNotificationById(id);
+		if (!employee.getId().equals(notification.getEmployeeId())) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only read your own notifications.");
+		}
+		return notification;
+	}
+
+	private String getNotificationTarget(String link) {
+		if (link == null || link.isBlank()) {
+			return "/notifications/my";
+		}
+		try {
+			URI uri = URI.create(link.trim());
+			if (uri.isAbsolute()) {
+				String scheme = uri.getScheme();
+				if (("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
+						&& uri.getHost() != null && uri.getUserInfo() == null) {
+					return uri.toASCIIString();
+				}
+			} else if (uri.getRawAuthority() == null && uri.getRawPath() != null
+					&& uri.getRawPath().startsWith("/") && !uri.getRawPath().startsWith("//")
+					&& !uri.getRawPath().contains("\\")) {
+				return uri.toASCIIString();
+			}
+		} catch (IllegalArgumentException e) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The notification link is invalid.", e);
+		}
+		throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The notification link is invalid.");
 	}
 
 	private void requireOwnEmployeeId(Long employeeId, Principal principal) {

@@ -72,7 +72,7 @@ public class FeedbackQuestionController {
 			questionService.saveQuestion(question);
 			redirectAttributes.addFlashAttribute("successMessage", "Question saved.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 			return question.getId() == null ? "redirect:/feedback-requests/questions/form"
 					: "redirect:/feedback-requests/questions/edit/" + question.getId();
 		}
@@ -88,7 +88,7 @@ public class FeedbackQuestionController {
 			redirectAttributes.addFlashAttribute("successMessage",
 					active ? "Question activated." : "Question deactivated.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/feedback-requests/questions";
 	}

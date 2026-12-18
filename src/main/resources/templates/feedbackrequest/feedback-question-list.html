@@ -14,7 +14,8 @@
 <section layout:fragment="content">
 <main class="content-area admin-content users-page questionnaire-page dashboard-layout">
     <header class="users-page-header">
-    <a th:if="${canCreateQuestion}" th:href="@{/feedback-requests/questions/form}" class="btn users-add-button ms-auto">
+    <a th:if="${canCreateQuestion}" th:href="@{/feedback-requests/questions/form}"
+       class="btn users-add-button ms-auto" data-processing-link>
         <i class="bi bi-plus-lg" aria-hidden="true"></i> Add question
     </a>
     </header>
@@ -28,14 +29,6 @@
             </div>
         </header>
         <div class="admin-card-body">
-            <div th:if="${error}" class="alert alert-danger questionnaire-alert" role="alert">
-                <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
-                <span th:text="${error}"></span>
-            </div>
-            <div th:if="${successMessage}" class="alert alert-success questionnaire-alert" role="status">
-                <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                <span th:text="${successMessage}"></span>
-            </div>
             <div class="table-responsive">
                 <table id="questionnaireTable" class="table users-table questionnaire-table align-middle">
                     <thead>
@@ -68,6 +61,7 @@
                             <div class="questionnaire-row-actions">
                                 <a th:href="@{/feedback-requests/questions/edit/{id}(id=${question.id})}"
                                    class="btn btn-sm uf-btn-secondary"
+                                   data-processing-link
                                    th:if="${canEditQuestion and question.active}">
                                     <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit
                                 </a>
@@ -89,6 +83,8 @@
 </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
 <script>
     $(document).ready(function() {
         $('#questionnaireTable').DataTable({

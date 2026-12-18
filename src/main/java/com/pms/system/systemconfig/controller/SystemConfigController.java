@@ -115,7 +115,7 @@ public class SystemConfigController {
 			redirectAttributes.addFlashAttribute("successMessage",
 					"Executive final-rating weights were updated.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/system-config/executive-weights";
 	}

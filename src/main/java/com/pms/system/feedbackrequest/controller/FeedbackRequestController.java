@@ -167,7 +167,7 @@ public class FeedbackRequestController {
 				redirectAttributes.addFlashAttribute("successMessage", result);
 			}
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/feedback-requests/annual-360?cycleId=" + cycleId;
 	}
@@ -186,7 +186,7 @@ public class FeedbackRequestController {
 			redirectAttributes.addFlashAttribute("successMessage",
 					"Nominee invitations sent for " + request.getEmployeeName() + ".");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/feedback-requests/360-results?cycleId=" + cycleId;
 	}
@@ -199,7 +199,7 @@ public class FeedbackRequestController {
 			feedbackRequestService.closeAnnual360Cycle(cycleId, principal.getName());
 			redirectAttributes.addFlashAttribute("successMessage", "360 feedback cycle closed.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/feedback-requests/360-results?cycleId=" + cycleId;
 	}
@@ -212,7 +212,7 @@ public class FeedbackRequestController {
 			feedbackRequestService.approveAnnual360Results(cycleId, principal.getName());
 			redirectAttributes.addFlashAttribute("successMessage", "360 results approved.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/feedback-requests/360-results?cycleId=" + cycleId;
 	}
@@ -225,7 +225,7 @@ public class FeedbackRequestController {
 			feedbackRequestService.archiveAnnual360Cycle(cycleId, principal.getName());
 			redirectAttributes.addFlashAttribute("successMessage", "360 feedback cycle archived.");
 		} catch (IllegalArgumentException | IllegalStateException e) {
-			redirectAttributes.addFlashAttribute("error", e.getMessage());
+			redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
 		}
 		return "redirect:/feedback-requests/annual-360?cycleId=" + cycleId;
 	}

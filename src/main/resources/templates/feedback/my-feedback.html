@@ -15,7 +15,8 @@
 <section layout:fragment="content">
     <main class="content-area admin-content users-page my-feedback-content dashboard-layout">
         <header class="users-page-header">
-            <a class="btn-outline-edit ms-auto" th:href="@{/feedback-requests/my-360-summary}">
+            <a class="btn-outline-edit ms-auto" th:href="@{/feedback-requests/my-360-summary}"
+               data-processing-link>
                 View approved 360 summaries
             </a>
         </header>
@@ -47,7 +48,8 @@
                             <td th:text="${request.deadline != null ? request.deadline : 'No deadline'}">Deadline</td>
                             <td class="feedback-action-cell">
                                 <a th:if="${request.status == 'PENDING'}"
-                                   th:href="@{/feedback/request/{id}(id=${request.id})}" class="btn-outline-edit">Respond</a>
+                                   th:href="@{/feedback/request/{id}(id=${request.id})}" class="btn-outline-edit"
+                                   data-processing-link>Respond</a>
                                 <span th:unless="${request.status == 'PENDING'}" class="text-muted">Not open yet</span>
                             </td>
                         </tr>
@@ -212,5 +214,7 @@
     </main>
 </section>
 <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
 </body>
 </html>
