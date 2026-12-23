@@ -1,2 +1,5 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+# Third-party libraries: never convert line endings (keeps files byte-identical)
+src/main/resources/static/vendor/** -text
