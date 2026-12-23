@@ -67,7 +67,7 @@ public class SecurityConfig {
 						.requestMatchers("/api/integrations/erpnext/employees")
 						.permitAll()
 						.requestMatchers("/", "/user/login", "/validateUser", "/css/**", "/images/**", "/js/**",
-								"/webfonts/**", "/api/activate",
+								"/webfonts/**", "/vendor/**", "/api/activate",
 								"/user/request-password-reset", "/user/reset-password", "/user/forgot-password",
 								"/error-page", "/error")
 						.permitAll()

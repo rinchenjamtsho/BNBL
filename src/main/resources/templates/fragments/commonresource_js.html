@@ -2,25 +2,23 @@
 
 <th:block th:fragment="common_resource_js">
 
-	<script src="https://code.jquery.com/jquery-3.7.1.min.js"
+	<script th:src="@{/vendor/jquery/jquery-3.7.1.min.js}"
 		integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs"
 		crossorigin="anonymous"></script>
 
 	<script
-		src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"
+		th:src="@{/vendor/datatables/1.13.6/js/jquery.dataTables.min.js}"
 		integrity="sha384-k5vbMeKHbxEZ0AEBTSdR7UjAgWCcUfrS8c0c5b2AfIh7olfhNkyCZYwOfzOQhauK"
 		crossorigin="anonymous"></script>
 
 	<script
-		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+		th:src="@{/vendor/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js}"
 		integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
 		crossorigin="anonymous"></script>
 
-	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"
-		integrity="sha384-nLoOnA/BDh8A/jxqtckg4DumuCGOBYUnNJLZdQz/zfYNp3wcjGSoWTAzgko06G/2"
-		crossorigin="anonymous"></script>
+	<script th:src="@{/vendor/sweetalert2@11/dist/sweetalert2.all.min.js}"></script>
 
-	<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+	<script th:src="@{/vendor/axios/dist/axios.min.js}"></script>
 
 
 	<script th:src="@{/js/countrystatecitypopulate.js}"></script>
@@ -41,10 +39,10 @@
 
 	<!-- DataTables Responsive -->
 	<script
-		src="https://cdn.datatables.net/responsive/3.0.7/js/dataTables.responsive.min.js"></script>
+		th:src="@{/vendor/datatables/responsive/3.0.7/js/dataTables.responsive.min.js}"></script>
 
 	<script
-		src="https://cdn.datatables.net/responsive/3.0.7/js/responsive.bootstrap5.min.js"></script>
+		th:src="@{/vendor/datatables/responsive/3.0.7/js/responsive.bootstrap5.min.js}"></script>
 
 
 
