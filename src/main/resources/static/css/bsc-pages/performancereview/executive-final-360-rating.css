@@ -18,6 +18,26 @@ body {
     color: #252D60;
 }
 
+.feedback-report .users-page-title {
+    font-family: var(--font-heading) !important;
+    font-size: 26px !important;
+}
+
+.feedback-report .table-card-title {
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+}
+
+.feedback-report .users-table thead th {
+    font-family: var(--font-heading) !important;
+    font-size: 11px !important;
+}
+
+.feedback-report .users-table td {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+}
+
 .feedback-report .users-page-header {
     display: flex;
     align-items: center;

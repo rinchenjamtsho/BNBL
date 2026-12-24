@@ -409,18 +409,11 @@
     <main class="content-area admin-content users-page executive-final-rating-page feedback-report">
         <header class="users-page-header">
             <div class="users-page-heading">
-                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
                 <div>
                     <h1 class="users-page-title">My Final 360 Rating</h1>
-                    <p class="users-page-description">
-                        A confidential overview of your self-assessment and aggregated evaluator feedback.
-                    </p>
                 </div>
             </div>
             <div class="executive-final-rating-actions print-hidden">
-                <a class="users-edit-button" th:href="@{/performance-reviews/my-final-rating}">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Final rating
-                </a>
                 <button type="button" class="users-edit-button" onclick="window.print()">
                     <i class="bi bi-printer" aria-hidden="true"></i> Print report
                 </button>
@@ -430,7 +423,7 @@
         <section th:each="report : ${final360Reports}" class="card table-card admin-data-card users-table-card mb-4">
             <div class="table-card-header">
                 <div class="report-cycle-heading">
-                    <span class="report-eyebrow">Annual feedback cycle</span>
+                    <!-- <span class="report-eyebrow">Annual feedback cycle</span> -->
                     <h2 class="table-card-title" th:text="${'360 Degree Feedback Report for ' + report.cycleYear}">360 Degree Feedback Report</h2>
                     <p class="mb-0 text-secondary" th:text="${report.cycleName}">Annual 360 cycle</p>
                 </div>
