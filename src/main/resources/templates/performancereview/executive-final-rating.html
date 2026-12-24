@@ -15,17 +15,8 @@
 <main class="content-area admin-content users-page executive-final-rating-page">
     <header class="users-page-header">
         <div class="users-page-heading">
-            <span class="users-page-icon" aria-hidden="true"><i class="bi bi-calculator"></i></span>
             <div>
                 <h1 class="users-page-title">My Final Rating</h1>
-                <p class="users-page-description">
-                    <span th:text="${'For the CEO, Chiefs, and Directors, the final rating uses the individual goalsheet score at '
-                        + individualWeightPercent + '% and the Corporate Scorecard score at '
-                        + corporateWeightPercent + '%. Approved year/designation overrides apply when configured. '
-                        + '360-degree feedback is calculated separately. Ratings use a scale of 1 (highest) to 5 (lowest).'}">
-                        For executives, the final rating uses configured individual goalsheet and Corporate Scorecard weights.
-                    </span>
-                </p>
             </div>
         </div>
         <div class="executive-final-rating-actions print-hidden">
@@ -36,9 +27,6 @@
             <button type="button" class="users-edit-button" onclick="window.print()">
                 <i class="bi bi-printer" aria-hidden="true"></i> Print report
             </button>
-            <a th:href="@{/performance-reviews/all}" class="users-edit-button">
-                <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to reviews
-            </a>
         </div>
     </header>
 

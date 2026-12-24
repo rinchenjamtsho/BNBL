@@ -2,6 +2,17 @@
     min-width: 1180px;
 }
 
+.executive-final-rating-page .users-table-card > .table-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.executive-final-rating-page .users-table-card .table-card-title {
+    margin: 0;
+}
+
 .executive-final-rating-page .executive-final-rating-table .final-score-cell {
     color: var(--bsc-navy);
     font-weight: 750;
