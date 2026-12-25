@@ -55,10 +55,9 @@ public class AnalyticsExportController {
 			@RequestParam(required = false) String measure,
 			@RequestParam(required = false) String view,
 			Principal principal, HttpServletRequest request) {
-		return export(cycleId, departmentCode, category, status, managerId, fromDate, toDate, measure,
-				view, principal, request,
-				"EXCEL", "xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-				analyticsExportService::createExcel);
+		DashboardFilters filters = new DashboardFilters(cycleId, departmentCode, category, status, managerId,
+				fromDate, toDate, measure, view);
+		return export(filters, principal, request, ExportFormat.EXCEL);
 	}
 
 	@GetMapping("/export.pdf")
@@ -72,9 +71,9 @@ public class AnalyticsExportController {
 			@RequestParam(required = false) String measure,
 			@RequestParam(required = false) String view,
 			Principal principal, HttpServletRequest request) {
-		return export(cycleId, departmentCode, category, status, managerId, fromDate, toDate, measure,
-				view, principal, request,
-				"PDF", "pdf", MediaType.APPLICATION_PDF_VALUE, analyticsExportService::createPdf);
+		DashboardFilters filters = new DashboardFilters(cycleId, departmentCode, category, status, managerId,
+				fromDate, toDate, measure, view);
+		return export(filters, principal, request, ExportFormat.PDF);
 	}
 
 	@GetMapping("/export.docx")
@@ -88,40 +87,45 @@ public class AnalyticsExportController {
 			@RequestParam(required = false) String measure,
 			@RequestParam(required = false) String view,
 			Principal principal, HttpServletRequest request) {
-		return export(cycleId, departmentCode, category, status, managerId, fromDate, toDate, measure,
-				view, principal, request,
-				"WORD", "docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-				analyticsExportService::createWord);
+		DashboardFilters filters = new DashboardFilters(cycleId, departmentCode, category, status, managerId,
+				fromDate, toDate, measure, view);
+		return export(filters, principal, request, ExportFormat.WORD);
 	}
 
-	private ResponseEntity<byte[]> export(Long cycleId, String departmentCode, String category, String status,
-			Long managerId, LocalDate fromDate, LocalDate toDate, String measure, String view, Principal principal,
-			HttpServletRequest request, String format, String extension, String contentType,
-			AnalyticsExportGenerator generator) {
+	private ResponseEntity<byte[]> export(DashboardFilters filters, Principal principal,
+			HttpServletRequest request, ExportFormat format) {
 		if (principal == null) {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Sign in to export analytics.");
 		}
-		DashboardFilters filters = new DashboardFilters(cycleId, departmentCode, category, status, managerId,
-				fromDate, toDate, measure, view == null ? "TABLE" : view);
-		DashboardData dashboard = dashboardService.getDashboardWithFilters(principal.getName(), filters);
+		DashboardFilters effectiveFilters = filters.view() == null
+				? new DashboardFilters(filters.cycleId(), filters.departmentCode(), filters.category(),
+						filters.status(), filters.managerId(), filters.fromDate(), filters.toDate(),
+						filters.measure(), "TABLE")
+				: filters;
+		DashboardData dashboard = dashboardService.getDashboardWithFilters(principal.getName(), effectiveFilters);
 		String generatedAt = OffsetDateTime.now(BUSINESS_TIME_ZONE).format(TIMESTAMP_FORMAT)
 				+ " (Asia/Thimphu)";
 		AnalyticsExportService.ReportData report = new AnalyticsExportService.ReportData(REPORT_TITLE, generatedAt,
 				principal.getName(), describe(dashboard.filters()), dashboard);
 		byte[] file;
 		try {
-			file = generator.generate(report);
+			file = switch (format) {
+				case EXCEL -> analyticsExportService.createExcel(report);
+				case PDF -> analyticsExportService.createPdf(report);
+				case WORD -> analyticsExportService.createWord(report);
+			};
 		} catch (IOException | DocumentException e) {
-			log.error("Unable to generate analytics {} export for {}", format, principal.getName(), e);
+			log.error("Unable to generate analytics {} export for {}", format.name(), principal.getName(), e);
 			throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
 					"Unable to generate the analytics export.", e);
 		}
-		analyticsAuditService.recordExport(principal.getName(), REPORT_TITLE, dashboard.filters(), format, request);
+		analyticsAuditService.recordExport(principal.getName(), REPORT_TITLE, dashboard.filters(), format.name(),
+				request);
 		return ResponseEntity.ok()
-				.contentType(MediaType.parseMediaType(contentType))
+				.contentType(MediaType.parseMediaType(format.contentType))
 				.header(HttpHeaders.CONTENT_DISPOSITION,
 						org.springframework.http.ContentDisposition.attachment()
-								.filename("performance-analytics-report." + extension, StandardCharsets.UTF_8)
+								.filename("performance-analytics-report." + format.extension, StandardCharsets.UTF_8)
 								.build().toString())
 				.body(file);
 	}
@@ -142,8 +146,17 @@ public class AnalyticsExportController {
 		return value == null ? "All" : value.toString();
 	}
 
-	@FunctionalInterface
-	private interface AnalyticsExportGenerator {
-		byte[] generate(AnalyticsExportService.ReportData report) throws IOException, DocumentException;
+	private enum ExportFormat {
+		EXCEL("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+		PDF("pdf", MediaType.APPLICATION_PDF_VALUE),
+		WORD("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+
+		private final String extension;
+		private final String contentType;
+
+		ExportFormat(String extension, String contentType) {
+			this.extension = extension;
+			this.contentType = contentType;
+		}
 	}
 }

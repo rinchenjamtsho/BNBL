@@ -2,6 +2,7 @@ package com.pms.system.bsc.service.impl;
 
 import java.util.List;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 @Transactional
 public class BscPerspectiveServiceImpl implements BscPerspectiveService {
 
+	private static final String PERSPECTIVE_NOT_FOUND_WITH_ID = "BSC perspective not found with ID: ";
+
 	private final BscPerspectiveRepository bscPerspectiveRepository;
 
 	private final BscPerspectiveMapper bscPerspectiveMapper;
@@ -30,7 +33,7 @@ public class BscPerspectiveServiceImpl implements BscPerspectiveService {
 		log.info("Creating BSC perspective: {}", dto.getPerspectiveCode());
 
 		if (bscPerspectiveRepository.existsByPerspectiveCode(dto.getPerspectiveCode())) {
-			throw new RuntimeException("BSC perspective code already exists: " + dto.getPerspectiveCode());
+			throw new IllegalStateException("BSC perspective code already exists: " + dto.getPerspectiveCode());
 		}
 
 		BscPerspective perspective = bscPerspectiveMapper.toEntity(dto);
@@ -63,7 +66,7 @@ public class BscPerspectiveServiceImpl implements BscPerspectiveService {
 	@Transactional(readOnly = true)
 	public BscPerspectiveDTO getBscPerspectiveById(Long id) {
 		BscPerspective perspective = bscPerspectiveRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("BSC perspective not found with ID: " + id));
+				.orElseThrow(() -> new EntityNotFoundException(PERSPECTIVE_NOT_FOUND_WITH_ID + id));
 		return bscPerspectiveMapper.toDTO(perspective);
 	}
 
@@ -71,7 +74,7 @@ public class BscPerspectiveServiceImpl implements BscPerspectiveService {
 	@Transactional(readOnly = true)
 	public BscPerspectiveDTO getBscPerspectiveByCode(String perspectiveCode) {
 		BscPerspective perspective = bscPerspectiveRepository.findByPerspectiveCode(perspectiveCode)
-				.orElseThrow(() -> new RuntimeException("BSC perspective not found with code: " + perspectiveCode));
+				.orElseThrow(() -> new EntityNotFoundException("BSC perspective not found with code: " + perspectiveCode));
 		return bscPerspectiveMapper.toDTO(perspective);
 	}
 
@@ -80,13 +83,12 @@ public class BscPerspectiveServiceImpl implements BscPerspectiveService {
 		log.info("Updating BSC perspective ID: {}", id);
 
 		BscPerspective perspective = bscPerspectiveRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("BSC perspective not found with ID: " + id));
+				.orElseThrow(() -> new EntityNotFoundException(PERSPECTIVE_NOT_FOUND_WITH_ID + id));
 
 		if (dto.getPerspectiveCode() != null
-				&& !dto.getPerspectiveCode().equalsIgnoreCase(perspective.getPerspectiveCode())) {
-			if (bscPerspectiveRepository.existsByPerspectiveCode(dto.getPerspectiveCode())) {
-				throw new RuntimeException("BSC perspective code already exists: " + dto.getPerspectiveCode());
-			}
+				&& !dto.getPerspectiveCode().equalsIgnoreCase(perspective.getPerspectiveCode())
+				&& bscPerspectiveRepository.existsByPerspectiveCode(dto.getPerspectiveCode())) {
+			throw new IllegalStateException("BSC perspective code already exists: " + dto.getPerspectiveCode());
 		}
 
 		bscPerspectiveMapper.updateEntity(dto, perspective);
@@ -101,7 +103,7 @@ public class BscPerspectiveServiceImpl implements BscPerspectiveService {
 	@Override
 	public void deactivateBscPerspective(Long id) {
 		BscPerspective perspective = bscPerspectiveRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("BSC perspective not found with ID: " + id));
+				.orElseThrow(() -> new EntityNotFoundException(PERSPECTIVE_NOT_FOUND_WITH_ID + id));
 		perspective.setActive(false);
 		bscPerspectiveRepository.save(perspective);
 		log.info("BSC perspective deactivated successfully. ID: {}", id);
@@ -110,7 +112,7 @@ public class BscPerspectiveServiceImpl implements BscPerspectiveService {
 	@Override
 	public void activateBscPerspective(Long id) {
 		BscPerspective perspective = bscPerspectiveRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("BSC perspective not found with ID: " + id));
+				.orElseThrow(() -> new EntityNotFoundException(PERSPECTIVE_NOT_FOUND_WITH_ID + id));
 		perspective.setActive(true);
 		bscPerspectiveRepository.save(perspective);
 		log.info("BSC perspective activated successfully. ID: {}", id);

@@ -1,15 +1,8 @@
 package com.pms.system.dashboard.service;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.time.Duration;
-import java.time.ZoneOffset;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.time.YearMonth;
-import java.time.format.TextStyle;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.ArrayDeque;
 import java.util.Comparator;
@@ -41,88 +34,54 @@ import com.pms.system.organization.service.ReportingHierarchyResolver;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.entity.GoalSheet;
-import com.pms.system.pms.entity.PerformancePlan;
 import com.pms.system.pms.entity.PerformanceCycle;
-import com.pms.system.pms.entity.PerformanceReview;
-import com.pms.system.pms.entity.Feedback;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
-import com.pms.system.pms.repository.FeedbackRepository;
 import com.pms.system.pms.repository.PerformanceCycleRepository;
-import com.pms.system.pms.repository.PerformancePlanRepository;
-import com.pms.system.pms.repository.PerformanceReviewRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
 import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
+import com.pms.system.dashboard.service.DashboardVisualizationService.VisualizationData;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class DashboardService {
 
 	private static final ZoneId BUSINESS_TIME_ZONE = ZoneId.of("Asia/Thimphu");
+	private static final String OVERDUE_STATUS = "OVERDUE";
 
 	private final EmployeeRepository employeeRepository;
 	private final GoalSheetRepository goalSheetRepository;
 	private final GoalRepository goalRepository;
 	private final PerformanceCycleRepository performanceCycleRepository;
-	private final PerformancePlanRepository performancePlanRepository;
-	private final PerformanceReviewRepository performanceReviewRepository;
-	private final FeedbackRepository feedbackRepository;
 	private final AnalyticsMeasureConfigurationService analyticsMeasureConfigurationService;
 	private final RatingScaleRepository ratingScaleRepository;
 	private final UserRepository userRepository;
 	private final ReportingHierarchyResolver reportingHierarchyResolver;
+	private final DashboardAnalyticsService dashboardAnalyticsService;
+	private final DashboardVisualizationService dashboardVisualizationService;
 
 	@Transactional(readOnly = true)
 	public DashboardData getDashboard(String username, Long cycleId) {
-		return getDashboardWithFilters(username, new DashboardFilters(cycleId, null, null, null, null, null, null));
+		return buildDashboard(username, new DashboardFilters(cycleId, null, null, null, null, null, null));
 	}
 
 	@Transactional(readOnly = true)
 	public DashboardData getDashboardWithFilters(String username, DashboardFilters requestedFilters) {
-		DashboardFilters normalizedFilters = requestedFilters == null
-				? new DashboardFilters(null, null, null, null, null, null, null)
-				: normalizeFilters(requestedFilters);
-		User user = userRepository.findByUsername(username)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
-		List<MeasureOption> measureOptions = analyticsMeasureConfigurationService.activeOptions();
-		String requestedMeasureKey = normalizedFilters.measure();
-		String selectedMeasureKey;
-		if (requestedMeasureKey == null) {
-			selectedMeasureKey = measureOptions.stream()
-					.filter(option -> AnalyticsMeasure.AVERAGE.name().equals(option.key()))
-					.map(MeasureOption::key).findFirst()
-					.orElseGet(() -> measureOptions.get(0).key());
-		} else if (measureOptions.stream().noneMatch(option -> option.key().equals(requestedMeasureKey))) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-					"The selected analytics measure is not currently enabled.");
-		} else {
-			selectedMeasureKey = requestedMeasureKey;
-		}
-		DashboardFilters filters = new DashboardFilters(normalizedFilters.cycleId(),
-				normalizedFilters.departmentCode(), normalizedFilters.category(), normalizedFilters.status(),
-				normalizedFilters.managerId(), normalizedFilters.fromDate(), normalizedFilters.toDate(),
-				selectedMeasureKey, normalizedFilters.view());
-		Employee employee = EmployeeIdentityResolver
-				.resolve(employeeRepository, username, user.getEmailAddress()).orElse(null);
-		boolean administrator = user.getUserRoles().stream()
-				.map(userRole -> normalize(userRole.getRole().getRoleName()))
-				.anyMatch(role -> role.equals("admin") || role.equals("hr admin")
-						|| role.equals("hr administrator") || role.equals("approver"));
+		return buildDashboard(username, requestedFilters);
+	}
 
-		Scope scope = resolveScope(administrator, user, employee);
-		if (filters.fromDate() != null && filters.toDate() != null
-				&& filters.fromDate().isAfter(filters.toDate())) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The start date must not be after the end date.");
-		}
-		if (filters.cycleId() != null && performanceCycleRepository.findById(filters.cycleId()).isEmpty()) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Performance cycle not found.");
-		}
+	private DashboardData buildDashboard(String username, DashboardFilters requestedFilters) {
+		FilterSelection selection = selectFilters(requestedFilters);
+		DashboardFilters filters = selection.filters();
+		List<MeasureOption> measureOptions = selection.measureOptions();
+		DashboardViewer viewer = resolveDashboardViewer(username, filters);
+		User user = viewer.user();
+		Employee employee = viewer.employee();
+		Scope scope = viewer.scope();
 
 		List<Employee> scopeEmployees = scope.allEmployees
 				? employeeRepository.findAll()
@@ -147,69 +106,22 @@ public class DashboardService {
 		Set<String> availableStatuses = new TreeSet<>(scopeSheets.stream()
 				.map(GoalSheet::getStatus).filter(Objects::nonNull).map(Enum::name).toList());
 		availableStatuses.add("CANCELLED");
-		availableStatuses.add("OVERDUE");
+		availableStatuses.add(OVERDUE_STATUS);
 		List<String> statusOptions = List.copyOf(availableStatuses);
 		validateFilters(filters, departmentOptions, categoryOptions, managerOptions, statusOptions);
-		Set<Long> visibleEmployeeIds = scopeEmployees.stream()
-				.filter(item -> filters.departmentCode() == null
-						|| filters.departmentCode().equalsIgnoreCase(departmentValue(item)))
-				.filter(item -> filters.category() == null
-						|| filters.category().equalsIgnoreCase(trim(item.getEmploymentType())))
-				.filter(item -> filters.managerId() == null || filters.managerId().equals(item.getManagerId()))
-				.map(Employee::getId).collect(Collectors.toSet());
-		List<Employee> visibleEmployees = scopeEmployees.stream()
-				.filter(item -> visibleEmployeeIds.contains(item.getId()))
-				.toList();
-		List<GoalSheet> scopedSheets = scopeSheets.stream()
-				.filter(sheet -> visibleEmployeeIds.contains(sheet.getEmployeeId()))
-				.toList();
-		List<GoalSheet> visibleSheets = scopedSheets.stream()
-				.filter(sheet -> filters.cycleId() == null || filters.cycleId().equals(sheet.getPerformanceCycleId()))
-				.filter(sheet -> matchesStatus(sheet, filters.status(), asOfDate))
-				.filter(sheet -> overlapsDateFilter(sheet, cyclesById, filters))
-				.toList();
-		Set<Long> scopedSheetIds = scopedSheets.stream().map(GoalSheet::getId).collect(Collectors.toSet());
-		List<Goal> scopedGoals = scopedSheetIds.isEmpty() ? List.of()
-				: goalRepository.findByGoalSheetIdIn(scopedSheetIds).stream()
-						.filter(goal -> !Boolean.FALSE.equals(goal.getActive()))
-						.toList();
-		Set<Long> visibleSheetIds = visibleSheets.stream().map(GoalSheet::getId).collect(Collectors.toSet());
-		Set<Long> cancelledSheetIds = visibleSheets.stream()
-				.filter(sheet -> sheet.getStatus() == ApplicationStatus.CANCELLED)
-				.map(GoalSheet::getId).collect(Collectors.toSet());
-		List<Goal> goals = scopedGoals.stream()
-				.filter(goal -> visibleSheetIds.contains(goal.getGoalSheetId()))
-				.filter(goal -> !cancelledSheetIds.contains(goal.getGoalSheetId()))
-				.toList();
-		Map<Long, List<Goal>> goalsBySheet = goals.stream()
-				.collect(Collectors.groupingBy(Goal::getGoalSheetId));
-		Map<Long, Employee> employeesById = visibleEmployees.stream()
-				.collect(Collectors.toMap(Employee::getId, Function.identity(), (first, second) -> first));
-		Map<Long, String> cycleNames = allCycles.stream()
-				.collect(Collectors.toMap(PerformanceCycle::getId, PerformanceCycle::getCycleName, (first, second) -> first));
+		VisibleData visibleData = filterVisibleData(scopeEmployees, scopeSheets, allCycles, cyclesById,
+				filters, asOfDate);
+		Set<Long> visibleEmployeeIds = visibleData.employeeIds();
+		List<Employee> visibleEmployees = visibleData.employees();
+		List<GoalSheet> visibleSheets = visibleData.sheets();
+		List<Goal> goals = visibleData.goals();
+		Map<Long, List<Goal>> goalsBySheet = visibleData.goalsBySheet();
+		Map<Long, Employee> employeesById = visibleData.employeesById();
+		Map<Long, String> cycleNames = visibleData.cycleNames();
 
-		long completedSheets = visibleSheets.stream()
-				.filter(sheet -> sheet.getStatus() == ApplicationStatus.COMPLETED
-						|| sheet.getStatus() == ApplicationStatus.FINALIZED)
-				.count();
-		long inProgressSheets = visibleSheets.stream()
-				.filter(sheet -> sheet.getStatus() == ApplicationStatus.IN_PROGRESS
-						|| sheet.getStatus() == ApplicationStatus.ACCEPTED
-						|| sheet.getStatus() == ApplicationStatus.COMPLETION_SUBMITTED)
-				.count();
-		long awaitingActionSheets = visibleSheets.stream()
-				.filter(sheet -> sheet.getStatus() == ApplicationStatus.DRAFT
-						|| sheet.getStatus() == ApplicationStatus.SUBMITTED
-						|| sheet.getStatus() == ApplicationStatus.PENDING
-						|| sheet.getStatus() == ApplicationStatus.REVISION_REQUESTED
-						|| sheet.getStatus() == ApplicationStatus.APPROVED
-						|| sheet.getStatus() == ApplicationStatus.VERIFIED
-						|| sheet.getStatus() == ApplicationStatus.REJECTED
-						|| sheet.getStatus() == ApplicationStatus.SENT_BACK_TO_APPLICANT
-						|| sheet.getStatus() == ApplicationStatus.SENT_BACK_TO_VERIFIER)
-				.count();
+		SheetCounts sheetCounts = sheetCounts(visibleSheets);
 		double completionRate = goals.isEmpty() ? 0.0 : goals.stream()
-				.map(Goal::getProgressPercentage).filter(value -> value != null)
+				.map(Goal::getProgressPercentage).filter(Objects::nonNull)
 				.mapToDouble(Double::doubleValue).average().orElse(0.0);
 
 		List<StatusCount> statuses = visibleSheets.stream()
@@ -252,7 +164,117 @@ public class DashboardService {
 				.map(scale -> new RatingCount(scale.getRatingValue(), scale.getRatingName(),
 						goals.stream().filter(goal -> scale.getId().equals(goal.getRatingScaleId())).count()))
 				.toList();
-		List<CycleTrend> trends = visibleSheets.stream()
+		List<CycleTrend> trends = buildCycleTrends(visibleSheets, goalsBySheet, cycleNames, cyclesById,
+				ratingScalesById);
+		DashboardAnalyticsService.DashboardAnalytics analytics = dashboardAnalyticsService.analyze(
+				filters, visibleEmployeeIds, visibleSheets, allCycles, cyclesById, goals, measureOptions, asOfDate);
+		List<FeedbackTrend> feedbackTrends = analytics.feedbackTrends();
+		SelectedMeasure selectedMeasure = analytics.selectedMeasure();
+		StageAnalysis stageAnalysis = analytics.stageAnalysis();
+		VisualizationData visualization = dashboardVisualizationService.create(filters.view(), trends, statuses,
+				selectedMeasure, cycleStatuses, sheetSummaries);
+		boolean canConfigureMeasures = analyticsMeasureConfigurationService.canManage(user);
+
+		long reportEmployeeCount = isRecordFilterApplied(filters)
+				? visibleSheets.stream().map(GoalSheet::getEmployeeId).filter(Objects::nonNull).distinct().count()
+				: visibleEmployees.size();
+		long overdueSheets = visibleSheets.stream().filter(sheet -> isOverdue(sheet, asOfDate)).count();
+		long cancelledSheets = visibleSheets.stream()
+				.filter(sheet -> sheet.getStatus() == ApplicationStatus.CANCELLED).count();
+		Summary summary = new Summary(reportEmployeeCount, visibleSheets.size(), goals.size(),
+				goals.stream().filter(goal -> goal.getRatingScaleId() != null
+						&& ratingScalesById.containsKey(goal.getRatingScaleId())).count(),
+				sheetCounts.completed(), sheetCounts.inProgress(), sheetCounts.awaitingAction(),
+				overdueSheets, cancelledSheets,
+				round(completionRate));
+		String viewerName = employee == null ? user.getFirstname() : employee.getEmployeeName();
+		String roleTitle = employee == null ? "Administrator" : employee.getPositionJobTitle();
+		return new DashboardData(scope.type, scope.label, viewerName, roleTitle, asOfDate,
+				summary, statuses, cycles, cycleStatuses, sheetSummaries, ratingDistribution, trends,
+				filters.cycleId(), filters,
+				departmentOptions, categoryOptions, managerOptions, statusOptions, selectedMeasure, stageAnalysis,
+				visualization, feedbackTrends, measureOptions, canConfigureMeasures);
+	}
+
+	private FilterSelection selectFilters(DashboardFilters requestedFilters) {
+		DashboardFilters normalizedFilters = requestedFilters == null
+				? new DashboardFilters(null, null, null, null, null, null, null)
+				: normalizeFilters(requestedFilters);
+		List<MeasureOption> measureOptions = analyticsMeasureConfigurationService.activeOptions();
+		String requestedMeasureKey = normalizedFilters.measure();
+		String selectedMeasureKey;
+		if (requestedMeasureKey == null) {
+			selectedMeasureKey = measureOptions.stream()
+					.filter(option -> AnalyticsMeasure.AVERAGE.name().equals(option.key()))
+					.map(MeasureOption::key).findFirst()
+					.orElseGet(() -> measureOptions.get(0).key());
+		} else if (measureOptions.stream().noneMatch(option -> option.key().equals(requestedMeasureKey))) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+					"The selected analytics measure is not currently enabled.");
+		} else {
+			selectedMeasureKey = requestedMeasureKey;
+		}
+		DashboardFilters filters = new DashboardFilters(normalizedFilters.cycleId(),
+				normalizedFilters.departmentCode(), normalizedFilters.category(), normalizedFilters.status(),
+				normalizedFilters.managerId(), normalizedFilters.fromDate(), normalizedFilters.toDate(),
+				selectedMeasureKey, normalizedFilters.view());
+		return new FilterSelection(filters, measureOptions);
+	}
+
+	private DashboardViewer resolveDashboardViewer(String username, DashboardFilters filters) {
+		User user = userRepository.findByUsername(username)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "User account not found."));
+		Employee employee = EmployeeIdentityResolver
+				.resolve(employeeRepository, username, user.getEmailAddress()).orElse(null);
+		boolean administrator = user.getUserRoles().stream()
+				.map(userRole -> normalize(userRole.getRole().getRoleName()))
+				.anyMatch(role -> role.equals("admin") || role.equals("hr admin")
+						|| role.equals("hr administrator") || role.equals("approver"));
+		Scope scope = resolveScope(administrator, user, employee);
+		if (filters.fromDate() != null && filters.toDate() != null
+				&& filters.fromDate().isAfter(filters.toDate())) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The start date must not be after the end date.");
+		}
+		if (filters.cycleId() != null && performanceCycleRepository.findById(filters.cycleId()).isEmpty()) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Performance cycle not found.");
+		}
+		return new DashboardViewer(user, employee, scope);
+	}
+
+	private SheetCounts sheetCounts(List<GoalSheet> sheets) {
+		long completed = sheets.stream()
+				.filter(sheet -> sheet.getStatus() == ApplicationStatus.COMPLETED
+						|| sheet.getStatus() == ApplicationStatus.FINALIZED)
+				.count();
+		long inProgress = sheets.stream()
+				.filter(sheet -> sheet.getStatus() == ApplicationStatus.IN_PROGRESS
+						|| sheet.getStatus() == ApplicationStatus.ACCEPTED
+						|| sheet.getStatus() == ApplicationStatus.COMPLETION_SUBMITTED)
+				.count();
+		long awaitingAction = sheets.stream()
+				.filter(sheet -> sheet.getStatus() == ApplicationStatus.DRAFT
+						|| sheet.getStatus() == ApplicationStatus.SUBMITTED
+						|| sheet.getStatus() == ApplicationStatus.PENDING
+						|| sheet.getStatus() == ApplicationStatus.REVISION_REQUESTED
+						|| sheet.getStatus() == ApplicationStatus.APPROVED
+						|| sheet.getStatus() == ApplicationStatus.VERIFIED
+						|| sheet.getStatus() == ApplicationStatus.REJECTED
+						|| sheet.getStatus() == ApplicationStatus.SENT_BACK_TO_APPLICANT
+						|| sheet.getStatus() == ApplicationStatus.SENT_BACK_TO_VERIFIER)
+				.count();
+		return new SheetCounts(completed, inProgress, awaitingAction);
+	}
+
+	private boolean isRecordFilterApplied(DashboardFilters filters) {
+		return filters.cycleId() != null || filters.departmentCode() != null
+				|| filters.category() != null || filters.status() != null || filters.managerId() != null
+				|| filters.fromDate() != null || filters.toDate() != null;
+	}
+
+	private List<CycleTrend> buildCycleTrends(List<GoalSheet> visibleSheets,
+			Map<Long, List<Goal>> goalsBySheet, Map<Long, String> cycleNames,
+			Map<Long, PerformanceCycle> cyclesById, Map<Long, RatingScale> ratingScalesById) {
+		return visibleSheets.stream()
 				.collect(Collectors.groupingBy(GoalSheet::getPerformanceCycleId))
 				.entrySet().stream()
 				.map(entry -> {
@@ -260,14 +282,14 @@ public class DashboardService {
 							.flatMap(sheet -> goalsBySheet.getOrDefault(sheet.getId(), List.of()).stream())
 							.toList();
 					double averageCompletion = cycleGoals.stream().map(Goal::getProgressPercentage)
-							.filter(value -> value != null).mapToDouble(Double::doubleValue).average().orElse(0.0);
+							.filter(Objects::nonNull).mapToDouble(Double::doubleValue).average().orElse(0.0);
 					double averageRating = cycleGoals.stream()
 							.map(Goal::getRatingScaleId)
-							.filter(java.util.Objects::nonNull)
+							.filter(Objects::nonNull)
 							.map(ratingScalesById::get)
-							.filter(java.util.Objects::nonNull)
+							.filter(Objects::nonNull)
 							.map(RatingScale::getRatingValue)
-							.filter(java.util.Objects::nonNull)
+							.filter(Objects::nonNull)
 							.mapToDouble(Double::doubleValue).average().orElse(0.0);
 					return new CycleTrend(entry.getKey(), cycleNames.getOrDefault(entry.getKey(), "Cycle"),
 							round(averageCompletion), round(averageRating), entry.getValue().size());
@@ -278,38 +300,51 @@ public class DashboardService {
 				}, Comparator.nullsLast(Comparator.naturalOrder()))
 						.thenComparing(CycleTrend::cycleId))
 				.toList();
-		List<PerformancePlan> scopedPlans = eligiblePerformancePlans(filters, visibleEmployeeIds,
-				visibleSheets, allCycles);
-		List<FeedbackTrend> feedbackTrends = feedbackTrends(filters, visibleEmployeeIds, visibleSheets,
-				cyclesById, asOfDate);
-		SelectedMeasure selectedMeasure = selectedMeasure(filters, scopedPlans, goals, feedbackTrends,
-				measureOptions);
-		StageAnalysis stageAnalysis = stageAnalysis(filters, visibleSheets, scopedPlans);
-		VisualizationData visualization = visualizationData(filters.view(), trends, statuses, selectedMeasure,
-				cycleStatuses, sheetSummaries);
-		boolean canConfigureMeasures = analyticsMeasureConfigurationService.canManage(user);
+	}
 
-		boolean recordFilterApplied = filters.cycleId() != null || filters.departmentCode() != null
-				|| filters.category() != null || filters.status() != null || filters.managerId() != null
-				|| filters.fromDate() != null || filters.toDate() != null;
-		long reportEmployeeCount = recordFilterApplied
-				? visibleSheets.stream().map(GoalSheet::getEmployeeId).filter(Objects::nonNull).distinct().count()
-				: visibleEmployees.size();
-		long overdueSheets = visibleSheets.stream().filter(sheet -> isOverdue(sheet, asOfDate)).count();
-		long cancelledSheets = visibleSheets.stream()
-				.filter(sheet -> sheet.getStatus() == ApplicationStatus.CANCELLED).count();
-		Summary summary = new Summary(reportEmployeeCount, visibleSheets.size(), goals.size(),
-				goals.stream().filter(goal -> goal.getRatingScaleId() != null
-						&& ratingScalesById.containsKey(goal.getRatingScaleId())).count(),
-				completedSheets, inProgressSheets, awaitingActionSheets, overdueSheets, cancelledSheets,
-				round(completionRate));
-		String viewerName = employee == null ? user.getFirstname() : employee.getEmployeeName();
-		String roleTitle = employee == null ? "Administrator" : employee.getPositionJobTitle();
-		return new DashboardData(scope.type, scope.label, viewerName, roleTitle, asOfDate,
-				summary, statuses, cycles, cycleStatuses, sheetSummaries, ratingDistribution, trends,
-				filters.cycleId(), filters,
-				departmentOptions, categoryOptions, managerOptions, statusOptions, selectedMeasure, stageAnalysis,
-				visualization, feedbackTrends, measureOptions, canConfigureMeasures);
+	private VisibleData filterVisibleData(List<Employee> scopeEmployees, List<GoalSheet> scopeSheets,
+			List<PerformanceCycle> allCycles, Map<Long, PerformanceCycle> cyclesById,
+			DashboardFilters filters, LocalDate asOfDate) {
+		Set<Long> visibleEmployeeIds = scopeEmployees.stream()
+				.filter(item -> filters.departmentCode() == null
+						|| filters.departmentCode().equalsIgnoreCase(departmentValue(item)))
+				.filter(item -> filters.category() == null
+						|| filters.category().equalsIgnoreCase(trim(item.getEmploymentType())))
+				.filter(item -> filters.managerId() == null || filters.managerId().equals(item.getManagerId()))
+				.map(Employee::getId).collect(Collectors.toSet());
+		List<Employee> visibleEmployees = scopeEmployees.stream()
+				.filter(item -> visibleEmployeeIds.contains(item.getId()))
+				.toList();
+		List<GoalSheet> scopedSheets = scopeSheets.stream()
+				.filter(sheet -> visibleEmployeeIds.contains(sheet.getEmployeeId()))
+				.toList();
+		List<GoalSheet> visibleSheets = scopedSheets.stream()
+				.filter(sheet -> filters.cycleId() == null || filters.cycleId().equals(sheet.getPerformanceCycleId()))
+				.filter(sheet -> matchesStatus(sheet, filters.status(), asOfDate))
+				.filter(sheet -> overlapsDateFilter(sheet, cyclesById, filters))
+				.toList();
+		Set<Long> scopedSheetIds = scopedSheets.stream().map(GoalSheet::getId).collect(Collectors.toSet());
+		List<Goal> scopedGoals = scopedSheetIds.isEmpty() ? List.of()
+				: goalRepository.findByGoalSheetIdIn(scopedSheetIds).stream()
+						.filter(goal -> !Boolean.FALSE.equals(goal.getActive()))
+						.toList();
+		Set<Long> visibleSheetIds = visibleSheets.stream().map(GoalSheet::getId).collect(Collectors.toSet());
+		Set<Long> cancelledSheetIds = visibleSheets.stream()
+				.filter(sheet -> sheet.getStatus() == ApplicationStatus.CANCELLED)
+				.map(GoalSheet::getId).collect(Collectors.toSet());
+		List<Goal> goals = scopedGoals.stream()
+				.filter(goal -> visibleSheetIds.contains(goal.getGoalSheetId()))
+				.filter(goal -> !cancelledSheetIds.contains(goal.getGoalSheetId()))
+				.toList();
+		Map<Long, List<Goal>> goalsBySheet = goals.stream()
+				.collect(Collectors.groupingBy(Goal::getGoalSheetId));
+		Map<Long, Employee> employeesById = visibleEmployees.stream()
+				.collect(Collectors.toMap(Employee::getId, Function.identity(), (first, second) -> first));
+		Map<Long, String> cycleNames = allCycles.stream()
+				.collect(Collectors.toMap(PerformanceCycle::getId, PerformanceCycle::getCycleName,
+						(first, second) -> first));
+		return new VisibleData(visibleEmployeeIds, visibleEmployees, visibleSheets, goals, goalsBySheet,
+				employeesById, cycleNames);
 	}
 
 	@Transactional(readOnly = true)
@@ -331,424 +366,6 @@ public class DashboardService {
 				.map(Employee::getId)
 				.filter(Objects::nonNull)
 				.collect(Collectors.toUnmodifiableSet());
-	}
-
-	private List<FeedbackTrend> feedbackTrends(DashboardFilters filters, Set<Long> visibleEmployeeIds,
-			List<GoalSheet> visibleSheets, Map<Long, PerformanceCycle> cyclesById, LocalDate asOfDate) {
-		FeedbackTrendWindow window = feedbackTrendWindow(filters, cyclesById, asOfDate);
-		if (window == null) {
-			return List.of();
-		}
-
-		Set<Long> recipientIds = new HashSet<>(visibleEmployeeIds);
-		if (filters.cycleId() != null || filters.status() != null) {
-			Set<Long> matchingSheetRecipients = visibleSheets.stream()
-					.map(GoalSheet::getEmployeeId)
-					.filter(Objects::nonNull)
-					.collect(Collectors.toSet());
-			recipientIds.retainAll(matchingSheetRecipients);
-		}
-		if (recipientIds.isEmpty()) {
-			return List.of();
-		}
-
-		LocalDateTime start = window.startDate().atStartOfDay(BUSINESS_TIME_ZONE).toLocalDateTime();
-		LocalDateTime endExclusive = window.endDate().plusDays(1)
-				.atStartOfDay(BUSINESS_TIME_ZONE).toLocalDateTime();
-		Map<YearMonth, FeedbackTrendAccumulator> monthly = new TreeMap<>();
-		YearMonth firstMonth = YearMonth.from(window.startDate());
-		YearMonth lastMonth = YearMonth.from(window.endDate());
-		long monthCount = ChronoUnit.MONTHS.between(firstMonth, lastMonth) + 1;
-		if (monthCount <= 120) {
-			for (YearMonth month = firstMonth; !month.isAfter(lastMonth); month = month.plusMonths(1)) {
-				monthly.put(month, new FeedbackTrendAccumulator());
-			}
-		}
-
-		feedbackRepository.findByEmployeeIdInAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
-				recipientIds.stream().sorted().toList(), start, endExclusive).stream()
-				.filter(feedback -> feedback.getEmployeeId() != null
-						&& recipientIds.contains(feedback.getEmployeeId()))
-				.filter(feedback -> feedback.getCreatedAt() != null
-						&& !feedback.getCreatedAt().isBefore(start)
-						&& feedback.getCreatedAt().isBefore(endExclusive))
-				.filter(feedback -> !Boolean.TRUE.equals(feedback.getIsAnonymous())
-						&& !"360".equalsIgnoreCase(feedback.getFeedbackSource()))
-				.forEach(feedback -> monthly.computeIfAbsent(YearMonth.from(feedback.getCreatedAt()),
-						ignored -> new FeedbackTrendAccumulator()).add(feedback));
-
-		return monthly.entrySet().stream()
-				.map(entry -> entry.getValue().toTrend(entry.getKey()))
-				.toList();
-	}
-
-	private FeedbackTrendWindow feedbackTrendWindow(DashboardFilters filters,
-			Map<Long, PerformanceCycle> cyclesById, LocalDate asOfDate) {
-		PerformanceCycle cycle = filters.cycleId() == null ? null : cyclesById.get(filters.cycleId());
-		LocalDate start = cycle == null ? null : cycle.getStartDate();
-		LocalDate end = cycle == null ? null : cycle.getEndDate();
-		if (filters.fromDate() != null && (start == null || filters.fromDate().isAfter(start))) {
-			start = filters.fromDate();
-		}
-		if (filters.toDate() != null && (end == null || filters.toDate().isBefore(end))) {
-			end = filters.toDate();
-		}
-		if (start == null && end == null) {
-			end = asOfDate;
-			start = YearMonth.from(end).minusMonths(11).atDay(1);
-		} else if (start == null) {
-			start = YearMonth.from(end).minusMonths(11).atDay(1);
-		} else if (end == null) {
-			end = asOfDate;
-		}
-		return start.isAfter(end) ? null : new FeedbackTrendWindow(start, end);
-	}
-
-	private static VisualizationData visualizationData(String requestedView, List<CycleTrend> trends,
-			List<StatusCount> statuses, SelectedMeasure selectedMeasure, List<CycleStatus> cycleStatuses,
-			List<SheetSummary> sheetSummaries) {
-		String view = requestedView == null ? AnalyticsView.TABLE.name() : requestedView;
-		long maxGoalSheets = trends.stream().mapToLong(CycleTrend::goalSheetCount).max().orElse(0);
-		List<BarPoint> bars = trends.stream()
-				.map(trend -> new BarPoint(trend.cycleName(), trend.goalSheetCount(),
-						maxGoalSheets == 0 ? 0.0
-								: roundHundredths(trend.goalSheetCount() * 100.0 / maxGoalSheets)))
-				.toList();
-		int chartTop = 30;
-		int chartBottom = 190;
-		int chartLeft = 40;
-		int chartRight = 600;
-		List<TrendPoint> lineChart = new ArrayList<>();
-		for (int index = 0; index < trends.size(); index++) {
-			CycleTrend trend = trends.get(index);
-			int x = trends.size() == 1 ? chartLeft
-					: chartLeft + (int) Math.round(index * (chartRight - chartLeft) / (double) (trends.size() - 1));
-			double completion = Math.max(0.0, Math.min(100.0, trend.averageCompletion()));
-			int y = chartBottom - (int) Math.round(completion * (chartBottom - chartTop) / 100.0);
-			lineChart.add(new TrendPoint(trend.cycleName(), x, y, trend.averageCompletion()));
-		}
-		String linePoints = lineChart.stream().map(point -> point.x() + "," + point.y())
-				.collect(Collectors.joining(" "));
-
-		boolean ratingDistribution = "DISTRIBUTION".equals(selectedMeasure.key());
-		String pieTitle = ratingDistribution ? "Released appraisal ratings" : "Review statuses";
-		List<PieValue> pieValues = ratingDistribution
-				? selectedMeasure.distribution().stream()
-						.map(rating -> new PieValue(rating.ratingName(), rating.count())).toList()
-				: statuses.stream().map(status -> new PieValue(status.status(), status.count())).toList();
-		long total = pieValues.stream().mapToLong(PieValue::count).sum();
-		double circumference = 2.0 * Math.PI * 40.0;
-		List<String> colors = List.of("#253b80", "#3e9b75", "#f0a43c", "#c94c4c", "#8064a2", "#5087a8");
-		double offset = 0.0;
-		List<PieSlice> pieSlices = new ArrayList<>();
-		for (int index = 0; index < pieValues.size(); index++) {
-			PieValue value = pieValues.get(index);
-			double length = total == 0 ? 0.0 : value.count() * circumference / total;
-			pieSlices.add(new PieSlice(value.label(), value.count(), colors.get(index % colors.size()),
-					roundHundredths(length) + " " + roundHundredths(circumference - length),
-					-roundHundredths(offset), total == 0 ? 0.0
-							: roundHundredths(value.count() * 100.0 / total)));
-			offset += length;
-		}
-		List<GanttItem> ganttItems = ganttItems(cycleStatuses);
-		List<CalendarMonth> calendarMonths = calendarMonths(cycleStatuses, sheetSummaries);
-		PivotTable pivotTable = pivotTable(cycleStatuses, sheetSummaries);
-		return new VisualizationData(view, bars, lineChart, linePoints, pieTitle, pieSlices,
-				ganttItems, calendarMonths, pivotTable);
-	}
-
-	private static List<GanttItem> ganttItems(List<CycleStatus> cycles) {
-		List<CycleStatus> datedCycles = cycles.stream()
-				.filter(cycle -> cycle.startDate() != null && cycle.endDate() != null
-						&& !cycle.endDate().isBefore(cycle.startDate()))
-				.sorted(Comparator.comparing(CycleStatus::startDate).thenComparing(CycleStatus::name))
-				.toList();
-		if (datedCycles.isEmpty()) {
-			return List.of();
-		}
-		LocalDate rangeStart = datedCycles.get(0).startDate();
-		LocalDate rangeEnd = datedCycles.stream().map(CycleStatus::endDate)
-				.max(LocalDate::compareTo).orElse(rangeStart);
-		long rangeDays = Math.max(1, ChronoUnit.DAYS.between(rangeStart, rangeEnd) + 1);
-		return datedCycles.stream()
-				.map(cycle -> {
-					double left = ChronoUnit.DAYS.between(rangeStart, cycle.startDate()) * 100.0 / rangeDays;
-					double width = (ChronoUnit.DAYS.between(cycle.startDate(), cycle.endDate()) + 1)
-							* 100.0 / rangeDays;
-					return new GanttItem(cycle.id(), cycle.name(), cycle.year(), cycle.status(),
-							cycle.startDate(), cycle.endDate(), roundHundredths(left),
-							roundHundredths(width));
-				})
-				.toList();
-	}
-
-	private static List<CalendarMonth> calendarMonths(List<CycleStatus> cycles,
-			List<SheetSummary> sheetSummaries) {
-		Map<YearMonth, Map<LocalDate, List<CalendarEvent>>> eventsByMonth = new TreeMap<>();
-		for (CycleStatus cycle : cycles) {
-			if (cycle.startDate() != null) {
-				addCalendarEvent(eventsByMonth, new CalendarEvent(cycle.startDate(), "Cycle start",
-						cycle.name() + " starts"));
-			}
-			if (cycle.endDate() != null) {
-				addCalendarEvent(eventsByMonth, new CalendarEvent(cycle.endDate(), "Cycle end",
-						cycle.name() + " ends"));
-			}
-		}
-		for (SheetSummary sheet : sheetSummaries) {
-			if (sheet.deadline() != null && !"Cancelled".equalsIgnoreCase(sheet.status())) {
-				String employee = sheet.employeeName() == null ? "Employee" : sheet.employeeName();
-				String title = sheet.title() == null ? "Goal sheet" : sheet.title();
-				addCalendarEvent(eventsByMonth, new CalendarEvent(sheet.deadline(), "Goal deadline",
-						employee + " - " + title));
-			}
-		}
-		return eventsByMonth.entrySet().stream()
-				.map(entry -> calendarMonth(entry.getKey(), entry.getValue()))
-				.toList();
-	}
-
-	private static void addCalendarEvent(Map<YearMonth, Map<LocalDate, List<CalendarEvent>>> eventsByMonth,
-			CalendarEvent event) {
-		YearMonth month = YearMonth.from(event.date());
-		eventsByMonth.computeIfAbsent(month, ignored -> new TreeMap<>())
-				.computeIfAbsent(event.date(), ignored -> new ArrayList<>())
-				.add(event);
-	}
-
-	private static CalendarMonth calendarMonth(YearMonth month,
-			Map<LocalDate, List<CalendarEvent>> eventsByDate) {
-		List<CalendarDay> days = new ArrayList<>();
-		int leadingDays = month.atDay(1).getDayOfWeek().getValue() - 1;
-		for (int index = 0; index < leadingDays; index++) {
-			days.add(new CalendarDay(null, List.of()));
-		}
-		for (int day = 1; day <= month.lengthOfMonth(); day++) {
-			LocalDate date = month.atDay(day);
-			List<CalendarEvent> events = eventsByDate.getOrDefault(date, List.of()).stream()
-					.sorted(Comparator.comparing(CalendarEvent::type)
-							.thenComparing(CalendarEvent::label, String.CASE_INSENSITIVE_ORDER))
-					.toList();
-			days.add(new CalendarDay(day, events));
-		}
-		while (days.size() % 7 != 0) {
-			days.add(new CalendarDay(null, List.of()));
-		}
-		List<CalendarWeek> weeks = new ArrayList<>();
-		for (int start = 0; start < days.size(); start += 7) {
-			weeks.add(new CalendarWeek(List.copyOf(days.subList(start, start + 7))));
-		}
-		String label = month.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH)
-				+ " " + month.getYear();
-		return new CalendarMonth(label, List.copyOf(weeks));
-	}
-
-	private static PivotTable pivotTable(List<CycleStatus> cycles, List<SheetSummary> sheetSummaries) {
-		List<PivotColumn> columns = cycles.stream()
-				.filter(cycle -> cycle.id() != null)
-				.sorted(Comparator.comparing(CycleStatus::year, Comparator.nullsLast(Comparator.naturalOrder()))
-						.thenComparing(CycleStatus::name, String.CASE_INSENSITIVE_ORDER))
-				.map(cycle -> new PivotColumn(cycle.id(), cycle.name() + " (" + cycle.year() + ")"))
-				.toList();
-		List<String> departments = sheetSummaries.stream()
-				.map(sheet -> sheet.department() == null || sheet.department().isBlank()
-						? "Unassigned" : sheet.department())
-				.distinct()
-				.sorted(String.CASE_INSENSITIVE_ORDER)
-				.toList();
-		List<PivotRow> rows = departments.stream()
-				.map(department -> {
-					List<Long> counts = columns.stream()
-							.map(column -> sheetSummaries.stream()
-									.filter(sheet -> column.cycleId().equals(sheet.performanceCycleId()))
-									.filter(sheet -> department.equals(sheet.department() == null
-											|| sheet.department().isBlank() ? "Unassigned" : sheet.department()))
-									.count())
-							.toList();
-					return new PivotRow(department, counts, counts.stream().mapToLong(Long::longValue).sum());
-				})
-				.toList();
-		return new PivotTable(columns, rows);
-	}
-
-	private List<PerformancePlan> eligiblePerformancePlans(DashboardFilters filters, Set<Long> employeeIds,
-			List<GoalSheet> visibleSheets, List<PerformanceCycle> allCycles) {
-		if (filters.measure() == null || employeeIds.isEmpty()) {
-			return List.of();
-		}
-		Map<Long, PerformanceCycle> eligibleCycles = allCycles.stream()
-				.filter(cycle -> filters.cycleId() == null || filters.cycleId().equals(cycle.getId()))
-				.filter(cycle -> overlapsDateFilter(cycle, filters))
-				.filter(cycle -> cycle.getId() != null)
-				.collect(Collectors.toMap(PerformanceCycle::getId, Function.identity(), (first, second) -> first));
-		if (eligibleCycles.isEmpty()) {
-			return List.of();
-		}
-
-		List<PerformancePlan> plans = performancePlanRepository.findByEmployeeIdInAndPerformanceCycleIdIn(
-				employeeIds, eligibleCycles.keySet());
-		plans = plans.stream()
-				.filter(plan -> employeeIds.contains(plan.getEmployeeId())
-						&& eligibleCycles.containsKey(plan.getPerformanceCycleId()))
-				.toList();
-		if (filters.status() != null) {
-			Set<EmployeeCycle> visiblePairs = visibleSheets.stream()
-					.map(sheet -> new EmployeeCycle(sheet.getEmployeeId(), sheet.getPerformanceCycleId()))
-					.collect(Collectors.toSet());
-			plans = plans.stream()
-					.filter(plan -> visiblePairs.contains(new EmployeeCycle(plan.getEmployeeId(),
-							plan.getPerformanceCycleId())))
-					.toList();
-		}
-		return plans;
-	}
-
-	private SelectedMeasure selectedMeasure(DashboardFilters filters, List<PerformancePlan> plans,
-			List<Goal> goals, List<FeedbackTrend> feedbackTrends, List<MeasureOption> measureOptions) {
-		AnalyticsMeasure measure = AnalyticsMeasure.valueOf(filters.measure());
-		String label = measureOptions.stream().filter(option -> option.key().equals(measure.name()))
-				.map(MeasureOption::label).findFirst().orElseThrow(() ->
-						new IllegalStateException("The selected analytics measure has no active definition."));
-		if (measure == AnalyticsMeasure.GOAL_COUNT) {
-			long count = goals.size();
-			return new SelectedMeasure(measure.name(), label, count + " goals", count, List.of());
-		}
-		if (measure == AnalyticsMeasure.GOAL_COMPLETION_AVERAGE) {
-			List<Double> completionValues = goals.stream().map(Goal::getProgressPercentage)
-					.filter(Objects::nonNull).filter(Double::isFinite).toList();
-			double average = completionValues.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
-			return new SelectedMeasure(measure.name(), label, round(average) + "%", completionValues.size(),
-					List.of());
-		}
-		if (measure == AnalyticsMeasure.FEEDBACK_COUNT) {
-			long count = feedbackTrends.stream().mapToLong(FeedbackTrend::feedbackCount).sum();
-			return new SelectedMeasure(measure.name(), label, count + " feedback entries", count, List.of());
-		}
-
-		List<Long> planIds = plans.stream().map(PerformancePlan::getId)
-				.filter(Objects::nonNull).toList();
-		List<BigDecimal> releasedRatings = planIds.isEmpty() ? List.of()
-				: performanceReviewRepository.findByPerformancePlanIdInAndFinalRatingReleasedAtIsNotNull(planIds)
-						.stream()
-						.filter(review -> review.getFinalRatingReleasedAt() != null)
-						.map(PerformanceReview::getConvergedRating)
-						.filter(Objects::nonNull)
-						.filter(rating -> rating.compareTo(BigDecimal.ONE) >= 0
-								&& rating.compareTo(BigDecimal.valueOf(5)) <= 0)
-						.toList();
-		SelectedMeasure summarized = summarizeMeasure(measure, releasedRatings);
-		return new SelectedMeasure(summarized.key(), label, summarized.value(),
-				summarized.recordCount(), summarized.distribution());
-	}
-
-	private StageAnalysis stageAnalysis(DashboardFilters filters, List<GoalSheet> visibleSheets,
-			List<PerformancePlan> plans) {
-		if (filters.measure() == null) {
-			return StageAnalysis.empty();
-		}
-		List<StageDuration> durations = new ArrayList<>();
-		addStageDuration(durations, "Goal sheet preparation", visibleSheets.stream()
-				.filter(sheet -> sheet.getStatus() != ApplicationStatus.CANCELLED)
-				.map(sheet -> elapsedDays(sheet.getCreatedAt(), sheet.getSubmittedAt(),
-						"goal sheet", sheet.getId())));
-		addStageDuration(durations, "Goal sheet approval", visibleSheets.stream()
-				.filter(sheet -> sheet.getStatus() != ApplicationStatus.CANCELLED)
-				.map(sheet -> elapsedDays(sheet.getSubmittedAt(), sheet.getApprovedAt(),
-						"goal sheet", sheet.getId())));
-
-		List<Long> planIds = plans.stream().map(PerformancePlan::getId).filter(Objects::nonNull).toList();
-		if (!planIds.isEmpty()) {
-			List<PerformanceReview> reviews = performanceReviewRepository.findByPerformancePlanIdIn(planIds).stream()
-					.filter(review -> planIds.contains(review.getPerformancePlanId()))
-					.toList();
-			addStageDuration(durations, "Appraisal preparation and sign-off", reviews.stream()
-					.map(review -> elapsedDays(review.getCreatedAt(), review.getEmployeeSignedOffAt(),
-							"appraisal", review.getId())));
-			addStageDuration(durations, "Supervisor sign-off", reviews.stream()
-					.map(review -> elapsedDays(review.getEmployeeSignedOffAt(), review.getSupervisorSignedOffAt(),
-							"appraisal", review.getId())));
-			addStageDuration(durations, "Final rating release", reviews.stream()
-					.map(review -> elapsedDays(review.getSupervisorSignedOffAt(), review.getFinalRatingReleasedAt(),
-							"appraisal", review.getId())));
-		}
-
-		durations.sort(Comparator.comparingDouble(StageDuration::averageDays).reversed()
-				.thenComparing(StageDuration::stageName, String.CASE_INSENSITIVE_ORDER));
-		if (durations.isEmpty()) {
-			return StageAnalysis.empty();
-		}
-		StageDuration bottleneck = durations.get(0);
-		return new StageAnalysis(bottleneck.stageName(), bottleneck.averageDays(), List.copyOf(durations));
-	}
-
-	private void addStageDuration(List<StageDuration> stageDurations, String stageName,
-			java.util.stream.Stream<Double> samples) {
-		List<Double> validSamples = samples.filter(Objects::nonNull).toList();
-		if (!validSamples.isEmpty()) {
-			double averageDays = validSamples.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
-			stageDurations.add(new StageDuration(stageName, roundHundredths(averageDays), validSamples.size()));
-		}
-	}
-
-	private Double elapsedDays(LocalDateTime start, LocalDateTime end, String recordType, Long recordId) {
-		if (start == null || end == null) {
-			return null;
-		}
-		if (end.isBefore(start)) {
-			log.warn("Ignoring negative {} stage duration for record {}.", recordType, recordId);
-			return null;
-		}
-		return Duration.between(start.atOffset(ZoneOffset.UTC), end.atOffset(ZoneOffset.UTC)).toSeconds() / 86_400.0;
-	}
-
-	private static SelectedMeasure summarizeMeasure(AnalyticsMeasure measure, List<BigDecimal> ratings) {
-		BigDecimal sum = ratings.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
-		long count = ratings.size();
-		String label;
-		String value;
-		List<RatingCount> distribution = List.of();
-		if (measure == AnalyticsMeasure.DISTRIBUTION) {
-			Map<BigDecimal, Long> counts = ratings.stream()
-					.map(BigDecimal::stripTrailingZeros)
-					.collect(Collectors.groupingBy(Function.identity(), TreeMap::new, Collectors.counting()));
-			distribution = counts.entrySet().stream()
-					.map(entry -> new RatingCount(entry.getKey().doubleValue(),
-							entry.getKey().toPlainString(), entry.getValue()))
-					.toList();
-		}
-		switch (measure) {
-		case COUNT -> {
-			label = "Released appraisal count";
-			value = Long.toString(count);
-		}
-		case SUM -> {
-			label = "Sum of released final ratings";
-			value = sum.stripTrailingZeros().toPlainString();
-		}
-		case DISTRIBUTION -> {
-			label = "Released appraisal rating distribution";
-			value = count + " released ratings";
-		}
-		case GOAL_COMPLETION_AVERAGE -> {
-			label = AnalyticsMeasure.GOAL_COMPLETION_AVERAGE.defaultLabel();
-			value = "0%";
-		}
-		case GOAL_COUNT -> {
-			label = AnalyticsMeasure.GOAL_COUNT.defaultLabel();
-			value = "0 goals";
-		}
-		case FEEDBACK_COUNT -> {
-			label = AnalyticsMeasure.FEEDBACK_COUNT.defaultLabel();
-			value = "0 feedback entries";
-		}
-		case AVERAGE -> {
-			label = "Average released appraisal rating";
-			value = count == 0 ? "0" : sum.divide(BigDecimal.valueOf(count), 2, RoundingMode.HALF_UP)
-					.stripTrailingZeros().toPlainString();
-		}
-		default -> throw new IllegalStateException("Unsupported analytics measure.");
-		}
-		return new SelectedMeasure(measure.name(), label, value, count, distribution);
 	}
 
 	private void validateFilters(DashboardFilters filters, List<DepartmentOption> departments,
@@ -787,7 +404,7 @@ public class DashboardService {
 				&& (filters.toDate() == null || !cycle.getStartDate().isAfter(filters.toDate()));
 	}
 
-	private static boolean overlapsDateFilter(PerformanceCycle cycle, DashboardFilters filters) {
+	static boolean overlapsDateFilter(PerformanceCycle cycle, DashboardFilters filters) {
 		if (filters.fromDate() == null && filters.toDate() == null) {
 			return true;
 		}
@@ -835,8 +452,8 @@ public class DashboardService {
 	private static DashboardFilters normalizeFilters(DashboardFilters filters) {
 		String status = trim(filters.status());
 		if (status != null) {
-			if (status.equalsIgnoreCase("OVERDUE")) {
-				status = "OVERDUE";
+			if (status.equalsIgnoreCase(OVERDUE_STATUS)) {
+				status = OVERDUE_STATUS;
 			} else {
 				try {
 					status = ApplicationStatus.valueOf(status.toUpperCase(Locale.ROOT)).name();
@@ -952,7 +569,7 @@ public class DashboardService {
 
 	private SheetSummary toSummary(GoalSheet sheet, Employee employee, String cycleName, List<Goal> goals,
 			LocalDate asOfDate) {
-		double completion = goals.stream().map(Goal::getProgressPercentage).filter(value -> value != null)
+		double completion = goals.stream().map(Goal::getProgressPercentage).filter(Objects::nonNull)
 				.mapToDouble(Double::doubleValue).average().orElse(0.0);
 		long completedGoals = goals.stream().filter(goal -> goal.getProgressPercentage() != null
 				&& goal.getProgressPercentage() >= 100.0).count();
@@ -993,7 +610,7 @@ public class DashboardService {
 		if (status == null) {
 			return true;
 		}
-		if ("OVERDUE".equals(status)) {
+		if (OVERDUE_STATUS.equals(status)) {
 			return isOverdue(sheet, asOfDate);
 		}
 		return sheet.getStatus() != null && status.equals(sheet.getStatus().name());
@@ -1026,50 +643,21 @@ public class DashboardService {
 		return Math.round(value * 10.0) / 10.0;
 	}
 
-	private static double roundHundredths(double value) {
-		return Math.round(value * 100.0) / 100.0;
-	}
-
 	private record Scope(boolean allEmployees, Set<Long> employeeIds, String type, String label) {
 	}
 
-	private record EmployeeCycle(Long employeeId, Long cycleId) {
+	private record FilterSelection(DashboardFilters filters, List<MeasureOption> measureOptions) {
 	}
 
-	private record FeedbackTrendWindow(LocalDate startDate, LocalDate endDate) {
+	private record DashboardViewer(User user, Employee employee, Scope scope) {
 	}
 
-	private static class FeedbackTrendAccumulator {
-		private long feedbackCount;
-		private long acknowledgedCount;
-		private double ratingTotal;
-		private long ratedCount;
-		private final Set<Long> recipients = new HashSet<>();
-		private final Set<Long> engagedRecipients = new HashSet<>();
+	private record VisibleData(Set<Long> employeeIds, List<Employee> employees, List<GoalSheet> sheets,
+			List<Goal> goals, Map<Long, List<Goal>> goalsBySheet, Map<Long, Employee> employeesById,
+			Map<Long, String> cycleNames) {
+	}
 
-		private void add(Feedback feedback) {
-			feedbackCount++;
-			recipients.add(feedback.getEmployeeId());
-			if (Boolean.TRUE.equals(feedback.getAcknowledged())) {
-				acknowledgedCount++;
-				engagedRecipients.add(feedback.getEmployeeId());
-			}
-			Double rating = feedback.getRating();
-			if (rating != null && Double.isFinite(rating)) {
-				ratingTotal += rating;
-				ratedCount++;
-			}
-		}
-
-		private FeedbackTrend toTrend(YearMonth month) {
-			String label = month.getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
-					+ " " + month.getYear();
-			Double averageRating = ratedCount == 0 ? null : round(ratingTotal / ratedCount);
-			double acknowledgementRate = feedbackCount == 0 ? 0.0
-					: round(acknowledgedCount * 100.0 / feedbackCount);
-			return new FeedbackTrend(label, feedbackCount, acknowledgedCount, acknowledgementRate,
-					recipients.size(), engagedRecipients.size(), averageRating, ratedCount);
-		}
+	private record SheetCounts(long completed, long inProgress, long awaitingAction) {
 	}
 
 	public record DashboardData(String scope, String scopeLabel, String viewerName, String roleTitle,
@@ -1175,53 +763,6 @@ public class DashboardService {
 	public record FeedbackTrend(String month, long feedbackCount, long acknowledgedCount,
 			double acknowledgementRate, long recipientCount, long engagedRecipientCount,
 			Double averageRating, long ratedFeedbackCount) {
-	}
-
-	public record VisualizationData(String view, List<BarPoint> bars, List<TrendPoint> lineChart,
-			String linePoints, String pieTitle, List<PieSlice> pieSlices, List<GanttItem> ganttItems,
-			List<CalendarMonth> calendarMonths, PivotTable pivotTable) {
-		private static VisualizationData empty() {
-			return new VisualizationData(AnalyticsView.TABLE.name(), List.of(), List.of(), "",
-					"Review statuses", List.of(), List.of(), List.of(), new PivotTable(List.of(), List.of()));
-		}
-	}
-
-	public record BarPoint(String label, long goalSheetCount, double widthPercent) {
-	}
-
-	public record TrendPoint(String label, int x, int y, double averageCompletion) {
-	}
-
-	public record PieSlice(String label, long count, String color, String dashArray,
-			double dashOffset, double sharePercent) {
-	}
-
-	public record GanttItem(Long cycleId, String cycleName, Integer year, String status,
-			LocalDate startDate, LocalDate endDate, double leftPercent, double widthPercent) {
-	}
-
-	public record CalendarMonth(String label, List<CalendarWeek> weeks) {
-	}
-
-	public record CalendarWeek(List<CalendarDay> days) {
-	}
-
-	public record CalendarDay(Integer dayOfMonth, List<CalendarEvent> events) {
-	}
-
-	public record CalendarEvent(LocalDate date, String type, String label) {
-	}
-
-	public record PivotTable(List<PivotColumn> columns, List<PivotRow> rows) {
-	}
-
-	public record PivotColumn(Long cycleId, String label) {
-	}
-
-	public record PivotRow(String department, List<Long> cycleCounts, long total) {
-	}
-
-	private record PieValue(String label, long count) {
 	}
 
 	public record Summary(long employeeCount, long goalSheetCount, long goalCount, long ratedGoalCount,

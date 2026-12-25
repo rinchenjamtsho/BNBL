@@ -2,6 +2,7 @@ package com.pms.system.appraisal.service.impl;
 
 import java.util.List;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,8 @@ import lombok.extern.slf4j.Slf4j;
 @Transactional
 public class AppraisalTemplateServiceImpl implements AppraisalTemplateService {
 
+	private static final String TEMPLATE_NOT_FOUND_WITH_ID = "Appraisal template not found with ID: ";
+
 	private final AppraisalTemplateRepository appraisalTemplateRepository;
 
 	private final EmployeeGroupRepository employeeGroupRepository;
@@ -34,14 +37,14 @@ public class AppraisalTemplateServiceImpl implements AppraisalTemplateService {
 		log.info("Creating appraisal template: {}", dto.getTemplateCode());
 
 		if (appraisalTemplateRepository.existsByTemplateCode(dto.getTemplateCode())) {
-			throw new RuntimeException("Appraisal template code already exists: " + dto.getTemplateCode());
+			throw new IllegalStateException("Appraisal template code already exists: " + dto.getTemplateCode());
 		}
 
 		AppraisalTemplate template = appraisalTemplateMapper.toEntity(dto);
 
 		if (dto.getEmployeeGroupId() != null) {
 			EmployeeGroup employeeGroup = employeeGroupRepository.findById(dto.getEmployeeGroupId())
-					.orElseThrow(() -> new RuntimeException(
+					.orElseThrow(() -> new EntityNotFoundException(
 							"Employee group not found with ID: " + dto.getEmployeeGroupId()));
 			template.setEmployeeGroupId(employeeGroup.getId());
 		}
@@ -74,7 +77,7 @@ public class AppraisalTemplateServiceImpl implements AppraisalTemplateService {
 	@Transactional(readOnly = true)
 	public AppraisalTemplateDTO getAppraisalTemplateById(Long id) {
 		AppraisalTemplate template = appraisalTemplateRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Appraisal template not found with ID: " + id));
+				.orElseThrow(() -> new EntityNotFoundException(TEMPLATE_NOT_FOUND_WITH_ID + id));
 		return appraisalTemplateMapper.toDTO(template);
 	}
 
@@ -82,7 +85,7 @@ public class AppraisalTemplateServiceImpl implements AppraisalTemplateService {
 	@Transactional(readOnly = true)
 	public AppraisalTemplateDTO getAppraisalTemplateByCode(String templateCode) {
 		AppraisalTemplate template = appraisalTemplateRepository.findByTemplateCode(templateCode)
-				.orElseThrow(() -> new RuntimeException("Appraisal template not found with code: " + templateCode));
+				.orElseThrow(() -> new EntityNotFoundException("Appraisal template not found with code: " + templateCode));
 		return appraisalTemplateMapper.toDTO(template);
 	}
 
@@ -98,17 +101,16 @@ public class AppraisalTemplateServiceImpl implements AppraisalTemplateService {
 		log.info("Updating appraisal template ID: {}", id);
 
 		AppraisalTemplate template = appraisalTemplateRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Appraisal template not found with ID: " + id));
+				.orElseThrow(() -> new EntityNotFoundException(TEMPLATE_NOT_FOUND_WITH_ID + id));
 
-		if (dto.getTemplateCode() != null && !dto.getTemplateCode().equalsIgnoreCase(template.getTemplateCode())) {
-			if (appraisalTemplateRepository.existsByTemplateCode(dto.getTemplateCode())) {
-				throw new RuntimeException("Appraisal template code already exists: " + dto.getTemplateCode());
-			}
+		if (dto.getTemplateCode() != null && !dto.getTemplateCode().equalsIgnoreCase(template.getTemplateCode())
+				&& appraisalTemplateRepository.existsByTemplateCode(dto.getTemplateCode())) {
+			throw new IllegalStateException("Appraisal template code already exists: " + dto.getTemplateCode());
 		}
 
 		if (dto.getEmployeeGroupId() != null) {
 			EmployeeGroup employeeGroup = employeeGroupRepository.findById(dto.getEmployeeGroupId())
-					.orElseThrow(() -> new RuntimeException(
+					.orElseThrow(() -> new EntityNotFoundException(
 							"Employee group not found with ID: " + dto.getEmployeeGroupId()));
 			template.setEmployeeGroupId(employeeGroup.getId());
 		}
@@ -125,7 +127,7 @@ public class AppraisalTemplateServiceImpl implements AppraisalTemplateService {
 	@Override
 	public void deactivateAppraisalTemplate(Long id) {
 		AppraisalTemplate template = appraisalTemplateRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Appraisal template not found with ID: " + id));
+				.orElseThrow(() -> new EntityNotFoundException(TEMPLATE_NOT_FOUND_WITH_ID + id));
 		template.setActive(false);
 		appraisalTemplateRepository.save(template);
 		log.info("Appraisal template deactivated successfully. ID: {}", id);
@@ -134,7 +136,7 @@ public class AppraisalTemplateServiceImpl implements AppraisalTemplateService {
 	@Override
 	public void activateAppraisalTemplate(Long id) {
 		AppraisalTemplate template = appraisalTemplateRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Appraisal template not found with ID: " + id));
+				.orElseThrow(() -> new EntityNotFoundException(TEMPLATE_NOT_FOUND_WITH_ID + id));
 		template.setActive(true);
 		appraisalTemplateRepository.save(template);
 		log.info("Appraisal template activated successfully. ID: {}", id);

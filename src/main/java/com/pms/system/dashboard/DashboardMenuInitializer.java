@@ -1,6 +1,7 @@
 package com.pms.system.dashboard;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -37,7 +38,7 @@ public class DashboardMenuInitializer implements CommandLineRunner {
 			dashboardMenu = new Menu();
 			dashboardMenu.setId(menuRepository.findAll().stream()
 					.map(Menu::getId)
-					.filter(id -> id != null)
+					.filter(Objects::nonNull)
 					.max(Long::compareTo)
 					.orElse(0L) + 1);
 			dashboardMenu.setMenuName("Dashboard");

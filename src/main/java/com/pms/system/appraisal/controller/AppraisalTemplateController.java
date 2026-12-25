@@ -32,8 +32,8 @@ public class AppraisalTemplateController {
 
 	private final AppraisalTemplateService appraisalTemplateService;
 
-	private static String DISPLAY_TEMPLATE_FORM = "appraisal/appraisal-template-form";
-	private static String DISPLAY_TEMPLATE_LIST = "appraisal/appraisal-template-list";
+	private static final String displayTemplateForm = "appraisal/appraisal-template-form";
+	private static final String displayTemplateList = "appraisal/appraisal-template-list";
 
 	@GetMapping
 	public String index() {
@@ -45,7 +45,7 @@ public class AppraisalTemplateController {
 		log.info("Get the appraisal template form");
 		AppraisalTemplateDTO template = new AppraisalTemplateDTO();
 		model.addAttribute("template", template);
-		return DISPLAY_TEMPLATE_FORM;
+		return displayTemplateForm;
 	}
 
 	@PostMapping("/save")
@@ -55,7 +55,7 @@ public class AppraisalTemplateController {
 		if (result.hasErrors()) {
 			log.info("error happened");
 			redirectAttributes.addFlashAttribute("error", "There was some error encountered, try again!.");
-			return DISPLAY_TEMPLATE_FORM;
+			return displayTemplateForm;
 		}
 
 		if (templateDTO.getId() == null) {
@@ -76,7 +76,7 @@ public class AppraisalTemplateController {
 		model.addAttribute("templates", templates);
 		model.addAttribute("canManageTemplates", authentication.getAuthorities().stream()
 				.anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority())));
-		return DISPLAY_TEMPLATE_LIST;
+		return displayTemplateList;
 	}
 
 	@GetMapping("/active")
@@ -88,7 +88,7 @@ public class AppraisalTemplateController {
 	public String editTemplate(@PathVariable Long id, Model model) {
 		AppraisalTemplateDTO template = appraisalTemplateService.getAppraisalTemplateById(id);
 		model.addAttribute("template", template);
-		return DISPLAY_TEMPLATE_FORM;
+		return displayTemplateForm;
 	}
 
 	@GetMapping("/code/{templateCode}")

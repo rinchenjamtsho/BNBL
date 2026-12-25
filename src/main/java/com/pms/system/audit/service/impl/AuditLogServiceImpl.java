@@ -2,6 +2,7 @@ package com.pms.system.audit.service.impl;
 
 import java.util.List;
 
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +32,7 @@ public class AuditLogServiceImpl implements AuditLogService {
 		log.info("Creating audit log: {}", dto.getLogCode());
 
 		if (auditLogRepository.existsByLogCode(dto.getLogCode())) {
-			throw new RuntimeException("Audit log code already exists: " + dto.getLogCode());
+			throw new IllegalStateException("Audit log code already exists: " + dto.getLogCode());
 		}
 
 		AuditLog auditLogEntity = auditLogMapper.toEntity(dto);
@@ -53,7 +54,7 @@ public class AuditLogServiceImpl implements AuditLogService {
 	@Transactional(readOnly = true)
 	public AuditLogDTO getAuditLogById(Long id) {
 		AuditLog log = auditLogRepository.findById(id)
-				.orElseThrow(() -> new RuntimeException("Audit log not found with ID: " + id));
+				.orElseThrow(() -> new EntityNotFoundException("Audit log not found with ID: " + id));
 		return auditLogMapper.toDTO(log);
 	}
 
@@ -61,7 +62,7 @@ public class AuditLogServiceImpl implements AuditLogService {
 	@Transactional(readOnly = true)
 	public AuditLogDTO getAuditLogByCode(String logCode) {
 		AuditLog log = auditLogRepository.findByLogCode(logCode)
-				.orElseThrow(() -> new RuntimeException("Audit log not found with code: " + logCode));
+				.orElseThrow(() -> new EntityNotFoundException("Audit log not found with code: " + logCode));
 		return auditLogMapper.toDTO(log);
 	}
 
