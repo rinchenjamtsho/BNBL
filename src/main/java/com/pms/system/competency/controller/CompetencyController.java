@@ -24,12 +24,14 @@ import lombok.extern.slf4j.Slf4j;
 public class CompetencyController {
 
 	private static final String COMPETENCY_MODEL_NAME = "competency";
+	private static final String COMPETENCY_TYPES_MODEL_ATTRIBUTE = "competencyTypes";
+	private static final String COMPETENCIES_REDIRECT = "redirect:/competencies/all";
 
 	private final CompetencyRepository competencyRepository;
 
 	@GetMapping("/competencies")
 	public String index() {
-		return "redirect:/competencies/all";
+		return COMPETENCIES_REDIRECT;
 	}
 
 	@GetMapping("/competencies/all")
@@ -40,14 +42,14 @@ public class CompetencyController {
 				.toList();
 		model.addAttribute("competencies", competencies);
 		model.addAttribute(COMPETENCY_MODEL_NAME, new CompetencyDTO());
-		model.addAttribute("competencyTypes", CompetencyType.values());
+		model.addAttribute(COMPETENCY_TYPES_MODEL_ATTRIBUTE, CompetencyType.values());
 		return "competency/competency-list";
 	}
 
 	@GetMapping("/competencies/form")
 	public String showForm(Model model) {
 		model.addAttribute(COMPETENCY_MODEL_NAME, new CompetencyDTO());
-		model.addAttribute("competencyTypes", CompetencyType.values());
+		model.addAttribute(COMPETENCY_TYPES_MODEL_ATTRIBUTE, CompetencyType.values());
 		return "competency/competency-form";
 	}
 
@@ -65,7 +67,7 @@ public class CompetencyController {
 		entity.setActive(competency.getActive() == null || competency.getActive());
 		competencyRepository.save(entity);
 		redirectAttributes.addFlashAttribute("successMessage", "Competency saved successfully!");
-		return "redirect:/competencies/all";
+		return COMPETENCIES_REDIRECT;
 	}
 
 	@GetMapping("/competencies/edit/{id}")
@@ -74,7 +76,7 @@ public class CompetencyController {
 				.map(this::toDTO)
 				.orElse(new CompetencyDTO());
 		model.addAttribute(COMPETENCY_MODEL_NAME, competency);
-		model.addAttribute("competencyTypes", CompetencyType.values());
+		model.addAttribute(COMPETENCY_TYPES_MODEL_ATTRIBUTE, CompetencyType.values());
 		return "competency/competency-form";
 	}
 
@@ -83,7 +85,7 @@ public class CompetencyController {
 		log.info("Delete competency: {}", id);
 		competencyRepository.deleteById(id);
 		redirectAttributes.addFlashAttribute("successMessage", "Competency deleted successfully!");
-		return "redirect:/competencies/all";
+		return COMPETENCIES_REDIRECT;
 	}
 
 	private CompetencyDTO toDTO(Competency entity) {

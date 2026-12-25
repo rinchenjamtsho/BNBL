@@ -27,6 +27,8 @@ import com.pms.system.user.repository.UserRepository;
 public class GlobalControllerAdvice {
 
 	private static final Logger log = LoggerFactory.getLogger(GlobalControllerAdvice.class);
+	private static final String CURRENT_EMPLOYEE_PROFILE_URL = "currentEmployeeProfileUrl";
+	private static final String NAVIGATION_GROUPS = "navigationGroups";
 
 	private final MenuService menuService;
 	private final UserRepository userRepository;
@@ -46,19 +48,19 @@ public class GlobalControllerAdvice {
 	public List<MenuDTO> populateMenus(Principal principal, Model model) {
 
 		if (principal == null) {
-			model.addAttribute("currentEmployeeProfileUrl", null);
-			model.addAttribute("navigationGroups", List.of());
+			model.addAttribute(CURRENT_EMPLOYEE_PROFILE_URL, null);
+			model.addAttribute(NAVIGATION_GROUPS, List.of());
 			return Collections.emptyList();
 		}
 
 		User user = userRepository.findByUsername(principal.getName()).orElse(null);
 
 		if (user == null) {
-			model.addAttribute("currentEmployeeProfileUrl", null);
+			model.addAttribute(CURRENT_EMPLOYEE_PROFILE_URL, null);
 			model.addAttribute("currentUserDisplayName", principal.getName());
 			model.addAttribute("currentUserInitials", buildInitials(principal.getName()));
 			model.addAttribute("currentUserRole", "User");
-			model.addAttribute("navigationGroups", List.of());
+			model.addAttribute(NAVIGATION_GROUPS, List.of());
 			return Collections.emptyList();
 		}
 
@@ -73,17 +75,17 @@ public class GlobalControllerAdvice {
 		}
 		applyMenuIcons(menus);
 		Employee employee = resolveEmployee(user, principal.getName());
-		model.addAttribute("currentEmployeeProfileUrl",
+		model.addAttribute(CURRENT_EMPLOYEE_PROFILE_URL,
 				employee == null ? null : "/employees/" + employee.getId() + "/profile");
 		if (employee == null) {
 			if (containsEmployeeProfileLink(menus)) {
 				log.warn("Cannot resolve an employee profile menu link for user '{}'.", principal.getName());
 			}
-			model.addAttribute("navigationGroups", buildNavigationGroups(menus));
+			model.addAttribute(NAVIGATION_GROUPS, buildNavigationGroups(menus));
 			return menus;
 		}
 		replaceEmployeeProfileLinks(menus, employee.getId());
-		model.addAttribute("navigationGroups", buildNavigationGroups(menus));
+		model.addAttribute(NAVIGATION_GROUPS, buildNavigationGroups(menus));
 		return menus;
 	}
 
@@ -229,10 +231,10 @@ public class GlobalControllerAdvice {
 		if (normalized.contains("user")) {
 			return "bi-people";
 		}
-		if (normalized.contains("master") || normalized.contains("configuration")) {
+		if (containsAny(normalized, "master", "configuration")) {
 			return "bi-gear";
 		}
-		if (normalized.contains("report") || normalized.contains("analytic")) {
+		if (containsAny(normalized, "report", "analytic")) {
 			return "bi-graph-up";
 		}
 		if (normalized.contains("notification")) {
@@ -241,19 +243,23 @@ public class GlobalControllerAdvice {
 		if (normalized.contains("goal")) {
 			return "bi-bullseye";
 		}
-		if (normalized.contains("appraisal") || normalized.contains("review")) {
+		if (containsAny(normalized, "appraisal", "review")) {
 			return "bi-clipboard-check";
 		}
 		if (normalized.contains("feedback")) {
 			return "bi-chat-square-text";
 		}
-		if (normalized.contains("organization") || normalized.contains("chart")) {
+		if (containsAny(normalized, "organization", "chart")) {
 			return "bi-diagram-3";
 		}
 		if (normalized.contains("performance")) {
 			return "bi-layers";
 		}
 		return "bi-circle";
+	}
+
+	private boolean containsAny(String value, String... fragments) {
+		return java.util.Arrays.stream(fragments).anyMatch(value::contains);
 	}
 
 	public record NavigationGroup(String label, List<MenuDTO> items) {
@@ -292,8 +298,7 @@ public class GlobalControllerAdvice {
 		for (MenuDTO menu : menus) {
 			String menuUrl = menu.getMenuUrl();
 			if (isEmployeeProfileUrl(menuUrl)) {
-				menu.setMenuUrl(menuUrl.replaceAll("(?i)%7Bid%7D", "{id}")
-						.replaceAll("\\{id\\}", employeeId.toString()));
+				menu.setMenuUrl(replaceEncodedIdPlaceholder(menuUrl).replace("{id}", employeeId.toString()));
 			}
 			replaceEmployeeProfileLinks(menu.getChildren(), employeeId);
 		}
@@ -303,8 +308,22 @@ public class GlobalControllerAdvice {
 		if (menuUrl == null) {
 			return false;
 		}
-		String normalizedUrl = menuUrl.replaceAll("(?i)%7Bid%7D", "{id}")
-				.toLowerCase(Locale.ROOT);
+		String normalizedUrl = replaceEncodedIdPlaceholder(menuUrl).toLowerCase(Locale.ROOT);
 		return normalizedUrl.contains("/employees/{id}/profile");
+	}
+
+	private String replaceEncodedIdPlaceholder(String value) {
+		String encodedPlaceholder = "%7Bid%7D";
+		StringBuilder result = new StringBuilder(value.length());
+		for (int index = 0; index < value.length();) {
+			if (index + encodedPlaceholder.length() <= value.length()
+					&& value.regionMatches(true, index, encodedPlaceholder, 0, encodedPlaceholder.length())) {
+				result.append("{id}");
+				index += encodedPlaceholder.length();
+			} else {
+				result.append(value.charAt(index++));
+			}
+		}
+		return result.toString();
 	}
 }

@@ -41,11 +41,11 @@ public class EmailServices {
 	//spring.mail.username
 	
 	// import repository
-	private final JavaMailSender _mailSender;
+	private final JavaMailSender mailSender;
 
 	//constructor
 	public EmailServices(JavaMailSender mailSender) {
-		this._mailSender = mailSender;
+		this.mailSender = mailSender;
 	}
 
 	@jakarta.annotation.PostConstruct
@@ -59,7 +59,7 @@ public class EmailServices {
 
 	private void sendEmail(SimpleMailMessage message) {
 		message.setFrom(senderAddress);
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// email service to send notification to applicant if application is rejected
@@ -76,7 +76,7 @@ public class EmailServices {
 				+ ") has been REJECTED.\n\n" + "Remarks: " + remarks + "\n\n" + "Please, submit new Application.\n\n"
 				+ "Regards,\nSPRMS Team");
 
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// email service to send notification to applicant if application is rejected
@@ -94,9 +94,9 @@ public class EmailServices {
 				+ ") has been ACCEPTED.\n\n" + "Remarks: " + remarks + "\n\n"
 				+ "This is to confirm you that your application is verified accepted.\n\n" + "Regards,\nSPRMS Team");
 
-		_mailSender.send(message);
+		mailSender.send(message);
 		
-		JavaMailSenderImpl sender = (JavaMailSenderImpl) _mailSender;
+		JavaMailSenderImpl sender = (JavaMailSenderImpl) mailSender;
 		logger.info("Configured Username: {}", sender.getUsername());
 	}
 
@@ -116,7 +116,7 @@ public class EmailServices {
 				+ "Please contact the administration for further details or submit a new request if needed.\n\n"
 				+ "Regards,\nSPRMS Team");
 
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	public void sendCollegeProgressApprovalEmail(String toEmail, String studentName, String reportId, String remarks) {
@@ -143,7 +143,7 @@ public class EmailServices {
 		body.append("Regards,\nSPRMS Team");
 
 		message.setText(body.toString());
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// OTP service for BSA membership verification
@@ -166,7 +166,7 @@ public class EmailServices {
 				"Regards,\nSPRMS Team";
 
 		message.setText(emailBody);
-		_mailSender.send(message);
+		mailSender.send(message);
 
 		logger.info("OTP email sent successfully to: {}", toEmail);
 	}
@@ -195,7 +195,7 @@ public class EmailServices {
 		body.append("Regards,\nSPRMS Team");
 
 		message.setText(body.toString());
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// email service to send notification to student if course extension is approved
@@ -225,7 +225,7 @@ public class EmailServices {
 
 		message.setText(emailBody);
 
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// Email notification for reimbursement claim rejection by Focal Officer
@@ -245,7 +245,7 @@ public class EmailServices {
 				"You may submit a new reimbursement claim with the required corrections.\n\n" +
 				"Regards,\nSPRMS Team");
 		
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// Email notification for reimbursement claim rejection by Chief
@@ -265,7 +265,7 @@ public class EmailServices {
 				"You may submit a new reimbursement claim with the required corrections.\n\n" +
 				"Regards,\nSPRMS Team");
 		
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// Email notification for reimbursement claim rejection by Finance Officer
@@ -285,7 +285,7 @@ public class EmailServices {
 				"You may submit a new reimbursement claim with the required corrections.\n\n" +
 				"Regards,\nSPRMS Team");
 		
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// Email notification for reimbursement claim approval/payment
@@ -306,7 +306,7 @@ public class EmailServices {
 				"The payment has been processed successfully. Please allow 3-5 business days for the amount to reflect in your account.\n\n" +
 				"Regards,\nSPRMS Team");
 		
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
     
 	// email service to send course extension approval email with PDF attachment
@@ -315,7 +315,7 @@ public class EmailServices {
 															   byte[] pdfContent, String pdfFileName) {
 		logger.info("@@@Calling sendCourseExtensionApprovalEmailWithAttachment proc...............");
 		try {
-			MimeMessage message = _mailSender.createMimeMessage();
+			MimeMessage message = mailSender.createMimeMessage();
 			MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
 			helper.setTo(toEmail);
@@ -339,7 +339,7 @@ public class EmailServices {
 
 			helper.addAttachment(pdfFileName, new org.springframework.core.io.ByteArrayResource(pdfContent));
 
-			_mailSender.send(message);
+			mailSender.send(message);
 			logger.info("Course extension approval email with attachment sent to student: {}", toEmail);
 		} catch (MessagingException e) {
 			logger.error("Error sending course extension approval email with attachment to {}: {}", toEmail, e.getMessage(), e);
@@ -362,7 +362,7 @@ public class EmailServices {
 				+ "Regards,\nSPRMS Team";
 
 		message.setText(emailBody);
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// email service to send submission notification to focal officer for course extension
@@ -387,7 +387,7 @@ public class EmailServices {
 			.append("Regards,\nSPRMS Team");
 
 		message.setText(emailBody.toString());
-		_mailSender.send(message);
+		mailSender.send(message);
 		logger.info("Course extension submission email sent to focal officer: {}", toEmail);
 	}
 
@@ -406,7 +406,7 @@ public class EmailServices {
 				+ "Regards,\nSPRMS Team";
 
 		message.setText(emailBody);
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// email service to send notification to student if scholarship withdrawal is
@@ -433,7 +433,7 @@ public class EmailServices {
 
 		message.setText(body.toString());
 
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// email service to send notification to student when scholarship withdrawal legal case is resolved
@@ -455,7 +455,7 @@ public class EmailServices {
 		body.append("Regards,\nSPRMS Team");
 
 		message.setText(body.toString());
-		_mailSender.send(message);
+		mailSender.send(message);
 		logger.info("Scholarship withdrawal legal case resolved email sent to student: {}", toEmail);
 	}
 
@@ -476,7 +476,7 @@ public class EmailServices {
 				+ "Please contact the administration for further details or submit a new request if needed.\n\n"
 				+ "Regards,\nSPRMS Team");
 
-		_mailSender.send(message);
+		mailSender.send(message);
 	}
 
 	// testing the mail
@@ -513,7 +513,7 @@ public class EmailServices {
 
 		message.setText(emailBody);
 
-		_mailSender.send(message);
+		mailSender.send(message);
 		logger.info("Scholarship withdrawal submission email sent to focal officer: {}", toEmail);
 	}
 
@@ -536,7 +536,7 @@ public class EmailServices {
 
 		message.setText(emailBody);
 
-		_mailSender.send(message);
+		mailSender.send(message);
 		logger.info("Scholarship withdrawal refund letter email sent to student: {}", toEmail);
 	}
 
@@ -548,7 +548,7 @@ public class EmailServices {
 		logger.info("@@@Calling sendScholarshipWithdrawalRefundLetterEmailWithAttachment proc...............");
 
 		try {
-			MimeMessage message = _mailSender.createMimeMessage();
+			MimeMessage message = mailSender.createMimeMessage();
 			MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
 			helper.setTo(toEmail);
@@ -575,7 +575,7 @@ public class EmailServices {
 				}
 			}
 
-			_mailSender.send(message);
+			mailSender.send(message);
 			logger.info("Scholarship withdrawal refund letter email with attachment sent to student: {}", toEmail);
 
 		} catch (MessagingException e) {
@@ -606,7 +606,7 @@ public class EmailServices {
 		body.append("Regards,\nSPRMS Team");
 
 		message.setText(body.toString());
-		_mailSender.send(message);
+		mailSender.send(message);
 		logger.info("Legal case forwarded email sent to student: {}", toEmail);
 	}
 
@@ -619,7 +619,7 @@ public class EmailServices {
 		logger.info("@@@Calling sendScholarshipResolutionLetterEmailWithAttachment proc...............");
 
 		try {
-			MimeMessage message = _mailSender.createMimeMessage();
+			MimeMessage message = mailSender.createMimeMessage();
 			MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
 
 			helper.setTo(toEmail);
@@ -639,7 +639,7 @@ public class EmailServices {
 			// Add PDF attachment
 			helper.addAttachment(pdfFileName, new ByteArrayResource(pdfContent));
 
-			_mailSender.send(message);
+			mailSender.send(message);
 			logger.info("Scholarship resolution letter email with attachment sent to student: {}", toEmail);
 
 		} catch (MessagingException e) {
@@ -673,7 +673,7 @@ public class EmailServices {
 		logger.info("@@@Calling sendRefundBalanceReminderToStudent for request ID: " + requestId);
 
 		try {
-			MimeMessage mimeMessage = _mailSender.createMimeMessage();
+			MimeMessage mimeMessage = mailSender.createMimeMessage();
 			MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
 			helper.setTo(toEmail);
@@ -701,7 +701,7 @@ public class EmailServices {
 
 			helper.setText(htmlContent, true);
 
-			_mailSender.send(mimeMessage);
+			mailSender.send(mimeMessage);
 		} catch (MessagingException e) {
 			logger.error("Error sending refund balance reminder to student: " + toEmail, e);
 		}
@@ -714,7 +714,7 @@ public class EmailServices {
 		logger.info("@@@Calling sendRefundBalanceReminderToFocalOfficer for request ID: " + requestId);
 
 		try {
-			MimeMessage mimeMessage = _mailSender.createMimeMessage();
+			MimeMessage mimeMessage = mailSender.createMimeMessage();
 			MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
 			helper.setTo(toEmail);
@@ -746,7 +746,7 @@ public class EmailServices {
 
 			helper.setText(htmlContent, true);
 
-			_mailSender.send(mimeMessage);
+			mailSender.send(mimeMessage);
 		} catch (MessagingException e) {
 			logger.error("Error sending refund balance reminder to focal officer: " + toEmail, e);
 		}

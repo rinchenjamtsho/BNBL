@@ -31,8 +31,8 @@ public class BscPerspectiveController {
 
 	private final BscPerspectiveService bscPerspectiveService;
 
-	private static String DISPLAY_BSC_PERSPECTIVE_FORM = "bsc/bsc-perspective-form";
-	private static String DISPLAY_BSC_PERSPECTIVE_LIST = "bsc/bsc-perspective-list";
+	private static final String displayBscPerspectiveForm = "bsc/bsc-perspective-form";
+	private static final String displayBscPerspectiveList = "bsc/bsc-perspective-list";
 
 	@GetMapping
 	public String index() {
@@ -44,7 +44,7 @@ public class BscPerspectiveController {
 		log.info("Get the BSC perspective form");
 		BscPerspectiveDTO perspective = new BscPerspectiveDTO();
 		model.addAttribute("perspective", perspective);
-		return DISPLAY_BSC_PERSPECTIVE_FORM;
+		return displayBscPerspectiveForm;
 	}
 
 	@PostMapping("/save")
@@ -54,7 +54,7 @@ public class BscPerspectiveController {
 		if (result.hasErrors()) {
 			log.info("error happened");
 			redirectAttributes.addFlashAttribute("error", "There was some error encountered, try again!.");
-			return DISPLAY_BSC_PERSPECTIVE_FORM;
+			return displayBscPerspectiveForm;
 		}
 
 		if (perspectiveDTO.getId() == null) {
@@ -73,7 +73,7 @@ public class BscPerspectiveController {
 		log.info("Show all BSC perspectives");
 		List<BscPerspectiveDTO> perspectives = bscPerspectiveService.getAllBscPerspectives();
 		model.addAttribute("perspectives", perspectives);
-		return DISPLAY_BSC_PERSPECTIVE_LIST;
+		return displayBscPerspectiveList;
 	}
 
 	@GetMapping("/active")
@@ -85,7 +85,7 @@ public class BscPerspectiveController {
 	public String editBscPerspective(@PathVariable Long id, Model model) {
 		BscPerspectiveDTO perspective = bscPerspectiveService.getBscPerspectiveById(id);
 		model.addAttribute("perspective", perspective);
-		return DISPLAY_BSC_PERSPECTIVE_FORM;
+		return displayBscPerspectiveForm;
 	}
 
 	@GetMapping("/code/{perspectiveCode}")

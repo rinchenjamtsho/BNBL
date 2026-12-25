@@ -2,8 +2,10 @@ package com.pms.system.config;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Arrays;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.BeanCreationException;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -37,7 +39,7 @@ import java.util.UUID;
 @EnableWebSecurity
 public class SecurityConfig {
 
-	// constructor to init
+	private static final String DELETE = "DELETE";
 
 	@Bean
 	public PasswordEncoder passwordEncoder() {
@@ -49,19 +51,14 @@ public class SecurityConfig {
 			CustomAuthenticationFailureHandler failureHandler,
 			CustomAuthenticationSuccessHandler successHandler,
 			AuditLogService auditLogService,
-			AuthorizationManager<RequestAuthorizationContext> roleMenuAuthorizationManager) throws Exception {
+			AuthorizationManager<RequestAuthorizationContext> roleMenuAuthorizationManager) {
 
 		http.headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives("frame-ancestors 'self';"))
-				.frameOptions(frame -> frame.sameOrigin()).addHeaderWriter((request, response) -> {
-					response.setHeader("Cross-Origin-Embedder-Policy", "unsafe-none");
-				})
-
-				.addHeaderWriter((request, response) -> {
-					response.setHeader("Cross-Origin-Resource-Policy", "same-origin");
-				}).addHeaderWriter((request, response) -> {
-					response.setHeader("Permissions-Policy",
-							"geolocation=(), camera=(), microphone=(), payment=(), usb=()");
-				}))
+				.frameOptions(frame -> frame.sameOrigin())
+				.addHeaderWriter((request, response) -> response.setHeader("Cross-Origin-Embedder-Policy", "unsafe-none"))
+				.addHeaderWriter((request, response) -> response.setHeader("Cross-Origin-Resource-Policy", "same-origin"))
+				.addHeaderWriter((request, response) -> response.setHeader("Permissions-Policy",
+						"geolocation=(), camera=(), microphone=(), payment=(), usb=()")))
 
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/api/integrations/erpnext/employees")
@@ -100,7 +97,11 @@ public class SecurityConfig {
 
 				.authenticationManager(authenticationManager);
 
-		return http.build();
+		try {
+			return http.build();
+		} catch (Exception e) {
+			throw new BeanCreationException("securityFilterChain", "Unable to build the security filter chain.", e);
+		}
 	}
 
 	@Bean
@@ -125,26 +126,26 @@ public class SecurityConfig {
 
 	private List<String> requiredMenuPermissions(HttpServletRequest request) {
 		String method = request.getMethod().toUpperCase(Locale.ROOT);
-		if ("GET".equals(method) || "HEAD".equals(method) || "OPTIONS".equals(method)) {
+		if (isReadMethod(method)) {
 		    return List.of("VIEW");
 		}
-		if ("DELETE".equals(method)) {
-		    return List.of("DELETE");
+		if (DELETE.equals(method)) {
+		    return List.of(DELETE);
 		}
 		if ("PUT".equals(method) || "PATCH".equals(method)) {
 		    return List.of("EDIT");
 		}
 		String path = request.getRequestURI().toLowerCase(Locale.ROOT);
 		if (path.contains("/delete")) {
-		    return List.of("DELETE");
+		    return List.of(DELETE);
 		}
 		if (path.contains("/submit")) {
 		    return List.of("SUBMIT");
 		}
-		if (path.contains("/open") || path.contains("/close")) {
+		if (containsAny(path, "/open", "/close")) {
 		    return List.of("SUBMIT", "EDIT");
 		}
-		if (path.contains("/approve") || path.contains("/accept") || path.contains("/reject")) {
+		if (containsAny(path, "/approve", "/accept", "/reject")) {
 		    return List.of("APPROVE");
 		}
 		if (path.contains("/archive")) {
@@ -153,13 +154,21 @@ public class SecurityConfig {
 		if (path.endsWith("/active")) {
 		    return List.of("EDIT");
 		}
-		if (path.contains("/edit") || path.contains("/update")) {
+		if (containsAny(path, "/edit", "/update")) {
 		    return List.of("EDIT");
 		}
 		if (path.contains("/nominations")) {
 		    return List.of("EDIT");
 		}
 		return List.of("CREATE", "EDIT");
+	}
+
+	private boolean isReadMethod(String method) {
+		return "GET".equals(method) || "HEAD".equals(method) || "OPTIONS".equals(method);
+	}
+
+	private boolean containsAny(String value, String... fragments) {
+		return Arrays.stream(fragments).anyMatch(value::contains);
 	}
 
 	@Bean
