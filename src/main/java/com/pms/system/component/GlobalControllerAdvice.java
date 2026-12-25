@@ -315,13 +315,17 @@ public class GlobalControllerAdvice {
 	private String replaceEncodedIdPlaceholder(String value) {
 		String encodedPlaceholder = "%7Bid%7D";
 		StringBuilder result = new StringBuilder(value.length());
-		for (int index = 0; index < value.length();) {
+		int skipUntil = 0;
+		for (int index = 0; index < value.length(); index++) {
+			if (index < skipUntil) {
+				continue;
+			}
 			if (index + encodedPlaceholder.length() <= value.length()
 					&& value.regionMatches(true, index, encodedPlaceholder, 0, encodedPlaceholder.length())) {
 				result.append("{id}");
-				index += encodedPlaceholder.length();
+				skipUntil = index + encodedPlaceholder.length();
 			} else {
-				result.append(value.charAt(index++));
+				result.append(value.charAt(index));
 			}
 		}
 		return result.toString();

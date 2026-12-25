@@ -38,8 +38,8 @@ public class PerformanceCheckInController {
 	private final PerformanceCheckInService performanceCheckInService;
 	private final GoalSheetService goalSheetService;
 
-	private static final String displayCheckInForm = "checkin/check-in-form";
-	private static final String displayCheckInList = "checkin/check-in-list";
+	private static final String DISPLAY_CHECK_IN_FORM = "checkin/check-in-form";
+	private static final String DISPLAY_CHECK_IN_LIST = "checkin/check-in-list";
 
 	@GetMapping
 	public String index() {
@@ -54,7 +54,7 @@ public class PerformanceCheckInController {
 		model.addAttribute(GOAL_SHEETS_MODEL_ATTRIBUTE, goalSheets);
 		model.addAttribute(CHECK_IN_TYPES_MODEL_ATTRIBUTE, CheckInType.values());
 		model.addAttribute("checkIn", checkIn);
-		return displayCheckInForm;
+		return DISPLAY_CHECK_IN_FORM;
 	}
 
 	@PostMapping("/save")
@@ -66,7 +66,7 @@ public class PerformanceCheckInController {
 			model.addAttribute(GOAL_SHEETS_MODEL_ATTRIBUTE, goalSheetService.getAllGoalSheets());
 			model.addAttribute(CHECK_IN_TYPES_MODEL_ATTRIBUTE, CheckInType.values());
 			model.addAttribute("error", "Please correct the highlighted check-in details.");
-			return displayCheckInForm;
+			return DISPLAY_CHECK_IN_FORM;
 		}
 
 		if (checkInDTO.getId() == null) {
@@ -85,7 +85,7 @@ public class PerformanceCheckInController {
 		log.info("Show all performance check-ins");
 		List<PerformanceCheckInDTO> checkIns = performanceCheckInService.getAllPerformanceCheckIns();
 		model.addAttribute("checkIns", checkIns);
-		return displayCheckInList;
+		return DISPLAY_CHECK_IN_LIST;
 	}
 
 	@GetMapping("/edit/{id}")
@@ -95,7 +95,7 @@ public class PerformanceCheckInController {
 		model.addAttribute("checkIn", checkIn);
 		model.addAttribute(GOAL_SHEETS_MODEL_ATTRIBUTE, goalSheets);
 		model.addAttribute(CHECK_IN_TYPES_MODEL_ATTRIBUTE, CheckInType.values());
-		return displayCheckInForm;
+		return DISPLAY_CHECK_IN_FORM;
 	}
 
 	@GetMapping("/code/{checkInCode}")

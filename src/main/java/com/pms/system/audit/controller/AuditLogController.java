@@ -26,7 +26,7 @@ public class AuditLogController {
 
 	private final AuditLogService auditLogService;
 
-	private static final String displayLogList = "audit/audit-log-list";
+	private static final String DISPLAY_LOG_LIST = "audit/audit-log-list";
 
 	@GetMapping
 	public String index() {
@@ -38,14 +38,14 @@ public class AuditLogController {
 		log.info("Show all audit logs");
 		List<AuditLogDTO> logs = auditLogService.getAllAuditLogs();
 		model.addAttribute("logs", logs);
-		return displayLogList;
+		return DISPLAY_LOG_LIST;
 	}
 
 	@GetMapping("/edit/{id}")
 	public String editAuditLog(@PathVariable Long id, Model model) {
 		AuditLogDTO log = auditLogService.getAuditLogById(id);
 		model.addAttribute("log", log);
-		return displayLogList;
+		return DISPLAY_LOG_LIST;
 	}
 
 	@GetMapping("/code/{logCode}")

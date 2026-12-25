@@ -293,12 +293,7 @@ public class DateUtil {
 
 			dayDifference = (int) ((curDate.getTime() - appDate.getTime()) / (1000 * 60 * 60 * 24));
 
-			System.out.println("@@@APplicaiton Date value :" + appDate);
-			System.out.println("@@@curDate value :" + curDate);
-			System.out.println("@@@Difference in Days :" + dayDifference);
-
 			dayDifference1 = (expireDays - dayDifference);
-			System.out.println("@@@Difference in Days after deduction :" + dayDifference1);
 			if (expireDays != null) {
 
 				// cal.add(Calendar.DATE, expireDays);
@@ -313,7 +308,6 @@ public class DateUtil {
 			}
 		} catch (Exception e) {
 			LOGGER.error("ERROR @ getExpiryDate Method", e);
-			e.printStackTrace();
 		}
 		return expireDate;
 	}
@@ -377,7 +371,6 @@ public class DateUtil {
 			dDays = (int) ((curDate.getTime() - appDate.getTime()) / (1000 * 60 * 60 * 24));
 			nNumberOfYears = dDays / 365;
 
-			System.out.println("@@@No. of Days :" + dDays);
 			/*
 			 * int ddDay=(1000 * 60 * 60 * 24); int dddDays=(int) appDate.getTime();
 			 * System.out.println("@@@No. of Days :"+ddDay);
@@ -398,7 +391,6 @@ public class DateUtil {
 
 		} catch (Exception e) {
 			LOGGER.error("ERROR @ getNumberOfYear Method", e);
-			e.printStackTrace();
 			return null;
 		}
 

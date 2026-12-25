@@ -59,8 +59,6 @@ public class UserRolesServices {
 			// 1️⃣ Delete old roles
 			userRoleRepository.deleteById(userId);
 
-			System.out.println("@@@ User id from form: " + userId);
-
 			// 2️⃣ Insert new roles
 			List<UserRoles> savedRoles = new ArrayList<>();
 
@@ -75,14 +73,12 @@ public class UserRolesServices {
 				UserRoles saved = userRoleRepository.save(mapping);
 				savedRoles.add(saved);
 
-				System.out.println("@@@ Role id saved: " + role.getRoleId());
-
 			}
 
 			return new ServiceResponse<List<UserRoles>>(true, "Information saved successfully", savedRoles);
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Failed to assign roles for user {}", userId, e);
 			return new ServiceResponse<List<UserRoles>>(false, "Failed to save information", null);
 		}
 	}
