@@ -166,8 +166,9 @@ public class DashboardService {
 				.toList();
 		List<CycleTrend> trends = buildCycleTrends(visibleSheets, goalsBySheet, cycleNames, cyclesById,
 				ratingScalesById);
-		DashboardAnalyticsService.DashboardAnalytics analytics = dashboardAnalyticsService.analyze(
+		DashboardAnalyticsService.AnalyticsInput analyticsInput = new DashboardAnalyticsService.AnalyticsInput(
 				filters, visibleEmployeeIds, visibleSheets, allCycles, cyclesById, goals, measureOptions, asOfDate);
+		DashboardAnalyticsService.DashboardAnalytics analytics = dashboardAnalyticsService.analyze(analyticsInput);
 		List<FeedbackTrend> feedbackTrends = analytics.feedbackTrends();
 		SelectedMeasure selectedMeasure = analytics.selectedMeasure();
 		StageAnalysis stageAnalysis = analytics.stageAnalysis();

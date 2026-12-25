@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j // this is for the logger
 public class HomePageController {
 
-	private static final String displayLoginForm = "login/login-form";
+	private static final String DISPLAY_LOGIN_FORM = "login/login-form";
 
 	// Show the login page at the application root
 	@GetMapping("/")
@@ -17,7 +17,7 @@ public class HomePageController {
 
 		log.info("Show login page from application root");
 
-		return displayLoginForm;
+		return DISPLAY_LOGIN_FORM;
 	}
 
 	//call login page
@@ -26,7 +26,7 @@ public class HomePageController {
 
 		log.info("Show login Page");
 		
-		return displayLoginForm;
+		return DISPLAY_LOGIN_FORM;
 	}
 
 }

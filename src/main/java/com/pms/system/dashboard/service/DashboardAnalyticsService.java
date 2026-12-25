@@ -55,15 +55,14 @@ public class DashboardAnalyticsService {
 	private final PerformanceReviewRepository performanceReviewRepository;
 	private final FeedbackRepository feedbackRepository;
 
-	public DashboardAnalytics analyze(DashboardFilters filters, Set<Long> visibleEmployeeIds,
-			List<GoalSheet> visibleSheets, List<PerformanceCycle> allCycles,
-			Map<Long, PerformanceCycle> cyclesById, List<Goal> goals,
-			List<MeasureOption> measureOptions, LocalDate asOfDate) {
-		List<PerformancePlan> plans = eligiblePerformancePlans(filters, visibleEmployeeIds, visibleSheets, allCycles);
-		List<FeedbackTrend> feedbackTrends = feedbackTrends(filters, visibleEmployeeIds, visibleSheets,
-				cyclesById, asOfDate);
-		SelectedMeasure selectedMeasure = selectedMeasure(filters, plans, goals, feedbackTrends, measureOptions);
-		StageAnalysis stageAnalysis = stageAnalysis(filters, visibleSheets, plans);
+	DashboardAnalytics analyze(AnalyticsInput input) {
+		List<PerformancePlan> plans = eligiblePerformancePlans(input.filters(), input.visibleEmployeeIds(),
+				input.visibleSheets(), input.allCycles());
+		List<FeedbackTrend> feedbackTrends = feedbackTrends(input.filters(), input.visibleEmployeeIds(),
+				input.visibleSheets(), input.cyclesById(), input.asOfDate());
+		SelectedMeasure selectedMeasure = selectedMeasure(input.filters(), plans, input.goals(),
+				feedbackTrends, input.measureOptions());
+		StageAnalysis stageAnalysis = stageAnalysis(input.filters(), input.visibleSheets(), plans);
 		return new DashboardAnalytics(feedbackTrends, selectedMeasure, stageAnalysis);
 	}
 
@@ -331,6 +330,12 @@ public class DashboardAnalyticsService {
 
 	public record DashboardAnalytics(List<FeedbackTrend> feedbackTrends,
 			SelectedMeasure selectedMeasure, StageAnalysis stageAnalysis) {
+	}
+
+	record AnalyticsInput(DashboardFilters filters, Set<Long> visibleEmployeeIds,
+			List<GoalSheet> visibleSheets, List<PerformanceCycle> allCycles,
+			Map<Long, PerformanceCycle> cyclesById, List<Goal> goals,
+			List<MeasureOption> measureOptions, LocalDate asOfDate) {
 	}
 
 	private record EmployeeCycle(Long employeeId, Long cycleId) {

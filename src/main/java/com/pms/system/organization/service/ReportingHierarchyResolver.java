@@ -307,8 +307,31 @@ public class ReportingHierarchyResolver {
 	}
 
 	private String normalizePosition(String value) {
-		return value == null ? "" : value.toLowerCase(Locale.ROOT)
-				.replaceAll("[^\\p{L}\\p{N}]+", " ").trim().replaceAll("\\s+", " ");
+		if (value == null) {
+			return "";
+		}
+		String lowerCaseValue = value.toLowerCase(Locale.ROOT);
+		StringBuilder normalized = new StringBuilder(lowerCaseValue.length());
+		boolean pendingSeparator = false;
+		for (int offset = 0; offset < lowerCaseValue.length();) {
+			int codePoint = lowerCaseValue.codePointAt(offset);
+			offset += Character.charCount(codePoint);
+			int type = Character.getType(codePoint);
+			boolean letterOrNumber = Character.isLetter(codePoint)
+					|| type == Character.DECIMAL_DIGIT_NUMBER
+					|| type == Character.LETTER_NUMBER
+					|| type == Character.OTHER_NUMBER;
+			if (letterOrNumber) {
+				if (pendingSeparator) {
+					normalized.append(' ');
+					pendingSeparator = false;
+				}
+				normalized.appendCodePoint(codePoint);
+			} else if (normalized.length() > 0) {
+				pendingSeparator = true;
+			}
+		}
+		return normalized.toString();
 	}
 
 	private String withoutOfficerSuffix(String position) {

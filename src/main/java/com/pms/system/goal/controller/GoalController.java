@@ -508,9 +508,9 @@ public class GoalController {
 		employeeIds.add(employee.getId());
 		Set<Long> sheetIds = employeeIds.stream()
 			.flatMap(employeeId -> goalSheetRepository.findByEmployeeIdOrderByCreatedAtDesc(employeeId).stream())
-			.map(sheet -> sheet.getId()).collect(Collectors.toSet());
+			.map(GoalSheet::getId).collect(Collectors.toSet());
 		goalSheetRepository.findBySupervisorIdOrderByCreatedAtDesc(employee.getId()).stream()
-			.map(sheet -> sheet.getId()).forEach(sheetIds::add);
+			.map(GoalSheet::getId).forEach(sheetIds::add);
 		return sheetIds;
 	}
 
