@@ -239,8 +239,8 @@ public class NotificationEmailDeliveryService {
 	}
 
 	private String render(String template, Notification notification, String emailMessage, boolean subject) {
-		String baseUrl = Optional.ofNullable(getConfigValue("notification.email.base-url",
-				environment.getProperty("app.base-url", ""))).orElse("").replaceAll("/+$", "");
+		String baseUrl = stripTrailingSlashes(Optional.ofNullable(getConfigValue("notification.email.base-url",
+				environment.getProperty("app.base-url", ""))).orElse(""));
 		String link = notification.getLink() == null ? "" : notification.getLink();
 		if (!baseUrl.isBlank() && link.startsWith("/")) {
 			link = baseUrl + link;
@@ -249,6 +249,14 @@ public class NotificationEmailDeliveryService {
 				.replace("{message}", emailMessage)
 				.replace("{link}", link);
 		return subject ? rendered.replace('\r', ' ').replace('\n', ' ').trim() : rendered;
+	}
+
+	private static String stripTrailingSlashes(String value) {
+		int end = value.length();
+		while (end > 0 && value.charAt(end - 1) == '/') {
+			end--;
+		}
+		return value.substring(0, end);
 	}
 
 	private String getEmailMessage(Notification notification) {
