@@ -1,0 +1,120 @@
+/* =========================================
+   TOP NOTIFICATION BAR
+   Used by the login page and the dashboard shell.
+   Markup: .top-toast-stack > .top-toast.toast-{error|success|warning}
+   Behaviour: /js/top-toast.js
+========================================= */
+.top-toast {
+	--toast-duration: 5s;
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	z-index: 2000;
+	display: none; /* the script shows the first one */
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	min-height: 46px;
+	padding: 10px 56px;
+	box-sizing: border-box;
+	color: #fff;
+	font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.4;
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+	transform: translateY(-100%);
+	transition: transform 0.35s ease;
+}
+
+.top-toast.is-visible {
+	display: flex;
+}
+
+.top-toast.is-open {
+	transform: translateY(0);
+}
+
+.top-toast.toast-error   { background: #B42318; }
+.top-toast.toast-success { background: #1E7B4A; }
+.top-toast.toast-warning { background: #9A5B00; }
+
+.top-toast .toast-icon {
+	flex: 0 0 auto;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(255, 255, 255, 0.25);
+	font-size: 14px;
+}
+
+.top-toast .toast-text strong {
+	font-weight: 700;
+}
+
+.top-toast .toast-close {
+	position: absolute;
+	right: 16px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: #fff;
+	font-size: 24px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.top-toast .toast-close:hover {
+	background: rgba(255, 255, 255, 0.15);
+}
+
+.top-toast .toast-close:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 1px;
+}
+
+/* Countdown line along the bottom edge */
+.top-toast .toast-progress {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	width: 100%;
+	height: 3px;
+	background: rgba(255, 255, 255, 0.85);
+	transform-origin: left center;
+}
+
+.top-toast.is-open .toast-progress {
+	animation: toast-countdown var(--toast-duration) linear forwards;
+}
+
+/* Hovering pauses the countdown so the message can be read */
+.top-toast:hover .toast-progress {
+	animation-play-state: paused;
+}
+
+@keyframes toast-countdown {
+	from { transform: scaleX(1); }
+	to   { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.top-toast { transition: none; }
+}
+
+@media (max-width: 760px) {
+	.top-toast {
+		justify-content: flex-start;
+		padding: 10px 52px 10px 16px;
+		font-size: 14px;
+	}
+}

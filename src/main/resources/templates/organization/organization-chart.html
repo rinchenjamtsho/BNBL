@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organization Chart</title>
+    <link rel="stylesheet" th:href="@{/css/organization-chart.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard-page-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+<main class="organization-page dashboard-layout">
+    <header class="organization-header">
+        <div class="organization-heading">
+            <p class="organization-eyebrow">PEOPLE AND STRUCTURE</p>
+            <h1>Organization Chart</h1>
+            <p class="organization-subtitle">Design reporting lines from the CEO through directors, chiefs, managers, and employees.</p>
+        </div>
+        <section class="organization-stats" aria-label="Organization summary">
+            <article class="organization-stat">
+                <span class="stat-icon stat-icon-employees" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+                <span><strong th:text="${employeeCount}">0</strong><small>Employees</small></span>
+            </article>
+            <article class="organization-stat">
+                <span class="stat-icon stat-icon-departments" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                </span>
+                <span><strong th:text="${departmentCount}">0</strong><small>Departments</small></span>
+            </article>
+            <article class="organization-stat">
+                <span class="stat-icon stat-icon-heads" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="m12 3 2.3 4.65 5.13.75-3.71 3.61.88 5.1L12 14.7l-4.6 2.41.88-5.1-3.71-3.61 5.13-.75L12 3Z"/></svg>
+                </span>
+                <span><strong th:text="${departmentHeadCount}">0</strong><small>Department heads</small></span>
+            </article>
+        </section>
+    </header>
+
+    <section class="organization-stats" aria-label="Organization summary">
+        <article class="organization-stat">
+            <span class="stat-label">People shown</span>
+            <strong th:text="${employeeCount}">0</strong>
+        </article>
+        <article class="organization-stat">
+            <span class="stat-label">Departments</span>
+            <strong th:text="${departmentCount}">0</strong>
+        </article>
+        <article class="organization-stat">
+            <span class="stat-label">People managers</span>
+            <strong th:text="${managerCount}">0</strong>
+        </article>
+    </section>
+
+    <section class="organization-editor" sec:authorize="hasAnyRole('ADMIN', 'HR_ADMIN', 'HR_ADMINISTRATOR', 'CHIEF_HR')"
+             aria-labelledby="organizationEditorTitle">
+        <div class="organization-editor-heading">
+            <div>
+                <h2 id="organizationEditorTitle">Design your organization</h2>
+                <p th:if="${customStructure}">
+                    <strong th:text="${assignedEmployeeCount}">0</strong> of
+                    <strong th:text="${employeeOptions.size()}">0</strong> employees are mapped.
+                    Unassigned employees are not shown in the designed chart.
+                </p>
+                <p th:unless="${customStructure}">
+                    Your saved chart is separate from employee Reporting Manager data. The current reporting chart
+                    remains visible until you save your first custom assignment.
+                </p>
+            </div>
+            <a th:if="${editEmployeeId != null}" th:href="@{/organization-chart}" class="organization-reset">
+                Cancel editing
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="organization-message organization-message-success"
+             role="status" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="organization-message organization-message-error"
+             role="alert" th:text="${errorMessage}"></div>
+
+        <form class="organization-assignment-form" method="post" th:action="@{/organization-chart/assignments}">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label>
+                <span>Employee</span>
+                <select name="employeeId" required>
+                    <option value="">Select employee</option>
+                    <option th:each="option : ${employeeOptions}"
+                            th:value="${option.id}"
+                            th:selected="${option.id == editEmployeeId}"
+                            th:text="|${option.employeeName} · ${option.employeeCode != null ? option.employeeCode : option.positionJobTitle}|">
+                    </option>
+                </select>
+            </label>
+            <label>
+                <span>Organization level</span>
+                <select id="organizationRole" name="role" required>
+                    <option value="">Select level</option>
+                    <option th:each="role : ${organizationRoles}"
+                            th:value="${role.name()}"
+                            th:selected="${role.name() == selectedRole}"
+                            th:attr="data-parent-role=${role.parentRole != null ? role.parentRole.name() : ''}"
+                            th:text="${role.label}">Employee</option>
+                </select>
+            </label>
+            <label>
+                <span>Reports to</span>
+                <select id="organizationManager" name="reportsToEmployeeId">
+                    <option value="">No parent (CEO only)</option>
+                    <option th:each="candidate : ${organizationMembers}"
+                            th:if="${candidate.organizationalLevelKey != null and candidate.employeeId != editEmployeeId}"
+                            th:value="${candidate.employeeId}"
+                            th:selected="${candidate.employeeId == selectedManagerId}"
+                            th:attr="data-role=${candidate.organizationalLevelKey}"
+                            th:text="|${candidate.employeeName} · ${candidate.organizationalLevel}|">
+                    </option>
+                </select>
+            </label>
+            <button type="submit" class="organization-save">Save assignment</button>
+        </form>
+
+        <form th:if="${hasSelectedAssignment}" class="organization-remove-form" method="post"
+              th:action="@{/organization-chart/assignments/{id}/delete(id=${editEmployeeId})}"
+              onsubmit="return confirm('Remove this employee from the designed organization chart?')">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit" class="organization-remove">Remove selected assignment</button>
+        </form>
+    </section>
+
+    <section class="organization-controls" aria-label="Filter organization chart">
+        <label class="organization-search">
+            <span class="visually-hidden">Search employees</span>
+            <input id="organizationSearch" type="search" placeholder="⌕  Search by name, position or department">
+        </label>
+        <label class="organization-department-filter">
+            <span class="visually-hidden">Department</span>
+            <select id="organizationDepartment">
+                <option value="">All departments</option>
+                <option th:each="department : ${departments}"
+                        th:value="${department}" th:text="${department}"></option>
+            </select>
+        </label>
+        <div class="organization-view-toggle" role="group" aria-label="View mode">
+            <button type="button" class="is-active" data-view="chart" aria-pressed="true">Chart</button>
+            <button type="button" data-view="list" aria-pressed="false">List</button>
+        </div>
+        <button id="organizationReset" class="organization-reset" type="button">Clear</button>
+    </section>
+
+    <div th:if="${#lists.isEmpty(organizationRoots)}" class="organization-empty">
+        <h2 th:if="${customStructure}">Your designed chart is empty</h2>
+        <h2 th:unless="${customStructure}">No employee records found</h2>
+        <p th:if="${customStructure}">Assign the CEO first, then add directors, division chiefs, managers, and employees.</p>
+        <p th:unless="${customStructure}">Once employee records include a position and department, they will appear here.</p>
+    </div>
+
+    <section th:unless="${#lists.isEmpty(departmentGroups)}" id="organizationDepartments"
+             class="organization-departments" data-view="chart">
+        <article th:each="department, departmentStat : ${departmentGroups}" class="department-section">
+            <header class="department-header">
+                <div>
+                    <h2 th:text="${department.name}">Department Name</h2>
+                    <p><span th:text="${department.employeeCount}">0</span> employees</p>
+                </div>
+                <button class="department-collapse" type="button" aria-expanded="true"
+                        th:attr="aria-controls=|department-body-${departmentStat.index}|"
+                        aria-label="Collapse department">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 10 4-4 4 4"/></svg>
+                </button>
+            </header>
+            <div class="department-body" th:id="|department-body-${departmentStat.index}|">
+                <div class="department-chart-view">
+                    <div class="department-head" th:if="${department.head != null}"
+                         th:attr="data-search=|${department.head.employeeName} ${department.head.employeeCode} ${department.head.designation} ${department.name}|,data-department=${department.name}">
+                        <article class="organization-card is-head">
+                            <span class="organization-avatar"
+                                  th:classappend="| avatar-color-${departmentStat.index % 5}|"
+                                  th:text="${department.head.initials}">AB</span>
+                            <div class="organization-person">
+                                <h3 th:text="${department.head.employeeName != null ? department.head.employeeName : 'Name unavailable'}">Employee Name</h3>
+                                <p th:text="${department.head.designation != null and !#strings.isEmpty(department.head.designation) ? department.head.designation : 'Position not set'}">Position</p>
+                                <div class="organization-card-meta">
+                                    <span class="organization-employee-code"
+                                          th:if="${department.head.employeeCode != null and !#strings.isEmpty(department.head.employeeCode)}"
+                                          th:text="${department.head.employeeCode}">Employee code</span>
+                                    <span class="organization-head-tag">Head</span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    <div class="department-team" th:classappend="${department.head == null} ? ' no-head'">
+                        <article th:each="employee, employeeStat : ${department.employees}"
+                                 th:unless="${department.head != null and employee.employeeId == department.head.employeeId}"
+                                 class="organization-card team-card"
+                                 th:classappend="| avatar-color-${employeeStat.index % 5}|"
+                                 th:attr="data-search=|${employee.employeeName} ${employee.employeeCode} ${employee.designation} ${department.name}|,data-department=${department.name}">
+                            <span class="organization-avatar"
+                                  th:classappend="| avatar-color-${employeeStat.index % 5}|"
+                                  th:text="${employee.initials}">AB</span>
+                            <div class="organization-person">
+                                <h3 th:text="${employee.employeeName != null ? employee.employeeName : 'Name unavailable'}">Employee Name</h3>
+                                <p th:text="${employee.designation != null and !#strings.isEmpty(employee.designation) ? employee.designation : 'Position not set'}">Position</p>
+                                <span class="organization-employee-code"
+                                      th:if="${employee.employeeCode != null and !#strings.isEmpty(employee.employeeCode)}"
+                                      th:text="${employee.employeeCode}">Employee code</span>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+                <div class="department-list-view">
+                    <table>
+                        <thead>
+                        <tr><th>Employee</th><th>Position</th><th>Employee ID</th><th>Role</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="employee : ${department.employees}"
+                            th:attr="data-search=|${employee.employeeName} ${employee.employeeCode} ${employee.designation} ${department.name}|,data-department=${department.name}">
+                            <td th:text="${employee.employeeName != null ? employee.employeeName : 'Name unavailable'}">Employee Name</td>
+                            <td th:text="${employee.designation != null and !#strings.isEmpty(employee.designation) ? employee.designation : 'Position not set'}">Position</td>
+                            <td th:text="${employee.employeeCode != null ? employee.employeeCode : '—'}">Employee code</td>
+                            <td>
+                                <span th:if="${department.head != null and employee.employeeId == department.head.employeeId}"
+                                      class="organization-head-tag">Head</span>
+                                <span th:unless="${department.head != null and employee.employeeId == department.head.employeeId}">Team member</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </article>
+        <p id="organizationNoResults" class="organization-empty organization-no-results" hidden>
+            No employees match the selected filters.
+        </p>
+    </section>
+</main>
+<script th:src="@{/js/organization-chart.js}" defer></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Audit Logs</title>
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+    <div class="container">
+        <h2>Audit Logs</h2>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Log Code</th>
+                    <th>Username</th>
+                    <th>Action Type</th>
+                    <th>Entity Type</th>
+                    <th>Entity ID</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${log.logCode}"></td>
+                    <td th:text="${log.username}"></td>
+                    <td th:text="${log.actionType}"></td>
+                    <td th:text="${log.entityType}"></td>
+                    <td th:text="${log.entityId}"></td>
+                    <td th:text="${log.details}"></td>
+                    <td th:text="${log.ipAddress}"></td>
+                    <td th:text="${log.createdAt}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

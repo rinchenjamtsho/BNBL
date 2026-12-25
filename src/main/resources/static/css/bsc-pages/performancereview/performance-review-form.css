@@ -1,0 +1,49 @@
+.performance-review-form-content .performance-review-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.performance-review-form-content .performance-review-contract-option {
+    grid-column: 1 / -1;
+}
+
+.performance-review-form-content .performance-review-contract-option .form-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 24px;
+    margin: 0;
+}
+
+.performance-review-form-content .performance-review-contract-option .form-check-input {
+    float: none;
+    margin: 0;
+    cursor: pointer;
+}
+
+.performance-review-form-content .performance-review-contract-option .form-check-input:checked {
+    border-color: var(--bsc-navy);
+    background-color: var(--bsc-navy);
+}
+
+.performance-review-form-content .performance-review-contract-option .form-check-label {
+    color: #30364d;
+    font-size: .76rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    .performance-review-form-content .performance-review-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .performance-review-form-content .performance-review-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .performance-review-form-content .performance-review-contract-option {
+        grid-column: auto;
+    }
+}

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${cycle.id == null ? 'Add Performance Cycle' : 'Edit Performance Cycle'}">Performance Cycle</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/performancecycle/performance-cycle-form.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="uf-content performance-cycle-form-content dashboard-layout">
+        <div th:if="${error}" class="alert alert-danger uf-message" role="alert"
+             th:text="${error}"></div>
+
+        <form th:action="@{/performance-cycles/save}" th:object="${cycle}" method="post"
+              autocomplete="off" class="uf-form">
+            <input type="hidden" th:field="*{id}">
+
+            <section class="uf-card" aria-labelledby="cycle-basic-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-basic-title"><i class="bi bi-calendar-event" aria-hidden="true"></i>Basic Information</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="cycleCode" class="form-label">Cycle Code <span class="uf-required">*</span></label>
+                            <input id="cycleCode" type="text" th:field="*{cycleCode}" class="form-control"
+                                   placeholder="Enter cycle code" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="cycleName" class="form-label">Cycle Name <span class="uf-required">*</span></label>
+                            <input id="cycleName" type="text" th:field="*{cycleName}" class="form-control"
+                                   placeholder="Enter cycle name" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="cycleType" class="form-label">Cycle Type <span class="uf-required">*</span></label>
+                            <select id="cycleType" th:field="*{cycleType}" class="form-select" required>
+                                <option value="">Select cycle type</option>
+                                <option value="QUARTERLY">Quarterly</option>
+                                <option value="MID_YEAR">Mid-year</option>
+                                <option value="ANNUAL">Annual</option>
+                                <option value="MONTHLY">Monthly check-in (optional)</option>
+                            </select>
+                            <small class="uf-field-help performance-cycle-error"
+                                   th:if="${#fields.hasErrors('cycleType')}" th:errors="*{cycleType}"></small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="performanceYear" class="form-label">Performance Year <span class="uf-required">*</span></label>
+                            <input id="performanceYear" type="number" th:field="*{performanceYear}"
+                                   class="form-control" placeholder="Enter performance year" required>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="uf-card" aria-labelledby="cycle-duration-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-duration-title"><i class="bi bi-calendar3" aria-hidden="true"></i>Cycle Duration</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="startDate" class="form-label">Start Date <span class="uf-required">*</span></label>
+                            <input id="startDate" type="date" th:field="*{startDate}" class="form-control" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="endDate" class="form-label">End Date <span class="uf-required">*</span></label>
+                            <input id="endDate" type="date" th:field="*{endDate}" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="uf-card" aria-labelledby="cycle-planning-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-planning-title"><i class="bi bi-pencil-square" aria-hidden="true"></i>Planning Period</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="planningStartDate" class="form-label">Planning Start Date</label>
+                            <input id="planningStartDate" type="date" th:field="*{planningStartDate}" class="form-control">
+                        </div>
+                        <div class="uf-field">
+                            <label for="planningEndDate" class="form-label">Planning End Date</label>
+                            <input id="planningEndDate" type="date" th:field="*{planningEndDate}" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="uf-card" aria-labelledby="cycle-midyear-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-midyear-title"><i class="bi bi-calendar2-check" aria-hidden="true"></i>Mid-Year Review Period</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="midYearStartDate" class="form-label">Mid-Year Review Start Date</label>
+                            <input id="midYearStartDate" type="date" th:field="*{midYearStartDate}" class="form-control">
+                        </div>
+                        <div class="uf-field">
+                            <label for="midYearEndDate" class="form-label">Mid-Year Review End Date</label>
+                            <input id="midYearEndDate" type="date" th:field="*{midYearEndDate}" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="uf-card" aria-labelledby="cycle-appraisal-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-appraisal-title"><i class="bi bi-clipboard-check" aria-hidden="true"></i>Appraisal Periods</h2>
+                </header>
+                <div class="uf-card-body">
+                    <p class="uf-field-help" id="appraisalPeriodHelp">
+                        Each performance cycle uses one appraisal period.
+                        Monthly check-ins do not use appraisal periods. Appraisal periods may be scheduled after the
+                        performance cycle ends, including in a later calendar year.
+                    </p>
+                    <div th:each="period, periodStat : ${cycle.appraisalPeriods}"
+                         class="uf-grid performance-cycle-fields"
+                             th:attr="data-appraisal-period=${periodStat.index}">
+                        <div class="uf-field">
+                            <label th:for="|appraisalPeriods-${periodStat.index}-startDate|" class="form-label"
+                                   th:text="|Period ${periodStat.count} Start Date|">Period Start Date</label>
+                            <input th:id="|appraisalPeriods-${periodStat.index}-startDate|" type="date"
+                                   th:field="*{appraisalPeriods[__${periodStat.index}__].startDate}" class="form-control">
+                        </div>
+                        <div class="uf-field">
+                            <label th:for="|appraisalPeriods-${periodStat.index}-endDate|" class="form-label"
+                                   th:text="|Period ${periodStat.count} End Date|">Period End Date</label>
+                            <input th:id="|appraisalPeriods-${periodStat.index}-endDate|" type="date"
+                                   th:field="*{appraisalPeriods[__${periodStat.index}__].endDate}" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="uf-card" aria-labelledby="cycle-configuration-title">
+                <header class="uf-card-header">
+                    <h2 id="cycle-configuration-title"><i class="bi bi-gear" aria-hidden="true"></i>Configuration</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-cycle-fields">
+                        <div class="uf-field">
+                            <label for="status" class="form-label">Status</label>
+                            <select id="status" th:field="*{status}" class="form-select">
+                                <option value="DRAFT">Draft</option>
+                                <option value="PLANNING_OPEN">Planning Open</option>
+                                <option value="IN_PROGRESS">In Progress</option>
+                                <option value="APPRAISAL_OPEN">Appraisal Open</option>
+                                <option value="COMPLETED">Completed</option>
+                            </select>
+                        </div>
+                        <div class="uf-field performance-cycle-active">
+                            <div class="form-check form-switch">
+                                <input id="active" type="checkbox" class="form-check-input" role="switch"
+                                       th:field="*{active}">
+                                <label for="active" class="form-check-label">Active Status</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="uf-actions">
+                <a th:href="@{/performance-cycles/all}" class="btn uf-btn-secondary">Cancel</a>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i>
+                    <span th:text="${cycle.id == null ? 'Save Cycle' : 'Update Cycle'}">Save Cycle</span>
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const cycleType = document.getElementById("cycleType");
+        const periodCounts = {
+            QUARTERLY: 1,
+            MID_YEAR: 1,
+            ANNUAL: 1,
+            MONTHLY: 0
+        };
+
+        function updateAppraisalPeriodFields() {
+            const count = periodCounts[cycleType.value] || 0;
+            document.querySelectorAll("[data-appraisal-period]").forEach(function(period) {
+                const visible = Number(period.dataset.appraisalPeriod) < count;
+                period.hidden = !visible;
+                period.querySelectorAll("input").forEach(function(input) {
+                    input.disabled = !visible;
+                    input.required = visible;
+                });
+            });
+        }
+
+        cycleType.addEventListener("change", updateAppraisalPeriodFields);
+        updateAppraisalPeriodFields();
+    });
+</script>
+</body>
+</html>

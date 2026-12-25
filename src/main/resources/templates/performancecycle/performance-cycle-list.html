@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Performance Cycles</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page performance-cycle-list-page dashboard-layout">
+        <header class="users-page-header">
+            <a th:href="@{/performance-cycles/form}" class="btn users-add-button ms-auto"
+               data-processing-link>
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Cycle
+            </a>
+        </header>
+
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="cycles-title">
+            <div class="table-card-header d-flex justify-content-between align-items-center">
+                <h2 id="cycles-title" class="table-card-title">All Performance Cycles</h2>
+                <span class="total-pill" th:text="${#lists.size(cycles)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="performanceCycleTable" class="table users-table performance-cycle-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Cycle Code</th>
+                                <th scope="col">Cycle Name</th>
+                                <th scope="col">Cycle Type</th>
+                                <th scope="col">Year</th>
+                                <th scope="col">Start Date</th>
+                                <th scope="col">End Date</th>
+                                <th scope="col">Cycle Status</th>
+                                <th scope="col">Active</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="cycle : ${cycles}">
+                                <td>
+                                    <span class="performance-cycle-code"
+                                          th:text="${#strings.isEmpty(cycle.cycleCode) ? '—' : cycle.cycleCode}"></span>
+                                </td>
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(cycle.cycleName) ? '?' : #strings.substring(cycle.cycleName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${cycle.cycleName == null ? 'Unnamed cycle' : cycle.cycleName}"></span>
+                                    </div>
+                                </td>
+                                <td th:text="${cycle.cycleType == null ? '—' : cycle.cycleType}"></td>
+                                <td th:text="${cycle.performanceYear == null ? '—' : cycle.performanceYear}"></td>
+                                <td th:text="${cycle.startDate == null ? '—' : cycle.startDate}"></td>
+                                <td th:text="${cycle.endDate == null ? '—' : cycle.endDate}"></td>
+                                <td>
+                                    <span class="performance-cycle-status"
+                                          th:text="${cycle.status == null ? 'Unknown' : cycle.status}"></span>
+                                </td>
+                                <td>
+                                    <span th:if="${cycle.active == true}"
+                                          class="users-status users-status-active">Active</span>
+                                    <span th:if="${cycle.active == false}"
+                                          class="users-status users-status-inactive">Inactive</span>
+                                    <span th:if="${cycle.active == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/performance-cycles/edit/{id}(id=${cycle.id})}"
+                                       class="users-edit-button" data-processing-link>
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
+<script>
+    $(document).ready(function() {
+        $('#performanceCycleTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: [],
+            language: {
+                emptyTable: 'No performance cycles found.'
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<nav th:fragment="sidebar" class="sidebar" id="appSidebar"
+	aria-label="Main navigation">
+	<div class="sidebar-brand">
+		<img th:src="@{/images/Logos/Logos/Official Logo/PNG/logo.png}" alt="BNB"
+			class="sidebar-brand-logo">
+		<div class="sidebar-brand-copy">
+			<span class="sidebar-brand-name">Bhutan National Bank</span>
+			<span class="sidebar-brand-tagline">Performance Management System</span>
+		</div>
+	</div>
+
+	<div class="sidebar-navigation">
+		<section class="sidebar-group" th:each="group : ${navigationGroups}">
+			<h2 class="sidebar-group-label" th:text="${group.label}">My Area</h2>
+			<ul class="tree-menu">
+				<li class="tree-item" th:each="menu : ${group.items}"
+					th:with="menuLabel=${menu.displayName != null and !#strings.isEmpty(menu.displayName) ? menu.displayName : menu.menuName}">
+					<button type="button" class="tree-parent"
+						th:if="${menu.children != null and !#lists.isEmpty(menu.children)}"
+						onclick="toggleTree(this)" aria-expanded="false"
+						th:attr="aria-controls=|submenu-${menu.id}|, data-page-title=${menuLabel}, data-page-group=${group.label}">
+						<i aria-hidden="true"
+							th:class="${#strings.startsWith(menu.icon, 'fa') ? 'menu-icon ' + menu.icon : 'menu-icon bi ' + menu.icon}"></i>
+						<span class="menu-text" th:text="${menuLabel}">Menu</span>
+						<span class="sidebar-count"
+							th:if="${menu.count != null and !#strings.contains(#strings.toLowerCase(menu.menuName), 'notification')}"
+							th:text="${menu.count}"></span>
+						<span class="sidebar-count notification-unread-count"
+							th:if="${#strings.equalsIgnoreCase(menuLabel, 'My Notifications') and unreadNotificationCount > 0}"
+							th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}"></span>
+						<i class="bi bi-chevron-right menu-chevron" aria-hidden="true"></i>
+					</button>
+
+					<a class="tree-link"
+						th:if="${menu.children == null or #lists.isEmpty(menu.children)}"
+						th:classappend="${#strings.equalsIgnoreCase(menu.menuName, 'Dashboard') ? 'active' : ''}"
+						th:href="${currentEmployeeProfileUrl != null and menu.menuUrl != null and (#strings.contains(#strings.toLowerCase(menu.menuUrl), '/employees/{id}/profile') or #strings.contains(#strings.toLowerCase(menu.menuUrl), '/employees/%7bid%7d/profile')) ? currentEmployeeProfileUrl : menu.menuUrl}"
+						target="contentFrame"
+						th:attr="data-page-title=${menuLabel}, data-page-group=${group.label}">
+						<i aria-hidden="true"
+							th:class="${#strings.startsWith(menu.icon, 'fa') ? 'menu-icon ' + menu.icon : 'menu-icon bi ' + menu.icon}"></i>
+						<span class="menu-text" th:text="${menuLabel}">Menu</span>
+						<span class="sidebar-count"
+							th:if="${menu.count != null and !#strings.contains(#strings.toLowerCase(menu.menuName), 'notification')}"
+							th:text="${menu.count}"></span>
+						<span class="sidebar-count notification-unread-count"
+							th:if="${#strings.equalsIgnoreCase(menuLabel, 'My Notifications') and unreadNotificationCount > 0}"
+							th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}"></span>
+					</a>
+
+					<ul class="submenu" th:if="${menu.children != null and !#lists.isEmpty(menu.children)}"
+						th:id="|submenu-${menu.id}|">
+						<li th:each="child : ${menu.children}"
+							th:with="childLabel=${child.displayName != null and !#strings.isEmpty(child.displayName) ? child.displayName : child.menuName}">
+							<a class="submenu-link"
+								th:href="${currentEmployeeProfileUrl != null and child.menuUrl != null and (#strings.contains(#strings.toLowerCase(child.menuUrl), '/employees/{id}/profile') or #strings.contains(#strings.toLowerCase(child.menuUrl), '/employees/%7bid%7d/profile')) ? currentEmployeeProfileUrl : child.menuUrl}"
+								target="contentFrame"
+								th:attr="data-page-title=${childLabel}, data-page-group=${group.label}">
+								<span class="menu-text" th:text="${childLabel}">Submenu</span>
+								<span class="sidebar-count"
+									th:if="${child.count != null and !#strings.contains(#strings.toLowerCase(child.menuName), 'notification')}"
+									th:text="${child.count}"></span>
+								<span class="sidebar-count notification-unread-count"
+									th:if="${#strings.equalsIgnoreCase(childLabel, 'My Notifications') and unreadNotificationCount > 0}"
+									th:text="${unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}"></span>
+							</a>
+						</li>
+					</ul>
+				</li>
+			</ul>
+		</section>
+	</div>
+</nav>

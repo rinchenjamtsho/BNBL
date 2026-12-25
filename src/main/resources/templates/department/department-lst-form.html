@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Departments</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page department-list-page">
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="departments-title">
+            <div class="table-card-header">
+                <h2 id="departments-title" class="table-card-title">Department List</h2>
+                <span class="total-pill" th:text="${#lists.size(departments)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="departmentTable" class="table users-table department-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Department</th>
+                                <th scope="col">Department Code</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="department : ${departments}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(department.departmentName) ? '?' : #strings.substring(department.departmentName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${department.departmentName == null ? 'Unnamed department' : department.departmentName}"></span>
+                                    </div>
+                                </td>
+                                <td th:text="${#strings.isEmpty(department.departmentCode) ? '—' : department.departmentCode}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#departmentTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: []
+        });
+    });
+</script>
+</body>
+</html>

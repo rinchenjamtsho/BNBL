@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKRs Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
+<link rel="stylesheet" th:href="@{/css/bsc-pages/okr/okr-list.css}" />
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+    <main class="container">
+        <header class="header-section">
+            <div class="page-heading">
+                <span class="title-icon" aria-hidden="true">
+                    <svg width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M5 3h14a2 2 0 0 1 2 2v16l-4-2-5 2-5-2-4 2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="m8 12 2.5 2.5L16 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <h1 class="page-title">Objectives &amp; Measures</h1>
+                    <p class="page-description">Track objectives, measures, and progress across your organization.</p>
+                </div>
+            </div>
+            <a th:href="@{/okrs/form}" class="btn btn-primary">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                Add OKR
+            </a>
+        </header>
+
+        <!-- Alert Message -->
+        <div th:if="${successMessage}" class="alert alert-success">
+            <svg class="success-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+            <span th:text="${successMessage}"></span>
+        </div>
+
+        <!-- Data Table Card -->
+        <section class="card" aria-labelledby="okrs-title">
+            <div class="table-card-header">
+                <h2 id="okrs-title" class="table-card-title">All Objectives &amp; Measures</h2>
+                <span class="total-pill" th:text="'Total: ' + ${#lists.size(okrs)} + ' records'"></span>
+            </div>
+            <div th:if="${#lists.isEmpty(okrs)}" class="empty-state">
+                <div class="empty-icon" aria-hidden="true">
+                    <svg width="29" height="29" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 8.5h5l2 2h11v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                        <path d="M3 8V6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <p class="mb-0">No OKRs found.</p>
+                <p class="mt-1 mb-0">Create your first <a th:href="@{/okrs/form}">objective and measure</a>.</p>
+            </div>
+            <div th:unless="${#lists.isEmpty(okrs)}" class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Objective</th>
+                            <th>Measure</th>
+                            <th>Strategic Obj.</th>
+                            <th>Performance Cycle</th>
+                            <th>Department</th>
+                            <th class="text-center">Progress</th>
+                            <th>Status</th>
+                            <th>Active</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="okr : ${okrs}">
+                            <td><span class="code-chip" th:text="${okr.okrCode}"></span></td>
+                            
+                            <td>
+                                <span class="text-truncate" th:text="${okr.objective}" title="Full Objective"></span>
+                            </td>
+                            
+                            <td>
+                                <span class="text-truncate" th:text="${okr.keyResult}" title="Full Measure"></span>
+                            </td>
+                            
+                            <td class="text-muted" th:text="${okr.strategicObjectiveName != null ? okr.strategicObjectiveName : '—'}"></td>
+                            <td th:text="${okr.performanceCycleName != null ? okr.performanceCycleName : '—'}"></td>
+                            
+                            <!-- Department Info -->
+                            <td>
+                                <span class="department-code" th:text="${okr.departmentCode != null ? okr.departmentCode : '—'}"></span>
+                                <small class="dept-sub" th:text="${okr.departmentName != null ? okr.departmentName : ''}"></small>
+                            </td>
+                            
+                            <td class="text-center">
+                                <span class="progress-val" th:text="${okr.progressPercentage}"></span><span class="text-muted">%</span>
+                            </td>
+                            
+                            <td>
+                                <!-- Logic preserved: Assuming 'COMPLETED' gets active style based on original code logic -->
+                                  <span class="badge badge-active" 
+                                      th:if="${okr.status == 'COMPLETED'}"
+                                      th:text="${okr.status}"></span>
+                                  <span class="badge badge-status" 
+                                      th:unless="${okr.status == 'COMPLETED'}"
+                                      th:text="${okr.status}"></span>
+                            </td>
+                            
+                            <td>
+                                <span th:if="${okr.active}" class="badge badge-active">Yes</span>
+                                <span th:unless="${okr.active}" class="badge badge-inactive">No</span>
+                            </td>
+                            
+                            <td class="text-end">
+                                <a th:href="@{/okrs/edit/{id}(id=${okr.id})}" class="btn btn-action">Edit</a>
+                            </td>
+                        </tr>
+                        
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

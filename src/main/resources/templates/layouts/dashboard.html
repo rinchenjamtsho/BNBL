@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+<meta charset="UTF-8">
+<title>|| PMS ||</title>
+<link rel="icon" type="image/png" sizes="32x32"
+	th:href="@{/images/RCSC-logo.png}" />
+
+<!-- CSS Fragment -->
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+
+<!-- THIS IS FOR THE IFRAME WHERE THE FORM ARE LOADED -->
+<style type="text/css">
+/* .content-frame {
+	flex: 1;
+	width: 100%;
+	height: calc(100vh - 5px);
+	border: none;
+	overflow: auto;
+	display: block;
+} */
+
+/* =====================================================
+   PMS RESPONSIVE LAYOUT
+   ===================================================== */
+html, body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* -----------------------------------------------------
+   HEADER
+   ----------------------------------------------------- */
+.app-header {
+	position: relative;
+	z-index: 1050;
+}
+
+.app-header-inner {
+	min-height: 65px;
+}
+
+.app-header-logo {
+	max-height: 45px;
+	width: auto;
+}
+
+.app-header-title {
+	margin-left: 12px;
+	font-size: 20px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* -----------------------------------------------------
+   HAMBURGER BUTTON
+   ----------------------------------------------------- */
+.sidebar-toggle {
+	display: none;
+	background: transparent;
+	border: 0;
+	color: inherit;
+	font-size: 28px;
+	line-height: 1;
+	padding: 5px 10px 5px 0;
+	cursor: pointer;
+}
+
+/* -----------------------------------------------------
+   MAIN LAYOUT
+   ----------------------------------------------------- */
+.app-layout {
+	display: flex;
+	width: 100%;
+	height: calc(100vh - 65px);
+	overflow: hidden;
+}
+
+/* -----------------------------------------------------
+   SIDEBAR
+   ----------------------------------------------------- */
+.app-sidebar-wrapper {
+	width: 240px;
+	min-width: 240px;
+	height: 100%;
+	overflow-y: auto;
+	overflow-x: hidden;
+	transition: transform 0.25s ease;
+}
+
+/* -----------------------------------------------------
+   MAIN CONTENT
+   ----------------------------------------------------- */
+.app-main {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	padding: 0;
+	display: flex;
+	overflow: hidden;
+}
+
+/* -----------------------------------------------------
+   IFRAME
+   ----------------------------------------------------- */
+.content-frame {
+	flex: 1;
+	width: 100%;
+	height: 100%;
+	border: none;
+	display: block;
+	background: #fff;
+}
+
+/* -----------------------------------------------------
+   OVERLAY
+   ----------------------------------------------------- */
+.sidebar-overlay {
+	display: none;
+	position: fixed;
+	inset: 65px 0 0 0;
+	z-index: 1035;
+	background: rgba(0, 0, 0, 0.35);
+}
+
+/* =====================================================
+   TABLET + MOBILE
+   ===================================================== */
+@media ( max-width : 991.98px) {
+	.sidebar-toggle {
+		display: inline-block;
+	}
+	.app-sidebar-wrapper {
+		position: fixed;
+		top: 65px;
+		left: 0;
+		bottom: 0;
+		z-index: 1040;
+		transform: translateX(-100%);
+		background: transparent;
+		box-shadow: 3px 0 10px rgba(0, 0, 0, 0.15);
+	}
+	.app-sidebar-wrapper.show {
+		transform: translateX(0);
+	}
+	.sidebar-overlay.show {
+		display: block;
+	}
+	.app-main {
+		width: 100%;
+	}
+}
+
+@media ( max-width : 700px) {
+	.app-sidebar-wrapper {
+		width: 220px;
+		min-width: 220px;
+	}
+}
+
+@media ( max-width : 575.98px) {
+	.app-header-inner {
+		min-height: 58px;
+	}
+	.app-layout {
+		height: calc(100vh - 58px);
+	}
+	.app-sidebar-wrapper {
+		top: 58px;
+		width: 220px;
+		max-width: 85vw;
+	}
+	.sidebar-overlay {
+		inset: 58px 0 0 0;
+	}
+	.app-header-logo {
+		max-height: 35px;
+	}
+	.app-header-title {
+		font-size: 15px;
+		margin-left: 7px;
+	}
+	.user-label {
+		display: none;
+	}
+	.logout-separator {
+		display: none;
+	}
+	.app-header-user {
+		font-size: 12px;
+	}
+	.app-header-logout {
+		font-size: 12px;
+		padding-left: 5px;
+		padding-right: 0;
+	}
+}
+</style>
+
+	<link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+	<link rel="stylesheet" th:href="@{/css/app-shell.css}">
+	<link rel="stylesheet" th:href="@{/css/top-toast.css}">
+</head>
+<!-- <body>
+
+	Header
+	<div th:replace="~{fragments/header :: header}"></div>
+
+	<div style="display: flex; min-height: 80vh;">
+		Sidebar
+		<aside th:replace="~{fragments/sidebar :: sidebar}"></aside>
+
+					Main Content
+			<main id="section"
+			class="app-main"
+			style="flex: 1; padding: 0; display: flex;">
+
+			<iframe id="contentFrame" name="contentFrame" class="content-frame"
+				title="Application content">
+			</iframe>
+
+		</main>
+
+	</div>
+
+	JS Fragment
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+
+</body> -->
+
+<body>
+
+	<!-- SIGN-IN SUCCESS BAR (shown once, right after login) -->
+	<div th:if="${loginSuccessUser}" class="top-toast-stack">
+		<div class="top-toast toast-success" role="status">
+			<span class="toast-icon"><i class="bi bi-check-lg"></i></span>
+			<span class="toast-text">Signed in successfully. Welcome,
+				<strong th:text="${currentUserDisplayName} ?: ${loginSuccessUser}">user</strong>!</span>
+			<button type="button" class="toast-close" aria-label="Close message">&times;</button>
+			<span class="toast-progress" aria-hidden="true"></span>
+		</div>
+	</div>
+
+	<div class="app-shell">
+		<aside class="app-sidebar-wrapper" id="sidebarWrapper">
+			<div th:replace="~{fragments/sidebar :: sidebar}"></div>
+		</aside>
+
+		<div class="app-workspace">
+			<div th:replace="~{fragments/header :: header}"></div>
+			<div class="app-layout">
+				<div id="sidebarOverlay" class="sidebar-overlay"></div>
+				<main id="section" class="app-main">
+					<iframe id="contentFrame" name="contentFrame" class="content-frame"
+						th:src="@{/dashboard/content}" title="PMS Content"></iframe>
+				</main>
+			</div>
+		</div>
+	</div>
+
+
+	<!-- JS Fragment -->
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}">
+	</th:block>
+	<script th:src="@{/js/top-toast.js}"></script>
+
+
+	<script>
+		document.addEventListener("DOMContentLoaded", function() {
+			const toggle = document.getElementById("sidebarToggle");
+			const sidebar = document.getElementById("sidebarWrapper");
+			const overlay = document.getElementById("sidebarOverlay");
+			const headerDate = document.getElementById("headerDate");
+			const pageTitle = document.getElementById("pageTitle");
+			const pageSubtitle = document.getElementById("pageSubtitle");
+
+			if (headerDate) {
+				headerDate.textContent = new Intl.DateTimeFormat(undefined, {
+					weekday: "short",
+					month: "short",
+					day: "numeric",
+					year: "numeric"
+				}).format(new Date());
+			}
+
+			function openSidebar() {
+				sidebar.classList.add("show");
+				overlay.classList.add("show");
+				if (toggle) toggle.setAttribute("aria-expanded", "true");
+			}
+
+			function closeSidebar() {
+				sidebar.classList.remove("show");
+				overlay.classList.remove("show");
+				if (toggle) toggle.setAttribute("aria-expanded", "false");
+			}
+
+			if (toggle && sidebar && overlay) {
+				toggle.addEventListener("click", function() {
+					if (sidebar.classList.contains("show")) closeSidebar();
+					else openSidebar();
+				});
+				overlay.addEventListener("click", closeSidebar);
+			}
+
+			if (sidebar) {
+				sidebar.addEventListener("click", function(event) {
+					const link = event.target
+							.closest("a[target='contentFrame']");
+					if (!link) return;
+
+					document.querySelectorAll(".sidebar .tree-link, .sidebar .submenu-link")
+						.forEach(function(item) {
+							item.classList.remove("active");
+							item.removeAttribute("aria-current");
+						});
+					link.classList.add("active");
+					link.setAttribute("aria-current", "page");
+					updatePageContext(link);
+
+					if (window.innerWidth < 992 && overlay) {
+						closeSidebar();
+					}
+				});
+			}
+
+			const notificationLink = document.querySelector(".app-notification-link");
+			if (notificationLink) {
+				notificationLink.addEventListener("click", function() {
+					updatePageContext(notificationLink);
+				});
+			}
+
+			const contentFrame = document.getElementById("contentFrame");
+			window.addEventListener("message", function(event) {
+				if (event.origin !== window.location.origin
+						|| !contentFrame || event.source !== contentFrame.contentWindow
+						|| !event.data || event.data.type !== "pms-notification-count"
+						|| !Number.isSafeInteger(event.data.count) || event.data.count < 0) {
+					return;
+				}
+
+				if (event.data.count === 0) {
+					document.querySelectorAll(".notification-unread-count, .notification-unread-indicator")
+						.forEach(function(badge) { badge.remove(); });
+					return;
+				}
+
+				const displayCount = event.data.count > 99 ? "99+" : String(event.data.count);
+				document.querySelectorAll(".notification-unread-count").forEach(function(badge) {
+					badge.textContent = displayCount;
+				});
+			});
+
+			function updatePageContext(link) {
+				const title = link.dataset.pageTitle || "Dashboard";
+				const group = link.dataset.pageGroup || "My Area";
+				if (pageTitle) pageTitle.textContent = title;
+				if (pageSubtitle) pageSubtitle.textContent = group + " / " + title;
+			}
+
+			window.addEventListener("resize", function() {
+				if (window.innerWidth >= 992 && sidebar && overlay) {
+					sidebar.classList.remove("show");
+					overlay.classList.remove("show");
+				}
+			});
+		});
+	</script>
+
+</body>
+</html>

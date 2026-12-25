@@ -1,0 +1,72 @@
+.goals-list-page .goals-table-card {
+    margin-bottom: 0;
+}
+
+.goals-list-page .goals-table {
+    min-width: 1280px;
+}
+
+.goals-list-page .goals-title-cell {
+    min-width: 190px;
+    font-weight: 700;
+}
+
+.goals-list-page .goal-code-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 5px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: .66rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.goals-list-page .goals-truncate {
+    display: inline-block;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.goals-list-page .goals-status-progress {
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+}
+
+.goals-list-page .goals-empty {
+    padding: 40px 24px;
+    color: var(--bsc-muted);
+    text-align: center;
+}
+
+.goals-list-page .goals-empty > i {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: 1.2rem;
+}
+
+.goals-list-page .goals-empty p {
+    margin: 0;
+}
+
+.goals-list-page .goals-empty a {
+    color: var(--bsc-navy);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.goals-list-page .goals-empty a:hover {
+    text-decoration: underline;
+}

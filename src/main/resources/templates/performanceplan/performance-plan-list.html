@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Performance Plans Management</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page performance-plan-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
+                <div>
+                    <h1 class="users-page-title">Performance Plans Management</h1>
+                    <p class="users-page-description">Manage employee performance plans and track progress across performance cycles.</p>
+                </div>
+            </div>
+            <a th:href="@{/performance-plans/form}" class="btn users-add-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Performance Plan
+            </a>
+        </header>
+
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="plans-title">
+            <div class="table-card-header">
+                <h2 id="plans-title" class="table-card-title">All Performance Plans</h2>
+                <span class="total-pill" th:text="${#lists.size(plans)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="performancePlanTable" class="table users-table performance-plan-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Plan</th>
+                                <th scope="col">Employee</th>
+                                <th scope="col">Performance Cycle</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="plan : ${plans}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(plan.planTitle) ? '?' : #strings.substring(plan.planTitle, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${plan.planTitle == null ? 'Untitled plan' : plan.planTitle}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="performance-plan-employee"
+                                          th:text="${plan.employeeName != null ? plan.employeeName : (plan.employeeId == null ? '—' : plan.employeeId)}"></span>
+                                </td>
+                                <td th:text="${plan.performanceCycleName != null ? plan.performanceCycleName : (plan.performanceCycleId == null ? '—' : plan.performanceCycleId)}"></td>
+                                <td>
+                                    <span th:if="${plan.status != null}"
+                                          class="users-status users-status-other"
+                                          th:text="${plan.status}"></span>
+                                    <span th:if="${plan.status == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <div class="performance-plan-actions">
+                                        <a th:href="@{/performance-plans/edit/{id}(id=${plan.id})}"
+                                           class="users-edit-button" title="Edit plan">
+                                            <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                        </a>
+                                        <a th:href="@{/performance-plans/delete/{id}(id=${plan.id})}"
+                                           class="users-delete-button"
+                                           onclick="return confirm('Are you sure you want to delete this performance plan?')"
+                                           title="Delete plan">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#performancePlanTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: [],
+            language: {
+                emptyTable: 'No performance plans found. Get started by creating a new plan.'
+            }
+        });
+    });
+</script>
+</body>
+</html>

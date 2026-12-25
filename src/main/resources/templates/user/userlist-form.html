@@ -1,0 +1,141 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+<meta charset="UTF-8">
+
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+<link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+<link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<style>
+	#userTable th:last-child,
+	#userTable td:last-child {
+		width: 84px;
+		padding-right: 8px;
+		padding-left: 8px;
+		text-align: center;
+		white-space: nowrap;
+	}
+</style>
+<title>Users</title>
+</head>
+<body>
+	<section layout:fragment="content">
+		<main class="content-area admin-content users-page dashboard-layout">
+			<header class="users-page-header">
+				<a th:href="@{/user/registration-form}" class="btn users-add-button">
+					<i class="bi bi-plus-lg" aria-hidden="true"></i> Add User
+				</a>
+			</header>
+
+			<section class="users-summary" aria-label="User account totals">
+				<div class="users-summary-card users-summary-total">
+					<span class="users-summary-label">Total users</span>
+					<strong class="users-summary-value" th:text="${totalUsers}">0</strong>
+				</div>
+				<div class="users-summary-card users-summary-active">
+					<span class="users-summary-label">Active</span>
+					<strong class="users-summary-value" th:text="${activeUsers}">0</strong>
+				</div>
+				<div class="users-summary-card users-summary-inactive">
+					<span class="users-summary-label">Inactive</span>
+					<strong class="users-summary-value" th:text="${inactiveUsers}">0</strong>
+				</div>
+			</section>
+
+			<section class="card table-card admin-data-card users-table-card" aria-labelledby="users-title">
+				<div class="table-card-header">
+					<h2 id="users-title" class="table-card-title">Registered Users</h2>
+					<span class="total-pill" th:text="${#lists.size(users)} + ' records'"></span>
+				</div>
+				<div class="admin-card-body">
+					<div class="table-responsive">
+						<table id="userTable" class="table users-table align-middle">
+							<thead>
+								<tr>
+									<th scope="col">Name</th>
+									<th scope="col">CID</th>
+									<th scope="col">Contact No.</th>
+									<th scope="col">Created On</th>
+									<th scope="col">Status</th>
+									<th scope="col">Action</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="user : ${users}">
+									<td>
+										<div class="users-name-cell">
+											<span class="users-avatar"
+												th:text="${#strings.isEmpty(user.firstname) ? '?' : #strings.substring(user.firstname, 0, 1).toUpperCase() + (#strings.isEmpty(user.lastname) ? '' : #strings.substring(user.lastname, 0, 1).toUpperCase())}"></span>
+											<span class="users-full-name"
+												th:text="${(user.firstname == null ? '' : user.firstname) + ' ' + (user.lastname == null ? '' : user.lastname)}"></span>
+										</div>
+									</td>
+									<td th:text="${#strings.isEmpty(user.cidno) ? '—' : user.cidno}"></td>
+									<td th:text="${#strings.isEmpty(user.contactno) ? '—' : user.contactno}"></td>
+									<td>
+										<span class="users-created-date" th:if="${user.createdat != null}"
+											th:text="${#temporals.format(user.createdat, 'dd MMM yyyy')}"></span>
+										<span th:if="${user.createdat == null}">—</span>
+									</td>
+									<td>
+										<span th:if="${user.status != null and user.status.name() == 'ACTIVE'}"
+											class="users-status users-status-active">Active</span>
+										<span th:if="${user.status != null and user.status.name() == 'INACTIVE'}"
+											class="users-status users-status-inactive">Inactive</span>
+										<span th:if="${user.status == null or (user.status.name() != 'ACTIVE' and user.status.name() != 'INACTIVE')}"
+											class="users-status users-status-other" th:text="${user.status == null ? 'Unknown' : user.status}"></span>
+									</td>
+									<td>
+										<a th:href="@{/user/edit/{id}(id=${user.Id})}" class="users-edit-button">
+											<i class="bi bi-pencil" aria-hidden="true"></i> Edit
+										</a>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+		</main>
+	</section>
+	<!-- JS Fragment -->
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+	<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+
+	<script>
+		document.addEventListener("click", function(event) {
+			const link = event.target.closest("a.users-add-button, a.users-edit-button");
+			if (!link || event.defaultPrevented || event.button !== 0
+					|| event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+					|| link.target === "_blank" || link.getAttribute("aria-busy") === "true") {
+				return;
+			}
+
+			link.setAttribute("aria-busy", "true");
+			link.setAttribute("aria-disabled", "true");
+			link.style.pointerEvents = "none";
+			link.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading...';
+		});
+	</script>
+
+	<!-- Then initialize DataTable -->
+	<script type="text/javascript">
+		$(document).ready(function() {
+
+			$('#userTable').DataTable({
+				pageLength : 10,
+				lengthMenu : [ 5, 10, 25, 50 ],
+				ordering : true,
+				searching : true,
+				order : []
+			});
+
+		});
+	</script>
+</body>
+</html>

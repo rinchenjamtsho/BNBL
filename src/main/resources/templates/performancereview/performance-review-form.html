@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${review.id != null ? 'Edit Performance Review' : 'Create Performance Review'}">Performance Review</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/performancereview/performance-review-form.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="uf-content performance-review-form-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-clipboard2-check"></i></span>
+            <div>
+                <h1 class="uf-page-title"
+                    th:text="${review.id != null ? 'Edit Performance Review' : 'Create Performance Review'}">Create Performance Review</h1>
+                <p class="uf-page-description"
+                   th:text="${review.id != null ? 'Update this review configuration.' : 'Set up a review for a performance plan.'}">
+                    Set up a review for a performance plan.
+                </p>
+            </div>
+        </header>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show uf-message" role="status">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show uf-message" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <form th:action="@{/performance-reviews/save}" method="post" th:object="${review}"
+              autocomplete="off" class="uf-form">
+            <input type="hidden" th:field="*{id}">
+
+            <section class="uf-card" aria-labelledby="review-details-title">
+                <header class="uf-card-header">
+                    <h2 id="review-details-title"><i class="bi bi-info-circle" aria-hidden="true"></i>Review Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-review-fields">
+                        <div class="uf-field">
+                            <label for="performancePlanId" class="form-label">Performance Plan <span class="uf-required">*</span></label>
+                            <select id="performancePlanId" class="form-select" th:field="*{performancePlanId}" required>
+                                <option value="">Select Plan</option>
+                                <option th:each="plan : ${plans}" th:value="${plan.id}" th:text="${plan.planTitle}"></option>
+                            </select>
+                        </div>
+                        <div class="uf-field">
+                            <label for="reviewType" class="form-label">Review Type</label>
+                            <select id="reviewType" class="form-select" th:field="*{reviewType}">
+                                <option value="">Select Type</option>
+                                <option value="SELF_ASSESSMENT">Self Assessment</option>
+                                <option value="MANAGER_REVIEW">Manager Review</option>
+                                <option value="PEER_REVIEW">Peer Review</option>
+                                <option value="CALIBRATION">Calibration</option>
+                            </select>
+                        </div>
+                        <div class="uf-field">
+                            <label for="reviewDate" class="form-label">Review Date</label>
+                            <input id="reviewDate" type="date" class="form-control" th:field="*{reviewDate}">
+                        </div>
+
+                        <div class="uf-field performance-review-contract-option" th:if="${canConfigureContractReview}">
+                            <div class="form-check form-switch">
+                                <input id="contractPositionReview" class="form-check-input" type="checkbox" role="switch"
+                                       th:field="*{contractPositionReview}">
+                                <label for="contractPositionReview" class="form-check-label">
+                                    Contract-position executive appraisal (OSM and HR Chief review)
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="uf-field" th:if="${canConfigureContractReview}">
+                            <label for="osmReviewerId" class="form-label">OSM Reviewer</label>
+                            <select id="osmReviewerId" class="form-select" th:field="*{osmReviewerId}">
+                                <option value="">Select OSM reviewer</option>
+                                <option th:each="employee : ${employees}" th:value="${employee.id}"
+                                        th:text="${employee.employeeName}"></option>
+                            </select>
+                        </div>
+                        <div class="uf-field" th:if="${canConfigureContractReview}">
+                            <label for="hrChiefReviewerId" class="form-label">HR Chief Reviewer</label>
+                            <select id="hrChiefReviewerId" class="form-select" th:field="*{hrChiefReviewerId}">
+                                <option value="">Select HR Chief reviewer</option>
+                                <option th:each="employee : ${employees}" th:value="${employee.id}"
+                                        th:text="${employee.employeeName}"></option>
+                            </select>
+                        </div>
+                        <div class="uf-field" th:if="${canConfigureContractReview}">
+                            <label for="finalSupervisorId" class="form-label">Final Supervisor</label>
+                            <select id="finalSupervisorId" class="form-select" th:field="*{finalSupervisorId}">
+                                <option value="">Select final supervisor</option>
+                                <option th:each="employee : ${employees}" th:value="${employee.id}"
+                                        th:text="${employee.employeeName}"></option>
+                            </select>
+                            <small class="uf-field-help" th:if="${canConfigureContractReview}">
+                                Select the Board of Directors user for the CEO’s appraisal.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="uf-actions">
+                <a th:href="@{/performance-reviews/all}" class="btn uf-btn-secondary">Cancel</a>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i>
+                    <span th:text="${review.id != null ? 'Update Performance Review' : 'Save Performance Review'}">Save Performance Review</span>
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+</body>
+</html>

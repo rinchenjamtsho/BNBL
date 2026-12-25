@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 67.59 56.36">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #252d60;
+      }
+
+      .cls-1, .cls-2 {
+        stroke-width: 0px;
+      }
+
+      .cls-2 {
+        fill: #f40000;
+      }
+    </style>
+  </defs>
+  <g id="Symbol_9_0_Layer0_0_FILL" data-name="Symbol 9 0 Layer0 0 FILL">
+    <path class="cls-1" d="M67.59,50.41l-8.71-15.12H8.71L0,50.41h.23v5.96h67.13v-5.96h.23M55.33,41.36l5.27,8.94H6.99l5.16-8.94h43.19M57.97,6.3C57.97,2.06,55.9,0,51.67,0H15.81C11.57,0,9.51,2.06,9.51,6.3v26.12h6.07V6.3c0-.23.11-.34.34-.34h35.86c.23,0,.34.11.34.34v26.12h6.07V6.3h-.23Z"/>
+    <path class="cls-2" d="M43.42,17.3v-4.35h-19.48v4.35h19.48Z"/>
+  </g>
+</svg>

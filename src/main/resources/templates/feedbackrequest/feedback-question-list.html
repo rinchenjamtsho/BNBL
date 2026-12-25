@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>360 Questionnaire</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/feedbackrequest/feedback-question-list.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+<main class="content-area admin-content users-page questionnaire-page dashboard-layout">
+    <header class="users-page-header">
+    <a th:if="${canCreateQuestion}" th:href="@{/feedback-requests/questions/form}"
+       class="btn users-add-button ms-auto" data-processing-link>
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Add question
+    </a>
+    </header>
+
+    <section class="card table-card admin-data-card users-table-card questionnaire-card"
+             aria-labelledby="questionnaire-list-title">
+        <header class="table-card-header">
+            <div class="questionnaire-records-heading">
+                <h2 id="questionnaire-list-title" class="table-card-title">Questionnaire</h2>
+                <span class="total-pill" th:text="${#lists.size(questions)} + ' records'">0 records</span>
+            </div>
+        </header>
+        <div class="admin-card-body">
+            <div class="table-responsive">
+                <table id="questionnaireTable" class="table users-table questionnaire-table align-middle">
+                    <thead>
+                    <tr>
+                        <th scope="col">Questionnaire set</th>
+                        <th scope="col">Shown to</th>
+                        <th scope="col">Order</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Question</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="question : ${questions}">
+                        <td>
+                            <span class="questionnaire-set"
+                                  th:text="${question.appraiseeRole == null || question.appraiseeRole == 'SHARED' ? 'Shared across all groups' : question.appraiseeRole == 'GROUP_A' ? 'Group A' : 'Group B'}">Group A</span>
+                        </td>
+                        <td th:text="${question.respondentType == 'SELF' ? 'Self rating' : question.respondentType == 'NOMINEE' ? 'Nominee rating' : 'Self and nominees'}">Self and nominees</td>
+                        <td th:text="${question.displayOrder}">1</td>
+                        <td th:text="${question.category != null ? question.category : '-'}">Leadership</td>
+                        <td class="questionnaire-question" th:text="${question.questionText}">Question text</td>
+                        <td>
+                            <span class="badge questionnaire-status"
+                                  th:classappend="${question.active} ? ' is-active' : ' is-inactive'"
+                                  th:text="${question.active} ? 'Active' : 'Inactive'">Active</span>
+                        </td>
+                        <td>
+                            <div class="questionnaire-row-actions">
+                                <a th:href="@{/feedback-requests/questions/edit/{id}(id=${question.id})}"
+                                   class="btn btn-sm uf-btn-secondary"
+                                   data-processing-link
+                                   th:if="${canEditQuestion and question.active}">
+                                    <i class="bi bi-pencil-square" aria-hidden="true"></i> Edit
+                                </a>
+                                <form th:action="@{/feedback-requests/questions/{id}/active(id=${question.id})}"
+                                      method="post" class="d-inline" th:if="${canEditQuestion}">
+                                    <input type="hidden" name="active" th:value="${!question.active}">
+                                    <button class="btn btn-sm uf-btn-secondary" type="submit"
+                                            th:classappend="${question.active} ? ' is-deactivate' : ''"
+                                            th:text="${question.active} ? 'Deactivate' : 'Activate'">Deactivate</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
+<script>
+    $(document).ready(function() {
+        $('#questionnaireTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50],
+            ordering: true,
+            searching: true,
+            order: [],
+            language: {
+                emptyTable: 'Add shared or group-specific assessment questions before assigning 360 feedback.'
+            }
+        });
+    });
+</script>
+</body>
+</html>

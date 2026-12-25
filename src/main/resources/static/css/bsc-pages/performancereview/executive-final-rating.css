@@ -1,0 +1,79 @@
+.executive-final-rating-page .executive-final-rating-table {
+    min-width: 1180px;
+}
+
+.executive-final-rating-page .users-table-card > .table-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.executive-final-rating-page .users-table-card .table-card-title {
+    margin: 0;
+}
+
+.executive-final-rating-page .executive-final-rating-table .final-score-cell {
+    color: var(--bsc-navy);
+    font-weight: 750;
+}
+
+.executive-final-rating-page .executive-final-rating-note {
+    color: var(--bsc-muted) !important;
+    font-size: .72rem;
+}
+
+.executive-final-rating-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+@media print {
+    @page {
+        size: landscape;
+        margin: 12mm;
+    }
+
+    html,
+    body,
+    .app-layout,
+    .app-main {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    .app-header,
+    .app-sidebar-wrapper,
+    .sidebar-overlay,
+    .print-hidden {
+        display: none !important;
+    }
+
+    .app-layout,
+    .app-main {
+        display: block !important;
+    }
+
+    .executive-final-rating-page {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .executive-final-rating-page .executive-final-rating-table {
+        min-width: 0 !important;
+        width: 100%;
+        font-size: 8pt;
+    }
+
+    .executive-final-rating-page .executive-final-rating-table th:last-child,
+    .executive-final-rating-page .executive-final-rating-table td:last-child {
+        display: none;
+    }
+
+    .executive-final-rating-page .table-responsive {
+        overflow: visible !important;
+    }
+}

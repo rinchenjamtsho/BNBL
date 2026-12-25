@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Feedback</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/feedback/my-feedback.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page my-feedback-content dashboard-layout">
+        <header class="users-page-header">
+            <a class="btn-outline-edit ms-auto" th:href="@{/feedback-requests/my-360-summary}"
+               data-processing-link>
+                View approved 360 summaries
+            </a>
+        </header>
+
+        <div th:if="${privacyError}" class="alert alert-warning privacy-alert" role="alert" th:text="${privacyError}"></div>
+
+        <section th:if="${assignedRequests != null and not assignedRequests.isEmpty()}"
+                 class="card table-card admin-data-card users-table-card feedback-table-card assigned-requests-card"
+                 aria-labelledby="assigned-requests-title">
+            <header class="table-card-header">
+                <h2 id="assigned-requests-title" class="table-card-title">Feedback Requests Assigned to Me</h2>
+                <span class="total-pill" th:text="${#lists.size(assignedRequests)} + ' requests'"></span>
+            </header>
+            <div class="admin-card-body">
+                <p class="section-description">Your 360 assignments appear here once HR nominates you. You can respond after HR opens the cycle.</p>
+                <div class="table-responsive">
+                <table class="table users-table feedback-table align-middle">
+                    <thead>
+                        <tr><th scope="col">Request</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Deadline</th><th scope="col" class="text-end">Action</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="request : ${assignedRequests}">
+                            <td class="feedback-code-cell">
+                                <span th:text="${request.employeeName != null ? request.employeeName : 'Appraisee'}">Appraisee</span>
+                                <small class="d-block secondary-text" th:text="${'Feedback code: ' + request.requestCode}">Feedback code</small>
+                            </td>
+                            <td><span class="feedback-type-chip" th:text="${request.feedbackType}">360</span></td>
+                            <td th:text="${request.status == 'NOMINATIONS' ? 'Waiting for HR to open' : 'Open'}">Open</td>
+                            <td th:text="${request.deadline != null ? request.deadline : 'No deadline'}">Deadline</td>
+                            <td class="feedback-action-cell">
+                                <a th:if="${request.status == 'PENDING'}"
+                                   th:href="@{/feedback/request/{id}(id=${request.id})}" class="btn-outline-edit"
+                                   data-processing-link>Respond</a>
+                                <span th:unless="${request.status == 'PENDING'}" class="text-muted">Not open yet</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </section>
+        <div th:if="${assignedRequests != null and assignedRequests.isEmpty() and privacyError == null}"
+             class="alert alert-info assigned-empty-alert" role="status">
+            You have no feedback requests assigned to you.
+        </div>
+
+        <section class="card table-card admin-data-card users-table-card feedback-table-card feedback-records-card"
+                 aria-labelledby="my-feedback-title">
+            <header class="table-card-header">
+                <div class="feedback-records-heading">
+                    <h2 id="my-feedback-title" class="table-card-title">Feedback Received</h2>
+                    <span class="total-pill" th:text="${feedbackList == null ? 0 : #lists.size(feedbackList)} + ' records'"></span>
+                </div>
+            </header>
+
+            <!-- Empty State -->
+            <div th:if="${feedbackList == null or feedbackList.isEmpty()}" class="feedback-empty">
+                <i class="bi bi-chat-square-text" aria-hidden="true"></i>
+                <p>No non-confidential feedback is available.</p>
+            </div>
+
+            <!-- Table -->
+            <div th:if="${feedbackList != null and not feedbackList.isEmpty()}" class="admin-card-body">
+                <div class="table-responsive">
+                <table class="table users-table feedback-table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Code</th>
+                            <th scope="col">Reviewer</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Source</th>
+                            <th scope="col">Rating</th>
+                            <th scope="col">Acknowledged</th>
+                            <th scope="col">Date</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="feedback : ${feedbackList}">
+                            <td class="feedback-code-cell"><span class="request-code-chip" th:text="${feedback.feedbackCode}">FB-360-01</span></td>
+                            <td>
+                                <span th:if="${feedback.isAnonymous}" class="badge-minimal badge-neutral">Anonymous</span>
+                                <span th:unless="${feedback.isAnonymous}" class="fw-medium" th:text="${feedback.reviewerName}">John Doe</span>
+                            </td>
+                            <td th:text="${feedback.feedbackType}">Constructive</td>
+                            <td th:text="${feedback.feedbackSource}">Peer</td>
+                            <td>
+                                <span th:if="${feedback.rating != null}" class="badge-minimal feedback-type-chip" th:text="${feedback.rating}">4.5</span>
+                                <span th:unless="${feedback.rating != null}" class="text-muted small">N/A</span>
+                            </td>
+                            <td>
+                                <span th:if="${feedback.acknowledged}" class="badge-minimal badge-success-minimal">Yes</span>
+                                <span th:unless="${feedback.acknowledged}" class="badge-minimal badge-warning-minimal">No</span>
+                            </td>
+                            <td th:text="${feedback.createdAt}">2026-09-30</td>
+                            <td class="feedback-action-cell">
+                                <button class="btn-outline-edit btn-action" data-bs-toggle="modal"
+                                        th:data-bs-target="'#feedbackModal-' + ${feedback.id}">View Details</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feedback Detail Modals -->
+        <div th:each="feedback : ${feedbackList}">
+            <div class="modal fade" th:id="'feedbackModal-' + ${feedback.id}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Feedback Details</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                            <!-- Meta Data Grid -->
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <div class="detail-label">Feedback Code</div>
+                                    <div class="detail-value" th:text="${feedback.feedbackCode}">CODE</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="detail-label">Date Received</div>
+                                    <div class="detail-value" th:text="${feedback.createdAt}">Date</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="detail-label">Reviewer</div>
+                                    <div class="detail-value">
+                                        <span th:if="${feedback.isAnonymous}">Anonymous</span>
+                                        <span th:unless="${feedback.isAnonymous}" th:text="${feedback.reviewerName}">Name</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="detail-label">Type & Source</div>
+                                    <div class="detail-value">
+                                        <span th:text="${feedback.feedbackType}"></span> 
+                                        <span class="text-muted mx-1">&bull;</span> 
+                                        <span th:text="${feedback.feedbackSource}"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="detail-label">Rating</div>
+                                    <div class="detail-value">
+                                        <span th:if="${feedback.rating != null}" th:text="${feedback.rating}"></span>
+                                        <span th:unless="${feedback.rating != null}" class="text-muted">N/A</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Content -->
+                            <div class="mb-4">
+                                <div class="detail-label mb-2">Feedback Content</div>
+                                <div class="p-3 bg-light rounded" th:text="${feedback.feedbackContent}">
+                                    Content goes here...
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6" th:if="${feedback.strengths != null and not feedback.strengths.isEmpty()}">
+                                    <div class="detail-label mb-2 text-success">Strengths</div>
+                                    <div class="small" th:text="${feedback.strengths}">Strengths...</div>
+                                </div>
+                                <div class="col-md-6" th:if="${feedback.areasForImprovement != null and not feedback.areasForImprovement.isEmpty()}">
+                                    <div class="detail-label mb-2 text-danger">Areas for Improvement</div>
+                                    <div class="small" th:text="${feedback.areasForImprovement}">Improvements...</div>
+                                </div>
+                            </div>
+
+                            <!-- Context -->
+                            <div class="mt-4 pt-3 border-top" th:if="${feedback.goalSheetTitle != null or feedback.goalTitle != null}">
+                                <div class="row g-3">
+                                    <div class="col-md-6" th:if="${feedback.goalSheetTitle != null}">
+                                        <div class="detail-label">Related Goal Sheet</div>
+                                        <div class="small fw-bold" th:text="${feedback.goalSheetTitle}"></div>
+                                    </div>
+                                    <div class="col-md-6" th:if="${feedback.goalTitle != null}">
+                                        <div class="detail-label">Related Goal</div>
+                                        <div class="small fw-bold" th:text="${feedback.goalTitle}"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer bg-light">
+                            <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-primary" th:unless="${feedback.acknowledged}">Acknowledge Receipt</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+.department-form-content .department-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.department-form-content .department-description-field,
+.department-form-content .department-active-field {
+    grid-column: 1 / -1;
+}
+
+.department-form-content .department-active-field {
+    padding-top: 2px;
+}
+
+.department-form-content .department-active-field .form-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    margin: 0;
+}
+
+.department-form-content .department-active-field .form-check-input {
+    margin: 0;
+}
+
+.department-form-content .department-active-field .form-check-label {
+    color: #30364d;
+    font-size: .76rem;
+    font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+    .department-form-content .department-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .department-form-content .department-description-field,
+    .department-form-content .department-active-field {
+        grid-column: auto;
+    }
+}

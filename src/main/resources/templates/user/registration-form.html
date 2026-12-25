@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <title>Add User</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="uf-content dashboard-layout">
+        <form th:action="@{/user/save}" th:object="${user}" method="post"
+              autocomplete="off" id="registrationForm" class="uf-form">
+            <section class="uf-card" aria-labelledby="personal-details-title">
+                <header class="uf-card-header">
+                    <h2 id="personal-details-title" class="add-user-section-title"><i class="bi bi-person-vcard" aria-hidden="true"></i>Personal Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid uf-grid-personal">
+                        <div class="uf-field">
+                            <label for="firstname" class="form-label">First Name <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{firstname}" id="firstname" class="form-control"
+                                   placeholder="Enter first name" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="lastname" class="form-label">Second Name <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{lastname}" id="lastname" class="form-control"
+                                   placeholder="Enter last name" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="user_cid_no" class="form-label">Citizen No. (CID) <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{cidno}" id="user_cid_no" class="form-control"
+                                   placeholder="11-digit CID" maxlength="11" pattern="\d{11}" inputmode="numeric"
+                                   aria-describedby="cid-help"
+                                   oninput="this.value=this.value.replace(/\D/g,'').slice(0,11)" required>
+                            <small id="cid-help" class="uf-field-help">11 digits</small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="user_contact_no" class="form-label">Contact No. <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{contactno}" id="user_contact_no" class="form-control"
+                                   placeholder="8-digit mobile number" maxlength="8" pattern="\d{8}" inputmode="numeric"
+                                   aria-describedby="contact-help"
+                                   oninput="this.value=this.value.replace(/\D/g,'').slice(0,8)" required>
+                            <small id="contact-help" class="uf-field-help">8 digits</small>
+                        </div>
+                        <div class="uf-field uf-email-field">
+                            <label for="emailAddress" class="form-label">Email Address <span class="uf-required">*</span></label>
+                            <input type="email" th:field="*{emailAddress}" id="emailAddress" class="form-control"
+                                   placeholder="name@bnb.bt" required>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="uf-card uf-signin-card" aria-labelledby="signin-details-title">
+                <header class="uf-card-header">
+                    <h2 id="signin-details-title" class="add-user-section-title"><i class="bi bi-lock" aria-hidden="true"></i>Sign-in Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid uf-grid-signin">
+                        <div class="uf-field">
+                            <label for="username" class="form-label">User Name <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{username}" id="username" class="form-control"
+                                   placeholder="Enter user name" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="password" class="form-label">Password <span class="uf-required">*</span></label>
+                            <input type="password" th:field="*{password}" id="password" autocomplete="new-password"
+                                   class="form-control" placeholder="Enter password" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="confirmPassword" class="form-label">Confirm Password <span class="uf-required">*</span></label>
+                            <input type="password" th:field="*{confirmpwd}" id="confirmPassword" autocomplete="new-password"
+                                   class="form-control" placeholder="Re-enter password" aria-describedby="passwordFeedback" required>
+                            <small id="passwordFeedback" class="uf-password-feedback" aria-live="polite"></small>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            </section>
+            <div class="uf-actions">
+                <button type="reset" class="btn uf-btn-secondary">Reset</button>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i> Register User
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
+
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script>
+    const form = document.getElementById('registrationForm');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const feedback = document.getElementById('passwordFeedback');
+
+    function validatePassword() {
+        confirmPassword.classList.remove('is-invalid', 'is-valid');
+        feedback.classList.remove('is-invalid', 'is-valid');
+
+        if (confirmPassword.value === '') {
+            feedback.textContent = '';
+            return false;
+        }
+
+        if (password.value !== confirmPassword.value) {
+            feedback.textContent = 'Passwords do not match.';
+            feedback.classList.add('is-invalid');
+            confirmPassword.classList.add('is-invalid');
+            return false;
+        }
+
+        feedback.textContent = '✓ Passwords match.';
+        feedback.classList.add('is-valid');
+        confirmPassword.classList.add('is-valid');
+        return true;
+    }
+
+    password.addEventListener('input', validatePassword);
+    confirmPassword.addEventListener('input', validatePassword);
+
+    form.addEventListener('submit', function(event) {
+        if (!validatePassword()) {
+            event.preventDefault();
+            confirmPassword.focus();
+        }
+    }, true);
+
+    form.addEventListener('reset', function() {
+        window.setTimeout(function() {
+            confirmPassword.classList.remove('is-invalid', 'is-valid');
+            feedback.classList.remove('is-invalid', 'is-valid');
+            feedback.textContent = '';
+        });
+    });
+</script>
+</body>
+</html>

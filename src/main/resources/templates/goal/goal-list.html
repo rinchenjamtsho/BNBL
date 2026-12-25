@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Goals Management</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/goal/goal-list.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page goals-list-page dashboard-layout">
+        <section class="card table-card admin-data-card users-table-card goals-table-card"
+                 aria-labelledby="goals-title">
+            <div class="table-card-header">
+                <h2 id="goals-title" class="table-card-title">All Goals</h2>
+                <span class="total-pill" th:text="${#lists.size(goals)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div th:if="${#lists.isEmpty(goals)}" class="goals-empty">
+                    <i class="bi bi-inbox" aria-hidden="true"></i>
+                    <p>No goals found.Please Add the Goal from Goal Sheet</a></p>
+                </div>
+                <div th:unless="${#lists.isEmpty(goals)}" class="table-responsive">
+                    <table id="goalsTable" class="table users-table goals-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Goal Code</th>
+                                <th scope="col">Goal Title (Objective)</th>
+                                <th scope="col">Goal Sheet</th>
+                                <th scope="col">BSC Perspective</th>
+                                <th scope="col">Weightage</th>
+                                <th scope="col">Target</th>
+                                <th scope="col">Measures</th>
+                                <th scope="col">Achievement update</th>
+                                <th scope="col">Rating Guideline</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="goal : ${goals}">
+                                <td><span class="goal-code-chip" th:text="${goal.goalCode}">CODE</span></td>
+                                <td class="goals-title-cell" th:text="${goal.goalTitle}">Title</td>
+                                <td th:text="${goal.goalSheetTitle != null ? goal.goalSheetTitle : '—'}">Sheet Title</td>
+                                <td th:text="${goal.bscPerspectiveName != null ? goal.bscPerspectiveName : '—'}">BSC Perspective</td>
+                                <td th:text="${goal.weightage}">0.0</td>
+                                <td><span class="goals-truncate" th:title="${goal.target}" th:text="${goal.target}">Target</span></td>
+                                <td><span class="goals-truncate" th:title="${goal.measures}" th:text="${goal.measures}">Measures</span></td>
+                                <td>
+                                    <div><strong>Completion:</strong>
+                                        <span th:text="${goal.progressPercentage != null ? goal.progressPercentage : 0}">0</span>%
+                                    </div>
+                                    <div th:if="${!#strings.isEmpty(goal.employeeComments)}">
+                                        <strong>Update:</strong> <span th:text="${goal.employeeComments}"></span>
+                                    </div>
+                                    <div th:if="${!#strings.isEmpty(goal.completionEvidence)}">
+                                        <strong>Evidence:</strong> <span th:text="${goal.completionEvidence}"></span>
+                                    </div>
+                                    <span th:if="${goal.employeeCompletionSavedAt == null}" class="text-muted">
+                                        No completion update saved yet
+                                    </span>
+                                </td>
+                                <td><span class="goals-truncate" th:title="${goal.ratingGuideline}" th:text="${goal.ratingGuideline}">Rating Guideline</span></td>
+                                <td>
+                                    <span th:if="${goal.status != null and goal.status.name() == 'COMPLETED'}"
+                                          class="users-status users-status-active">Completed</span>
+                                    <span th:if="${goal.status != null and (goal.status.name() == 'DRAFT' or goal.status.name() == 'IN_PROGRESS' or goal.status.name() == 'COMPLETION_SUBMITTED' or goal.status.name() == 'APPROVED')}"
+                                          class="users-status goals-status-progress"
+                                          th:text="${goal.status}"></span>
+                                    <span th:if="${goal.status != null and goal.status.name() == 'CANCELLED'}"
+                                          class="users-status users-status-inactive"
+                                          th:text="${goal.status}"></span>
+                                    <span th:if="${goal.status == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <a th:if="${assignedAppraiserGoalIds.contains(goal.id)}"
+                                       th:href="@{/goal-sheets/view/{id}(id=${goal.goalSheetId})}"
+                                       class="users-edit-button" data-processing-link>
+                                        <i class="bi bi-eye" aria-hidden="true"></i> View in Goal Sheet
+                                    </a>
+                                    <a th:unless="${assignedAppraiserGoalIds.contains(goal.id)}"
+                                       th:href="@{/goals/edit/{id}(id=${goal.id})}"
+                                       class="users-edit-button" data-processing-link>
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
+<script>
+    $(document).ready(function() {
+        $('#goalsTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: []
+        });
+    });
+</script>
+</body>
+</html>

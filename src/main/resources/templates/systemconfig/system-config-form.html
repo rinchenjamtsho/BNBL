@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Config Form</title>
+    <!-- Bootstrap 5 CSS -->
+    <link th:href="@{/vendor/bootstrap@5.3.0/dist/css/bootstrap.min.css}" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa; /* Light gray background */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        .form-container {
+            max-width: 800px;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+        }
+        .card-header {
+            background-color: #ffffff;
+            border-bottom: 1px solid #eee;
+            padding: 20px 25px;
+        }
+        .card-body {
+            padding: 30px;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+        .btn-action {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #adb5bd;
+            margin-bottom: 15px;
+            margin-top: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        /* Switch styling tweaks */
+        .form-check-input:checked {
+            background-color: #252D60;
+            border-color: #252D60;
+        }
+        .form-check-label {
+            color: #495057;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        :root {
+            --kr-navy: #252d60;
+            --kr-navy-dark: #252D60;
+            --kr-red: #f40000;
+            --kr-page: #f6f7fb;
+            --kr-text: #252D60;
+            --kr-muted: #5d6385;
+            --kr-line: #d9dcea;
+            --kr-field: #c9cde0;
+        }
+
+        body {
+            background: var(--kr-page);
+            color: var(--kr-text);
+        }
+
+        .form-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 30px;
+            padding-bottom: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--kr-line);
+        }
+
+        .page-title {
+            margin: 0;
+            color: var(--kr-navy);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            margin: 5px 0 0;
+            color: var(--kr-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-card {
+            overflow: hidden;
+            background: #fff;
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+        }
+
+        .form-card-header {
+            padding: 15px 22px;
+            color: #fff;
+            background: var(--kr-navy);
+            border-bottom: 3px solid var(--kr-red);
+        }
+
+        .form-card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-card-body {
+            padding: 30px;
+        }
+
+        .form-card .form-label,
+        .form-card .form-check-label {
+            color: var(--kr-text);
+            font-weight: 600;
+        }
+
+        .form-card .form-control,
+        .form-card .form-select {
+            color: var(--kr-text);
+            background-color: #fff;
+            border: 1.5px solid var(--kr-field);
+            border-radius: 6px;
+        }
+
+        .form-card .form-control::placeholder {
+            color: #8a90ae;
+            opacity: 1;
+        }
+
+        .form-card .form-control:focus,
+        .form-card .form-select:focus {
+            border-color: var(--kr-navy);
+            outline: 3px solid var(--kr-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .section-title {
+            color: var(--kr-muted);
+            border-color: var(--kr-line);
+            letter-spacing: 0;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--kr-navy);
+            border-color: var(--kr-navy);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--kr-navy);
+            box-shadow: 0 0 0 3px rgba(244, 0, 0, .16);
+        }
+
+        .form-actions {
+            border-color: var(--kr-line) !important;
+        }
+
+        .btn-action {
+            padding: 10px 24px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .btn-save {
+            color: #fff;
+            background: var(--kr-navy);
+            border: 0;
+            border-bottom: 4px solid var(--kr-red);
+        }
+
+        .btn-save:hover,
+        .btn-save:focus-visible {
+            color: #fff;
+            background: var(--kr-navy-dark);
+        }
+
+        .btn-cancel {
+            color: var(--kr-navy);
+            background: #fff;
+            border: 1.5px solid var(--kr-field);
+        }
+
+        .btn-cancel:hover,
+        .btn-cancel:focus-visible {
+            color: var(--kr-navy);
+            background: #e9ebf5;
+        }
+
+        @media (max-width: 700px) {
+            .form-container {
+                padding: 18px 12px;
+            }
+
+            .form-card-body {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+
+    <div class="container form-container">
+        <div class="page-header">
+            <h2 class="page-title" th:text="${config.id} ? 'Edit System Configuration' : 'Add System Configuration'">System Config Form</h2>
+            <p class="page-subtitle">Manage configuration values, security, and availability.</p>
+        </div>
+
+        <div class="card form-card">
+            <div class="form-card-header">
+                <h3>System Configuration Details</h3>
+            </div>
+
+            <div class="card-body form-card-body">
+                <!-- Alerts -->
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <span th:text="${successMessage}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <!-- Form -->
+                <form th:action="@{/system-config/save}" th:object="${config}" method="post">
+                    <input type="hidden" th:field="*{id}" />
+
+                    <!-- Section: Basic Configuration -->
+                    <div class="section-title">Basic Configuration</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label for="configKey" class="form-label">Config Key</label>
+                            <input type="text" id="configKey" th:field="*{configKey}" class="form-control" placeholder="e.g., app.max.login.attempts" required />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="configType" class="form-label">Config Type</label>
+                            <input type="text" id="configType" th:field="*{configType}" class="form-control" placeholder="e.g., STRING, INTEGER, BOOLEAN" />
+                        </div>
+                    </div>
+
+                    <!-- Section: Values -->
+                    <div class="section-title">Values & Details</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12">
+                            <label for="configValue" class="form-label">Config Value</label>
+                            <textarea id="configValue" th:field="*{configValue}" class="form-control" rows="3" placeholder="Enter the configuration value..."></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" th:field="*{description}" class="form-control" rows="2" placeholder="Briefly describe what this configuration controls..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Section: Security & Status -->
+                    <div class="section-title">Security & Status</div>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" id="isEncrypted" th:field="*{isEncrypted}">
+                                <label class="form-check-label" for="isEncrypted">Value is Encrypted</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" id="active" th:field="*{active}">
+                                <label class="form-check-label" for="active">Configuration is Active</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="form-actions mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                        <a th:href="@{/system-config/all}" class="btn btn-cancel btn-action">Cancel</a>
+                        <button type="submit" class="btn btn-save btn-action">Save Configuration</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS (Optional, used for alert close buttons) -->
+    <script th:src="@{/vendor/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

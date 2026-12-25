@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${goal.id != null ? 'Edit Goal' : 'Add New Goal'}">Goal Form</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/goal/goal-form.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body th:attr="data-cycle-id=${goalSheet != null ? goalSheet.performanceCycleId : ''}">
+<section layout:fragment="content">
+    <main class="uf-content goal-form-content dashboard-layout">
+        <div class="card uf-card form-card">
+            <div class="uf-card-header form-card-header" th:unless="${canAcceptGoalSheet}">
+                <h2><i class="bi bi-pencil-square" aria-hidden="true"></i>Goal Details</h2>
+            </div>
+
+            <div class="card-body uf-card-body form-card-body">
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show uf-message" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div th:if="${canAcceptGoalSheet}" class="employee-confirmation">
+                    <h5>Employee confirmation</h5>
+                    <p>Accept the supervisor's goals to lock the complete goal sheet and begin tracking this objective. If you do not accept, submit a revision request with a written justification to return it to your supervisor.</p>
+                    <form th:action="@{/goals/{id}/accept-goal-sheet(id=${goal.id})}" method="post" class="mb-3">
+                        <button type="submit" class="btn btn-save btn-action">Accept goal sheet and track this objective</button>
+                    </form>
+                    <form th:action="@{/goals/{id}/request-goal-sheet-revision(id=${goal.id})}" method="post">
+                        <label for="employeeRevisionComments" class="form-label">Justification for returning this goal sheet for revision</label>
+                        <textarea id="employeeRevisionComments" name="comments" class="form-control" rows="3"
+                                  maxlength="1000" required></textarea>
+                        <button type="submit" class="btn btn-cancel btn-action mt-2">Submit for review</button>
+                    </form>
+                </div>
+
+                <div th:unless="${canAcceptGoalSheet}">
+                <!-- Tabs -->
+                <ul class="nav nav-tabs" id="goalTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="header-tab" data-bs-toggle="tab" data-bs-target="#header" type="button" role="tab">Goal Detail Header</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tasks-tab" data-bs-toggle="tab" data-bs-target="#tasks" type="button" role="tab">Goal Detail</button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="goalTabContent">
+                    <!-- Goal Detail Header Tab -->
+                    <div class="tab-pane fade show active" id="header" role="tabpanel">
+                        <!-- Form -->
+                        <form th:action="@{/goals/save}" th:object="${goal}" method="post" class="uf-form goal-header-form">
+                            <input type="hidden" th:field="*{id}" />
+
+                            <section class="uf-card" aria-labelledby="goal-basic-title">
+                                <header class="uf-card-header">
+                                    <h2 id="goal-basic-title"><i class="bi bi-bullseye" aria-hidden="true"></i>Basic Information</h2>
+                                </header>
+                                <div class="uf-card-body">
+                                    <div class="uf-grid">
+                                        <div class="uf-field">
+                                            <label for="goalCode" class="form-label">Goal Code</label>
+                                            <input th:if="${goal.id == null}" type="text" id="goalCode" class="form-control"
+                                                   th:value="${goalCodePreview}" readonly />
+                                            <p th:if="${goal.id != null}" class="form-control-plaintext mb-0"
+                                               th:text="${goal.goalCode}">Goal code</p>
+                                        </div>
+                                        <div class="uf-field">
+                                            <label for="goalTitle" class="form-label">Goal Title (Objective) <span class="required">*</span></label>
+                                            <input th:if="${goal.id == null}" type="text" id="goalTitle" th:field="*{goalTitle}"
+                                                   class="form-control" placeholder="Enter goal title" required />
+                                            <p th:if="${goal.id != null}" class="form-control-plaintext mb-0"
+                                               th:text="${goal.goalTitle}">Goal objective</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="uf-card" aria-labelledby="goal-sheet-title">
+                                <header class="uf-card-header">
+                                    <h2 id="goal-sheet-title"><i class="bi bi-diagram-3" aria-hidden="true"></i>Goal Sheet</h2>
+                                </header>
+                                <div class="uf-card-body">
+                                    <div class="uf-grid">
+                                        <div class="uf-field">
+                                            <label for="goalSheetId" class="form-label">Goal Sheet <span class="required">*</span></label>
+                                            <select th:if="${goal.id == null}" id="goalSheetId" th:field="*{goalSheetId}"
+                                                    class="form-select" required>
+                                                <option value="" disabled selected>Select a goal sheet</option>
+                                                <option th:each="sheet : ${goalSheets}"
+                                                        th:value="${sheet.id}"
+                                                        th:text="${sheet.sheetTitle}"
+                                                        th:attr="data-cycle-id=${sheet.performanceCycleId}"
+                                                        th:selected="${goal.goalSheetId != null and goal.goalSheetId == sheet.id}"></option>
+                                            </select>
+                                            <p th:if="${goal.id != null}" class="form-control-plaintext mb-0"
+                                               th:text="${goalSheet != null ? goalSheet.sheetTitle : (goal.goalSheetTitle != null ? goal.goalSheetTitle : 'Goal sheet')}">Goal sheet</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="uf-card" aria-labelledby="goal-metrics-title">
+                                <header class="uf-card-header">
+                                    <h2 id="goal-metrics-title"><i class="bi bi-bar-chart" aria-hidden="true"></i>Metrics &amp; Timeline</h2>
+                                </header>
+                                <div class="uf-card-body">
+                                    <div class="uf-grid">
+                                        <div class="uf-field">
+                                            <label for="weightage" class="form-label">Weightage (%)</label>
+                                            <input th:if="${goal.id == null}" type="number" step="0.01" id="weightage"
+                                                   th:field="*{weightage}" class="form-control" placeholder="0.00" />
+                                            <p th:if="${goal.id != null}" class="form-control-plaintext mb-0"
+                                               th:text="|${goal.weightage}%|">0%</p>
+                                        </div>
+                                        <div class="uf-field">
+                                            <label for="deadline" class="form-label">Deadline</label>
+                                            <input th:if="${goal.id == null}" type="datetime-local" id="deadline"
+                                                   th:field="*{deadline}" class="form-control" />
+                                            <p th:if="${goal.id != null and goalSheetDeadline != null}" class="form-control-plaintext mb-0"
+                                               th:text="${goalSheetDeadline}">Deadline</p>
+                                            <p th:if="${goal.id != null and goalSheetDeadline == null}" class="form-control-plaintext mb-0">
+                                                No deadline set
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Actions -->
+                            <div class="form-actions mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                                <a th:href="@{/goals/all}" class="btn btn-cancel btn-action">Cancel</a>
+                                <button th:if="${goal.id == null or canEditGoalHeader}" type="submit" class="btn btn-save btn-action">Save Goal</button>
+                            </div>
+                        </form>
+
+                        <div th:if="${goalSheet != null and goalSheet.supervisorComments != null and !#strings.isEmpty(goalSheet.supervisorComments)}"
+                             class="alert alert-warning mt-3">
+                            <strong>Review justification:</strong>
+                            <span th:text="${goalSheet.supervisorComments}"></span>
+                        </div>
+                        <div th:if="${goalSheet != null and goalSheet.status.name() == 'REVISION_REQUESTED'
+                                     and goalSheet.employeeComments != null and !#strings.isEmpty(goalSheet.employeeComments)}"
+                             class="alert alert-warning mt-3">
+                            <strong>Employee's revision justification:</strong>
+                            <span th:text="${goalSheet.employeeComments}"></span>
+                        </div>
+
+                        <div th:if="${canReviewGoalSheet}" class="border rounded p-3 mt-4">
+                            <h5>Review goal sheet</h5>
+                            <form th:action="@{/goals/{id}/review/approve(id=${goal.id})}" method="post" class="mb-3">
+                                <label for="approvalComments" class="form-label">Review comments (optional)</label>
+                                <textarea id="approvalComments" name="comments" class="form-control" rows="2"></textarea>
+                                <button type="submit" class="btn btn-save btn-action mt-2">Approve for employee acceptance</button>
+                            </form>
+                            <form th:action="@{/goals/{id}/review/return(id=${goal.id})}" method="post">
+                                <label for="revisionComments" class="form-label">Justification for returning the goal sheet</label>
+                                <textarea id="revisionComments" name="comments" class="form-control" rows="3"
+                                          maxlength="1000" required></textarea>
+                                <button type="submit" class="btn btn-cancel btn-action mt-2">Return for revision</button>
+                            </form>
+                        </div>
+
+                    </div>
+
+                    <!-- Goal Detail Tab -->
+                    <div class="tab-pane fade" id="tasks" role="tabpanel">
+                        <div th:if="${goal.id == null}" class="alert alert-info goal-task-header-notice" role="status">
+                            <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+                            <span>Save the goal header first to add tasks.</span>
+                        </div>
+                        <div th:if="${goal.id != null}">
+                            <div th:if="${!canTrackGoal}" class="alert alert-info goal-task-status">
+                                <span th:if="${goal.status != null and goal.status.name() == 'COMPLETION_SUBMITTED'}">
+                                    This goal's achievement has been submitted to the supervisor for approval.
+                                </span>
+                                <span th:if="${goal.status != null and goal.status.name() == 'COMPLETED'}">
+                                    This goal's achievement has been approved.
+                                </span>
+                                <span th:if="${goal.status == null or (goal.status.name() != 'COMPLETION_SUBMITTED' and goal.status.name() != 'COMPLETED')}">
+                                    Goal tracking opens after the employee accepts the approved goal sheet.
+                                </span>
+                            </div>
+                            <div th:if="${goal.supervisorComments != null and !#strings.isEmpty(goal.supervisorComments)}"
+                                 class="alert alert-warning">
+                                <strong>Supervisor feedback:</strong>
+                                <span th:text="${goal.supervisorComments}"></span>
+                            </div>
+                            <section class="card goal-tasks-card" aria-labelledby="goal-tasks-title">
+                                <header class="goal-tasks-card-header">
+                                    <h4 id="goal-tasks-title" class="goal-tasks-card-title">Goal Tasks</h4>
+                                    <span class="goal-task-count"
+                                          th:text="${#lists.size(tasks)} + ' records'">0 records</span>
+                                </header>
+                                <div class="goal-tasks-card-body">
+                            <div class="task-table-scroll">
+                                <table class="tasks-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Task Title</th>
+                                            <th>Task Detail</th>
+                                            <th>Supporting Document</th>
+                                            <th>Completion (%)</th>
+                                            <th th:if="${canTrackGoal}">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr th:each="task : ${tasks}">
+                                            <td>
+                                                <form th:if="${canTrackGoal}" th:id="|task-form-${task.id}|"
+                                                      th:action="@{/goals/{goalId}/tasks/{taskId}(goalId=${goal.id},taskId=${task.id})}"
+                                                      method="post" enctype="multipart/form-data"></form>
+                                                <input th:if="${canTrackGoal}" type="text" name="taskTitle" th:attr="form=|task-form-${task.id}|"
+                                                       th:value="${task.taskTitle}" placeholder="Task title" required>
+                                                <span th:unless="${canTrackGoal}" th:text="${task.taskTitle}">Task title</span>
+                                            </td>
+                                            <td>
+                                                <textarea th:if="${canTrackGoal}" name="taskDetail" th:attr="form=|task-form-${task.id}|"
+                                                          rows="2" placeholder="Task details" th:text="${task.taskDetail}"></textarea>
+                                                <span th:unless="${canTrackGoal}" th:text="${task.taskDetail}">Task detail</span>
+                                            </td>
+                                            <td>
+                                                <input th:if="${canTrackGoal}" type="file" name="supportingDocumentFile"
+                                                       th:attr="form=|task-form-${task.id}|"
+                                                       accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg">
+                                                <div th:if="${task.supportingDocumentPath != null}" class="task-document-links">
+                                                    <span><i class="bi bi-file-earmark-text" aria-hidden="true"></i><span th:text="${task.supportingDocument}">Supporting document</span></span>
+                                                    <a th:href="@{/goals/{goalId}/tasks/{taskId}/document(goalId=${goal.id},taskId=${task.id})}"
+                                                       target="_blank" rel="noopener"><i class="bi bi-eye" aria-hidden="true"></i>View</a>
+                                                </div>
+                                                <span th:if="${task.supportingDocumentPath == null and task.supportingDocument != null}"
+                                                      th:text="${task.supportingDocument}">Document</span>
+                                            </td>
+                                            <td>
+                                                <input th:if="${canTrackGoal}" type="number" name="completionPercentage" th:attr="form=|task-form-${task.id}|"
+                                                       th:value="${task.completionPercentage}" min="0" max="100" step="0.01" placeholder="%" required>
+                                                <div th:unless="${canTrackGoal}" class="task-completion-display">
+                                                    <span th:text="|${task.completionPercentage}%|">0%</span>
+                                                    <div class="task-completion-bar" aria-hidden="true">
+                                                        <span th:style="|width: ${task.completionPercentage}%;|"></span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td th:if="${canTrackGoal}">
+                                                <button type="submit" class="task-save-button" th:attr="form=|task-form-${task.id}|">Save</button>
+                                            </td>
+                                        </tr>
+                                        <tr th:if="${canTrackGoal}">
+                                            <td>
+                                                <form id="new-task-form" th:action="@{/goals/{goalId}/tasks/add(goalId=${goal.id})}"
+                                                      method="post" enctype="multipart/form-data"></form>
+                                                <input type="text" name="taskTitle" form="new-task-form"
+                                                       placeholder="Task title" maxlength="200" required>
+                                            </td>
+                                            <td>
+                                                <textarea name="taskDetail" form="new-task-form" rows="2"
+                                                          placeholder="Task details" maxlength="1000"></textarea>
+                                            </td>
+                                            <td>
+                                                <input type="file" name="supportingDocumentFile" form="new-task-form"
+                                                       accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg">
+                                            </td>
+                                            <td>
+                                                <input type="number" name="completionPercentage" form="new-task-form"
+                                                       min="0" max="100" step="0.01" value="0" required>
+                                            </td>
+                                            <td>
+                                                <button type="submit" form="new-task-form" class="task-add-button">Add task</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                                </div>
+                            </section>
+                            <div th:if="${canSubmitGoalCompletion}" class="mt-4 pt-3 border-top">
+                                <form th:action="@{/goals/{id}/completion/submit(id=${goal.id})}" method="post">
+                                    <p class="text-muted mb-3">
+                                        Add or update the tasks and completion percentages above, then submit this goal for supervisor approval.
+                                    </p>
+                                    <div class="d-flex justify-content-end">
+                                        <button type="submit" class="btn btn-save btn-action">
+                                            Submit this goal for approval
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div th:if="${canReviewGoalCompletion}" class="border rounded p-3 mt-4">
+                                <h5>Review task completion for this goal</h5>
+                                <p>Review the saved task completion percentages above before approving or returning this goal.</p>
+                                <form th:action="@{/goals/{id}/completion/approve(id=${goal.id})}" method="post" class="mb-3">
+                                    <label for="goalCompletionApprovalComments" class="form-label">Approval comments (optional)</label>
+                                    <textarea id="goalCompletionApprovalComments" name="comments"
+                                              class="form-control" rows="2" maxlength="500"></textarea>
+                                    <button type="submit" class="btn btn-save btn-action mt-2">
+                                        Approve this goal
+                                    </button>
+                                </form>
+                                <form th:action="@{/goals/{id}/completion/return(id=${goal.id})}" method="post">
+                                    <label for="goalCompletionReturnComments" class="form-label">
+                                        Reason for returning this goal for revision
+                                    </label>
+                                    <textarea id="goalCompletionReturnComments" name="comments"
+                                              class="form-control" rows="3" maxlength="500" required></textarea>
+                                    <button type="submit" class="btn btn-cancel btn-action mt-2">
+                                        Return for revision
+                                    </button>
+                                </form>
+                            </div>
+                            <div th:if="${goal.status != null and goal.status.name() == 'COMPLETION_SUBMITTED'}" class="alert alert-info mt-4">
+                                This goal has been submitted to the supervisor for approval.
+                            </div>
+                            <div th:if="${goal.status != null and goal.status.name() == 'COMPLETED'}" class="alert alert-success goal-task-status mt-4">
+                                The supervisor approved this goal's achievement.
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</section>
+    <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+    <th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+    <script>
+        // Automatically switch to tasks tab if URL parameter is present
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab');
+            if (tab === 'tasks') {
+                const tasksTab = document.getElementById('tasks-tab');
+                if (tasksTab) {
+                    tasksTab.click();
+                }
+            }
+
+        });
+    </script>
+</body>
+</html>

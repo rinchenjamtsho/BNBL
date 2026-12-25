@@ -1,0 +1,19 @@
+main.dashboard-layout {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 auto !important;
+    padding: 16px 30px 24px !important;
+}
+
+@media (max-width: 760px) {
+    main.dashboard-layout {
+        padding: 16px 18px 24px !important;
+    }
+}
+
+@media (max-width: 520px) {
+    main.dashboard-layout {
+        padding: 14px 12px 20px !important;
+    }
+}

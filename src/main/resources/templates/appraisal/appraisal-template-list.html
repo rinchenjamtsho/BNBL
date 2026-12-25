@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Appraisal Templates</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page appraisal-template-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-journal-check"></i></span>
+                <div>
+                    <h1 class="users-page-title">Appraisal Templates</h1>
+                    <p class="users-page-description">Manage appraisal templates and assessment requirements for your organization.</p>
+                </div>
+            </div>
+            <a th:if="${canManageTemplates}" th:href="@{/appraisal-templates/form}" class="btn users-add-button">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Template
+            </a>
+        </header>
+
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="templates-title">
+            <div class="table-card-header">
+                <h2 id="templates-title" class="table-card-title">All Appraisal Templates</h2>
+                <span class="total-pill" th:text="${#lists.size(templates)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="appraisalTemplateTable" class="table users-table appraisal-template-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Template</th>
+                                <th scope="col">Code</th>
+                                <th scope="col">Description</th>
+                                <th scope="col">Employee Group</th>
+                                <th scope="col">Self Assessment</th>
+                                <th scope="col">Supervisor Assessment</th>
+                                <th scope="col">Status</th>
+                                <th th:if="${canManageTemplates}" scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="template : ${templates}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(template.templateName) ? '?' : #strings.substring(template.templateName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${template.templateName == null ? 'Unnamed template' : template.templateName}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="appraisal-template-code"
+                                          th:text="${#strings.isEmpty(template.templateCode) ? '—' : template.templateCode}"></span>
+                                </td>
+                                <td class="appraisal-template-description"
+                                    th:title="${template.description}"
+                                    th:text="${#strings.isEmpty(template.description) ? '—' : template.description}"></td>
+                                <td th:text="${template.employeeGroupName != null ? template.employeeGroupName : (template.employeeGroupId == null ? '—' : template.employeeGroupId)}"></td>
+                                <td>
+                                    <span th:if="${template.selfAssessmentRequired == true}"
+                                          class="users-status users-status-active">Required</span>
+                                    <span th:if="${template.selfAssessmentRequired == false}"
+                                          class="users-status users-status-other">Not required</span>
+                                    <span th:if="${template.selfAssessmentRequired == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <span th:if="${template.supervisorAssessmentRequired == true}"
+                                          class="users-status users-status-active">Required</span>
+                                    <span th:if="${template.supervisorAssessmentRequired == false}"
+                                          class="users-status users-status-other">Not required</span>
+                                    <span th:if="${template.supervisorAssessmentRequired == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <span th:if="${template.active == true}"
+                                          class="users-status users-status-active">Active</span>
+                                    <span th:if="${template.active == false}"
+                                          class="users-status users-status-inactive">Inactive</span>
+                                    <span th:if="${template.active == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td th:if="${canManageTemplates}">
+                                    <a th:href="@{/appraisal-templates/edit/{id}(id=${template.id})}" class="users-edit-button">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#appraisalTemplateTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: [],
+            language: {
+                emptyTable: 'No appraisal templates found.'
+            }
+        });
+    });
+</script>
+</body>
+</html>

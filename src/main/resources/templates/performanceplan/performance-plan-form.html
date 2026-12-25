@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${plan.id != null ? 'Edit Performance Plan' : 'Create Performance Plan'}">Performance Plan</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/performanceplan/performance-plan-form.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="uf-content performance-plan-form-content">
+        <header class="uf-page-header">
+            <span class="uf-title-icon" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>
+            <div>
+                <h1 class="uf-page-title"
+                    th:text="${plan.id != null ? 'Edit Performance Plan' : 'Create Performance Plan'}">Create Performance Plan</h1>
+                <p class="uf-page-description"
+                   th:text="${plan.id != null ? 'Update plan assignments and comments.' : 'Set up an employee plan for a performance cycle.'}">
+                    Set up an employee plan for a performance cycle.
+                </p>
+            </div>
+        </header>
+
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show uf-message" role="status">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show uf-message" role="alert">
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <form th:action="@{/performance-plans/save}" method="post" th:object="${plan}"
+              autocomplete="off" class="uf-form">
+            <section class="uf-card" aria-labelledby="plan-details-title">
+                <header class="uf-card-header">
+                    <h2 id="plan-details-title"><i class="bi bi-info-circle" aria-hidden="true"></i>Basic Information</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-plan-fields">
+                        <div class="uf-field performance-plan-title-field">
+                            <label for="planTitle" class="form-label">Plan Title <span class="uf-required">*</span></label>
+                            <input id="planTitle" type="text" class="form-control" th:field="*{planTitle}"
+                                   placeholder="e.g., Q4 2026 Performance Plan" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="employeeId" class="form-label">Employee ID</label>
+                            <input id="employeeId" type="number" class="form-control" th:field="*{employeeId}"
+                                   placeholder="Enter Employee ID">
+                        </div>
+                        <div class="uf-field">
+                            <label for="performanceCycleId" class="form-label">Performance Cycle <span class="uf-required">*</span></label>
+                            <select id="performanceCycleId" class="form-select" th:field="*{performanceCycleId}" required>
+                                <option value="">Select Cycle</option>
+                                <option th:each="cycle : ${cycles}" th:value="${cycle.id}" th:text="${cycle.cycleName}"></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="uf-card" aria-labelledby="plan-comments-title">
+                <header class="uf-card-header">
+                    <h2 id="plan-comments-title"><i class="bi bi-chat-left-text" aria-hidden="true"></i>Comments</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid performance-plan-comments">
+                        <div class="uf-field">
+                            <label for="employeeComments" class="form-label">Employee Comments</label>
+                            <textarea id="employeeComments" class="form-control" th:field="*{employeeComments}"
+                                      rows="4" placeholder="Employee's perspective and notes..."></textarea>
+                        </div>
+                        <div class="uf-field">
+                            <label for="managerComments" class="form-label">Manager Comments</label>
+                            <textarea id="managerComments" class="form-control" th:field="*{managerComments}"
+                                      rows="4" placeholder="Manager's feedback and observations..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="uf-actions">
+                <a th:href="@{/performance-plans/all}" class="btn uf-btn-secondary">Cancel</a>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i>
+                    <span th:text="${plan.id != null ? 'Update Performance Plan' : 'Save Performance Plan'}">Save Performance Plan</span>
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+</body>
+</html>

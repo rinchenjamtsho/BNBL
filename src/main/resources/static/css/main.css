@@ -1,0 +1,235 @@
+@charset "ISO-8859-1";
+
+:root {
+    --bnb-navy: var(--navy);
+    --bnb-navy-dark: var(--navy-dark);
+    --bnb-navy-light: var(--navy-light);
+    --bnb-red: var(--red);
+
+    --text: var(--ink);
+    --placeholder: #8a90ae;
+    --bg: var(--bg-card);
+    --page-bg: var(--bg-body);
+    --hover: var(--line-light);
+    --border: var(--field);
+    --border-soft: var(--line);
+
+    /* Legacy aliases used across existing pages */
+    --line-soft: var(--line);
+
+    /* Messages and badges */
+    --success: var(--ok);
+    --success-bg: var(--ok-bg);
+    --warning: var(--warn);
+    --warning-bg: var(--warn-bg);
+    --error-bg: var(--err-bg);
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    height: 56px;
+    background-color: #343a40;
+    color: white;
+    padding: 10px;
+}
+
+header.app-header {
+	height: auto;
+	min-height: 60px;
+	display: flex;
+	align-items: center;
+	padding: 6px 20px;
+	background: var(--bg-body);
+	color: var(--bnb-navy);
+	border-bottom: 1px solid var(--line);
+	flex-shrink: 0;
+}
+
+.app-header-inner {
+	width: 100%;
+	padding: 0;
+}
+
+.app-header-logo {
+	height: 38px;
+	margin-right: 14px;
+	padding: 5px 10px;
+	background: var(--bg);
+	border-radius: 4px;
+}
+
+.app-header-title {
+	color: var(--bnb-navy);
+	font-size: 20px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.app-header-user {
+	color: var(--bnb-navy);
+	font-weight: 600;
+}
+
+.app-header-logout {
+	padding: 0;
+	color: var(--bnb-navy);
+	font-weight: 600;
+	text-decoration: underline;
+	text-decoration-color: var(--bnb-red);
+	text-underline-offset: 4px;
+}
+
+footer {
+    position: fixed;     /* make it fixed at bottom */
+    bottom: 0;           /* align to bottom */
+    left: 0;             /* full width */
+    width: 100%;
+    height: 40px;
+    background-color: #343a40;
+    color: white;
+    text-align: center;
+    line-height: 10px;   /* vertical center text */
+    z-index: 1000;       /* above content */
+}
+
+/* Main container */
+main {
+    flex: 1;
+    display: flex;
+    min-height: 0; /* important for flex overflow to work */
+}
+
+/* Sidebar */
+aside {
+    width: 200px;
+	background-color: var(--bg-body);
+    padding: 5px;
+    overflow-y: auto; /* scroll sidebar if too tall */
+}
+
+.sidebar {
+	display: flex;
+	flex: 0 0 240px;
+	flex-direction: column;
+	width: 240px;
+	min-height: 100%;
+	padding: 0;
+	overflow: visible;
+	background: #252d60;
+}
+
+#section {
+	background: var(--bg);
+}
+
+.content-frame {
+	background: var(--bg);
+}
+
+body:not(.login-page):not(.login-body) {
+	color: var(--text);
+	background: var(--bg);
+}
+
+body:not(.login-page):not(.login-body) h1,
+body:not(.login-page):not(.login-body) h2,
+body:not(.login-page):not(.login-body) h3,
+body:not(.login-page):not(.login-body) h4,
+body:not(.login-page):not(.login-body) h5,
+body:not(.login-page):not(.login-body) h6 {
+	color: var(--bnb-navy);
+}
+
+body:not(.login-page):not(.login-body) .form-control,
+body:not(.login-page):not(.login-body) .form-select {
+	color: var(--text);
+	background-color: var(--bg-card);
+	border-color: var(--field);
+}
+
+body:not(.login-page):not(.login-body) .form-control::placeholder {
+	color: var(--placeholder);
+}
+
+body:not(.login-page):not(.login-body) .form-control:focus,
+body:not(.login-page):not(.login-body) .form-select:focus {
+	border-color: var(--bnb-red);
+	box-shadow: 0 0 0 0.2rem rgb(244 0 0 / 12%);
+}
+
+body:not(.login-page):not(.login-body) input[type="checkbox"] {
+	accent-color: var(--bnb-red);
+}
+
+body:not(.login-page):not(.login-body) .btn-primary {
+	color: var(--bg);
+	background-color: var(--bnb-navy);
+	border-color: var(--bnb-navy);
+	border-bottom: 2px solid var(--bnb-red);
+}
+
+body:not(.login-page):not(.login-body) .btn-primary:hover,
+body:not(.login-page):not(.login-body) .btn-primary:active {
+	color: var(--bg);
+	background-color: var(--bnb-navy-dark);
+	border-color: var(--bnb-navy-dark);
+	border-bottom-color: var(--bnb-red);
+}
+
+body:not(.login-page):not(.login-body) .btn-primary:focus-visible {
+	outline: 2px solid var(--bnb-red);
+	outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+	header.app-header {
+		padding: 6px 12px;
+	}
+
+	.app-header-title {
+		font-size: 16px;
+		white-space: normal;
+	}
+
+	.app-header-logo {
+		height: 34px;
+		margin-right: 8px;
+	}
+
+	.sidebar {
+		flex-basis: 220px;
+		width: 220px;
+	}
+}
+
+/* Main content section */
+section {
+    flex-grow: 1;
+    padding: 10px;
+    overflow-y: auto; /* scrollable content */
+    min-height: 0; /* important for flex scrolling */
+/*     background-color: #e9ecef; */
+}
+
+
+/* Example of overriding a conflicting style */
+fieldset {
+	border: 1px solid #666 !important; /* Re-add the border */
+	padding: 10px !important; /* Add some padding */
+}
+
+legend {
+	float: none; /* Reset float issues */
+	width: auto; /* Ensure legend width is correct */
+	padding: 0 10px; /* Add padding to the legend text */
+	font-size: 20px;
+}

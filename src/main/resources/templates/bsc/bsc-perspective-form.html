@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${perspective.id == null ? 'Add BSC Perspective' : 'Edit BSC Perspective'}">BSC Perspective</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-form.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="uf-content bsc-perspective-form-content dashboard-layout">
+        <div th:if="${error}" class="alert alert-danger uf-message" role="alert">
+            <span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/bsc-perspectives/save}" th:object="${perspective}" method="post"
+              autocomplete="off" class="uf-form">
+            <input type="hidden" th:field="*{id}">
+
+            <section class="uf-card" aria-labelledby="perspective-details-title">
+                <header class="uf-card-header">
+                    <h2 id="perspective-details-title"><i class="bi bi-layers" aria-hidden="true"></i>Perspective Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid bsc-perspective-fields">
+                        <div class="uf-field">
+                            <label for="perspectiveCode" class="form-label">Perspective Code <span class="uf-required">*</span></label>
+                            <input id="perspectiveCode" type="text" th:field="*{perspectiveCode}"
+                                   th:classappend="${#fields.hasErrors('perspectiveCode')} ? 'is-invalid'"
+                                   class="form-control" placeholder="e.g., FIN" required>
+                            <small class="uf-field-help bsc-perspective-error"
+                                   th:if="${#fields.hasErrors('perspectiveCode')}"
+                                   th:errors="*{perspectiveCode}"></small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="perspectiveName" class="form-label">Perspective Name <span class="uf-required">*</span></label>
+                            <input id="perspectiveName" type="text" th:field="*{perspectiveName}"
+                                   th:classappend="${#fields.hasErrors('perspectiveName')} ? 'is-invalid'"
+                                   class="form-control" placeholder="Enter perspective name" required>
+                            <small class="uf-field-help bsc-perspective-error"
+                                   th:if="${#fields.hasErrors('perspectiveName')}"
+                                   th:errors="*{perspectiveName}"></small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="displayOrder" class="form-label">Display Order</label>
+                            <input id="displayOrder" type="number" th:field="*{displayOrder}"
+                                   class="form-control" placeholder="1" min="1">
+                        </div>
+                        <div class="uf-field bsc-perspective-description">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" th:field="*{description}" class="form-control"
+                                      rows="3" placeholder="Optional description of the perspective"></textarea>
+                        </div>
+                        <div class="uf-field bsc-perspective-active">
+                            <div class="form-check form-switch">
+                                <input id="active" class="form-check-input" type="checkbox" role="switch"
+                                       th:field="*{active}">
+                                <label for="active" class="form-check-label">Active Status</label>
+                            </div>
+                            <small class="uf-field-help">Toggle to make this perspective available for use in the Balanced Scorecard.</small>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="uf-actions">
+                <a th:href="@{/bsc-perspectives/all}" class="btn uf-btn-secondary">Cancel</a>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i>
+                    <span th:text="${perspective.id == null ? 'Save Perspective' : 'Update Perspective'}">Save Perspective</span>
+                </button>
+            </div>
+        </form>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+</body>
+</html>

@@ -1,0 +1,104 @@
+/* Local fonts (served from static/images/Typography) */
+
+/* Poppins */
+@font-face { font-family: "Poppins"; src: url("../images/Typography/Poppins/Poppins-Light.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../images/Typography/Poppins/Poppins-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../images/Typography/Poppins/Poppins-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../images/Typography/Poppins/Poppins-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../images/Typography/Poppins/Poppins-MediumItalic.ttf") format("truetype"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../images/Typography/Poppins/Poppins-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../images/Typography/Poppins/Poppins-SemiBoldItalic.ttf") format("truetype"); font-weight: 600; font-style: italic; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../images/Typography/Poppins/Poppins-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Poppins"; src: url("../images/Typography/Poppins/Poppins-BoldItalic.ttf") format("truetype"); font-weight: 700; font-style: italic; font-display: swap; }
+
+/* Noto Serif (no Medium file available; weight 500 falls back to Regular) */
+@font-face { font-family: "Noto Serif"; src: url("../images/Typography/Noto%20Serif/NotoSerif-Light.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif"; src: url("../images/Typography/Noto%20Serif/NotoSerif-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif"; src: url("../images/Typography/Noto%20Serif/NotoSerif-SemiBold.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif"; src: url("../images/Typography/Noto%20Serif/NotoSerif-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Noto Serif"; src: url("../images/Typography/Noto%20Serif/NotoSerif-Black.ttf") format("truetype"); font-weight: 900; font-style: normal; font-display: swap; }
+
+:root {
+    --font-heading: "Poppins", sans-serif;
+    --font-body: "Noto Serif", serif;
+}
+
+body,
+body :where(*:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(small):not(.small):not(figcaption):not(caption):not(.caption):not(.text-caption):not(.form-text):not([role="heading"]):not(svg):not(svg *):not(code):not(code *):not(pre):not(pre *):not([class~="bi"]):not([class~="fa"]):not([class*="bi-"]):not([class*="fa-"])) {
+    font-family: var(--font-body) !important;
+    font-size: 10pt !important;
+}
+
+body :where(
+    h3, h4, h5, h6,
+    [role="heading"]:not([aria-level="1"]):not([aria-level="2"]),
+    .section-title, .section-heading, .card-title, .modal-title, .app-header-title,
+    [class*="title"]:not([class*="icon"]):not([class*="cell"]):not([class*="field"]):not([class*="subtitle"]),
+    [class*="heading"]:not([class*="icon"]),
+    [class*="subtitle"]
+) {
+    font-family: var(--font-heading) !important;
+    font-size: 16pt !important;
+    font-weight: 700 !important;
+}
+
+body :where(
+    h1, h2,
+    [role="heading"][aria-level="1"], [role="heading"][aria-level="2"],
+    .page-title, .page-heading, .dashboard-title, .feedback-page-title,
+    .users-page-title, .uf-page-title, .users-page-heading, .brand-title
+) {
+    font-family: var(--font-heading) !important;
+    font-size: 26pt !important;
+    font-weight: 700 !important;
+}
+
+body :where(small, .small, figcaption, caption, .caption, .text-caption, .form-text) {
+    font-family: var(--font-body) !important;
+    font-size: 6pt !important;
+}
+
+body :where(.app-page-title) {
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+}
+
+body :where(.sidebar-brand-name, .app-user-name) {
+    font-family: var(--font-heading) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+body :where(.app-user-avatar) {
+    font-family: var(--font-heading) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+}
+
+body :where(.app-page-subtitle, .app-header-date, .app-user-role, .sidebar-brand-tagline) {
+    font-family: var(--font-body) !important;
+    font-size: 10px !important;
+    font-weight: 400 !important;
+}
+
+body :where(.sidebar-group-label) {
+    font-family: var(--font-heading) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+}
+
+body :where(.sidebar .tree-parent, .sidebar .tree-link) {
+    font-family: var(--font-body) !important;
+    font-size: 11px !important;
+}
+
+body :where(.sidebar .submenu-link) {
+    font-family: var(--font-body) !important;
+    font-size: 10px !important;
+}
+
+body :where(.sidebar-count, .app-header-logout) {
+    font-family: var(--font-heading) !important;
+    font-size: 10px !important;
+}

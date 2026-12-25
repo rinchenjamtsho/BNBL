@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rating Scale Form</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <style>
+        :root {
+            --kr-navy: #252d60;
+            --kr-navy-dark: #252D60;
+            --kr-red: #f40000;
+            --kr-page: #f6f7fb;
+            --kr-text: #252D60;
+            --kr-muted: #5d6385;
+            --kr-line: #d9dcea;
+            --kr-field: #c9cde0;
+        }
+
+        body {
+            background: var(--kr-page);
+            color: var(--kr-text);
+        }
+
+        .form-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding-top: 30px;
+            padding-bottom: 30px;
+        }
+
+        .form-card {
+            overflow: hidden;
+            background: #fff;
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+        }
+
+        .form-card-header {
+            padding: 15px 22px;
+            color: #fff;
+            background: var(--kr-navy);
+            border-bottom: 3px solid var(--kr-red);
+        }
+
+        .form-card-header h3 {
+            margin: 0;
+            color: #fff !important;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .form-card-body {
+            padding: 30px;
+        }
+
+        .form-card .form-label,
+        .form-card .form-check-label {
+            color: var(--kr-text);
+            font-weight: 600;
+        }
+
+        .form-card .form-control,
+        .form-card .form-select {
+            color: var(--kr-text);
+            background-color: #fff;
+            border: 1.5px solid var(--kr-field);
+            border-radius: 6px;
+        }
+
+        .form-card .form-control::placeholder {
+            color: #8a90ae;
+            opacity: 1;
+        }
+
+        .form-card .form-control:focus,
+        .form-card .form-select:focus {
+            border-color: var(--kr-navy);
+            outline: 3px solid var(--kr-red);
+            outline-offset: 1px;
+            box-shadow: none;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--kr-navy);
+            border-color: var(--kr-navy);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--kr-navy);
+            box-shadow: 0 0 0 3px rgba(244, 0, 0, .16);
+        }
+
+        .form-actions {
+            border-color: var(--kr-line) !important;
+        }
+
+        .btn-action {
+            padding: 10px 24px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+
+        .btn-save {
+            color: #fff;
+            background: var(--kr-navy);
+            border: 0;
+            border-bottom: 4px solid var(--kr-red);
+        }
+
+        .btn-save:hover,
+        .btn-save:focus-visible {
+            color: #fff;
+            background: var(--kr-navy-dark);
+        }
+
+        .btn-cancel {
+            color: var(--kr-navy);
+            background: #fff;
+            border: 1.5px solid var(--kr-field);
+        }
+
+        .btn-cancel:hover,
+        .btn-cancel:focus-visible {
+            color: var(--kr-navy);
+            background: #e9ebf5;
+        }
+
+        @media (max-width: 700px) {
+            .form-container {
+                padding: 18px 12px;
+            }
+
+            .form-card-body {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions .btn {
+                width: 100%;
+            }
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/ratingscale/rating-scale-form.css}">
+</head>
+<body>
+    <main class="container form-container content-area admin-content dashboard-layout rating-scale-form-page">
+        <section class="card form-card">
+            <div class="form-card-header">
+                <h3>Rating Scale Details</h3>
+            </div>
+            <div class="card-body form-card-body">
+                <p class="text-muted">
+                    Goal sheets and 360 feedback use Rating Value as the configured score. Maintain the description as
+                    the rating guideline; maintain assessment criteria in the 360 questionnaire.
+                </p>
+                <form th:action="@{/rating-scales/save}" th:object="${ratingScale}" method="post">
+                    <input type="hidden" th:field="*{id}">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="ratingCode" class="form-label">Rating Code</label>
+                            <input id="ratingCode" type="text" class="form-control" th:field="*{ratingCode}"
+                                   maxlength="30" placeholder="e.g., RS-01" required
+                                   th:readonly="${ratingScaleLockedValues}">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="ratingName" class="form-label">Rating Name</label>
+                            <input id="ratingName" type="text" class="form-control" th:field="*{ratingName}"
+                                   maxlength="100" placeholder="e.g., Exceeds Expectations" required
+                                   th:readonly="${ratingScaleLockedValues}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="ratingValue" class="form-label">Rating Value</label>
+                            <input id="ratingValue" type="number" class="form-control" th:field="*{ratingValue}"
+                                   min="1" max="5" step="0.01" required th:readonly="${ratingScaleLockedValues}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="minimumScore" class="form-label">Minimum Score</label>
+                            <input id="minimumScore" type="number" class="form-control" th:field="*{minimumScore}"
+                                   step="0.01" th:readonly="${ratingScaleLockedValues}">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="maximumScore" class="form-label">Maximum Score</label>
+                            <input id="maximumScore" type="number" class="form-control" th:field="*{maximumScore}"
+                                   step="0.01" th:readonly="${ratingScaleLockedValues}">
+                        </div>
+                        <div class="col-md-8">
+                            <label for="description" class="form-label">Description</label>
+                            <textarea id="description" class="form-control" th:field="*{description}" rows="3"
+                                      maxlength="500" placeholder="Describe this rating"></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="displayOrder" class="form-label">Display Order</label>
+                            <input id="displayOrder" type="number" class="form-control" th:field="*{displayOrder}"
+                                   min="0" step="1" placeholder="1" th:readonly="${ratingScaleLockedValues}">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input id="active" type="checkbox" class="form-check-input" th:field="*{active}"
+                                       th:disabled="${ratingScaleLockedValues}">
+                                <label for="active" class="form-check-label">Active</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                        <a th:href="@{/rating-scales/all}" class="btn btn-cancel btn-action">Cancel</a>
+                        <button type="submit" class="btn btn-save btn-action">
+                            <i class="bi bi-save me-1"></i>
+                            <span th:text="${ratingScale.id != null ? 'Update Rating Scale' : 'Save Rating Scale'}">Save Rating Scale</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+    <script th:src="@{/vendor/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/ButtonSpinnerForAllForm.js}"></script>
+    <th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+</body>
+</html>

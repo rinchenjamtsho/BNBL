@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification Settings</title>
+    <link th:href="@{/vendor/bootstrap@5.3.0/dist/css/bootstrap.min.css}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons@1.10.0/font/bootstrap-icons.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/notification/notification-settings.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard-page-layout.css}">
+</head>
+<body>
+
+    <main class="settings-page dashboard-layout">
+        <!-- Alerts -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show settings-success" role="alert">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger" role="alert" th:text="${errorMessage}"></div>
+
+        <section class="card settings-card" aria-labelledby="settings-card-title">
+            <header class="settings-card-header">
+                <h2 id="settings-card-title">Manage your preferences</h2>
+            </header>
+            <div class="settings-card-body">
+                <form method="post" th:action="@{/notifications/settings}">
+                    <section class="settings-section" aria-labelledby="general-preferences-title">
+                        <div class="section-heading">
+                            <span class="section-icon" aria-hidden="true"><i class="bi bi-gear"></i></span>
+                            <h3 id="general-preferences-title">General Preferences</h3>
+                        </div>
+                        <p class="section-hint">Pick the channels you want to use.</p>
+                        <div class="row g-3 setting-grid">
+                            <div class="col-md-6">
+                                <div class="setting-card">
+                                    <span class="setting-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+                                    <label class="setting-copy" for="email_enabled">
+                                        <strong>Email Notifications</strong>
+                                        <span>Receive notifications via email</span>
+                                    </label>
+                                    <div class="form-check form-switch setting-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="email_enabled" name="email_enabled"
+                                               th:checked="${settings.get('email_enabled') == 'true'}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="setting-card">
+                                    <span class="setting-icon" aria-hidden="true"><i class="bi bi-app-indicator"></i></span>
+                                    <label class="setting-copy" for="in_app_enabled">
+                                        <strong>In-App Notifications</strong>
+                                        <span>Show notifications in the application</span>
+                                    </label>
+                                    <div class="form-check form-switch setting-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="in_app_enabled" name="in_app_enabled"
+                                               th:checked="${settings.get('in_app_enabled') == 'true'}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="settings-divider"></div>
+
+                    <section class="settings-section" aria-labelledby="notification-types-title">
+                        <div class="section-heading">
+                            <span class="section-icon" aria-hidden="true"><i class="bi bi-list-check"></i></span>
+                            <h3 id="notification-types-title">Notification Types</h3>
+                        </div>
+                        <p class="section-hint">Turn on the events you want to be told about.</p>
+                        <div class="row g-3 setting-grid">
+                            <div class="col-md-6">
+                                <div class="setting-card">
+                                    <span class="setting-icon" aria-hidden="true"><i class="bi bi-bullseye"></i></span>
+                                    <label class="setting-copy" for="goal_approval">
+                                        <strong>Goal Approval Notifications</strong>
+                                        <span>Get notified when goals need approval</span>
+                                    </label>
+                                    <div class="form-check form-switch setting-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="goal_approval" name="goal_approval"
+                                               th:checked="${settings.get('goal_approval') == 'true'}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="setting-card">
+                                    <span class="setting-icon" aria-hidden="true"><i class="bi bi-chat-dots"></i></span>
+                                    <label class="setting-copy" for="feedback_request">
+                                        <strong>Feedback Request Notifications</strong>
+                                        <span>Get notified when feedback is requested</span>
+                                    </label>
+                                    <div class="form-check form-switch setting-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="feedback_request" name="feedback_request"
+                                               th:checked="${settings.get('feedback_request') == 'true'}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="setting-card">
+                                    <span class="setting-icon" aria-hidden="true"><i class="bi bi-calendar-event"></i></span>
+                                    <label class="setting-copy" for="appraisal_deadline">
+                                        <strong>Appraisal Deadline Reminders</strong>
+                                        <span>Get reminded before appraisal deadlines</span>
+                                    </label>
+                                    <div class="form-check form-switch setting-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="appraisal_deadline" name="appraisal_deadline"
+                                               th:checked="${settings.get('appraisal_deadline') == 'true'}">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="setting-card">
+                                    <span class="setting-icon" aria-hidden="true"><i class="bi bi-stopwatch"></i></span>
+                                    <label class="setting-copy" for="check_in_reminder">
+                                        <strong>Check-in Reminders</strong>
+                                        <span>Get reminded for scheduled check-ins</span>
+                                    </label>
+                                    <div class="form-check form-switch setting-switch">
+                                        <input class="form-check-input" type="checkbox" role="switch" id="check_in_reminder" name="check_in_reminder"
+                                               th:checked="${settings.get('check_in_reminder') == 'true'}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="settings-divider"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <section class="preference-panel" aria-labelledby="quiet-hours-title">
+                                <div class="section-heading">
+                                    <span class="section-icon" aria-hidden="true"><i class="bi bi-clock"></i></span>
+                                    <h3 id="quiet-hours-title">Quiet Hours</h3>
+                                </div>
+                                <p class="panel-hint">Non-urgent email alerts are held until quiet hours end.</p>
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <label for="quiet_hours_start" class="form-label">Start Time</label>
+                                        <input type="time" class="form-control" id="quiet_hours_start" name="quiet_hours_start"
+                                               th:value="${settings.get('quiet_hours_start')}">
+                                    </div>
+                                    <div class="col-6">
+                                        <label for="quiet_hours_end" class="form-label">End Time</label>
+                                        <input type="time" class="form-control" id="quiet_hours_end" name="quiet_hours_end"
+                                               th:value="${settings.get('quiet_hours_end')}">
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                        <div class="col-md-6">
+                            <section class="preference-panel" aria-labelledby="digest-settings-title">
+                                <div class="section-heading">
+                                    <span class="section-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+                                    <h3 id="digest-settings-title">Digest Settings</h3>
+                                </div>
+                                <p class="panel-hint">Choose how often you want to receive email notifications in a digest format.</p>
+                                <label for="digest_frequency" class="form-label">Email Digest Frequency</label>
+                                <select class="form-select" id="digest_frequency" name="digest_frequency">
+                                    <option value="immediate" th:selected="${settings.get('digest_frequency') == 'immediate'}">Immediate</option>
+                                    <option value="daily" th:selected="${settings.get('digest_frequency') == 'daily'}">Daily Digest</option>
+                                    <option value="weekly" th:selected="${settings.get('digest_frequency') == 'weekly'}">Weekly Digest</option>
+                                    <option value="never" th:selected="${settings.get('digest_frequency') == 'never'}">Never</option>
+                                </select>
+                            </section>
+                        </div>
+                        <div class="col-md-6">
+                            <section class="preference-panel" aria-labelledby="reminder-interval-title">
+                                <div class="section-heading">
+                                    <span class="section-icon" aria-hidden="true"><i class="bi bi-calendar-range"></i></span>
+                                    <h3 id="reminder-interval-title">Reminder Interval</h3>
+                                </div>
+                                <p class="panel-hint">Set how many days before a deadline reminders begin.</p>
+                                <label for="reminder_days" class="form-label">Days before deadline</label>
+                                <input type="number" class="form-control" id="reminder_days" name="reminder_days"
+                                       min="1" max="30" required th:value="${settings.get('reminder_days')}">
+                                <label for="escalation_levels" class="form-label mt-3">Supervisor escalation levels</label>
+                                <input type="number" class="form-control" id="escalation_levels" name="escalation_levels"
+                                       min="1" max="3" required th:value="${settings.get('escalation_levels')}">
+                                <small class="form-text">Includes the direct supervisor and up to two higher managers.</small>
+                            </section>
+                        </div>
+                        <div class="col-12">
+                            <section class="preference-panel" aria-labelledby="email-template-title">
+                                <div class="section-heading">
+                                    <span class="section-icon" aria-hidden="true"><i class="bi bi-envelope-paper"></i></span>
+                                    <h3 id="email-template-title">Email Sender and Templates</h3>
+                                </div>
+                                <p class="panel-hint">Templates are plain text. Supported placeholders: {subject}, {message}, and {link}. Final-rating emails use generic wording; do not add confidential appraisal details.</p>
+                                <div class="mb-3">
+                                    <label for="email_from" class="form-label">Sender address</label>
+                                    <input type="email" class="form-control" id="email_from" name="email_from" required
+                                           th:value="${settings.get('email_from')}">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email_base_url" class="form-label">Application base URL</label>
+                                    <input type="url" class="form-control" id="email_base_url" name="email_base_url"
+                                           placeholder="https://pms.example.bt"
+                                           th:value="${settings.get('email_base_url')}">
+                                    <small class="form-text">Optional. Set this to make email record links absolute.</small>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email_subject_template" class="form-label">Subject template</label>
+                                    <input type="text" class="form-control" id="email_subject_template"
+                                           name="email_subject_template" maxlength="200" required
+                                           th:value="${settings.get('email_subject_template')}">
+                                </div>
+                                <div>
+                                    <label for="email_body_template" class="form-label">Body template</label>
+                                    <textarea class="form-control" id="email_body_template" name="email_body_template"
+                                              rows="4" maxlength="4000" required
+                                              th:text="${settings.get('email_body_template')}"></textarea>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+
+                    <div class="settings-divider actions-divider"></div>
+                    <div class="settings-actions">
+                        <a href="/notifications/deliveries" class="btn-cancel">Email delivery failures</a>
+                        <a href="/notifications/settings" class="btn-cancel">Cancel</a>
+                        <button type="submit" class="btn-save"><i class="bi bi-save" aria-hidden="true"></i> Save Settings</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bootstrap JS Bundle -->
+    <script th:src="@{/vendor/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

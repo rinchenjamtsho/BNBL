@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback List</title>
+    <!-- Bootstrap 5 CSS -->
+    <link th:href="@{/vendor/bootstrap@5.3.0/dist/css/bootstrap.min.css}" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons@1.10.5/font/bootstrap-icons.css}">
+    
+    <style>
+        :root {
+            --feedback-navy: #252d60;
+            --feedback-navy-dark: #252D60;
+            --feedback-red: #f40000;
+            --feedback-page: #f6f7fb;
+            --feedback-text: #252D60;
+            --feedback-muted: #5d6385;
+            --feedback-line: #d9dcea;
+            --feedback-table-head: #e9ebf5;
+        }
+
+        body {
+            background-color: var(--feedback-page);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--feedback-text);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin-top: 24px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            color: var(--feedback-navy);
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: var(--feedback-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--feedback-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--feedback-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
+            border: none;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
+            border-radius: 8px;
+            background-color: #fff;
+            overflow: hidden;
+        }
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-card th {
+            font-weight: 700;
+            color: var(--feedback-navy);
+            background-color: var(--feedback-table-head);
+            border-bottom: 2px solid var(--feedback-navy);
+            padding: 14px 20px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .table-card td {
+            vertical-align: middle;
+            color: var(--feedback-text);
+            border-bottom: 1px solid var(--feedback-line);
+            padding: 14px 20px;
+        }
+
+        .table-card tbody tr:hover td {
+            background-color: var(--feedback-page);
+        }
+
+        .badge-minimal {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background-color: var(--feedback-table-head);
+            color: var(--feedback-navy);
+        }
+
+        .badge-yes {
+            background-color: #ecfdf5;
+            color: #065f46;
+        }
+
+        .badge-no {
+            background-color: var(--feedback-page);
+            color: var(--feedback-muted);
+        }
+
+        .code-text {
+            font-family: 'SF Mono', 'Roboto Mono', monospace;
+            font-weight: 600;
+            color: var(--feedback-navy);
+            background-color: var(--feedback-page);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--feedback-line);
+        }
+
+        .id-tag {
+            font-family: 'SF Mono', 'Roboto Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--feedback-muted);
+        }
+
+        .btn-action {
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .btn-edit {
+            background: #fff;
+            color: var(--feedback-navy);
+            border: 1.5px solid var(--feedback-navy);
+            border-radius: 5px;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            background: var(--feedback-navy);
+            color: #fff;
+        }
+
+        .empty-state {
+            padding: 40px 20px;
+            color: var(--feedback-muted);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            color: var(--feedback-line);
+        }
+
+        .alert-custom {
+            margin: 16px 20px 0;
+        }
+
+        @media (max-width: 700px) {
+            .main-container {
+                margin-top: 12px;
+                margin-bottom: 12px;
+            }
+
+            .page-heading {
+                align-items: flex-start !important;
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+
+    <div class="container main-container">
+        <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
+            <h2 class="page-title mb-0">Feedback Management</h2>
+            <a th:if="${canManageFeedback}" th:href="@{/feedback/form}" class="btn btn-add">
+                <i class="bi bi-plus-lg me-1"></i> Add New Feedback
+            </a>
+        </div>
+
+        <div class="card table-card">
+            <div class="card-body p-0">
+                <div class="p-4 pb-0">
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Employee</th>
+                            <th>Reviewer</th>
+                            <th>Type</th>
+                            <th>Source</th>
+                            <th class="text-center">Anonymous</th>
+                            <th class="text-center">Acknowledged</th>
+                            <th>Created At</th>
+                            <th th:if="${canManageFeedback}" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="feedback : ${feedbackList}">
+                            <td>
+                                <span class="code-text" th:text="${feedback.feedbackCode}">FB-001</span>
+                            </td>
+                            <td>
+                                <span class="id-tag" th:text="${feedback.employeeId}">123</span>
+                            </td>
+                            <td>
+                                <span th:if="${feedback.isAnonymous}" class="text-secondary fst-italic">
+                                    <i class="bi bi-incognito me-1"></i>Anonymous
+                                </span>
+                                <span th:unless="${feedback.isAnonymous}" class="id-tag" th:text="${feedback.reviewerId}">456</span>
+                            </td>
+                            <td>
+                                <span class="badge-minimal" th:text="${feedback.feedbackType}">Type</span>
+                            </td>
+                            <td>
+                                <span class="badge-minimal" th:text="${feedback.feedbackSource}">Source</span>
+                            </td>
+                            <td class="text-center">
+                                <span th:if="${feedback.isAnonymous}" class="badge-minimal badge-yes">
+                                    <i class="bi bi-check2 me-1"></i>Yes
+                                </span>
+                                <span th:unless="${feedback.isAnonymous}" class="badge-minimal badge-no">
+                                    <i class="bi bi-dash me-1"></i>No
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <span th:if="${feedback.acknowledged}" class="badge-minimal badge-yes">
+                                    <i class="bi bi-check2 me-1"></i>Yes
+                                </span>
+                                <span th:unless="${feedback.acknowledged}" class="badge-minimal badge-no">
+                                    <i class="bi bi-dash me-1"></i>No
+                                </span>
+                            </td>
+                            <td class="text-secondary" th:text="${feedback.createdAt}">2026-09-30</td>
+                            <td th:if="${canManageFeedback}" class="text-end">
+                                <a th:href="@{/feedback/edit/{id}(id=${feedback.id})}" class="btn btn-sm btn-action btn-edit" title="Edit Feedback">
+                                    <i class="bi bi-pencil-square me-1"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        
+                        <!-- Empty State -->
+                        <tr th:if="${#lists.isEmpty(feedbackList)}">
+                            <td th:colspan="${canManageFeedback ? 9 : 8}">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <h5 class="mt-2 mb-1">No feedback records found</h5>
+                                    <p class="mb-3">Start by creating a new feedback entry.</p>
+                                    <a th:if="${canManageFeedback}" th:href="@{/feedback/form}" class="btn btn-sm btn-add">
+                                        <i class="bi bi-plus-lg me-1"></i> Create Feedback
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script th:src="@{/vendor/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

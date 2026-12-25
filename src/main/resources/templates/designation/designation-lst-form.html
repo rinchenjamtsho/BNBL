@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Designations</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <style>
+        .designation-page-actions {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .designation-page-actions .admin-btn-secondary {
+            min-height: 36px;
+            padding: 7px 12px 5px;
+            font-size: .75rem;
+        }
+
+        @media (max-width: 575.98px) {
+            .designation-page-actions {
+                align-self: flex-end;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page designation-list-page">
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="designations-title">
+            <div class="table-card-header">
+                <h2 id="designations-title" class="table-card-title">Designation List</h2>
+                <span class="total-pill" th:text="${#lists.size(designations)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="designationTable" class="table users-table designation-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Designation</th>
+                                <th scope="col">Designation Code</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="designation : ${designations}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(designation.designationName) ? '?' : #strings.substring(designation.designationName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${designation.designationName == null ? 'Unnamed designation' : designation.designationName}"></span>
+                                    </div>
+                                </td>
+                                <td th:text="${#strings.isEmpty(designation.designationCode) ? '—' : designation.designationCode}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script>
+    $(document).ready(function() {
+        $('#designationTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: []
+        });
+    });
+</script>
+</body>
+</html>

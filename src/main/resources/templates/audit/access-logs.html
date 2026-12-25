@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Access Logs</title>
+    <link th:href="@{/vendor/bootstrap@5.1.3/dist/css/bootstrap.min.css}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+    <div class="container mt-4">
+        <h2>Access Logs</h2>
+        <p class="text-muted">Authentication, account-security, and sensitive employee-data access/export events.</p>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Event</th>
+                    <th>IP address</th>
+                    <th>Details</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(logs)}">
+                    <td colspan="5" class="text-muted">No access events recorded.</td>
+                </tr>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${log.createdAt}">Time</td>
+                    <td th:text="${log.username ?: 'Unknown'}">User</td>
+                    <td th:text="${log.actionType}">Event</td>
+                    <td th:text="${log.ipAddress ?: '-'}">IP</td>
+                    <td th:text="${log.details ?: '-'}">Details</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

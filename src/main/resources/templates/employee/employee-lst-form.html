@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Employees</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page employee-list-page">
+        <section class="users-summary" aria-label="Employee account totals">
+            <div class="users-summary-card users-summary-total">
+                <span class="users-summary-label">Total employees</span>
+                <strong class="users-summary-value" th:text="${totalEmployees}">0</strong>
+            </div>
+            <div class="users-summary-card users-summary-active">
+                <span class="users-summary-label">Active</span>
+                <strong class="users-summary-value" th:text="${activeEmployees}">0</strong>
+            </div>
+            <div class="users-summary-card users-summary-inactive">
+                <span class="users-summary-label">Inactive</span>
+                <strong class="users-summary-value" th:text="${inactiveEmployees}">0</strong>
+            </div>
+        </section>
+
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="employees-title">
+            <div class="table-card-header">
+                <h2 id="employees-title" class="table-card-title">Registered Employees</h2>
+                <span class="total-pill" th:text="${#lists.size(employees)} + ' records'"></span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${successMessage}" class="alert alert-success" role="status"
+                     th:text="${successMessage}"></div>
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <!-- <form method="get" th:action="@{/employees/all}" class="row g-2 align-items-end mb-3"
+                      aria-label="Filter employees">
+                    <div class="col-md-3">
+                        <label class="form-label" for="employee-query">Employee ID or name</label>
+                        <input id="employee-query" class="form-control" name="q" th:value="${q}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="employee-department">Department</label>
+                        <input id="employee-department" class="form-control" name="department"
+                               th:value="${departmentFilter}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="employee-branch">Branch</label>
+                        <input id="employee-branch" class="form-control" name="branch" th:value="${branchFilter}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="employee-category">Category / Band</label>
+                        <input id="employee-category" class="form-control" name="category"
+                               th:value="${categoryFilter}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="employee-status">Status</label>
+                        <input id="employee-status" class="form-control" name="status" th:value="${statusFilter}">
+                    </div>
+                    <div class="col-md-1 d-grid">
+                        <button class="btn btn-primary" type="submit">Filter</button>
+                    </div>
+                    <div class="col-12">
+                        <a class="btn btn-outline-secondary btn-sm"
+                           th:href="@{/employees/export(q=${q},department=${departmentFilter},branch=${branchFilter},category=${categoryFilter},status=${statusFilter})}">
+                            Export authorized results (CSV)
+                        </a>
+                    </div>
+                </form> -->
+                <div class="table-responsive">
+                    <table id="employeeTable" class="table users-table employee-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Employee</th>
+                                <th scope="col">Employee Code</th>
+                                <th scope="col">Department</th>
+                                <th scope="col">Designation</th>
+                                <th scope="col">Employee Group</th>
+                                <th scope="col">Reporting Manager</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="emp : ${employees}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(emp.employeeName) ? '?' : #strings.substring(emp.employeeName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${emp.employeeName == null ? 'Unnamed employee' : emp.employeeName}"></span>
+                                    </div>
+                                </td>
+                                <td th:text="${#strings.isEmpty(emp.employeeCode) ? '—' : emp.employeeCode}"></td>
+                                <td th:text="${#strings.isEmpty(emp.departmentName) ? '—' : emp.departmentName}"></td>
+                                <td th:text="${#strings.isEmpty(emp.designationName) ? '—' : emp.designationName}"></td>
+                                <td th:text="${#strings.isEmpty(emp.employeeGroupName) ? '—' : emp.employeeGroupName}"></td>
+                                <td th:text="${#strings.isEmpty(emp.managerName) ? '—' : emp.managerName}"></td>
+                                <td>
+                                    <span th:if="${emp.employmentStatus != null and emp.employmentStatus.name() == 'ACTIVE'}"
+                                          class="users-status users-status-active">Active</span>
+                                    <span th:if="${emp.employmentStatus != null and emp.employmentStatus.name() == 'INACTIVE'}"
+                                          class="users-status users-status-inactive">Inactive</span>
+                                    <span th:if="${emp.employmentStatus == null or (emp.employmentStatus.name() != 'ACTIVE' and emp.employmentStatus.name() != 'INACTIVE')}"
+                                          class="users-status users-status-other"
+                                          th:text="${emp.employmentStatus == null ? 'Unknown' : emp.employmentStatus}"></span>
+                                </td>
+                                <td>
+                                    <a th:if="${canManageEmployeeDocuments or emp.id == ownEmployeeId}"
+                                       th:href="@{/employees/{id}/profile(id=${emp.id})}"
+                                       class="users-edit-button" data-processing-link>
+                                        <i class="bi bi-eye" aria-hidden="true"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
+<script>
+    $(document).ready(function() {
+        $('#employeeTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: []
+        });
+    });
+</script>
+</body>
+</html>

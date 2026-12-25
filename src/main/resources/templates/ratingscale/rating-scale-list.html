@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rating Scales</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/ratingscale/rating-scale-list.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page rating-scale-list-page dashboard-layout">
+        <header class="users-page-header">
+            <nav class="rating-scale-header-actions" aria-label="Rating scale actions">
+                <a th:href="@{/rating-scales/form}" class="btn users-add-button" data-processing-link>
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Rating Scale
+                </a>
+            </nav>
+        </header>
+
+        <section class="card table-card admin-data-card users-table-card rating-scale-table-card"
+                 aria-labelledby="rating-scales-title">
+            <div class="table-card-header">
+                <h2 id="rating-scales-title" class="table-card-title">Rating Scales</h2>
+                <span class="total-pill" th:text="${#lists.size(ratingScales)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div class="table-responsive">
+                    <table id="ratingScaleTable" class="table users-table rating-scale-table align-middle">
+                        <thead>
+                        <tr>
+                            <th scope="col">Code</th>
+                            <th scope="col">Name</th>
+                            <th scope="col" class="text-center">Value</th>
+                            <th scope="col" class="text-center">Min</th>
+                            <th scope="col" class="text-center">Max</th>
+                            <th scope="col">Description</th>
+                            <th scope="col" class="text-center">Order</th>
+                            <th scope="col" class="text-center">Active</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="scale : ${ratingScales}">
+                            <td><span class="rating-scale-code" th:text="${scale.ratingCode}">RS-01</span></td>
+                            <td class="rating-scale-name" th:text="${scale.ratingName}">Rating Name</td>
+                            <td class="text-center rating-scale-value" th:text="${scale.ratingValue}">5.0</td>
+                            <td class="text-center text-secondary"
+                                th:text="${scale.minimumScore != null ? scale.minimumScore : '—'}"></td>
+                            <td class="text-center text-secondary"
+                                th:text="${scale.maximumScore != null ? scale.maximumScore : '—'}"></td>
+                            <td class="rating-scale-description"
+                                th:text="${scale.description != null ? scale.description : '—'}">Description</td>
+                            <td class="text-center" th:text="${scale.displayOrder}">1</td>
+                            <td class="text-center">
+                                <span th:if="${scale.active}" class="users-status users-status-active">Yes</span>
+                                <span th:unless="${scale.active}" class="users-status users-status-inactive">No</span>
+                            </td>
+                            <td>
+                                <div class="rating-scale-actions">
+                                    <a th:href="@{/rating-scales/edit/{id}(id=${scale.id})}"
+                                       class="users-edit-button" data-processing-link>
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                    <a th:if="${!usedRatingScaleIds.contains(scale.id)}"
+                                       th:href="@{/rating-scales/delete/{id}(id=${scale.id})}"
+                                       class="users-delete-button"
+                                       data-processing-link
+                                       onclick="return confirm('Are you sure you want to delete this rating scale?')">
+                                        <i class="bi bi-trash" aria-hidden="true"></i> Delete
+                                    </a>
+                                    <span th:if="${usedRatingScaleIds.contains(scale.id)}"
+                                          class="rating-scale-locked-note">Values locked; guidelines editable</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(ratingScales)}">
+                            <td colspan="9" class="rating-scale-empty">
+                                <i class="bi bi-inbox" aria-hidden="true"></i>
+                                <p>No rating scales found.
+                                    <a th:href="@{/rating-scales/form}" data-processing-link>Add a rating scale</a>.
+                                </p>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
+</body>
+</html>

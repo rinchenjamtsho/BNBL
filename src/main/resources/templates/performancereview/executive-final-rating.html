@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Final Rating</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/performancereview/executive-final-rating.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+<main class="content-area admin-content users-page executive-final-rating-page">
+    <header class="users-page-header">
+        <div class="users-page-heading">
+            <div>
+                <h1 class="users-page-title">My Final Rating</h1>
+            </div>
+        </div>
+        <div class="executive-final-rating-actions print-hidden">
+            <a th:if="${canViewFinal360Rating}" th:href="@{/performance-reviews/my-final-360-rating}"
+               class="users-edit-button">
+                <i class="bi bi-people" aria-hidden="true"></i> Final 360 Rating
+            </a>
+            <button type="button" class="users-edit-button" onclick="window.print()">
+                <i class="bi bi-printer" aria-hidden="true"></i> Print report
+            </button>
+        </div>
+    </header>
+
+    <section class="card table-card admin-data-card users-table-card" aria-labelledby="final-ratings-title">
+        <div class="table-card-header">
+            <h2 id="final-ratings-title" class="table-card-title">Final Ratings</h2>
+            <span class="total-pill" th:text="${#lists.size(finalRatings)} + ' records'">0 records</span>
+        </div>
+        <div class="admin-card-body">
+            <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+            <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+            <div class="table-responsive">
+                <table class="table users-table executive-final-rating-table align-middle">
+                    <thead>
+                    <tr>
+                        <th scope="col">Performance cycle</th>
+                        <th scope="col" class="text-end"
+                            th:text="${'Individual GoalSheet Rating (' + individualWeightPercent + '%)'}">Individual GoalSheet Rating</th>
+                        <th scope="col" class="text-end"
+                            th:text="${'Corporate Scorecard Rating (' + corporateWeightPercent + '%)'}">Corporate Scorecard Rating</th>
+                        <th scope="col" class="text-end">Final rating</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="row : ${finalRatings}">
+                        <td>
+                            <span th:text="${row.performanceCycleName != null ? row.performanceCycleName : row.performancePlanTitle}">Annual performance</span>
+                            <span class="text-secondary"
+                                  th:if="${row.performanceYear != null}"
+                                  th:text="${' (' + row.performanceYear + ')'}">(2026)</span>
+                        </td>
+                        <td class="text-end">
+                            <span th:text="${row.individualGoalsheetScore() != null ? #numbers.formatDecimal(row.individualGoalsheetScore(), 1, 2) : '-'}">-</span>
+                            <small class="d-block text-secondary"
+                                   th:text="${'Weight: ' + #numbers.formatDecimal(row.individualWeightPercent(), 1, 2) + '%'}">Weight</small>
+                        </td>
+                        <td class="text-end">
+                            <span th:text="${row.corporateScore() != null ? #numbers.formatDecimal(row.corporateScore(), 1, 2) : '-'}">-</span>
+                            <small class="d-block text-secondary"
+                                   th:text="${'Weight: ' + #numbers.formatDecimal(row.corporateWeightPercent(), 1, 2) + '%'}">Weight</small>
+                        </td>
+                        <td class="text-end final-score-cell"
+                            th:text="${row.finalScore() != null ? #numbers.formatDecimal(row.finalScore(), 1, 2) : '-'}">-</td>
+                        <td><span class="users-status users-status-other" th:text="${row.statusMessage()}">Awaiting scorecard ratings</span></td>
+                        <td>
+                            <form th:if="${row.performanceReviewId() != null and row.readyToFinalize() and !row.finalRatingReleased()}"
+                                  th:action="@{/performance-reviews/my-final-rating/{id}/calculate(id=${row.performanceReviewId()})}"
+                                  method="post">
+                                <button type="submit" class="users-edit-button"
+                                        th:text="${row.finalScore() == null ? 'Calculate and save' : 'Recalculate'}">
+                                    Calculate &amp; save
+                                </button>
+                            </form>
+                            <span th:if="${row.finalRatingReleased()}" class="users-status users-status-active">Released</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(finalRatings)}">
+                        <td colspan="6" class="text-center text-secondary py-5">
+                            No goal sheets or year-end performance reviews are available for your account yet.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    <p class="small text-secondary mt-3 mb-0 executive-final-rating-note">
+        Scores use the weighted ratings on your active goal sheets. Ratings must be complete and each sheet's goal weights must total 100%.
+    </p>
+    <p class="small text-secondary mt-2 mb-0 executive-final-rating-formula">
+        <span th:text="${'Formula per row: (individual goalsheet rating score × applicable individual weight) + '
+            + '(Corporate Scorecard rating score × applicable corporate weight). Default weights are '
+            + individualWeightPercent + '% and ' + corporateWeightPercent
+            + '%; approved year/designation overrides apply when configured.'}">
+            Formula uses the applicable configured individual goalsheet and Corporate Scorecard weights.
+        </span>
+    </p>
+</main>
+</section>
+</body>
+</html>

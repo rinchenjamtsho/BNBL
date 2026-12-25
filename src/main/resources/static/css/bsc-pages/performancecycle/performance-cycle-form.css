@@ -1,0 +1,54 @@
+.performance-cycle-form-content .performance-cycle-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.performance-cycle-form-content .performance-cycle-error {
+    color: var(--bsc-danger);
+}
+
+.performance-cycle-form-content .performance-cycle-active {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+}
+
+.performance-cycle-form-content .performance-cycle-active .form-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    margin: 0;
+}
+
+.performance-cycle-form-content .performance-cycle-active .form-check-input {
+    margin: 0;
+}
+
+.performance-cycle-form-content .uf-card-header h2 {
+    color: #fff !important;
+    font-family: var(--font-heading) !important;
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    line-height: 1.3;
+}
+
+.performance-cycle-form-content .uf-field .form-label,
+.performance-cycle-form-content .uf-field .form-control,
+.performance-cycle-form-content .uf-field .form-select,
+.performance-cycle-form-content .performance-cycle-active .form-check-label,
+.performance-cycle-form-content .uf-field-help {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+}
+
+.performance-cycle-form-content .performance-cycle-active .form-check-label {
+    color: #30364d;
+    font-size: .76rem;
+    font-weight: 700;
+}
+
+@media (max-width: 575.98px) {
+    .performance-cycle-form-content .performance-cycle-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

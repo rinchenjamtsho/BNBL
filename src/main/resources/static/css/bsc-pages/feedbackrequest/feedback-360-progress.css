@@ -1,0 +1,284 @@
+.feedback-progress-page .feedback-cycle-filter-card,
+.feedback-progress-page .feedback-progress-card {
+    margin-bottom: 16px;
+}
+
+.feedback-progress-page .feedback-cycle-filter-card > .table-card-header {
+    min-height: 46px;
+    padding: 10px 16px;
+    border-bottom: 2px solid var(--bsc-red);
+    background: var(--bsc-navy);
+}
+
+.feedback-progress-page .feedback-cycle-filter-card .table-card-title {
+    color: #fff;
+    font-size: .88rem;
+}
+
+.feedback-progress-page .feedback-cycle-filter-card .table-card-title::before {
+    display: none;
+}
+
+.feedback-progress-page .feedback-cycle-filter-card .admin-card-body {
+    padding: 16px;
+}
+
+.feedback-progress-page .feedback-cycle-filter-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.feedback-progress-page .feedback-cycle-select-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.feedback-progress-page .feedback-cycle-select-field .form-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--bsc-text);
+    font-size: .72rem;
+    font-weight: 700;
+}
+
+.feedback-progress-page .feedback-cycle-select-field .form-select {
+    min-height: 36px;
+    padding: 6px 32px 6px 10px;
+    border: 1px solid var(--bsc-field);
+    border-radius: 5px;
+    color: var(--bsc-text);
+    font-size: .72rem;
+}
+
+.feedback-progress-page .feedback-view-results-button {
+    min-height: 36px;
+    white-space: nowrap;
+}
+
+.feedback-progress-page .feedback-progress-card .table-card-header {
+    min-height: 46px;
+    padding: 10px 16px;
+    border-bottom: 2px solid var(--bsc-red);
+    background: var(--bsc-navy);
+}
+
+.feedback-progress-page .feedback-progress-card .table-card-title {
+    color: #fff;
+    font-size: .88rem;
+}
+
+.feedback-progress-page .feedback-progress-card .table-card-title::before {
+    display: none;
+}
+
+.feedback-progress-page .feedback-progress-card .total-pill {
+    padding: 4px 10px;
+    background: rgb(255 255 255 / 15%);
+    color: #fff;
+    font-size: .68rem;
+}
+
+.feedback-progress-page .feedback-progress-card .admin-card-body {
+    padding: 0;
+}
+
+.feedback-progress-page .feedback-progress-table {
+    min-width: 1190px;
+}
+
+.feedback-progress-page .feedback-progress-table th:nth-child(5),
+.feedback-progress-page .feedback-progress-table td:nth-child(5) {
+    min-width: 155px;
+}
+
+.feedback-progress-page .feedback-progress-table td:nth-child(2) {
+    min-width: 170px;
+    font-weight: 700;
+}
+
+.feedback-progress-page .feedback-progress-table td:nth-child(3) {
+    min-width: 140px;
+}
+
+.feedback-progress-page .feedback-reference-code {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 5px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: .66rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.feedback-progress-page .feedback-evaluator-mix {
+    max-width: 190px;
+    color: var(--bsc-muted);
+    font-size: .64rem;
+}
+
+.feedback-progress-page .feedback-progress-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: .64rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.feedback-progress-page .feedback-progress-status::before {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.feedback-progress-page .feedback-progress-status.is-awaiting {
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.feedback-progress-page .feedback-progress-status.is-in-progress {
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+}
+
+.feedback-progress-page .feedback-progress-status.is-completed {
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.feedback-progress-page .feedback-progress-status.is-problem {
+    background: #fef2f2;
+    color: #F40000;
+}
+
+.feedback-progress-page .feedback-rating-chip {
+    display: inline-flex;
+    min-width: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: .68rem;
+    font-weight: 800;
+}
+
+.feedback-progress-page .feedback-rating-pending {
+    color: var(--bsc-muted);
+    font-size: .68rem;
+}
+
+.feedback-progress-page .feedback-progress-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.feedback-progress-page .feedback-progress-actions form {
+    margin: 0;
+}
+
+.feedback-progress-page .feedback-action-secondary,
+.feedback-progress-page .feedback-action-primary {
+    display: inline-flex;
+    min-height: 29px;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: .64rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.feedback-progress-page .feedback-action-secondary {
+    border: 1px solid var(--bsc-line);
+    background: #fff;
+    color: var(--bsc-navy);
+}
+
+.feedback-progress-page .feedback-action-secondary:hover,
+.feedback-progress-page .feedback-action-secondary:focus-visible {
+    border-color: var(--bsc-navy);
+    background: #e9ebf5;
+    color: var(--bsc-navy-dark);
+}
+
+.feedback-progress-page .feedback-action-primary {
+    border: 1px solid var(--bsc-navy);
+    border-bottom: 2px solid var(--bsc-red);
+    background: var(--bsc-navy);
+    color: #fff;
+}
+
+.feedback-progress-page .feedback-action-primary:hover,
+.feedback-progress-page .feedback-action-primary:focus-visible {
+    background: var(--bsc-navy-dark);
+    color: #fff;
+}
+
+.feedback-progress-page .feedback-progress-empty {
+    padding: 34px 20px;
+    color: var(--bsc-muted);
+    text-align: center;
+    font-size: .75rem;
+}
+
+.feedback-progress-page .feedback-progress-empty > i {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: 1.15rem;
+}
+
+.feedback-progress-page .feedback-progress-empty p {
+    margin: 0;
+}
+
+.feedback-progress-page .feedback-cycle-select-field .form-label,
+.feedback-progress-page .feedback-cycle-select-field .form-select,
+.feedback-progress-page .feedback-view-results-button,
+.feedback-progress-page .feedback-progress-empty {
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+}
+
+.feedback-progress-page .alert {
+    margin-bottom: 12px;
+    font-size: .72rem;
+}
+
+@media (max-width: 767.98px) {
+    .feedback-progress-page .feedback-cycle-filter-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .feedback-progress-page .feedback-view-results-button {
+        width: 100%;
+    }
+
+    .feedback-progress-page .feedback-progress-card .table-card-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 7px;
+    }
+}

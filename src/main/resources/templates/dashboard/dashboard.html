@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Performance Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/design-tokens.css}">
+    <style>
+        :root {
+            color-scheme: light;
+            --shadow-sm: 0 1px 4px rgb(37 45 96 / 0.12);
+            --shadow-md: 0 4px 14px rgb(37 45 96 / 0.06);
+            --shadow-lg: 0 10px 24px rgb(37 45 96 / 0.14);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            margin: 0; 
+            background: var(--bg-body); 
+            color: var(--ink); 
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        a { color: inherit; text-decoration: none; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .app-shell { width: 100%; max-width: none; margin: 0 auto; padding: 16px 30px 24px; }
+
+        /* Intro Section */
+        .intro { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 12px; }
+        .eyebrow { color: var(--red); font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 3px; }
+        h1 { margin: 0; font: 700 clamp(24px, 3vw, 30px) "Segoe UI", Arial, sans-serif; letter-spacing: -0.02em; color: var(--navy); }
+        .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 13px; max-width: 600px; }
+        
+        .filters { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+        .filters label { color: var(--muted); font-size: 12px; font-weight: 700; }
+        select { 
+            border: 1px solid var(--field); border-radius: 6px;
+            background: var(--bg-card); color: var(--ink); font: inherit; 
+            padding: 7px 32px 7px 10px; min-width: 190px;
+            box-shadow: none; cursor: pointer; appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235d6385' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 12px center;
+            transition: var(--transition);
+        }
+        select:hover { border-color: var(--navy-light); }
+        select:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgb(244 0 0 / 16%); }
+
+        /* Scope Note */
+        .scope-note {
+            display: inline-flex; gap: 8px; align-items: center;
+            padding: 5px 9px; margin: 7px 0 0;
+            color: var(--navy); background: var(--line-light);
+            border: 0; border-radius: 999px;
+            font-size: 12px; font-weight: 600;
+        }
+        .scope-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 3px rgb(244 0 0 / 10%); }
+
+        /* KPIs */
+        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+        .card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 9px; box-shadow: var(--shadow-sm); }
+        .kpi {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 14px; min-height: 72px; position: relative; overflow: hidden;
+            transition: var(--transition); animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0;
+        }
+        .kpi:nth-child(1) { animation-delay: 0.05s; }
+        .kpi:nth-child(2) { animation-delay: 0.1s; }
+        .kpi:nth-child(3) { animation-delay: 0.15s; }
+        .kpi:nth-child(4) { animation-delay: 0.2s; }
+        
+        .kpi:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+        .kpi-copy { min-width: 0; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .kpi-head { display: block; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.25; }
+        .kpi-icon { display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; border-radius: 7px; color: #fff; background: var(--navy); }
+        .kpi-icon svg { width: 18px; height: 18px; }
+        .kpi-icon--blue { background: #252D60; }
+        .kpi-icon--green { background: #19824e; }
+        .kpi-icon--amber { background: #c98200; }
+        .kpi-value { margin: 0; font: 700 28px "Segoe UI", Arial, sans-serif; letter-spacing: -0.02em; color: var(--navy); font-feature-settings: "tnum" on, "lnum" on; line-height: 1.1; }
+        /* Dashboard panels */
+        .workflow-strip { display: grid; grid-template-columns: 136px minmax(0, 1fr); align-items: stretch; margin-bottom: 10px; overflow: hidden; }
+        .workflow-heading { display: flex; flex-direction: column; justify-content: center; padding: 9px 12px; background: #fafbfe; border-right: 1px solid var(--line-light); }
+        .workflow-heading h2 { font-size: 15px; }
+        .workflow-heading .panel-subtitle { font-size: 11px; }
+        .workflow-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+        .workflow-tile { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; padding: 8px 10px; border-right: 1px solid var(--line-light); text-align: center; }
+        .workflow-copy { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .workflow-tile:last-child { border-right: 0; }
+        .workflow-dot { width: 5px; height: 5px; flex: 0 0 5px; border-radius: 50%; background: var(--navy); }
+        .workflow-tile:nth-child(1) .workflow-dot { background: var(--ok-line); }
+        .workflow-tile:nth-child(2) .workflow-dot { background: #252D60; }
+        .workflow-tile:nth-child(3) .workflow-dot { background: var(--warn-line); }
+        .workflow-tile:nth-child(4) .workflow-dot { background: var(--err); }
+        .workflow-tile:nth-child(5) .workflow-dot { background: #9aa0b5; }
+        .workflow-number { font: 700 28px "Segoe UI", Arial, sans-serif; color: var(--navy); font-feature-settings: "tnum" on, "lnum" on; line-height: 1.1; }
+        .workflow-label { color: var(--muted); font-size: 12px; line-height: 1.3; font-weight: 600; }
+        .panel { min-width: 0; padding: 12px; animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards; opacity: 0; }
+        .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 11px; }
+        h2 { display: flex; align-items: center; gap: 6px; font: 700 15px "Segoe UI", Arial, sans-serif; letter-spacing: -0.01em; margin: 0; color: var(--navy); }
+        h2::before { content: ""; display: inline-block; width: 3px; height: 12px; flex: 0 0 3px; background: var(--red); }
+        .panel-subtitle { color: var(--muted); font-size: 11px; margin-top: 3px; font-weight: 500; }
+
+        /* Status List */
+        .status-list { display: grid; gap: 8px; }
+        .status-row { min-width: 0; }
+        .status-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 5px; color: var(--muted); font-size: 12px; font-weight: 600; }
+        .status-head strong { color: var(--ink); font-weight: 700; }
+        .bar-track { height: 5px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
+        .bar-fill { 
+            height: 100%; min-width: 0; border-radius: inherit; 
+            background: linear-gradient(90deg, var(--navy-light), var(--navy));
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .bar-fill.accepted, .bar-fill.completed, .bar-fill.finalized { background: var(--ok-line); }
+        .bar-fill.draft { background: #969caf; }
+        .bar-fill.rejected, .bar-fill.revision-requested, .bar-fill.overdue { background: var(--err); }
+
+        .chart-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; align-items: stretch; }
+        .chart-list { display: grid; gap: 8px; }
+        .chart-row { display: grid; grid-template-columns: minmax(52px, 0.8fr) minmax(50px, 2fr) 26px; gap: 8px; align-items: center; }
+        .trend-row { display: grid; grid-template-columns: minmax(105px, 1.35fr) minmax(50px, 1.65fr) 46px; gap: 8px; align-items: center; }
+        .chart-label { overflow: hidden; color: var(--muted); font-size: 12px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+        .trend-row .chart-label { overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.35; }
+        .chart-value { overflow: visible; color: var(--ink); font-size: 12px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .chart-value { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+        .chart-track, .trend-track { height: 5px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
+        .chart-fill, .trend-fill { height: 100%; min-width: 0; border-radius: inherit; transition: width 0.5s ease; }
+        .chart-fill { background: #F40000; }
+        .rating-row:nth-child(2) .chart-fill { background: #f59e0b; }
+        .rating-row:nth-child(3) .chart-fill { background: #d4b106; }
+        .rating-row:nth-child(4) .chart-fill { background: #34a06a; }
+        .rating-row:nth-child(5) .chart-fill { background: #065f46; }
+        .trend-fill { background: linear-gradient(90deg, var(--navy-light), var(--navy)); }
+        .chart-filter { min-width: 110px; padding: 6px 26px 6px 8px; font-size: 12px; }
+        .chart-empty { padding: 18px 8px; color: var(--muted); text-align: center; font-size: 12px; }
+        .cycle-status-block { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line-light); }
+        .cycle-status-title { margin: 0 0 6px; color: var(--navy); font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+        .cycle-status-list { display: grid; gap: 4px; }
+        .cycle-status-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(92px, auto); align-items: start; gap: 8px; padding: 7px 8px; border-radius: 4px; background: var(--line-light); color: var(--muted); font-size: 12px; line-height: 1.35; }
+        .cycle-status-row strong { color: var(--navy); font-size: 11px; text-align: right; line-height: 1.35; }
+
+        /* Table */
+        .table-panel { padding: 0; overflow: hidden; animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards; opacity: 0; }
+        .table-panel .panel-head {
+            display: flex; align-items: center; min-height: 50px; margin: 0;
+            padding: 10px 14px; border-bottom: 1px solid var(--line-light);
+            background: #fff;
+        }
+        .table-panel .panel-head h2 { gap: 6px; font-size: 16px; letter-spacing: 0; }
+        .table-panel .panel-head h2::before { width: 3px; height: 12px; flex-basis: 3px; border-radius: 1px; }
+        .table-panel .panel-subtitle {
+            margin: 3px 0 0 9px; color: var(--muted); font-size: 11px; line-height: 1.4;
+        }
+        .table-controls, .table-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; color: var(--muted); font-size: 11px; }
+        .table-controls label { display: inline-flex; align-items: center; gap: 6px; }
+        .table-controls select, .table-controls input {
+            min-width: 0; min-height: 30px; padding: 5px 8px; border: 1px solid var(--field);
+            border-radius: 5px; background: var(--bg-card); color: var(--ink); font: inherit;
+        }
+        .table-controls select { min-width: 64px; }
+        .table-controls input { width: 220px; padding-left: 9px; }
+        .table-controls input:focus, .table-controls select:focus { outline: 2px solid rgb(244 0 0 / 20%); outline-offset: 1px; border-color: var(--navy); }
+        .table-footer { min-height: 38px; }
+        .table-info { margin: 0; }
+        .table-pagination { display: flex; align-items: center; gap: 5px; }
+        .table-pagination button {
+            min-height: 25px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px;
+            background: var(--bg-card); color: var(--navy); font: inherit; cursor: pointer;
+        }
+        .table-pagination button:hover:not(:disabled) { border-color: var(--navy); background: var(--line-light); }
+        .table-pagination button:disabled { cursor: default; opacity: .5; }
+        .table-pagination .current-page { border-color: var(--navy); background: var(--navy); color: #fff; }
+        .table-wrap { overflow-x: auto; }
+        .table-panel table { border-collapse: collapse; border: 1px solid var(--line); width: 100%; min-width: 790px; }
+        .table-panel thead th {
+            padding: 9px 12px; text-align: left; color: #fff; background: var(--navy);
+            border: 1px solid var(--line); border-bottom: 2px solid var(--red); font-size: 10px; font-weight: 700;
+            letter-spacing: 0.05em; text-transform: uppercase; position: sticky; top: 0; z-index: 10;
+        }
+        .table-panel tbody td {
+            padding: 8px 12px; border: 1px solid var(--line); vertical-align: middle;
+            color: var(--ink); font-size: 12px; transition: background 0.15s ease;
+        }
+        .table-panel tbody tr { transition: background 0.15s ease; }
+        .table-panel tbody tr:nth-child(even) td { background: #fafbfe; }
+        .table-panel tbody tr:hover td { background: #f3f5fc; }
+        
+        .sheet-title { color: var(--ink); font-weight: 700; display: block; }
+        .sheet-code { display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 4px; color: var(--navy); background: var(--line-light); font-size: 10px; font-family: monospace; }
+        .employee-name { color: var(--ink); font-weight: 600; display: block; }
+        .employee-detail { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+        
+        .status-badge {
+            display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border-radius: 999px;
+            background: var(--warn-bg); color: var(--warn); font-size: 11px; font-weight: 700;
+            white-space: nowrap; border: 1px solid transparent; transition: var(--transition);
+        }
+        .status-badge::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+        .status-badge.completed, .status-badge.finalized, .status-badge.accepted { color: var(--ok); background: var(--ok-bg); border-color: #a7f3d0; }
+        .status-badge.draft { color: #626a80; background: #f0f1f5; border-color: #dfe2ea; }
+        .status-badge.in-progress { color: var(--navy); background: var(--line-light); border-color: var(--line); }
+        .status-badge.revision-requested, .status-badge.rejected { color: var(--err); background: var(--err-bg); border-color: #fecaca; }
+        .status-badge.overdue, .status-badge.cancelled { color: var(--err); background: var(--err-bg); border-color: #fecaca; }
+        
+        .completion-cell { min-width: 105px; }
+        .completion-caption { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-bottom: 4px; font-weight: 600; }
+        .table-progress { height: 4px; border-radius: 99px; background: var(--line-light); overflow: hidden; }
+        .table-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--navy-light), var(--navy)); transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        
+        .open-link { 
+            color: #fff; background: var(--navy); font-weight: 700; text-decoration: none; white-space: nowrap;
+            display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px;
+            border: 1px solid var(--navy); border-bottom: 2px solid var(--red); border-radius: 5px; transition: var(--transition);
+        }
+        .open-link:hover { color: #fff; background: var(--navy-dark, #252D60); }
+        .open-link.is-processing {
+            pointer-events: none;
+            opacity: .8;
+        }
+        .open-link.is-processing::before {
+            content: "";
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgb(255 255 255 / 45%);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .8s linear infinite;
+        }
+
+        /* States */
+        .empty, .loading, .error { 
+            padding: 48px 20px; color: var(--muted); text-align: center; font-size: 13px;
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+        }
+        .loading::before {
+            content: ''; width: 24px; height: 24px; border: 2px solid var(--line);
+            border-top-color: var(--navy); border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error { color: var(--err); }
+        .retry { 
+            margin-top: 8px; border: 1px solid var(--line); background: var(--bg-card); 
+            color: var(--ink); font: inherit; font-weight: 600; padding: 8px 16px;
+            border-radius: var(--radius-sm); cursor: pointer; transition: var(--transition);
+        }
+        .retry:hover { background: var(--line-light); border-color: var(--muted); }
+        
+        .footer-note { color: var(--muted); text-align: center; font-size: 12px; margin-top: 12px; opacity: 0.8; }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .chart-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .chart-grid > .panel:last-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 760px) {
+            .app-shell { padding: 16px 18px 24px; }
+            .intro { align-items: stretch; flex-direction: column; gap: 10px; }
+            .filters { align-items: flex-start; }
+            .filters select { flex: 1; }
+            .workflow-strip { grid-template-columns: 1fr; }
+            .workflow-heading { border-right: 0; border-bottom: 1px solid var(--line-light); }
+            .workflow-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .workflow-tile:nth-child(3) { border-right: 0; }
+            .chart-grid { grid-template-columns: 1fr; }
+            .chart-grid > .panel:last-child { grid-column: auto; }
+        }
+        @media (max-width: 520px) {
+            .app-shell { padding: 14px 12px 20px; }
+            .kpis { grid-template-columns: 1fr 1fr; gap: 7px; }
+            .kpi { padding: 8px; gap: 7px; }
+            .kpi-value { font-size: 26px; }
+            .workflow-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .workflow-tile:nth-child(3) { border-right: 1px solid var(--line-light); }
+            .workflow-tile:nth-child(even) { border-right: 0; }
+            .panel { padding: 10px; }
+            .chart-label, .chart-value { font-size: 11px; }
+            .chart-row { grid-template-columns: minmax(70px, 0.8fr) minmax(50px, 2fr) 36px; }
+            .trend-row { grid-template-columns: minmax(105px, 1.35fr) minmax(50px, 1.65fr) 46px; }
+            .table-controls, .table-footer { align-items: flex-start; flex-direction: column; }
+            .table-controls { gap: 8px; }
+            .table-controls input { width: 100%; }
+            .table-controls label:last-child { width: 100%; }
+            .table-pagination { align-self: flex-end; }
+        }
+        .visually-hidden {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <link rel="stylesheet" th:href="@{/css/typography.css}">
+    <style>
+        .app-shell :where(*:not(svg):not(svg *):not([class*="bi-"]):not([class*="fa-"])) {
+            font-family: var(--font-body) !important;
+            font-size: 12px !important;
+        }
+
+        .app-shell #greeting {
+            font-family: var(--font-heading) !important;
+            font-size: 26px !important;
+            line-height: 1.2;
+        }
+
+        .app-shell h2 {
+            font-family: var(--font-heading) !important;
+            font-size: 16px !important;
+            line-height: 1.3;
+        }
+
+        .app-shell h3 {
+            font-family: var(--font-heading) !important;
+            font-size: 11px !important;
+        }
+
+        .app-shell .kpi-value,
+        .app-shell .workflow-number {
+            font-family: var(--font-body) !important;
+            font-size: 24px !important;
+            font-variant-numeric: lining-nums tabular-nums;
+            line-height: 1.1;
+        }
+
+        .app-shell .completion-cell {
+            min-width: 145px;
+        }
+
+        .app-shell .completion-caption {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            margin-bottom: 7px;
+            line-height: 1.3;
+        }
+
+        .app-shell .completion-caption span:first-child {
+            color: var(--navy);
+            font-family: var(--font-body) !important;
+            font-size: 12px !important;
+            font-variant-numeric: lining-nums tabular-nums;
+            font-weight: 700;
+        }
+
+        .app-shell .completion-caption span:last-child {
+            color: var(--muted);
+            font-size: 10px !important;
+        }
+
+        .app-shell .table-progress {
+            height: 5px;
+        }
+
+        .app-shell .kpi-head,
+        .app-shell .workflow-label,
+        .app-shell .panel-subtitle,
+        .app-shell .intro .subtitle,
+        .app-shell .scope-note,
+        .app-shell .filters label,
+        .app-shell .status-head,
+        .app-shell .chart-label,
+        .app-shell .chart-value,
+        .app-shell .chart-empty,
+        .app-shell .table-controls,
+        .app-shell .table-footer,
+        .app-shell .table-panel tbody td {
+            font-size: 11px !important;
+            line-height: 1.4;
+        }
+
+        .app-shell .eyebrow,
+        .app-shell .cycle-status-title,
+        .app-shell .sheet-code,
+        .app-shell .footer-note {
+            font-size: 10px !important;
+        }
+    </style>
+</head>
+<body>
+<main class="app-shell">
+    <section class="intro">
+        <div>
+            <h1 id="greeting">Good day</h1>
+            <div class="scope-note" role="note">
+                <span class="scope-dot"></span>
+                <span id="scope-description">Dashboard visibility follows your role and reporting scope.</span>
+            </div>
+        </div>
+        <div class="filters">
+            <label for="cycle-filter">Performance cycle</label>
+            <select id="cycle-filter" aria-label="Filter by performance cycle">
+                <option value="">All cycles</option>
+            </select>
+        </div>
+    </section>
+
+    <section class="kpis" aria-label="Performance summary">
+        <article class="card kpi">
+            <span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.7m1 3.8h1.5a3.5 3.5 0 0 1 3.5 3.5V20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <div class="kpi-copy"><div class="kpi-head">Employees in scope</div><div class="kpi-value" id="employee-count">—</div></div>
+        </article>
+        <article class="card kpi">
+            <span class="kpi-icon kpi-icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 3v5h5M9 13h6m-6 4h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <div class="kpi-copy"><div class="kpi-head">Goalsheets</div><div class="kpi-value" id="sheet-count">—</div></div>
+        </article>
+        <article class="card kpi">
+            <span class="kpi-icon kpi-icon--green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l4-4 3 2 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7h4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <div class="kpi-copy"><div class="kpi-head">Average completion</div><div class="kpi-value" id="completion-rate">—</div></div>
+        </article>
+        <article class="card kpi">
+            <span class="kpi-icon kpi-icon--amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+            <div class="kpi-copy"><div class="kpi-head">Objectives rated</div><div class="kpi-value" id="rated-count">—</div></div>
+        </article>
+    </section>
+
+    <section class="card workflow-strip" aria-label="Workflow snapshot">
+        <div class="workflow-heading">
+            <h2>Workflow snapshot</h2>
+        </div>
+        <div class="workflow-grid">
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div class="workflow-copy"><div class="workflow-label">Completed</div><div class="workflow-number" id="completed-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div class="workflow-copy"><div class="workflow-label">In progress</div><div class="workflow-number" id="in-progress-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div class="workflow-copy"><div class="workflow-label">Awaiting action</div><div class="workflow-number" id="awaiting-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div class="workflow-copy"><div class="workflow-label">Overdue reviews</div><div class="workflow-number" id="overdue-count">—</div></div></div>
+            <div class="workflow-tile"><span class="workflow-dot" aria-hidden="true"></span><div class="workflow-copy"><div class="workflow-label">Cancelled reviews</div><div class="workflow-number" id="cancelled-count">—</div></div></div>
+        </div>
+    </section>
+
+    <section class="chart-grid" aria-label="Performance analytics">
+        <article class="card panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Performance distribution</h2>
+                </div>
+            </div>
+            <div class="chart-list" id="rating-distribution" aria-live="polite">
+                <div class="loading">Loading rating distribution…</div>
+            </div>
+        </article>
+        <article class="card panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Performance trends</h2>
+                </div>
+                <label class="visually-hidden" for="trend-metric">Trend metric</label>
+                <select id="trend-metric" class="chart-filter" aria-label="Select performance trend metric">
+                    <option value="completion">Avg. completion</option>
+                    <option value="rating">Avg. rating</option>
+                </select>
+            </div>
+            <div class="chart-list" id="cycle-trends" aria-live="polite">
+                <div class="loading">Loading performance trends…</div>
+            </div>
+            <div class="cycle-status-block">
+                <h3 class="cycle-status-title">Cycle status</h3>
+                <div class="cycle-status-list" id="cycle-statuses" aria-live="polite">
+                    <div class="loading">Loading cycle status…</div>
+                </div>
+            </div>
+        </article>
+        <article class="card panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Goalsheet status</h2>
+                </div>
+            </div>
+            <div class="status-list" id="status-list"><div class="loading">Loading status summary…</div></div>
+        </article>
+    </section>
+
+    <section class="card table-panel">
+        <div class="panel-head">
+            <div><h2 id="table-title">Goalsheets</h2></div>
+        </div>
+        <div class="table-controls">
+            <label for="sheet-page-size">Show
+                <select id="sheet-page-size" aria-label="Rows per page">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+                entries
+            </label>
+            <label for="sheet-search"><span class="visually-hidden">Search goalsheets and employees</span>
+                <input id="sheet-search" type="search" placeholder="⌕  Search goalsheets, employees..." autocomplete="off">
+            </label>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr>
+                    <th>Goalsheet</th><th>Employee</th><th>Cycle</th><th>Status</th><th>Progress</th><th>Objectives</th><th>Action</th>
+                </tr></thead>
+                <tbody id="sheet-rows"><tr><td colspan="7" class="loading">Loading goalsheets…</td></tr></tbody>
+            </table>
+        </div>
+        <div class="table-footer">
+            <p class="table-info" id="sheet-table-info" aria-live="polite">Showing 0 to 0 of 0 entries</p>
+            <nav class="table-pagination" aria-label="Goalsheet table pages">
+                <button id="sheet-previous" type="button">Previous</button>
+                <button id="sheet-current-page" class="current-page" type="button" aria-current="page" disabled>1</button>
+                <button id="sheet-next" type="button">Next</button>
+            </nav>
+        </div>
+    </section>
+    <div class="footer-note">Dashboard data is filtered by your access scope and selected performance cycle.</div>
+</main>
+<script>
+    const cycleFilter = document.getElementById('cycle-filter');
+    let dashboardSheets = [];
+    let sheetCurrentPage = 1;
+    const scopeDescriptions = {
+        organization: 'Organization-wide view: all employees and active goalsheets.',
+        department: 'Department view: employees assigned to your department.',
+        team: 'Leadership view: your reporting line and all employee reports below it.',
+        individual: 'Personal view: only your own goalsheets and performance.'
+    };
+
+    function makeCell(text, className) {
+        const cell = document.createElement('td');
+        if (className) cell.className = className;
+        cell.textContent = text == null || text === '' ? '—' : text;
+        return cell;
+    }
+
+    function renderStatuses(statuses, total) {
+        const root = document.getElementById('status-list');
+        root.replaceChildren();
+        if (!statuses.length) {
+            root.append(Object.assign(document.createElement('div'), { className: 'empty', textContent: 'No goalsheet activity for this cycle yet.' }));
+            return;
+        }
+        statuses.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'status-row';
+            const head = document.createElement('div');
+            head.className = 'status-head';
+            const name = document.createElement('span');
+            name.textContent = item.status;
+            const count = document.createElement('strong');
+            count.textContent = String(item.count);
+            head.append(name, count);
+            const track = document.createElement('div');
+            track.className = 'bar-track';
+            const fill = document.createElement('div');
+            const statusClass = String(item.status || '').toLowerCase().replaceAll(' ', '-');
+            fill.className = 'bar-fill ' + statusClass;
+            fill.style.width = (total ? Math.min(100, item.count * 100 / total) : 0) + '%';
+            track.append(fill);
+            row.append(head, track);
+            root.append(row);
+        });
+    }
+
+    function renderRatingDistribution(distribution) {
+        const root = document.getElementById('rating-distribution');
+        root.replaceChildren();
+        const ratedTotal = distribution.reduce((total, item) => total + item.count, 0);
+        if (!ratedTotal) {
+            root.append(Object.assign(document.createElement('div'), {
+                className: 'chart-empty',
+                textContent: 'No rated objectives are available for this cycle.'
+            }));
+            return;
+        }
+        distribution.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'chart-row rating-row';
+            const label = document.createElement('span');
+            label.className = 'chart-label';
+            label.textContent = item.ratingName || 'Rating ' + item.ratingValue;
+            const track = document.createElement('div');
+            track.className = 'chart-track';
+            const fill = document.createElement('div');
+            fill.className = 'chart-fill';
+            fill.style.width = Math.max(0, item.count * 100 / ratedTotal) + '%';
+            track.append(fill);
+            const count = document.createElement('span');
+            count.className = 'chart-value';
+            count.textContent = String(item.count);
+            row.append(label, track, count);
+            root.append(row);
+        });
+    }
+
+    function renderCycleTrends(trends) {
+        const root = document.getElementById('cycle-trends');
+        root.replaceChildren();
+        if (!trends.length) {
+            root.append(Object.assign(document.createElement('div'), {
+                className: 'chart-empty',
+                textContent: 'No historical cycle data is available in this scope yet.'
+            }));
+            return;
+        }
+        const isRating = document.getElementById('trend-metric').value === 'rating';
+        const maximum = isRating ? 5 : 100;
+        trends.forEach(item => {
+            const value = Number(isRating ? item.averageRating : item.averageCompletion) || 0;
+            const row = document.createElement('div');
+            row.className = 'trend-row';
+            const label = document.createElement('span');
+            label.className = 'chart-label';
+            label.textContent = item.cycleName;
+            label.title = item.goalSheetCount + ' goalsheets';
+            const track = document.createElement('div');
+            track.className = 'trend-track';
+            const fill = document.createElement('div');
+            fill.className = 'trend-fill';
+            fill.style.width = Math.max(0, Math.min(100, value * 100 / maximum)) + '%';
+            track.append(fill);
+            const valueLabel = document.createElement('span');
+            valueLabel.className = 'chart-value';
+            valueLabel.textContent = value.toFixed(1) + (isRating ? ' / 5' : '%');
+            row.append(label, track, valueLabel);
+            root.append(row);
+        });
+    }
+
+    function renderCycleStatuses(cycles) {
+        const root = document.getElementById('cycle-statuses');
+        root.replaceChildren();
+        if (!cycles.length) {
+            root.append(Object.assign(document.createElement('div'), {
+                className: 'chart-empty',
+                textContent: 'No cycle status data is available in this scope.'
+            }));
+            return;
+        }
+        cycles.forEach(cycle => {
+            const row = document.createElement('div');
+            row.className = 'cycle-status-row';
+            const cycleName = document.createElement('span');
+            cycleName.textContent = formatCycleName(cycle.name, cycle.year);
+            const detail = document.createElement('strong');
+            detail.textContent = cycle.status + ' · ' + cycle.goalSheetCount + ' goal sheets';
+            row.append(cycleName, detail);
+            root.append(row);
+        });
+    }
+
+    function formatCycleName(name, year) {
+        const cycleName = String(name || 'Performance cycle');
+        return year && !cycleName.includes(String(year)) ? cycleName + ' · ' + year : cycleName;
+    }
+
+    function renderSheets(sheets) {
+        dashboardSheets = sheets;
+        sheetCurrentPage = 1;
+        renderVisibleSheets();
+    }
+
+    function renderVisibleSheets() {
+        const body = document.getElementById('sheet-rows');
+        body.replaceChildren();
+        const query = document.getElementById('sheet-search').value.trim().toLocaleLowerCase();
+        const pageSize = Number(document.getElementById('sheet-page-size').value) || 10;
+        const filteredSheets = dashboardSheets.filter(sheet => [
+            sheet.title, sheet.sheetCode, sheet.employeeName, sheet.designation,
+            sheet.department, sheet.cycleName, sheet.status, sheet.goalCount
+        ].some(value => String(value == null ? '' : value).toLocaleLowerCase().includes(query)));
+        const pageCount = Math.max(1, Math.ceil(filteredSheets.length / pageSize));
+        sheetCurrentPage = Math.min(sheetCurrentPage, pageCount);
+        const firstIndex = filteredSheets.length ? (sheetCurrentPage - 1) * pageSize : 0;
+        const visibleSheets = filteredSheets.slice(firstIndex, firstIndex + pageSize);
+        document.getElementById('sheet-table-info').textContent = filteredSheets.length
+            ? 'Showing ' + (firstIndex + 1) + ' to ' + (firstIndex + visibleSheets.length) + ' of ' + filteredSheets.length + ' entries'
+            : 'Showing 0 to 0 of 0 entries';
+        document.getElementById('sheet-current-page').textContent = String(sheetCurrentPage);
+        document.getElementById('sheet-previous').disabled = sheetCurrentPage <= 1;
+        document.getElementById('sheet-next').disabled = sheetCurrentPage >= pageCount;
+
+        if (!filteredSheets.length) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 7;
+            cell.className = 'empty';
+            cell.textContent = dashboardSheets.length
+                ? 'No matching goalsheets found.'
+                : 'No goalsheets found for this view and cycle.';
+            row.append(cell);
+            body.append(row);
+            return;
+        }
+        visibleSheets.forEach(sheet => {
+            const row = document.createElement('tr');
+            const title = document.createElement('td');
+            const titleText = document.createElement('span');
+            titleText.className = 'sheet-title';
+            titleText.textContent = sheet.title || 'Untitled goalsheet';
+            const code = document.createElement('span');
+            code.className = 'sheet-code';
+            code.textContent = sheet.sheetCode || '';
+            title.append(titleText, code);
+            row.append(title);
+
+            const employee = document.createElement('td');
+            const employeeName = document.createElement('span');
+            employeeName.className = 'employee-name';
+            employeeName.textContent = sheet.employeeName || 'Employee';
+            const employeeDetail = document.createElement('span');
+            employeeDetail.className = 'employee-detail';
+            employeeDetail.textContent = [sheet.designation, sheet.department].filter(Boolean).join(' · ') || '—';
+            employee.append(employeeName, employeeDetail);
+            row.append(employee);
+            row.append(makeCell(sheet.cycleName));
+
+            const status = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'status-badge ' + String(sheet.status || '').toLowerCase().replaceAll(' ', '-');
+            badge.textContent = sheet.status || 'Unknown';
+            status.append(badge);
+            row.append(status);
+
+            const progress = document.createElement('td');
+            progress.className = 'completion-cell';
+            const caption = document.createElement('div');
+            caption.className = 'completion-caption';
+            const percentage = Math.max(0, Math.min(100, Number(sheet.completionRate) || 0));
+            caption.append(Object.assign(document.createElement('span'), { textContent: percentage.toFixed(1) + '%' }));
+            const goalProgress = document.createElement('span');
+            goalProgress.textContent = sheet.goalCount ? sheet.completedGoals + '/' + sheet.goalCount + ' complete' : 'No objectives';
+            caption.append(goalProgress);
+            const track = document.createElement('div');
+            track.className = 'table-progress';
+            const fill = document.createElement('span');
+            fill.style.width = percentage + '%';
+            track.append(fill);
+            progress.append(caption, track);
+            row.append(progress);
+            row.append(makeCell(String(sheet.goalCount || 0)));
+
+            const action = document.createElement('td');
+            const link = document.createElement('a');
+            link.className = 'open-link';
+            link.href = '/goal-sheets/view/' + encodeURIComponent(sheet.id);
+            link.textContent = 'View';
+            action.append(link);
+            row.append(action);
+            body.append(row);
+        });
+    }
+
+    function updateCycleOptions(cycles, selectedCycleId) {
+        const selected = selectedCycleId == null ? '' : String(selectedCycleId);
+        if (cycleFilter.dataset.loaded === 'true') {
+            cycleFilter.value = selected;
+            return;
+        }
+        cycles.forEach(cycle => {
+            const option = document.createElement('option');
+            option.value = cycle.id;
+            option.textContent = formatCycleName(cycle.name, cycle.year);
+            cycleFilter.append(option);
+        });
+        cycleFilter.value = selected;
+        cycleFilter.dataset.loaded = 'true';
+    }
+
+    async function loadDashboard() {
+        const body = document.getElementById('sheet-rows');
+        body.innerHTML = '<tr><td colspan="7" class="loading">Loading goalsheets…</td></tr>';
+        const params = new URLSearchParams();
+        if (cycleFilter.value) params.set('cycleId', cycleFilter.value);
+        try {
+            const response = await fetch('/dashboard/api' + (params.size ? '?' + params.toString() : ''), {
+                headers: { 'Accept': 'application/json' },
+                credentials: 'same-origin'
+            });
+            if (!response.ok) throw new Error(response.status === 401 || response.status === 403
+                ? 'You are not authorized to view dashboard data.'
+                : 'Dashboard data could not be loaded. Please try again.');
+            const data = await response.json();
+            const summary = data.summary;
+            document.getElementById('greeting').textContent = 'Good day' + (data.viewerName ? ', ' + data.viewerName : '');
+            document.getElementById('scope-description').textContent =
+                scopeDescriptions[data.scope] || 'Dashboard visibility follows your role and reporting scope.';
+            document.getElementById('table-title').textContent =
+                data.scope === 'individual' ? 'My goalsheets' : 'Goalsheets in scope';
+
+            document.getElementById('employee-count').textContent = summary.employeeCount;
+            document.getElementById('sheet-count').textContent = summary.goalSheetCount;
+            document.getElementById('completion-rate').textContent = Number(summary.completionRate).toFixed(1) + '%';
+            document.getElementById('rated-count').textContent = summary.ratedGoalCount;
+            document.getElementById('completed-count').textContent = summary.completedSheets;
+            document.getElementById('in-progress-count').textContent = summary.inProgressSheets;
+            document.getElementById('awaiting-count').textContent = summary.awaitingActionSheets;
+            document.getElementById('overdue-count').textContent = summary.overdueSheets;
+            document.getElementById('cancelled-count').textContent = summary.cancelledSheets;
+            renderStatuses(data.statuses || [], summary.goalSheetCount);
+            renderRatingDistribution(data.ratingDistribution || []);
+            const trendRoot = document.getElementById('cycle-trends');
+            trendRoot.dataset.trends = JSON.stringify(data.trends || []);
+            renderCycleTrends(data.trends || []);
+            renderCycleStatuses(data.cycleStatuses || []);
+            renderSheets(data.goalSheets || []);
+            updateCycleOptions(data.cycles || [], data.selectedCycleId);
+        } catch (error) {
+            body.replaceChildren();
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 7;
+            cell.className = 'error';
+            cell.textContent = error.message;
+            const retry = document.createElement('button');
+            retry.className = 'retry';
+            retry.type = 'button';
+            retry.textContent = 'Retry';
+            retry.addEventListener('click', loadDashboard);
+            cell.append(retry);
+            row.append(cell);
+            body.append(row);
+        }
+    }
+
+    cycleFilter.addEventListener('change', loadDashboard);
+    document.getElementById('sheet-search').addEventListener('input', () => {
+        sheetCurrentPage = 1;
+        renderVisibleSheets();
+    });
+    document.getElementById('sheet-rows').addEventListener('click', event => {
+        const link = event.target.closest('a.open-link');
+        if (!link || event.defaultPrevented || event.button !== 0
+                || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+                || link.target === '_blank') {
+            return;
+        }
+
+        link.classList.add('is-processing');
+        link.setAttribute('aria-busy', 'true');
+        link.setAttribute('aria-disabled', 'true');
+        link.textContent = 'Processing...';
+    });
+    document.getElementById('sheet-page-size').addEventListener('change', () => {
+        sheetCurrentPage = 1;
+        renderVisibleSheets();
+    });
+    document.getElementById('sheet-previous').addEventListener('click', () => {
+        if (sheetCurrentPage > 1) {
+            sheetCurrentPage--;
+            renderVisibleSheets();
+        }
+    });
+    document.getElementById('sheet-next').addEventListener('click', () => {
+        sheetCurrentPage++;
+        renderVisibleSheets();
+    });
+    document.getElementById('trend-metric').addEventListener('change', () => {
+        const trends = document.getElementById('cycle-trends').dataset.trends;
+        if (trends) renderCycleTrends(JSON.parse(trends));
+    });
+    loadDashboard();
+</script>
+</body>
+</html>

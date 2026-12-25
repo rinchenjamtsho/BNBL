@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${question.id == null ? 'Add questionnaire question' : 'Edit questionnaire question'}">360 Questionnaire Question</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/feedbackrequest/feedback-question-form.css}">
+</head>
+<body>
+<section layout:fragment="content">
+<main class="uf-content questionnaire-form-content dashboard-layout">
+    <div th:if="${error}" class="alert alert-danger uf-message questionnaire-form-alert" role="alert">
+        <span th:text="${error}"></span>
+    </div>
+
+    <form th:action="@{/feedback-requests/questions/save}" th:object="${question}" method="post"
+          autocomplete="off" class="uf-form">
+        <input type="hidden" th:field="*{id}">
+        <section class="uf-card" aria-labelledby="question-details-title">
+            <header class="uf-card-header">
+                <h2 id="question-details-title"><i class="bi bi-pencil-square" aria-hidden="true"></i>Question details</h2>
+            </header>
+            <div class="uf-card-body">
+                <div class="uf-grid questionnaire-question-fields">
+                    <div class="uf-field questionnaire-role-field">
+                        <label for="appraiseeRole" class="form-label">Appraisee group <span class="uf-required">*</span></label>
+                        <select id="appraiseeRole" th:field="*{appraiseeRole}" class="form-select" required
+                                th:disabled="${!canSaveQuestion}">
+                            <option value="">Select the authorized-user group</option>
+                            <option th:each="role : ${appraiseeRoles}" th:value="${role.name()}"
+                                    th:text="${role.displayName}"></option>
+                        </select>
+                        <small class="uf-field-help questionnaire-form-hint">
+                            Select the group of the person being assessed. Shared questions apply to both groups.
+                        </small>
+                    </div>
+                    <div class="uf-field">
+                        <label for="respondentType" class="form-label">Shown to <span class="uf-required">*</span></label>
+                        <select id="respondentType" th:field="*{respondentType}" class="form-select" required
+                                th:disabled="${!canSaveQuestion}">
+                            <option th:each="respondentType : ${respondentTypes}" th:value="${respondentType.name()}"
+                                    th:text="${respondentType.displayName}"></option>
+                        </select>
+                        <small class="uf-field-help questionnaire-form-hint">
+                            Choose separate Self rating and Nominee rating questions, or Both to reuse one question in both forms.
+                        </small>
+                    </div>
+                    <div class="uf-field questionnaire-question-text">
+                        <label for="questionText" class="form-label">Question <span class="uf-required">*</span></label>
+                        <textarea id="questionText" th:field="*{questionText}" maxlength="1000" rows="3"
+                                  class="form-control" required th:disabled="${!canSaveQuestion}"></textarea>
+                    </div>
+                    <div class="uf-field">
+                        <label for="category" class="form-label">Category (optional)</label>
+                        <select id="category" th:field="*{category}" class="form-select"
+                                th:disabled="${!canSaveQuestion}">
+                            <option value="">Select a category</option>
+                            <option th:each="category : ${questionCategories}"
+                                    th:value="${category.displayName}"
+                                    th:text="${category.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="uf-field">
+                        <label for="displayOrder" class="form-label">Display order</label>
+                        <input id="displayOrder" type="number" th:field="*{displayOrder}" min="0"
+                               class="form-control" th:disabled="${!canSaveQuestion}">
+                    </div>
+                </div>
+            </div>
+        </section>
+        <input type="hidden" th:field="*{active}">
+        <div class="uf-actions">
+            <a th:href="@{/feedback-requests/questions}" class="btn uf-btn-secondary"
+               data-processing-link>Cancel</a>
+            <button class="btn uf-btn-primary" type="submit" th:if="${canSaveQuestion}">
+                <i class="bi bi-floppy" aria-hidden="true"></i> Save question
+            </button>
+        </div>
+    </form>
+</main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+</body>
+</html>

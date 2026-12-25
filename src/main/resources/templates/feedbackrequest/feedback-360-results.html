@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Annual 360 Feedback Results</title>
+    <link th:href="@{/vendor/bootstrap@5.3.0/dist/css/bootstrap.min.css}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons@1.10.5/font/bootstrap-icons.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/feedbackrequest/feedback-360-results.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard-page-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+<main class="main-container results-container dashboard-layout">
+    <div class="results-page-card">
+    <header class="results-card-header">
+        <h1 class="results-card-title"><i class="bi bi-bar-chart-line-fill" aria-hidden="true"></i>Annual 360 Feedback Results</h1>
+    </header>
+    <div class="results-page-body">
+    <div class="results-toolbar">
+        <p class="results-cycle" th:text="${report.cycleName}">Performance cycle</p>
+        <nav class="header-actions results-header-actions" aria-label="Feedback result actions">
+            <a class="btn btn-result-export"
+               th:href="@{/feedback-requests/360-results/{id}/export.xlsx(id=${requestId})}">
+                <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Export Excel
+            </a>
+            <a class="btn btn-result-secondary"
+               th:href="@{/feedback-requests/360-results/{id}/export(id=${requestId})}">
+                <i class="bi bi-filetype-csv" aria-hidden="true"></i> Export CSV
+            </a>
+        </nav>
+    </div>
+
+    <div class="alert results-confidentiality" role="note">
+        <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+        <p class="mb-0">
+            Ratings from each external evaluator are shown separately with an evaluator reference code. The appraisee's
+            self-assessment is shown separately, and evaluator comments remain confidential.
+        </p>
+    </div>
+
+    <section th:each="appraisee : ${report.appraisees}" class="results-card"
+             th:aria-label="${'360 feedback results for ' + appraisee.employeeName}">
+        <div class="results-card-header">
+            <h2 class="results-card-title"><i class="bi bi-person-fill" aria-hidden="true"></i><th:block th:text="${appraisee.employeeName}">Appraisee</th:block></h2>
+            <div class="appraisee-metrics">
+                <span class="result-pill result-pill-count"
+                      th:text="${appraisee.responseCount + (appraisee.responseCount == 1 ? ' external response' : ' external responses')}">0 external responses</span>
+                <span class="result-pill"
+                      th:classappend="${appraisee.selfResponseCount > 0 ? 'result-pill-ok' : 'result-pill-pending'}"
+                      th:text="${appraisee.selfResponseCount > 0 ? 'Self-assessment submitted' : 'Self-assessment not submitted'}">
+                    Self-assessment status
+                </span>
+            </div>
+        </div>
+
+        <section th:each="evaluator : ${appraisee.evaluatorScores}" class="evaluator-block"
+                 aria-label="External evaluator questionnaire">
+            <div class="evaluator-header">
+                <h3 class="evaluator-title" th:text="${evaluator.label}">Evaluator 1</h3>
+                <div class="appraisee-metrics">
+                    <span class="result-pill" th:if="${evaluator.totalScore != null}"
+                          th:text="${'Total score: ' + #numbers.formatDecimal(evaluator.totalScore, 1, 2)}">
+                        Total score
+                    </span>
+                    <span class="result-pill" th:if="${evaluator.averageScore != null}"
+                          th:text="${'Average score: ' + #numbers.formatDecimal(evaluator.averageScore, 1, 2)}">
+                        Average score
+                    </span>
+                    <span class="result-pill" th:if="${evaluator.percentageScore != null}"
+                          th:text="${'Percentage: ' + #numbers.formatDecimal(evaluator.percentageScore, 1, 2) + '%'}">
+                        Percentage
+                    </span>
+                </div>
+            </div>
+            <div class="results-table-scroll">
+                <table class="results-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Question</th>
+                        <th scope="col" class="rating-cell">Rating</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="question, questionStat : ${report.questions}">
+                        <td>
+                            <span th:text="${question.questionText}">Question</span>
+                            <small class="category-badge" th:text="${question.category}">Category</small>
+                        </td>
+                        <td class="rating-cell" th:text="${evaluator.questionScores[questionStat.index].score != null ? #numbers.formatDecimal(evaluator.questionScores[questionStat.index].score, 1, 2) : '—'}">—</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section th:if="${appraisee.selfResponseCount > 0}" class="evaluator-block"
+                 aria-label="Self-assessment questionnaire">
+            <div class="evaluator-header">
+                <h3 class="evaluator-title">Self-assessment</h3>
+                <div class="appraisee-metrics">
+                    <span class="result-pill" th:if="${appraisee.selfTotalScore != null}"
+                          th:text="${'Total score: ' + #numbers.formatDecimal(appraisee.selfTotalScore, 1, 2)}">
+                        Total score
+                    </span>
+                    <span class="result-pill" th:if="${appraisee.selfAverageScore != null}"
+                          th:text="${'Average score: ' + #numbers.formatDecimal(appraisee.selfAverageScore, 1, 2)}">
+                        Average score
+                    </span>
+                    <span class="result-pill" th:if="${appraisee.selfPercentageScore != null}"
+                          th:text="${'Percentage: ' + #numbers.formatDecimal(appraisee.selfPercentageScore, 1, 2) + '%'}">
+                        Percentage
+                    </span>
+                </div>
+            </div>
+            <div class="results-table-scroll">
+                <table class="results-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Question</th>
+                        <th scope="col" class="rating-cell">Rating</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="question, questionStat : ${report.questions}">
+                        <td>
+                            <span th:text="${question.questionText}">Question</span>
+                            <small class="category-badge" th:text="${question.category}">Category</small>
+                        </td>
+                        <td class="rating-cell"
+                            th:text="${appraisee.selfQuestionScores[questionStat.index].score != null ? #numbers.formatDecimal(appraisee.selfQuestionScores[questionStat.index].score, 1, 2) : '—'}">—</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p th:if="${#lists.isEmpty(appraisee.evaluatorScores) and appraisee.selfResponseCount == 0}"
+           class="results-empty">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>No evaluator or self-assessment ratings have been submitted yet.
+        </p>
+    </section>
+
+    <div th:if="${#lists.isEmpty(report.appraisees)}" class="results-card">
+        <p class="results-empty"><i class="bi bi-people" aria-hidden="true"></i>No 360 appraisees are assigned in this cycle.</p>
+    </div>
+    </div>
+    </div>
+</main>
+</body>
+</html>

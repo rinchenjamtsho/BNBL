@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+<meta charset="UTF-8">
+<script th:src="@{/js/pms-popup.js}"></script>
+
+<script type="text/javascript">
+document.addEventListener("DOMContentLoaded", function() {
+
+    const roleSelect = document.getElementById("roleSelect");
+    const saveBtn = document.getElementById("saveBtn");
+
+    // Load menus when role changes
+    roleSelect.addEventListener("change", function() {
+        const roleId = this.value;
+        if (roleId) loadMenus(roleId);
+        else document.getElementById("menuTree").innerHTML = '';
+    });
+
+    // Optionally load first role on page load
+    if (roleSelect.value) loadMenus(roleSelect.value);
+    function loadMenus(roleId) {
+        fetch('/api/menu?roleId=' + roleId)
+            .then(res => res.json())
+            .then(data => {
+            	console.log("Fetched menus:", data); // Debug
+            	renderMenuTree(data.menus, data.assignedMenuIds);
+            });
+    }
+
+    function renderMenuTree(menus, assignedMenuIds) {
+        const container = document.getElementById("menuTree");
+        container.innerHTML = '';
+
+        if (!menus || menus.length === 0) {
+            container.innerHTML = '<p>No menus available</p>';
+            return;
+        }
+
+        const ul = document.createElement('ul');
+        ul.classList.add('menu-tree');
+
+        menus.forEach(menu => {
+           	console.log("Adding menu:", menu.menuName);
+            ul.appendChild(createMenuLi(menu, assignedMenuIds));
+        });
+
+        container.appendChild(ul);
+    }
+
+    function createMenuLi(menu, assignedMenuIds) {
+        const li = document.createElement('li');
+        li.classList.add('menu-item');
+
+        // Checkbox
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = menu.id;
+        checkbox.checked = assignedMenuIds.includes(menu.id);
+        checkbox.onclick = e => {
+            e.stopPropagation(); // prevent collapsing
+            toggleChildren(li, checkbox.checked);
+        };
+        li.appendChild(checkbox);
+
+        // Span for toggle
+        const span = document.createElement('span');
+        span.innerText = ' ' + menu.menuName;
+        span.classList.add('toggle');
+        li.appendChild(span);
+
+        span.addEventListener('click', () => {
+            if (li.classList.contains('expanded')) {
+                li.classList.remove('expanded');
+                const childUl = li.querySelector('ul');
+                if (childUl) childUl.style.display = 'none';
+            } else {
+                li.classList.add('expanded');
+                const childUl = li.querySelector('ul');
+                if (childUl) childUl.style.display = 'block';
+            }
+        });
+
+        // Children
+        if (menu.children && menu.children.length > 0) {
+            const childUl = document.createElement('ul');
+            menu.children.forEach(child => {
+                childUl.appendChild(createMenuLi(child, assignedMenuIds));
+            });
+            childUl.style.display = 'none'; // start collapsed
+            li.appendChild(childUl);
+        }
+
+        return li;
+    }
+
+    function toggleChildren(parentLi, checked) {
+        const children = parentLi.querySelectorAll("ul input[type=checkbox]");
+        children.forEach(child => child.checked = checked);
+    }
+
+});
+
+document.addEventListener("click", function (e) {
+
+    const saveTarget = e.target && e.target.closest ? e.target.closest("#saveBtn") : null;
+    if (saveTarget && !saveTarget.disabled) {
+
+        console.log("🔥 Save button clicked");
+
+        const roleId = document.getElementById("roleSelect").value;
+
+        if (!roleId) {
+            PmsPopup.show({
+                type: "warning",
+                title: "Select a role first",
+                message: "Choose the role whose menu access you want to save."
+            });
+            return;
+        }
+
+        const saveBtn = saveTarget;
+        const originalButtonHtml = saveBtn.innerHTML;
+        saveBtn.disabled = true;
+        saveBtn.setAttribute("aria-busy", "true");
+        saveBtn.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2"
+                  role="status"
+                  aria-hidden="true"></span>
+            Processing...
+        `;
+
+        const checkedIds = Array.from(
+            document.querySelectorAll("#menuTree input[type='checkbox']:checked")
+        ).map(cb => cb.value);
+
+        const token = document.getElementById("csrfToken").value;
+        const header = document.getElementById("csrfHeader").value;
+
+        fetch('/api/savemenu', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                [header]: token
+            },
+            body: JSON.stringify({
+                roleId: roleId,
+                menuIds: checkedIds
+            })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+        })
+        .then(data => {
+            PmsPopup.show({
+                type: "success",
+                title: (data && data.message) || "Saved successfully",
+                message: "Menu access for this role has been updated."
+            });
+        })
+        .catch(err => {
+            console.error(err);
+            PmsPopup.show({
+                type: "error",
+                title: "Couldn't save",
+                message: "Menu access was not updated. Please try again."
+            });
+        })
+        .finally(() => {
+            saveBtn.disabled = false;
+            saveBtn.removeAttribute("aria-busy");
+            saveBtn.innerHTML = originalButtonHtml;
+        });
+    }
+});
+</script>
+<style>
+ul.menu-tree, ul.menu-tree ul {
+	list-style: none;
+	padding-left: 0;
+	margin-left: 0;
+}
+
+ul.menu-tree ul {
+	display: none; /* collapsed by default */
+	padding-left: 20px;
+}
+
+li.menu-item {
+	cursor: pointer;
+	user-select: none;
+}
+
+li.menu-item span.toggle::before {
+	content: "▶ "; /* collapsed icon */
+	display: inline-block;
+	width: 1em;
+}
+
+li.menu-item.expanded>span.toggle::before {
+	content: "▼ "; /* expanded icon */
+}
+</style>
+
+<th:block
+	th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+<link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+<link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+	<section layout:fragment="content">
+		<main class="uf-content uf-role-menu-page dashboard-layout">
+			<section class="uf-card" aria-labelledby="role-menu-card-title">
+				<header class="uf-card-header">
+					<h2 id="role-menu-card-title" class="role-menu-section-title"><i class="bi bi-shield-check" aria-hidden="true"></i>Assign Menus to a Role</h2>
+				</header>
+				<div class="uf-card-body">
+					<div class="uf-role-menu-grid">
+						<div class="uf-field">
+							<label for="roleSelect" class="form-label">Select Role</label>
+							<select id="roleSelect" class="form-select">
+								<option value="">-- Select Role --</option>
+								<option th:each="role : ${roles}" th:value="${role.roleId}"
+									th:text="${role.roleName}"></option>
+							</select>
+							<small class="uf-field-help">Choose the role whose menu access you want to configure.</small>
+						</div>
+						<div class="uf-field">
+							<div id="menu-tree-label" class="form-label">Assign Menus</div>
+							<div id="menuTree" class="menu-assignment-panel uf-role-menu-tree"
+								aria-labelledby="menu-tree-label">
+								<p class="uf-role-menu-placeholder">Select a role to view its menu assignments.</p>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<input type="hidden" id="csrfToken" th:name="${_csrf.parameterName}"
+					th:value="${_csrf.token}" />
+				<input type="hidden" id="csrfHeader" th:value="${_csrf.headerName}" />
+			</section>
+
+			<div class="uf-actions">
+				<button type="button" id="saveBtn" class="btn uf-btn-primary">
+					<i class="bi bi-floppy" aria-hidden="true"></i> Save User Roles
+				</button>
+			</div>
+		</main>
+	</section>
+	<!-- JS Fragment -->
+	<th:block
+		th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+</body>
+</html>

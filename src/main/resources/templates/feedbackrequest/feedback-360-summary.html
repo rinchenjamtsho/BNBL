@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>360 Feedback Summary</title>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <link rel="stylesheet" th:href="@{/css/dashboard-page-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+<main class="main-container dashboard-layout">
+    <header class="page-header">
+        <div>
+            <h1 class="page-title">Approved 360 Feedback Summary</h1>
+            <p class="page-description">
+                Only approved aggregates are shown. Individual evaluator responses and comments remain confidential.
+            </p>
+            <p th:if="${isSupervisor}" class="page-description">
+                This page includes your own approved summary and summaries for your direct reports.
+            </p>
+        </div>
+        <a class="btn btn-outline-secondary" th:href="@{/feedback/my}">Back to My Feedback</a>
+    </header>
+
+    <section th:each="summary : ${summaries}" class="card table-card mb-4">
+        <header class="table-card-header">
+            <div>
+                <h2 class="table-card-title" th:text="${summary.employeeName}">Employee</h2>
+                <p class="mb-0 text-muted" th:text="${summary.cycleName}">Annual cycle</p>
+                <p th:if="${summary.categorySummaryReleased and summary.summaryNarrative != null}" class="mt-2 mb-0"
+                   th:text="${summary.summaryNarrative}">Aggregate 360 rating summary</p>
+            </div>
+            <span th:if="${summary.categorySummaryReleased}" class="badge bg-primary">
+                <span th:text="${'Final 360 score: ' + #numbers.formatDecimal(summary.finalScore, 1, 2)}">Final score</span>
+            </span>
+        </header>
+
+        <div th:unless="${summary.categorySummaryReleased}" class="alert alert-info m-3" role="status">
+            <span th:text="${summary.summaryNarrative ?: 'The 360 score is unavailable until there is an external response for every question.'}">
+                The 360 score is unavailable because question responses are incomplete.
+            </span>
+        </div>
+
+        <div th:if="${summary.categorySummaryReleased}" class="table-responsive p-3">
+            <table class="table align-middle">
+                <thead>
+                <tr>
+                    <th scope="col">Category</th>
+                    <th scope="col">Assessment question</th>
+                    <th scope="col" class="text-end">Average score</th>
+                    <th scope="col" class="text-end">Quartile rating</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="question : ${summary.questionSummaries}">
+                    <td th:text="${question.category}">Category</td>
+                    <td th:text="${question.questionText}">Question</td>
+                    <td class="text-end" th:text="${question.averageScore != null ? #numbers.formatDecimal(question.averageScore, 1, 2) : '—'}">—</td>
+                    <td class="text-end" th:text="${question.quartileRating != null ? #numbers.formatDecimal(question.quartileRating, 1, 0) : '—'}">—</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div th:if="${#lists.isEmpty(summaries)}" class="alert alert-info" role="status">
+        No approved 360 feedback summaries are available yet. HR must close the cycle and approve its results.
+        Only completed appraisee assignments are included.
+    </div>
+</main>
+</body>
+</html>

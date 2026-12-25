@@ -1,0 +1,19 @@
+.performance-plan-form-content .performance-plan-fields,
+.performance-plan-form-content .performance-plan-comments {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.performance-plan-form-content .performance-plan-title-field {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 575.98px) {
+    .performance-plan-form-content .performance-plan-fields,
+    .performance-plan-form-content .performance-plan-comments {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .performance-plan-form-content .performance-plan-title-field {
+        grid-column: auto;
+    }
+}

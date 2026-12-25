@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/bsc/bsc-perspective-list.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <title>Menu Management</title>
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="uf-content dashboard-layout">
+        <form th:action="@{/menus/add}" th:object="${menu}" method="post"
+              autocomplete="off" id="menuForm" class="uf-form">
+            <section class="uf-card" aria-labelledby="menu-details-title">
+                <header class="uf-card-header">
+                    <h2 id="menu-details-title" class="menu-details-section-title"><i class="bi bi-list-nested" aria-hidden="true"></i>Menu Details</h2>
+                </header>
+                <div class="uf-card-body">
+                    <div class="uf-grid">
+                        <div class="uf-field">
+                            <label for="menuId" class="form-label">ID</label>
+                            <input type="text" th:field="*{Id}" id="menuId" class="form-control"
+                                   placeholder="Generated automatically" disabled>
+                        </div>
+                        <div class="uf-field">
+                            <label for="menuName" class="form-label">Menu Name <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{menuName}" id="menuName" class="form-control"
+                                   placeholder="Enter menu name" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="displayName" class="form-label">Display Name</label>
+                            <input type="text" th:field="*{displayName}" id="displayName" class="form-control"
+                                   placeholder="Label shown in navigation" maxlength="200"
+                                   aria-describedby="display-name-help">
+                            <small id="display-name-help" class="uf-field-help">Defaults to Menu Name if left blank.</small>
+                        </div>
+                        <div class="uf-field">
+                            <label for="menuUrl" class="form-label">Menu URL <span class="uf-required">*</span></label>
+                            <input type="text" th:field="*{menuUrl}" id="menuUrl" class="form-control"
+                                   placeholder="Enter menu URL" required>
+                        </div>
+                        <div class="uf-field">
+                            <label for="parentId" class="form-label">Parent Menu</label>
+                            <select id="parentId" th:field="*{parentId}" class="form-select">
+                                <option value="">Select Parent Menu</option>
+                                <option th:each="menu : ${menus}" th:value="${menu.id}"
+                                        th:text="${menu.menuName}"></option>
+                            </select>
+                        </div>
+                        <div class="uf-field">
+                            <label for="displayOrder" class="form-label">Menu Display Order</label>
+                            <input type="number" th:field="*{displayOrder}" id="displayOrder" class="form-control"
+                                   placeholder="Enter display order">
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            </section>
+            <div class="uf-actions">
+                <button type="reset" class="btn uf-btn-secondary">Reset</button>
+                <button type="button" id="previewBtn" class="btn uf-btn-secondary">
+                    <i class="bi bi-eye" aria-hidden="true"></i> Preview
+                </button>
+                <button type="submit" class="btn uf-btn-primary">
+                    <i class="bi bi-floppy" aria-hidden="true"></i> Save Menu
+                </button>
+            </div>
+        </form>
+
+        <div id="previewModal" class="admin-preview-modal uf-menu-preview" role="dialog"
+             aria-modal="true" aria-labelledby="menu-preview-title" style="display: none;">
+            <header class="uf-card-header uf-menu-preview-header">
+                <h2 id="menu-preview-title"><i class="bi bi-eye" aria-hidden="true"></i>Menu Preview</h2>
+                <button type="button" class="uf-menu-preview-close" id="closePreview"
+                        aria-label="Close menu preview" title="Close">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="uf-menu-preview-body">
+                <div class="table-responsive">
+                    <table id="menuPreviewTable" class="table uf-menu-preview-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Menu Name</th>
+                                <th scope="col">Menu URL</th>
+                                <th scope="col">Parent</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="menu : ${menus}">
+                                <td th:text="${menu.id}"></td>
+                                <td th:text="${menu.menuName}"></td>
+                                <td th:text="${menu.menuUrl}"></td>
+                                <td th:text="${menu.parent != null ? menu.parent.menuName : 'None'}"></td>
+                                <td><span class="uf-menu-preview-status">Active</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div id="overlay" class="admin-preview-overlay" style="display: none;"></div>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const previewBtn = document.getElementById("previewBtn");
+        const previewModal = document.getElementById("previewModal");
+        const overlay = document.getElementById("overlay");
+        const closePreview = document.getElementById("closePreview");
+        const menuPreviewTable = window.jQuery("#menuPreviewTable").DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50],
+            paging: true,
+            pagingType: "simple_numbers",
+            scrollY: "50vh",
+            scrollCollapse: true,
+            ordering: true,
+            searching: true,
+            order: [],
+            language: {
+                emptyTable: "No menus found."
+            }
+        });
+
+        previewBtn.addEventListener("click", function() {
+            previewModal.style.display = "block";
+            overlay.style.display = "block";
+            menuPreviewTable.columns.adjust().draw(false);
+        });
+
+        closePreview.addEventListener("click", function() {
+            previewModal.style.display = "none";
+            overlay.style.display = "none";
+        });
+
+        overlay.addEventListener("click", function() {
+            previewModal.style.display = "none";
+            overlay.style.display = "none";
+        });
+    });
+</script>
+</body>
+</html>

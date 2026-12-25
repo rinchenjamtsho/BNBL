@@ -1,0 +1,157 @@
+.notifications-table {
+    min-width: 1050px;
+}
+
+.notifications-table .secondary-text {
+    color: var(--bsc-muted);
+}
+
+.priority-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--bsc-table-head);
+    color: var(--bsc-navy);
+    font-size: .8rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.priority-chip.priority-urgent,
+.priority-chip.priority-high {
+    background: #fff0f0;
+    color: #F40000;
+}
+
+.priority-chip.priority-medium {
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.priority-chip.priority-low {
+    background: #eafaf3;
+    color: #065f46;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.status-badge::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.badge-read {
+    background: #eafaf3;
+    color: #08734f;
+}
+
+.badge-unread {
+    background: #fff0f0;
+    color: #F40000;
+}
+
+.my-notifications-page .notifications-card {
+    margin-bottom: 0;
+}
+
+.my-notifications-page .notifications-card .admin-card-body {
+    padding: 0;
+}
+
+.notifications-table .notification-subject {
+    min-width: 190px;
+    font-weight: 700;
+}
+
+.notifications-table .notification-message {
+    min-width: 260px;
+    max-width: 520px;
+    white-space: normal;
+}
+
+.notifications-table .notification-actions {
+    min-width: 160px;
+    text-align: right;
+}
+
+.btn-notification-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--bsc-navy);
+    font-size: .68rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-notification-action:hover,
+.btn-notification-action:focus-visible {
+    border-color: var(--bsc-navy);
+    background: var(--bsc-navy);
+    color: #fff;
+}
+
+.notifications-empty {
+    display: flex;
+    min-height: 180px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 32px 20px;
+    color: var(--bsc-muted);
+    font-family: var(--font-body) !important;
+    font-size: 12px !important;
+    text-align: center;
+}
+
+.notifications-empty > i {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: 1.2rem;
+}
+
+.notifications-empty p {
+    margin: 0;
+}
+
+@media (max-width: 767.98px) {
+    .my-notifications-page .users-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .notifications-table .notification-message {
+        min-width: 220px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .btn-notification-action {
+        transition: none;
+    }
+}

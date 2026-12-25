@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OKR Form</title>
+    <link th:href="@{/vendor/fonts/inter-wght-300-400-500-600-700.css}" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
+<link rel="stylesheet" th:href="@{/css/bsc-pages/okr/okr-form.css}" />
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <div class="page-title-section">
+                <div>
+                    <h2 class="page-title">
+                        <svg class="page-title-icon" width="25" height="25" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <path d="m12 3 9 5-9 5-9-5 9-5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="m3 12 9 5 9-5M3 16l9 5 9-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span th:text="${okr.id} ? 'Edit Objectives and Measures' : 'Add Objectives and Measures'">Objectives and Measures Form</span>
+                    </h2>
+                    <p class="page-subtitle" th:text="${okr.id} ? 'Update the objective and its measures.' : 'Define an objective and the measures that support it.'">Define objectives and measures.</p>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success">
+            <span th:text="${successMessage}"></span>
+        </div>
+
+        <div th:if="${error}" class="alert alert-danger">
+            <span th:text="${error}"></span>
+        </div>
+
+        <div class="form-card">
+            <div class="form-card-header">
+                <h3>Objectives and Measures Details</h3>
+            </div>
+            <div class="form-card-body">
+        <form th:action="@{/okrs/save}" th:object="${okr}" method="post">
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="form-group">
+                <label for="okrCode">OKR Code <span class="required">*</span></label>
+                <input type="text" id="okrCode" th:field="*{okrCode}" required placeholder="e.g., OBJ-2026-Q3" />
+            </div>
+
+            <div class="form-group">
+                <label for="objective">Objective <span class="required">*</span></label>
+                <textarea id="objective" th:field="*{objective}" rows="3" required placeholder="Define the main objective..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="keyResult">Measure <span class="required">*</span></label>
+                <textarea id="keyResult" th:field="*{keyResult}" rows="3" required placeholder="Define measurable results..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="performanceCycleId">Performance Cycle <span class="required">*</span></label>
+                <select id="performanceCycleId" th:field="*{performanceCycleId}" required>
+                    <option value="">Select a performance cycle</option>
+                    <option th:each="cycle : ${performanceCycles}"
+                            th:value="${cycle.id}"
+                            th:text="${cycle.cycleName + ' (' + cycle.performanceYear + ')'}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="strategicObjectiveId">Strategic Objective <span class="required">*</span></label>
+                <select id="strategicObjectiveId" th:field="*{strategicObjectiveId}" required>
+                    <option value="">Select a strategic objective</option>
+                    <option th:each="objective : ${strategicObjectives}"
+                            th:value="${objective.id}"
+                            th:text="${objective.objectiveName + ' (' + objective.objectiveLevel + ')'}"
+                            th:attr="data-cycle-id=${objective.performanceCycleId}"
+                            th:selected="${okr.strategicObjectiveId != null and okr.strategicObjectiveId == objective.id}"></option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="departmentCode">Department</label>
+                <select id="departmentCode" th:field="*{departmentCode}">
+                    <option value="" disabled selected>Select a department</option>
+                    <option th:each="department : ${departments}"
+                            th:value="${department.departmentCode}"
+                            th:text="${department.departmentCode + ' - ' + department.departmentName}"
+                            th:selected="${okr.departmentCode != null and okr.departmentCode == department.departmentCode}"></option>
+                </select>
+            </div>
+
+            <!-- Grid layout for dates -->
+            <div class="date-range">
+                <div class="form-group">
+                    <label for="startDate">Start Date <span class="required">*</span></label>
+                    <input type="datetime-local" id="startDate" th:field="*{startDate}" required />
+                </div>
+
+                <div class="form-group">
+                    <label for="endDate">End Date <span class="required">*</span></label>
+                    <input type="datetime-local" id="endDate" th:field="*{endDate}" required />
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="progressPercentage">Progress Percentage (%)</label>
+                <input type="number" step="0.01" id="progressPercentage" th:field="*{progressPercentage}" placeholder="0.00" />
+            </div>
+
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="active" th:field="*{active}" />
+                <label for="active">Active Status</label>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <a th:href="@{/okrs/all}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+            </div>
+        </div>
+    </div>
+    <script>
+        const cycleSelect = document.getElementById('performanceCycleId');
+        const objectiveSelect = document.getElementById('strategicObjectiveId');
+        function filterObjectivesByCycle() {
+            Array.from(objectiveSelect.options).forEach(option => {
+                if (!option.value) return;
+                const matches = option.dataset.cycleId === cycleSelect.value;
+                option.hidden = !matches;
+                if (!matches && option.selected) objectiveSelect.value = '';
+            });
+        }
+        cycleSelect.addEventListener('change', filterObjectivesByCycle);
+        filterObjectivesByCycle();
+    </script>
+</body>
+</html>

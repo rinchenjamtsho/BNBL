@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Performance Reviews</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <style>
+        .performance-review-page-actions {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .performance-review-list-page .performance-review-table {
+            min-width: 1150px;
+        }
+
+        .performance-review-list-page .review-action-cell {
+            min-width: 250px;
+        }
+
+        .performance-review-list-page .review-action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .performance-review-list-page .btn-action {
+            display: inline-flex;
+            min-width: 30px;
+            min-height: 30px;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border: 1px solid var(--bsc-line);
+            border-radius: 5px;
+            background: #fff;
+            color: var(--bsc-navy);
+            font-size: .68rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .performance-review-list-page .btn-action:hover,
+        .performance-review-list-page .btn-action:focus-visible {
+            border-color: var(--bsc-navy);
+            background: var(--bsc-navy);
+            color: #fff;
+        }
+
+        .performance-review-list-page .btn-delete {
+            border-color: #fecaca;
+            color: #F40000;
+        }
+
+        .performance-review-list-page .btn-delete:hover,
+        .performance-review-list-page .btn-delete:focus-visible {
+            border-color: #F40000;
+            background: #F40000;
+            color: #fff;
+        }
+
+        .performance-review-list-page details.action-details {
+            position: relative;
+            display: inline-block;
+        }
+
+        .performance-review-list-page details.action-details > summary {
+            list-style: none;
+            cursor: pointer;
+        }
+
+        .performance-review-list-page details.action-details > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .performance-review-list-page .embedded-form {
+            position: absolute;
+            z-index: 20;
+            top: calc(100% + 6px);
+            right: 0;
+            width: 280px;
+            padding: 14px;
+            border: 1px solid var(--bsc-line);
+            border-radius: 7px;
+            background: #fff;
+            box-shadow: 0 6px 18px rgb(37 45 96 / 18%);
+            white-space: normal;
+        }
+
+        .performance-review-list-page .embedded-form .form-label {
+            margin-bottom: 4px;
+            color: var(--bsc-text);
+            font-size: .7rem;
+            font-weight: 700;
+        }
+
+        .performance-review-list-page .embedded-form .form-control {
+            border-color: var(--bsc-field);
+            font-size: .72rem;
+        }
+
+        .performance-review-list-page .btn-submit-sm {
+            border: 1px solid var(--bsc-navy);
+            background: var(--bsc-navy);
+            color: #fff;
+            font-size: .7rem;
+            font-weight: 700;
+        }
+
+        .performance-review-list-page .btn-submit-sm:hover,
+        .performance-review-list-page .btn-submit-sm:focus-visible {
+            background: var(--bsc-navy-dark);
+            color: #fff;
+        }
+
+        .performance-review-list-page .review-score {
+            color: var(--bsc-navy);
+            font-weight: 750;
+        }
+
+        @media (max-width: 575.98px) {
+            .performance-review-page-actions {
+                align-self: flex-end;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+            }
+
+            .performance-review-list-page .embedded-form {
+                right: auto;
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page performance-review-list-page">
+        <header class="users-page-header">
+            <div class="users-page-heading">
+                <span class="users-page-icon" aria-hidden="true"><i class="bi bi-clipboard2-check"></i></span>
+                <div>
+                    <h1 class="users-page-title">Performance Reviews</h1>
+                    <p class="users-page-description">Review assessment progress, ratings, and sign-off status.</p>
+                </div>
+            </div>
+            <div class="performance-review-page-actions">
+                <a th:if="${canViewRatingDistribution}" th:href="@{/performance-reviews/rating-distribution}"
+                   class="btn users-edit-button">
+                    <i class="bi bi-bar-chart" aria-hidden="true"></i> Rating Distribution
+                </a>
+                <a th:if="${canViewExecutiveFinalRating}" th:href="@{/performance-reviews/my-final-rating}"
+                   class="btn users-edit-button">
+                    <i class="bi bi-calculator" aria-hidden="true"></i> My Final Rating
+                </a>
+                <a th:if="${canViewExecutiveFinal360Rating}" th:href="@{/performance-reviews/my-final-360-rating}"
+                   class="btn users-edit-button">
+                    <i class="bi bi-people" aria-hidden="true"></i> My Final 360 Rating
+                </a>
+                <a th:href="@{/performance-reviews/form}" class="btn users-add-button">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i> Add Review
+                </a>
+            </div>
+        </header>
+
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="reviews-title">
+            <div class="table-card-header">
+                <h2 id="reviews-title" class="table-card-title">All Performance Reviews</h2>
+                <span class="total-pill" th:text="${#lists.size(reviews)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+                <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+                <div class="table-responsive">
+                    <table id="performanceReviewTable" class="table users-table performance-review-table align-middle">
+                    <thead>
+                        <tr>
+                            <th scope="col">Plan</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Date</th>
+                            <th scope="col">Self Rating</th>
+                            <th scope="col">Preliminary Manager Rating</th>
+                            <th scope="col">360 Component</th>
+                            <th scope="col">Final Rating</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="review : ${reviews}">
+                            <td th:text="${review.performancePlanTitle != null ? review.performancePlanTitle : review.performancePlanId}">PP-001</td>
+                            <td th:text="${review.reviewType == null ? '—' : review.reviewType}">Self Assessment</td>
+                            <td th:text="${review.reviewDate == null ? '—' : review.reviewDate}">2026-09-30</td>
+                            <td th:text="${review.selfRating == null ? '—' : review.selfRating}">4.0</td>
+                            <td th:text="${review.managerRating == null ? '—' : #numbers.formatDecimal(review.managerRating, 1, 2)}">4.50</td>
+                            <td th:text="${review.feedback360Score == null or review.feedback360WeightPercent == null ? '—' : #numbers.formatDecimal(review.feedback360Score, 1, 2) + ' @ ' + #numbers.formatDecimal(review.feedback360WeightPercent, 1, 2) + '%'}">—</td>
+                            <td>
+                                <span th:if="${review.finalRatingReleasedAt != null}" class="review-score"
+                                      th:text="${#numbers.formatDecimal(review.convergedRating, 1, 0)}">4</span>
+                                <span th:unless="${review.finalRatingReleasedAt != null}" class="users-status users-status-other">Pending release</span>
+                            </td>
+                            <td>
+                                <span class="users-status users-status-other"
+                                      th:text="${review.status == null ? 'Unknown' : review.status}">Completed</span>
+                            </td>
+                            <td class="review-action-cell">
+                                <div class="review-action-buttons">
+                                    
+                                    <!-- Edit Button -->
+                                    <a th:if="${currentUserIsAdmin or (review.status.name() == 'DRAFT' and (review.employeeId == currentEmployeeId or review.supervisorId == currentEmployeeId))}"
+                                       th:href="@{/performance-reviews/edit/{id}(id=${review.id})}" class="btn btn-sm btn-action btn-edit" title="Edit">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+
+                                    <!-- Self Assess Dropdown -->
+                                    <details th:if="${review.employeeId == currentEmployeeId and review.status.name() == 'DRAFT'}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="Self-assess">
+                                            <i class="bi bi-person"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/self-assessment(id=${review.id})}" method="post">
+                                                <label class="form-label">Self-rating (1 highest, 5 lowest)</label>
+                                                <input type="number" name="rating" min="1" max="5" step="0.01"
+                                                       class="form-control mb-2" required>
+                                                <label class="form-label">Comments</label>
+                                                <textarea name="comments" rows="2" class="form-control mb-2"></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <details th:if="${review.osmReviewerId == currentEmployeeId and review.status.name() == 'OSM_REVIEW_PENDING'}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="OSM review">
+                                            <i class="bi bi-clipboard-check"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/osm-review(id=${review.id})}" method="post">
+                                                <label class="form-label">OSM review comments</label>
+                                                <textarea name="comments" rows="3" class="form-control mb-2"></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit to HR Chief</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <details th:if="${review.hrChiefReviewerId == currentEmployeeId and review.status.name() == 'HR_CHIEF_REVIEW_PENDING'}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="HR Chief review">
+                                            <i class="bi bi-clipboard-check"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/hr-chief-review(id=${review.id})}" method="post">
+                                                <label class="form-label">HR Chief review comments</label>
+                                                <textarea name="comments" rows="3" class="form-control mb-2"></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit to supervisor</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <!-- Supervisor Assess Dropdown -->
+                                    <details th:if="${review.supervisorId == currentEmployeeId and (review.status.name() == 'SELF_ASSESSMENT_COMPLETED' or review.status.name() == 'SUPERVISOR_REVIEW_PENDING')}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="Supervisor assess">
+                                            <i class="bi bi-person-gear"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/supervisor-assessment(id=${review.id})}" method="post">
+                                                <div th:unless="${review.contractPositionReview}">
+                                                    <label class="form-label">Rating (1 highest, 5 lowest)</label>
+                                                    <input type="number" name="rating" min="1" max="5" step="0.1"
+                                                           class="form-control mb-2" required>
+                                                </div>
+                                                <div th:if="${review.contractPositionReview}">
+                                                    <label class="form-label">Corporate scorecard rating (1–5)</label>
+                                                    <input type="number" name="corporateScore" min="1" max="5" step="0.1"
+                                                           class="form-control mb-2" required>
+                                                </div>
+                                                <label class="form-label">Comments</label>
+                                                <textarea name="comments" rows="2" class="form-control mb-2"></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">Submit</button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <details th:if="${convergenceReviewIds.contains(review.id)}" class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="Rating convergence">
+                                            <i class="bi bi-arrow-left-right"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <form th:action="@{/performance-reviews/{id}/converge(id=${review.id})}" method="post">
+                                                <label class="form-label">Converged rating (1–5, up to 2 decimals)</label>
+                                                <input type="number" name="rating" min="1" max="5" step="0.01"
+                                                       class="form-control mb-2" required>
+                                                <div class="small text-muted mb-2">
+                                                    Complete the assigned review stage. The CEO’s rating is rounded to a whole number and finalizes the rating.
+                                                </div>
+                                                <label class="form-label">Mandatory remarks</label>
+                                                <textarea name="remarks" rows="3" maxlength="1000"
+                                                          class="form-control mb-2" required></textarea>
+                                                <button type="submit" class="btn btn-sm btn-submit-sm w-100">
+                                                    Submit convergence rating
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </details>
+
+                                    <details th:if="${review.ratingHistory != null and !#lists.isEmpty(review.ratingHistory)}"
+                                             class="action-details">
+                                        <summary class="btn btn-sm btn-action btn-edit" title="Rating history">
+                                            <i class="bi bi-clock-history"></i>
+                                        </summary>
+                                        <div class="embedded-form">
+                                            <div th:each="change : ${review.ratingHistory}" class="small mb-2">
+                                                <strong th:text="${change.previousRating == null ? 'Initial rating' : change.previousRating + ' → ' + change.newRating}">3.25 → 3</strong>
+                                                <div th:text="${change.actorDesignation != null ? change.actorDesignation : change.actorUsername}">Reviewer</div>
+                                                <div th:text="${change.remarks}">Remarks</div>
+                                                <time th:if="${change.createdAt != null}"
+                                                      th:text="${#temporals.format(change.createdAt, 'yyyy-MM-dd HH:mm')}">2026-11-17 10:00</time>
+                                            </div>
+                                        </div>
+                                    </details>
+
+                                    <!-- Employee Sign-off -->
+                                    <form th:if="${review.employeeId == currentEmployeeId and (review.status.name() == 'MANAGER_ASSESSMENT_COMPLETED' or review.status.name() == 'FEEDBACK_360_PENDING') and review.employeeSignedOffAt == null}"
+                                          th:action="@{/performance-reviews/{id}/employee-sign-off(id=${review.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-action btn-edit" title="Employee sign-off">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Supervisor Sign-off -->
+                                    <form th:if="${review.supervisorId == currentEmployeeId and review.employeeSignedOffAt != null and review.supervisorSignedOffAt == null}"
+                                          th:action="@{/performance-reviews/{id}/supervisor-sign-off(id=${review.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-action btn-edit" title="Supervisor sign-off">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Release Rating -->
+                                    <form th:if="${canReleaseFinalRating and review.employeeSignedOffAt != null and review.supervisorSignedOffAt != null and review.convergenceFinalizedAt != null and review.finalRatingReleasedAt == null}"
+                                          th:action="@{/performance-reviews/{id}/release-rating(id=${review.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-action btn-edit" title="HR release rating">
+                                            <i class="bi bi-unlock"></i>
+                                        </button>
+                                    </form>
+
+                                    <!-- Delete -->
+                                    <a th:if="${currentUserIsAdmin and review.status.name() == 'DRAFT'}"
+                                       th:href="@{/performance-reviews/delete/{id}(id=${review.id})}"
+                                       class="btn btn-sm btn-action btn-delete"
+                                       onclick="return confirm('Are you sure you want to delete this performance review?')"
+                                       title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                    </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    </section>
+    <th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+    <script>
+        $(document).ready(function() {
+            $('#performanceReviewTable').DataTable({
+                responsive: true,
+                autoWidth: false,
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50, 100],
+                searching: true,
+                paging: true,
+                ordering: true,
+                info: true,
+                order: [],
+                language: {
+                    emptyTable: 'No performance reviews found. Get started by creating a new review.'
+                }
+            });
+        });
+    </script>
+</body>
+</html>

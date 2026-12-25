@@ -1,0 +1,753 @@
+:root {
+    color-scheme: light;
+    --org-navy: #252d60;
+    --org-navy-dark: #252D60;
+    --org-red: #F40000;
+    --org-background: #f4f5fa;
+    --org-surface: #ffffff;
+    --org-border: #e1e4f0;
+    --org-line: #c4c8db;
+    --org-ink: #1f2433;
+    --org-muted: #5b6178;
+    --org-id-bg: #f1f2f8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--org-background);
+    color: var(--org-ink);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.organization-page {
+    width: 100%;
+    padding: 20px 34px 32px;
+}
+
+.organization-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 16px;
+}
+
+.organization-heading {
+    min-width: 240px;
+}
+
+.organization-eyebrow {
+    margin: 0 0 4px;
+    color: var(--org-red);
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+.organization-header h1 {
+    margin: 0;
+    color: var(--org-navy);
+    font-size: clamp(1.45rem, 2.2vw, 2rem);
+    line-height: 1.2;
+}
+
+.organization-subtitle {
+    margin: 5px 0 0;
+    color: var(--org-muted);
+    font-size: 0.82rem;
+}
+
+.organization-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.organization-stat,
+.organization-controls,
+.organization-chart-panel,
+.organization-editor,
+.organization-empty {
+    border: 1px solid #e1e7f1;
+    border-radius: 14px;
+    background: var(--org-surface);
+    box-shadow: 0 8px 24px rgba(37, 45, 96, 0.06);
+}
+
+.organization-stat {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 112px;
+    min-height: 48px;
+    padding: 7px 10px;
+    border: 1px solid var(--org-border);
+    border-radius: 7px;
+    background: var(--org-surface);
+}
+
+.stat-icon {
+    display: grid;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border-radius: 5px;
+}
+
+.stat-icon svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.stat-icon-employees {
+    background: #e6f0fb;
+    color: #252D60;
+}
+
+.stat-icon-departments {
+    background: #fce8e9;
+    color: #F40000;
+}
+
+.stat-icon-heads {
+    background: #e3f4ea;
+    color: #1e7b4a;
+}
+
+.organization-stat strong,
+.organization-stat small {
+    display: block;
+}
+
+.organization-stat strong {
+    color: var(--org-navy);
+    font-size: 0.92rem;
+    line-height: 1.05;
+}
+
+.organization-stat small {
+    margin-top: 3px;
+    color: var(--org-muted);
+    font-size: 0.61rem;
+    white-space: nowrap;
+}
+
+.organization-controls {
+    display: flex;
+    align-items: end;
+    gap: 14px;
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+.organization-editor {
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.organization-editor-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 16px;
+}
+
+.organization-editor-heading h2 {
+    margin: 0 0 5px;
+    color: var(--org-navy);
+    font-size: 1.15rem;
+}
+
+.organization-editor-heading p {
+    margin: 0;
+    color: var(--org-muted);
+    font-size: 0.88rem;
+}
+
+.organization-assignment-form {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.3fr) minmax(160px, 0.8fr) minmax(180px, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+}
+
+.organization-assignment-form label {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--org-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.organization-assignment-form select {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: 1px solid var(--org-line);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--org-ink);
+    font: inherit;
+}
+
+.organization-save,
+.organization-remove {
+    min-height: 42px;
+    padding: 8px 15px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--org-navy);
+    color: #fff;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.organization-save:hover {
+    background: #252D60;
+}
+
+.organization-remove-form {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 12px;
+}
+
+.organization-remove {
+    min-height: 36px;
+    padding: 6px 12px;
+    background: #fff;
+    color: #F40000;
+    border: 1px solid #efb8bd;
+}
+
+.organization-remove:hover {
+    background: #fff4f4;
+}
+
+.organization-message {
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+}
+
+.organization-message-success {
+    background: #e7f6ed;
+    color: #185c35;
+}
+
+.organization-message-error {
+    background: #fff0f0;
+    color: #F40000;
+}
+
+.organization-controls label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--org-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.organization-search {
+    flex: 1 1 auto;
+    min-width: 120px;
+}
+
+.organization-controls input,
+.organization-controls select {
+    width: 100%;
+    min-height: 28px;
+    padding: 5px 9px;
+    border: 1px solid var(--org-line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--org-ink);
+    font: inherit;
+    font-size: 0.72rem;
+}
+
+.organization-controls input::placeholder {
+    color: #8a90a5;
+}
+
+.organization-controls input:focus,
+.organization-controls select:focus {
+    outline: 2px solid rgba(37, 45, 96, 0.12);
+    border-color: var(--org-navy);
+}
+
+.organization-department-filter {
+    flex: 0 1 180px;
+    min-width: 130px;
+}
+
+.organization-view-toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--org-border);
+    border-radius: 6px;
+}
+
+.organization-view-toggle button,
+.organization-reset {
+    min-height: 28px;
+    padding: 5px 10px;
+    border: 0;
+    background: #fff;
+    color: var(--org-navy);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.organization-view-toggle button + button {
+    border-left: 1px solid var(--org-border);
+}
+
+.organization-view-toggle button.is-active {
+    background: var(--org-navy);
+    color: #fff;
+}
+
+.organization-view-toggle button:focus-visible,
+.organization-reset:focus-visible,
+.department-collapse:focus-visible {
+    outline: 2px solid var(--org-red);
+    outline-offset: 2px;
+}
+
+.organization-reset {
+    flex: 0 0 auto;
+    padding-right: 8px;
+    padding-left: 8px;
+}
+
+.organization-departments {
+    display: grid;
+    gap: 12px;
+}
+
+.department-section,
+.organization-empty {
+    overflow: hidden;
+    border: 1px solid var(--org-border);
+    border-radius: 8px;
+    background: var(--org-surface);
+}
+
+.department-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 43px;
+    padding: 7px 14px;
+    border-bottom: 1px solid #edf0f6;
+    border-left: 3px solid var(--org-navy);
+}
+
+.department-header h2 {
+    margin: 0;
+    color: var(--org-navy);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.department-header p {
+    margin: 2px 0 0;
+    color: var(--org-muted);
+    font-size: 0.65rem;
+}
+
+.department-collapse {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+    place-items: center;
+    border: 1px solid var(--org-border);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--org-muted);
+    cursor: pointer;
+}
+
+.department-collapse svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.15s ease;
+}
+
+.department-collapse[aria-expanded="false"] svg {
+    transform: rotate(180deg);
+}
+
+.department-body {
+    padding: 14px;
+}
+
+.department-head {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 28px;
+}
+
+.department-head::after {
+    position: absolute;
+    bottom: 11px;
+    left: 50%;
+    height: 17px;
+    border-left: 1px solid var(--org-line);
+    content: "";
+}
+
+.department-team {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 13px;
+}
+
+.department-team::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    border-top: 1px solid var(--org-line);
+    content: "";
+}
+
+.department-team.no-head {
+    padding-top: 0;
+}
+
+.department-team.no-head::before {
+    display: none;
+}
+
+.organization-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+    min-height: 60px;
+    padding: 9px;
+    border: 1px solid var(--org-border);
+    border-radius: 6px;
+    background: #fff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.organization-card:hover {
+    transform: translateY(-1px);
+    border-color: #b9bfd7;
+    box-shadow: 0 4px 12px rgba(37, 45, 96, 0.08);
+}
+
+.organization-card.is-head {
+    width: min(100%, 218px);
+    min-height: 62px;
+    border: 1px solid var(--org-navy);
+    border-bottom: 2px solid var(--org-red);
+    box-shadow: 0 3px 8px rgba(37, 45, 96, 0.08);
+}
+
+.organization-avatar {
+    display: grid;
+    flex: 0 0 29px;
+    width: 29px;
+    height: 29px;
+    place-items: center;
+    border-radius: 50%;
+    background: #e2e5f2;
+    color: var(--org-navy);
+    font-size: 0.63rem;
+    font-weight: 800;
+}
+
+.organization-avatar.avatar-color-0,
+.avatar-color-0 .organization-avatar {
+    background: #e2e5f2;
+    color: #252d60;
+}
+
+.organization-avatar.avatar-color-1,
+.avatar-color-1 .organization-avatar {
+    background: #fce8e9;
+    color: #F40000;
+}
+
+.organization-avatar.avatar-color-2,
+.avatar-color-2 .organization-avatar {
+    background: #e3f4ea;
+    color: #1e7b4a;
+}
+
+.organization-avatar.avatar-color-3,
+.avatar-color-3 .organization-avatar {
+    background: #fff1dc;
+    color: #9a5b00;
+}
+
+.organization-avatar.avatar-color-4,
+.avatar-color-4 .organization-avatar {
+    background: #e6f0fb;
+    color: #252D60;
+}
+
+.organization-person {
+    min-width: 0;
+}
+
+.organization-person h3 {
+    overflow: hidden;
+    margin: 0;
+    color: var(--org-ink);
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.organization-person p {
+    overflow: hidden;
+    margin: 2px 0 4px;
+    color: var(--org-muted);
+    font-size: 0.61rem;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.organization-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.organization-employee-code {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--org-id-bg);
+    color: var(--org-muted);
+    font-size: 0.55rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.organization-head-tag {
+    display: inline-block;
+    padding: 2px 5px;
+    border-radius: 3px;
+    background: var(--org-navy);
+    color: #fff;
+    font-size: 0.55rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.department-list-view {
+    display: none;
+    overflow-x: auto;
+}
+
+.department-list-view table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.75rem;
+}
+
+.department-list-view th {
+    padding: 9px 10px;
+    background: var(--org-background);
+    color: var(--org-navy);
+    font-size: 0.67rem;
+    text-align: left;
+}
+
+.department-list-view td {
+    padding: 9px 10px;
+    border-top: 1px solid var(--org-border);
+    color: var(--org-ink);
+}
+
+.organization-departments[data-view="list"] .department-chart-view {
+    display: none;
+}
+
+.organization-departments[data-view="list"] .department-list-view {
+    display: block;
+}
+
+.organization-level {
+    display: inline-flex;
+    margin-bottom: 8px;
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #e9edfb;
+    color: var(--org-navy);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.organization-node[data-level="CEO"] .organization-card {
+    border-top-color: #122f2f;
+}
+
+.organization-node[data-level="DIRECTOR"] .organization-card {
+    border-top-color: #252D60;
+}
+
+.organization-node[data-level="DIVISION_CHIEF"] .organization-card {
+    border-top-color: #20a879;
+}
+
+.organization-node[data-level="MANAGER"] .organization-card {
+    border-top-color: #ba8c27;
+}
+
+.organization-node[data-level="EMPLOYEE"] .organization-card {
+    border-top-color: #d65b92;
+}
+
+.organization-edit-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--org-navy);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.organization-edit-link:hover {
+    text-decoration: underline;
+}
+
+.organization-empty {
+    padding: 28px 20px;
+    color: var(--org-muted);
+    text-align: center;
+}
+
+.organization-empty h2 {
+    margin: 0 0 8px;
+    color: var(--org-navy);
+    font-size: 1rem;
+}
+
+.organization-empty p {
+    margin: 0;
+    font-size: 0.82rem;
+}
+
+.organization-no-results {
+    margin: 0;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width: 900px) {
+    .organization-page {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .organization-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .department-team {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .organization-page {
+        padding: 16px 12px 24px;
+    }
+
+    .organization-stats {
+        width: 100%;
+        gap: 6px;
+    }
+
+    .organization-stat {
+        flex: 1 1 0;
+        min-width: 0;
+        gap: 5px;
+        padding: 6px;
+    }
+
+    .stat-icon {
+        flex-basis: 21px;
+        width: 21px;
+        height: 21px;
+    }
+
+    .organization-controls {
+        flex-wrap: wrap;
+    }
+
+    .organization-assignment-form {
+        grid-template-columns: 1fr;
+    }
+
+    .organization-editor-heading {
+        flex-direction: column;
+    }
+
+    .organization-reset {
+        width: 100%;
+    }
+
+    .organization-department-filter {
+        flex: 1 1 120px;
+    }
+
+    .department-team {
+        grid-template-columns: 1fr;
+    }
+}

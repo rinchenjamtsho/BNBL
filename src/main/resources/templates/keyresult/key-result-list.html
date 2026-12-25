@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Measures</title>
+    <!-- Bootstrap 5 CSS -->
+    <link th:href="@{/vendor/bootstrap@5.3.0/dist/css/bootstrap.min.css}" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons@1.10.5/font/bootstrap-icons.css}">
+    
+    <style>
+        :root {
+            --kr-navy: #252d60;
+            --kr-navy-dark: #252D60;
+            --kr-red: #f40000;
+            --kr-page: #f6f7fb;
+            --kr-text: #252D60;
+            --kr-muted: #5d6385;
+            --kr-line: #d9dcea;
+            --kr-table-head: #e9ebf5;
+        }
+
+        body {
+            background-color: var(--kr-page);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--kr-text);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin-top: 24px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            color: var(--kr-navy);
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: var(--kr-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--kr-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--kr-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
+            border: none;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
+            border-radius: 8px;
+            background-color: #fff;
+            overflow: hidden;
+        }
+
+        .table-card table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        .table-card th {
+            font-weight: 700;
+            color: var(--kr-navy);
+            background-color: var(--kr-table-head);
+            border-bottom: 2px solid var(--kr-navy);
+            padding: 14px 20px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .table-card td {
+            vertical-align: middle;
+            color: var(--kr-text);
+            border-bottom: 1px solid var(--kr-line);
+            padding: 14px 20px;
+        }
+
+        .table-card tbody tr:hover td {
+            background-color: var(--kr-page);
+        }
+
+        .table-card td.description-cell {
+            color: var(--kr-muted);
+        }
+
+        /* Truncate long text in table cells */
+        .text-truncate-custom {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: inline-block;
+            color: var(--text-secondary);
+        }
+        .badge-minimal {
+            font-size: 0.85rem;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background-color: var(--kr-table-head);
+            color: var(--kr-navy);
+            font-weight: 600;
+        }
+        .badge-success-minimal {
+            background-color: #ecfdf5;
+            color: #065f46;
+            font-weight: 700;
+        }
+        .badge-secondary-minimal {
+            background-color: #fef2f2;
+            color: #F40000;
+            font-weight: 700;
+        }
+
+        .btn-edit {
+            background: #fff;
+            color: var(--kr-navy);
+            border: 1.5px solid var(--kr-navy);
+            border-radius: 5px;
+            padding: 6px 16px;
+            font-weight: 600;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            background: var(--kr-navy);
+            color: #fff;
+        }
+
+        .empty-state {
+            color: var(--kr-muted);
+        }
+
+        @media (max-width: 700px) {
+            .main-container {
+                margin-top: 16px;
+                margin-bottom: 16px;
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+
+    <div class="container main-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="page-title mb-0">Measures Management</h2>
+            <a th:href="@{/measures/form}" class="btn btn-add">
+                    + Add New Measure
+            </a>
+        </div>
+
+        <div class="card table-card">
+            <div class="card-body p-0">
+                <!-- Alerts -->
+                <div class="p-4 pb-0">
+                    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Title</th>
+                                <th>Description</th>
+                                <th>Goal ID</th>
+                                <th>Target</th>
+                                <th>Current</th>
+                                <th>Unit</th>
+                                <th>Progress %</th>
+                                <th>Achieved</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="keyResult : ${keyResults}">
+                                <td class="fw-bold" th:text="${keyResult.keyResultCode}">KR-001</td>
+                                <td th:text="${keyResult.keyResultTitle}">Title</td>
+                                <td class="description-cell">
+                                    <span class="text-truncate-custom" th:title="${keyResult.description}" th:text="${keyResult.description}">Description</span>
+                                </td>
+                                <td th:text="${keyResult.goalId}">123</td>
+                                <td th:text="${keyResult.targetValue}">100</td>
+                                <td th:text="${keyResult.currentValue}">50</td>
+                                <td>
+                                    <span class="badge-minimal" th:text="${keyResult.measurementUnit}">Unit</span>
+                                </td>
+                                <td th:text="${keyResult.progressPercentage}">50%</td>
+                                <td>
+                                    <!-- Visual indicator for Achieved status -->
+                                    <span th:if="${keyResult.achieved}" class="badge-minimal badge-success-minimal">Yes</span>
+                                    <span th:unless="${keyResult.achieved}" class="badge-minimal badge-secondary-minimal">No</span>
+                                </td>
+                                <td class="text-end">
+                                    <a th:href="@{/measures/edit/{id}(id=${keyResult.id})}" class="btn btn-sm btn-edit">
+                                        Edit
+                                    </a>
+                                </td>
+                            </tr>
+                            <!-- Empty state when no measures are configured -->
+                            <tr th:if="${#lists.isEmpty(keyResults)}">
+                                <td colspan="10" class="text-center py-4 empty-state">
+                                    No measures found. <a th:href="@{/measures/form}">Create one?</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script th:src="@{/vendor/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Goal Sheet View</title>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}" />
+<link rel="stylesheet" th:href="@{/css/bsc-pages/goalsheet/goal-sheet-view.css}" />
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+    <div class="goal-export-toolbar">
+        <a class="goal-export-button" th:href="@{/goal-sheets/{id}/export/pdf(id=${goalSheet.id})}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Export PDF
+        </a>
+        <a class="goal-export-button goal-export-button-excel" th:href="@{/goal-sheets/{id}/export/excel(id=${goalSheet.id})}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Export Excel
+        </a>
+        <!-- <a class="goal-export-button" th:href="@{/goal-sheets/{id}/export/word(id=${goalSheet.id})}">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Export Word
+        </a> -->
+    </div>
+
+    <div class="goal-sheet-container">
+        <div th:if="${successMessage}" class="goal-alert goal-alert-success" th:text="${successMessage}"></div>
+        <div th:if="${error}" class="goal-alert goal-alert-error" th:text="${error}"></div>
+        <div class="sheet-header">
+            <div class="sheet-brand">
+                <img th:src="@{/images/Logos/Logos/Primary Logo/PNG/Logo_Primary.png}" alt="Bhutan National Bank">
+            </div>
+            <div class="sheet-title">
+                <span th:if="${goalSheet.templateCode == 'CorporateScorecard_Assessment'}">Corporate Scorecard Assessment</span>
+                <span th:unless="${goalSheet.templateCode == 'CorporateScorecard_Assessment'}">
+                Goal Sheet of <span th:text="${goalSheet.employeeDesignation}">Designation</span>
+                </span>
+                for the Financial year
+                <span th:text="${financialYear}">2027</span>
+            </div>
+            <div class="sheet-version">Version No: 1.0</div>
+            <div class="sheet-info">
+                <div class="sheet-meta">
+                    <div class="sheet-meta-item" th:if="${goalSheet.employeeId != null}"><strong>Employee:</strong> <span th:text="${goalSheet.employeeName}">Employee Name</span></div>
+                    <div class="sheet-meta-item" th:if="${goalSheet.employeeId != null}"><strong>Department:</strong> <span th:text="${goalSheet.departmentName}">Department</span></div>
+                    <div class="sheet-meta-item"><strong>Date:</strong> <span th:text="${exportDate}">2026-10-09</span></div>
+                    <div class="sheet-meta-item"><strong>Assessment Date:</strong> <span th:text="${goalSheet.approvedAtDate}"></span></div>
+                </div>
+            </div>
+        </div>
+
+        <section th:if="${goalSheet.templateCode == 'CorporateScorecard_Assessment'}" class="goal-alert">
+            <p class="small text-muted">Achievement percentage is calculated as actual ÷ target × 100 when both values are numeric and the target is non-zero. Manual KPI scores remain separate.</p>
+            <p><strong>Final results status:</strong>
+                <span th:if="${goalSheet.corporateResultsApprovedAt != null}">Board approved</span>
+                <span th:if="${goalSheet.corporateResultsApprovedAt == null and goalSheet.corporateResultsSubmittedAt != null}">Submitted for Board review</span>
+                <span th:if="${goalSheet.corporateResultsSubmittedAt == null}">Not submitted</span>
+            </p>
+            <p th:if="${goalSheet.corporateResultsSubmittedAt != null}">
+                Submitted: <span th:text="${goalSheet.corporateResultsSubmittedAt}"></span>
+            </p>
+            <p th:if="${goalSheet.corporateResultsApprovedAt != null}">
+                Approved: <span th:text="${goalSheet.corporateResultsApprovedAt}"></span>
+                <span th:if="${goalSheet.corporateResultsApprovedBy != null}">
+                    by <span th:text="${goalSheet.corporateResultsApprovedBy}"></span>
+                </span>
+            </p>
+            <p th:if="${goalSheet.corporateResultsApprovalComments != null}">
+                Board comments: <span th:text="${goalSheet.corporateResultsApprovalComments}"></span>
+            </p>
+            <p th:if="${goalSheet.corporateResultsApprovedAt != null and goalSheet.corporateResultsScore != null}">
+                Approved score: <span th:text="${#numbers.formatDecimal(goalSheet.corporateResultsScore, 1, 2)}"></span>
+            </p>
+        </section>
+
+        <div class="goal-table-scroll" th:if="${goalSheet.templateCode == 'CorporateScorecard_Assessment'}">
+            <table class="goals-table" style="min-width: 1100px">
+                <thead>
+                    <tr>
+                        <th>Objectives</th>
+                        <th>Measures</th>
+                        <th>Target</th>
+                        <th>Weightage</th>
+                        <th>Actual</th>
+                        <th>Achievement %</th>
+                        <th>Manual KPI score</th>
+                        <th>Weighted score</th>
+                        <th>Rating Guideline</th>
+                        <th>Rationale</th>
+                        <th>Remarks</th>
+                        <th th:if="${requiresAssignedAppraiser and canViewAssignedAppraiser}">Assigned To</th>
+                        <th th:if="${canEditGoals or !canEditGoalIds.isEmpty()}">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="goal : ${goals}" th:with="goalEditable=${canEditGoalIds.contains(goal.id)}">
+                        <td>
+                            <form th:if="${goalEditable}" th:id="|goal-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}(id=${goalSheet.id},goalId=${goal.id})}" method="post"></form>
+                            <input th:if="${goalEditable}" type="text" name="goalTitle" th:attr="form=|goal-form-${goal.id}|"
+                                   th:value="${goal.goalTitle}" maxlength="200" required>
+                            <span th:unless="${goalEditable}" th:text="${goal.goalTitle}">Objective</span>
+                            <small class="d-block text-muted" th:text="|Version ${goal.versionNumber != null ? goal.versionNumber : 1}|"></small>
+                            <details th:if="${goal.revisionHistory != null}">
+                                <summary>Prior versions</summary>
+                                <pre class="small text-wrap" th:text="${goal.revisionHistory}"></pre>
+                            </details>
+                        </td>
+                        <td><textarea th:if="${goalEditable}" name="measures" th:attr="form=|goal-form-${goal.id}|" maxlength="500" rows="3" required th:text="${goal.measures}" placeholder="One measure per line"></textarea><span class="multiline-value" th:unless="${goalEditable}" th:text="${goal.measures}"></span></td>
+                        <td><textarea th:if="${goalEditable}" name="target" th:attr="form=|goal-form-${goal.id}|" maxlength="500" rows="3" required th:text="${goal.target}" placeholder="Matching target per line"></textarea><span class="multiline-value" th:unless="${goalEditable}" th:text="${goal.target}"></span></td>
+                        <td><textarea th:if="${goalEditable}" name="weightageBreakdown" th:attr="form=|goal-form-${goal.id}|" rows="3" th:text="${goal.weightageBreakdown}" placeholder="One % per line"></textarea><span class="multiline-value" th:unless="${goalEditable}" th:text="${goal.weightageBreakdown}"></span></td>
+                        <td>
+                            <textarea th:if="${goalEditable}" name="actualValue" th:attr="form=|goal-form-${goal.id}|" maxlength="1000" rows="2" th:text="${goal.actualValue}"></textarea>
+                            <span th:if="${!goalEditable and !canUpdateCorporateResultGoalIds.contains(goal.id)}" th:text="${goal.actualValue}"></span>
+                            <form th:if="${canUpdateCorporateResultGoalIds.contains(goal.id)}"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/result(id=${goalSheet.id},goalId=${goal.id})}"
+                                  method="post">
+                                <label class="form-label small" th:for="|actual-${goal.id}|">Actual result</label>
+                                <textarea th:id="|actual-${goal.id}|" name="actualValue" maxlength="1000" rows="2"
+                                          th:text="${goal.actualValue}"></textarea>
+                                <label class="form-label small" th:for="|result-evidence-${goal.id}|">Supporting evidence</label>
+                                <textarea th:id="|result-evidence-${goal.id}|" name="evidence" maxlength="1000" rows="2"
+                                          th:text="${goal.completionEvidence}"></textarea>
+                                <button type="submit" class="goal-save-button">Save result</button>
+                            </form>
+                            <div th:if="${!canUpdateCorporateResultGoalIds.contains(goal.id) and goal.completionEvidence != null}" class="small">
+                                Supporting evidence: <span th:text="${goal.completionEvidence}"></span>
+                            </div>
+                        </td>
+                        <td>
+                            <span th:if="${goal.achievementPercentage != null}"
+                                  th:text="|${#numbers.formatDecimal(goal.achievementPercentage, 1, 2)}%|"></span>
+                            <span th:if="${goal.achievementPercentage == null and goal.target != null and goal.actualValue != null}"
+                                  class="text-muted">Enter numeric target and actual</span>
+                            <span th:if="${goal.target == null or goal.actualValue == null}">—</span>
+                        </td>
+                        <td>
+                            <form th:if="${canEnterCorporateScoreGoalIds.contains(goal.id)}"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/result(id=${goalSheet.id},goalId=${goal.id})}"
+                                  method="post">
+                                <label class="form-label small" th:for="|manual-score-${goal.id}|">Manual score (1–5)</label>
+                                <input th:id="|manual-score-${goal.id}|" type="number" name="manualScore"
+                                       min="1" max="5" step="0.01" th:value="${goal.manualScore}" required>
+                                <button type="submit" class="goal-save-button">Save score</button>
+                            </form>
+                            <span th:unless="${canEnterCorporateScoreGoalIds.contains(goal.id)}"
+                                  th:text="${goal.manualScore != null ? goal.manualScore : '—'}">—</span>
+                        </td>
+                        <td th:text="${goal.weightedScore != null ? #numbers.formatDecimal(goal.weightedScore, 1, 2) : '—'}">—</td>
+                        <td>
+                            <table class="table table-sm table-bordered mb-0 rating-guideline-table">
+                                <thead><tr><th>Rating</th><th>Description</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1</td><td><input th:if="${goalEditable}" type="text" name="rating1Description" th:attr="form=|goal-form-${goal.id}|" maxlength="500" th:value="${goal.rating1Description}" placeholder="Description for 1"><span th:unless="${goalEditable}" th:text="${goal.rating1Description}"></span></td></tr>
+                                    <tr><td>2</td><td><input th:if="${goalEditable}" type="text" name="rating2Description" th:attr="form=|goal-form-${goal.id}|" maxlength="500" th:value="${goal.rating2Description}" placeholder="Description for 2"><span th:unless="${goalEditable}" th:text="${goal.rating2Description}"></span></td></tr>
+                                    <tr><td>3</td><td><input th:if="${goalEditable}" type="text" name="rating3Description" th:attr="form=|goal-form-${goal.id}|" maxlength="500" th:value="${goal.rating3Description}" placeholder="Description for 3"><span th:unless="${goalEditable}" th:text="${goal.rating3Description}"></span></td></tr>
+                                    <tr><td>4</td><td><input th:if="${goalEditable}" type="text" name="rating4Description" th:attr="form=|goal-form-${goal.id}|" maxlength="500" th:value="${goal.rating4Description}" placeholder="Description for 4"><span th:unless="${goalEditable}" th:text="${goal.rating4Description}"></span></td></tr>
+                                    <tr><td>5</td><td><input th:if="${goalEditable}" type="text" name="rating5Description" th:attr="form=|goal-form-${goal.id}|" maxlength="500" th:value="${goal.rating5Description}" placeholder="Description for 5"><span th:unless="${goalEditable}" th:text="${goal.rating5Description}"></span></td></tr>
+                                </tbody>
+                            </table>
+                        </td>
+                        <td><textarea th:if="${goalEditable}" name="rationale" th:attr="form=|goal-form-${goal.id}|" maxlength="1000" rows="2" th:text="${goal.rationale}"></textarea><span th:unless="${goalEditable}" th:text="${goal.rationale}"></span></td>
+                        <td><textarea th:if="${goalEditable}" name="remarks" th:attr="form=|goal-form-${goal.id}|" maxlength="1000" rows="2" th:text="${goal.remarks}"></textarea><span th:unless="${goalEditable}" th:text="${goal.remarks}"></span></td>
+                        <td th:if="${requiresAssignedAppraiser and canViewAssignedAppraiser}">
+                            <select th:if="${goalEditable}" name="assignedEmployeeId"
+                                    th:attr="form=|goal-form-${goal.id}|" required>
+                                <option value="">Select appraiser</option>
+                                <option th:each="employee : ${appraiserCandidates}" th:value="${employee.id}"
+                                        th:selected="${goal.assignedEmployeeId != null and goal.assignedEmployeeId.equals(employee.id)}"
+                                        th:text="|${employee.employeeCode} - ${employee.employeeName}|"></option>
+                            </select>
+                            <span th:unless="${goalEditable}" th:text="${goal.assignedEmployeeName != null ? goal.assignedEmployeeName : 'Unassigned'}">Unassigned</span>
+                        </td>
+                        <td th:if="${canEditGoals or !canEditGoalIds.isEmpty()}">
+                            <button th:if="${goalEditable}" type="submit" class="goal-save-button" th:attr="form=|goal-form-${goal.id}|">Save</button>
+                            <form th:if="${goalEditable}" th:id="|delete-goal-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/delete(id=${goalSheet.id},goalId=${goal.id})}"
+                                  method="post"></form>
+                            <button th:if="${goalEditable}" type="submit" class="goal-delete-button"
+                                    th:attr="form=|delete-goal-form-${goal.id}|"
+                                    onclick="return confirm('Delete this objective?')">Delete</button>
+                        </td>
+                    </tr>
+                    <tr th:if="${canEditGoals}">
+                        <td><form id="new-goal-form" th:action="@{/goal-sheets/view/{id}/goals/add(id=${goalSheet.id})}" method="post"></form><input type="text" name="goalTitle" form="new-goal-form" maxlength="200" placeholder="Objective" required></td>
+                        <td><textarea name="measures" form="new-goal-form" maxlength="500" rows="3" placeholder="One measure per line" required></textarea></td>
+                        <td><textarea name="target" form="new-goal-form" maxlength="500" rows="3" placeholder="Matching target per line" required></textarea></td>
+                        <td><textarea name="weightageBreakdown" form="new-goal-form" rows="3" placeholder="One % per line"></textarea></td>
+                        <td><textarea name="actualValue" form="new-goal-form" maxlength="1000" rows="2" placeholder="Actual"></textarea></td>
+                        <td>—</td>
+                        <td>Calculated after rating</td>
+                        <td>
+                            <table class="table table-sm table-bordered mb-0 rating-guideline-table">
+                                <thead><tr><th>Rating</th><th>Description</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1</td><td><input type="text" name="rating1Description" form="new-goal-form" maxlength="500" placeholder="Description for 1"></td></tr>
+                                    <tr><td>2</td><td><input type="text" name="rating2Description" form="new-goal-form" maxlength="500" placeholder="Description for 2"></td></tr>
+                                    <tr><td>3</td><td><input type="text" name="rating3Description" form="new-goal-form" maxlength="500" placeholder="Description for 3"></td></tr>
+                                    <tr><td>4</td><td><input type="text" name="rating4Description" form="new-goal-form" maxlength="500" placeholder="Description for 4"></td></tr>
+                                    <tr><td>5</td><td><input type="text" name="rating5Description" form="new-goal-form" maxlength="500" placeholder="Description for 5"></td></tr>
+                                </tbody>
+                            </table>
+                        </td>
+                        <td><textarea name="rationale" form="new-goal-form" maxlength="1000" rows="2" placeholder="Rationale"></textarea></td>
+                        <td><textarea name="remarks" form="new-goal-form" maxlength="1000" rows="2" placeholder="Remarks"></textarea></td>
+                        <td th:if="${requiresAssignedAppraiser and canViewAssignedAppraiser}">
+                            <select name="assignedEmployeeId" form="new-goal-form" required>
+                                <option value="">Select appraiser</option>
+                                <option th:each="employee : ${appraiserCandidates}" th:value="${employee.id}"
+                                        th:text="|${employee.employeeCode} - ${employee.employeeName}|"></option>
+                            </select>
+                        </td>
+                        <td><button type="submit" form="new-goal-form" class="goal-save-button">Save</button></td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="6">TOTAL SCORE</td>
+                        <td></td>
+                        <td th:text="${goalSheet.totalManualScore}">0</td>
+                        <td th:attr="colspan=${3 + (requiresAssignedAppraiser and canViewAssignedAppraiser ? 1 : 0) + (canEditGoals or !canEditGoalIds.isEmpty() ? 1 : 0)}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="goal-table-scroll" th:unless="${goalSheet.templateCode == 'CorporateScorecard_Assessment'}">
+            <table class="goals-table">
+                <thead>
+                    <tr>
+                        <th>Goal Code</th>
+                        <th class="objective-cell">Objectives</th>
+                        <th class="measures-cell">Measures</th>
+                        <th class="target-cell">Target</th>
+                        <th>Baseline, calculation &amp; evidence</th>
+                        <th class="weightage-cell">Weightage</th>
+                        <th class="rating-cell">Rating Guideline</th>
+                        <th>Completion (%)</th>
+                        <th>Self-rating &amp; feedback</th>
+                        <th>Appraiser rating</th>
+                        <th>Score</th>
+                        <th th:if="${requiresAssignedAppraiser == true and canViewAssignedAppraiser == true}">Assigned Appraiser</th>
+                        <th>Rationale</th>
+                        <th class="remarks-cell">Remarks</th>
+                        <th>Employee decision</th>
+                        <th th:if="${canEditGoals or canReviewObjectives or !canEditGoalIds.isEmpty()}">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="goal : ${goals}" th:with="goalEditable=${canEditGoalIds.contains(goal.id)},
+                            completionEditable=${canUpdateCompletion and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.employeeCompletionSavedAt == null and (goal.status == null or (goal.status.name() != 'COMPLETION_SUBMITTED' and goal.status.name() != 'COMPLETED'))}">
+                        <td th:text="${goal.goalCode}">GOAL-2026001</td>
+                        <td>
+                            <form th:if="${goalEditable}" th:id="|goal-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}(id=${goalSheet.id},goalId=${goal.id})}" method="post"></form>
+                            <input th:if="${goalEditable}" type="text" name="goalTitle" th:attr="form=|goal-form-${goal.id}|"
+                                   th:value="${goal.goalTitle}" maxlength="200" required>
+                            <span th:unless="${goalEditable}" th:text="${goal.goalTitle}">Goal Title</span>
+                            <small class="d-block text-muted" th:text="|Version ${goal.versionNumber != null ? goal.versionNumber : 1}|"></small>
+                            <details th:if="${goal.revisionHistory != null}">
+                                <summary>Prior versions</summary>
+                                <pre class="small text-wrap" th:text="${goal.revisionHistory}"></pre>
+                            </details>
+                        </td>
+                        <td>
+                            <textarea th:if="${goalEditable}" name="measures" th:attr="form=|goal-form-${goal.id}|"
+                                      maxlength="500" rows="3" required th:text="${goal.measures}" placeholder="One measure per line"></textarea>
+                            <span class="multiline-value" th:unless="${goalEditable}" th:text="${goal.measures}">Measures</span>
+                        </td>
+                        <td>
+                            <textarea th:if="${goalEditable}" name="target" th:attr="form=|goal-form-${goal.id}|"
+                                      maxlength="500" rows="3" required th:text="${goal.target}" placeholder="Matching target per line"></textarea>
+                            <span class="multiline-value" th:unless="${goalEditable}" th:text="${goal.target}">Target</span>
+                        </td>
+                        <td>
+                            <label class="form-label small" th:for="|bsc-perspective-${goal.id}|">Primary BSC perspective</label>
+                            <select th:if="${goalEditable}" th:id="|bsc-perspective-${goal.id}|" name="bscPerspectiveId" th:attr="form=|goal-form-${goal.id}|" required>
+                                <option value="">Select perspective</option>
+                                <option th:each="perspective : ${bscPerspectives}" th:value="${perspective.id}" th:selected="${goal.bscPerspectiveId != null and goal.bscPerspectiveId == perspective.id}" th:text="${perspective.perspectiveName}"></option>
+                            </select>
+                            <span th:unless="${goalEditable}" th:text="${goal.bscPerspectiveName ?: '—'}"></span>
+                            <label class="form-label small" th:for="|start-date-${goal.id}|">Start date</label>
+                            <input th:if="${goalEditable}" th:id="|start-date-${goal.id}|" type="datetime-local" name="startDate" th:attr="form=|goal-form-${goal.id}|" th:value="${goal.startDate}">
+                            <span th:unless="${goalEditable}" th:text="${goal.startDate ?: '—'}"></span>
+                            <label class="form-label small" th:for="|due-date-${goal.id}|">Due date</label>
+                            <input th:if="${goalEditable}" th:id="|due-date-${goal.id}|" type="datetime-local" name="deadline" th:attr="form=|goal-form-${goal.id}|" th:value="${goal.deadline}" required>
+                            <span th:unless="${goalEditable}" th:text="${goal.deadline ?: '—'}"></span>
+                            <label class="form-label small" th:if="${goalEditable}" th:for="|unit-${goal.id}|">Unit</label>
+                            <input th:if="${goalEditable}" th:id="|unit-${goal.id}|" type="text" name="unit" th:attr="form=|goal-form-${goal.id}|" maxlength="100" th:value="${goal.unit}">
+                            <label class="form-label small" th:if="${goalEditable}" th:for="|milestones-${goal.id}|">Sub-milestones</label>
+                            <textarea th:if="${goalEditable}" th:id="|milestones-${goal.id}|" name="subMilestones" th:attr="form=|goal-form-${goal.id}|" maxlength="2000" rows="2" th:text="${goal.subMilestones}"></textarea>
+                            <label class="form-label small" th:if="${goalEditable}" th:for="|baseline-${goal.id}|">Baseline</label>
+                            <textarea th:if="${goalEditable}" th:id="|baseline-${goal.id}|" name="baseline" th:attr="form=|goal-form-${goal.id}|" maxlength="500" rows="2" th:text="${goal.baseline}"></textarea>
+                            <label class="form-label small" th:if="${goalEditable}" th:for="|method-${goal.id}|">Calculation method</label>
+                            <select th:if="${goalEditable}" th:id="|method-${goal.id}|" name="calculationMethod" th:attr="form=|goal-form-${goal.id}|">
+                                <option value="">Select</option>
+                                <option value="MANUAL" th:selected="${goal.calculationMethod == 'MANUAL'}">Manual</option>
+                                <option value="HIGHER_IS_BETTER" th:selected="${goal.calculationMethod == 'HIGHER_IS_BETTER'}">Higher is better</option>
+                                <option value="LOWER_IS_BETTER" th:selected="${goal.calculationMethod == 'LOWER_IS_BETTER'}">Lower is better</option>
+                                <option value="THRESHOLD" th:selected="${goal.calculationMethod == 'THRESHOLD'}">Threshold</option>
+                                <option value="DEADLINE" th:selected="${goal.calculationMethod == 'DEADLINE'}">Deadline-based</option>
+                                <option value="MILESTONE" th:selected="${goal.calculationMethod == 'MILESTONE'}">Milestone</option>
+                            </select>
+                            <label class="form-label small" th:if="${goalEditable}" th:for="|evidence-${goal.id}|">Evidence source</label>
+                            <textarea th:if="${goalEditable}" th:id="|evidence-${goal.id}|" name="evidenceSource" th:attr="form=|goal-form-${goal.id}|" maxlength="500" rows="2" th:text="${goal.evidenceSource}"></textarea>
+                            <label class="form-label small" th:if="${goalEditable}" th:for="|blockers-${goal.id}|">Blockers</label>
+                            <textarea th:if="${goalEditable}" th:id="|blockers-${goal.id}|" name="blockers" th:attr="form=|goal-form-${goal.id}|" maxlength="1000" rows="2" th:text="${goal.blockers}"></textarea>
+                        </td>
+                        <td class="weightage-cell">
+                            <textarea th:if="${goalEditable}" name="weightageBreakdown"
+                                      th:attr="form=|goal-form-${goal.id}|" rows="3"
+                                      th:text="${goal.weightageBreakdown}" placeholder="One % per line"></textarea>
+                            <span class="multiline-value" th:unless="${goalEditable}" th:text="${goal.weightageBreakdown}">0</span>
+                        </td>
+                        <td>
+                            <table class="goals-table rating-reference-table">
+                                <thead><tr><th>Rating</th><th>Description</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1</td><td><input th:if="${goalEditable}" type="text" name="rating1Description" th:attr="form=|goal-form-${goal.id}|" maxlength="500" th:value="${goal.rating1Description}" placeholder="Description for 1"><span th:unless="${goalEditable}" th:text="${goal.rating1Description}">—</span></td></tr>
+                                    <tr><td>2</td><td><input th:if="${goalEditable}" type="text" name="rating2Description" th:attr="form=|goal-form-${goal.id}|" maxlength="500" th:value="${goal.rating2Description}" placeholder="Description for 2"><span th:unless="${goalEditable}" th:text="${goal.rating2Description}">—</span></td></tr>
+                                    <tr><td>3</td><td><input th:if="${goalEditable}" type="text" name="rating3Description" th:attr="form=|goal-form-${goal.id}|" maxlength="500" th:value="${goal.rating3Description}" placeholder="Description for 3"><span th:unless="${goalEditable}" th:text="${goal.rating3Description}">—</span></td></tr>
+                                    <tr><td>4</td><td><input th:if="${goalEditable}" type="text" name="rating4Description" th:attr="form=|goal-form-${goal.id}|" maxlength="500" th:value="${goal.rating4Description}" placeholder="Description for 4"><span th:unless="${goalEditable}" th:text="${goal.rating4Description}">—</span></td></tr>
+                                    <tr><td>5</td><td><input th:if="${goalEditable}" type="text" name="rating5Description" th:attr="form=|goal-form-${goal.id}|" maxlength="500" th:value="${goal.rating5Description}" placeholder="Description for 5"><span th:unless="${goalEditable}" th:text="${goal.rating5Description}">—</span></td></tr>
+                                </tbody>
+                            </table>
+                        </td>
+                        <td>
+                            <form th:if="${completionEditable}" th:id="|completion-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/completion(id=${goalSheet.id},goalId=${goal.id})}" method="post"></form>
+                            <input th:if="${goalEditable}" type="number" name="progressPercentage"
+                                   th:attr="form=|goal-form-${goal.id}|" min="0" max="100" step="0.01"
+                                   th:value="${goal.progressPercentage != null ? goal.progressPercentage : 0}" required>
+                            <input th:if="${completionEditable}" type="number" name="completionPercentage"
+                                   th:attr="form=|completion-form-${goal.id}|" min="0" max="100" step="0.01"
+                                   th:value="${goal.progressPercentage != null ? goal.progressPercentage : 0}" required>
+                            <textarea th:if="${completionEditable}" name="completionComment"
+                                      th:attr="form=|completion-form-${goal.id}|" maxlength="500" rows="2"
+                                      placeholder="Completion comment (required at 100%)"></textarea>
+                            <textarea th:if="${completionEditable}" name="completionEvidence"
+                                      th:attr="form=|completion-form-${goal.id}|" maxlength="1000" rows="2"
+                                      placeholder="Evidence link or reference (required at 100%)"></textarea>
+                            <div th:if="${goal.employeeComments != null}" class="small"
+                                 th:text="|Completion comment: ${goal.employeeComments}|"></div>
+                            <div th:if="${goal.completionEvidence != null}" class="small"
+                                 th:text="|Completion evidence: ${goal.completionEvidence}|"></div>
+                            <span th:unless="${goalEditable or completionEditable}"
+                                  th:text="|${goal.progressPercentage != null ? goal.progressPercentage : 0}%|">0%</span>
+                            <small class="text-muted d-block" th:if="${goal.status != null and goal.status.name() == 'COMPLETION_SUBMITTED'}">
+                                Submitted for supervisor approval. The reviewer must return it before edits can resume.
+                            </small>
+                            <small class="text-muted d-block" th:if="${goal.status != null and goal.status.name() == 'COMPLETED'}">
+                                Approved; completion is locked.
+                            </small>
+                            <button th:if="${completionEditable}" type="submit" class="goal-save-button"
+                                    th:attr="form=|completion-form-${goal.id}|">Save completion</button>
+                        </td>
+                        <td>
+                            <form th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}" th:id="|self-rating-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/self-assessment(id=${goalSheet.id},goalId=${goal.id})}"
+                                  method="post"></form>
+                            <select th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}" name="ratingScaleId"
+                                    th:attr="form=|self-rating-form-${goal.id}|" required>
+                                <option value="">Select self-rating</option>
+                                <option th:each="scale : ${ratingScales}" th:value="${scale.id}"
+                                        th:selected="${goal.selfRatingScaleId != null and goal.selfRatingScaleId == scale.id}"
+                                        th:text="${#numbers.formatDecimal(scale.ratingValue, 1, 0)}"></option>
+                            </select>
+                            <textarea th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}" name="feedback"
+                                      th:attr="form=|self-rating-form-${goal.id}|" maxlength="1000" rows="2"
+                                      placeholder="Self-feedback" th:text="${goal.selfFeedback}"></textarea>
+                            <button th:if="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}" type="submit" class="goal-save-button"
+                                    th:attr="form=|self-rating-form-${goal.id}|">Save self-assessment</button>
+                            <div th:unless="${canSelfAssessGoals and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}">
+                                <span th:text="${goal.selfRatingDone != null ? goal.selfRatingDone : '—'}">—</span>
+                                <div th:if="${goal.selfFeedback != null}" th:text="${goal.selfFeedback}"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <form th:if="${canRateGoalIds.contains(goal.id)}"
+                                  th:id="|rating-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/rating(id=${goalSheet.id},goalId=${goal.id})}"
+                                  method="post"></form>
+                            <select th:if="${canRateGoalIds.contains(goal.id)}"
+                                    name="ratingScaleId" th:attr="form=|rating-form-${goal.id}|" required>
+                                <option value="">Select rating</option>
+                                <option th:each="scale : ${ratingScales}" th:value="${scale.id}"
+                                        th:selected="${goal.ratingScaleId != null and goal.ratingScaleId == scale.id}"
+                                        th:text="${#numbers.formatDecimal(scale.ratingValue, 1, 0)}"></option>
+                            </select>
+                            <button th:if="${canRateGoalIds.contains(goal.id)}"
+                                    type="submit" class="goal-save-button" th:attr="form=|rating-form-${goal.id}|">Save rating</button>
+                            <span th:unless="${canRateGoalIds.contains(goal.id)}"
+                                  th:text="${goal.ratingDone != null ? goal.ratingDone : '—'}">—</span>
+                            <small th:if="${!corporateScorecard and goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and goal.selfRatingScaleId == null}"
+                                  class="d-block text-muted">Employee self-assessment is required before appraisal rating.</small>
+                            <small th:if="${ratedByCurrentUserGoalIds.contains(goal.id)}"
+                                  class="d-block text-muted">Submitted by you; locked</small>
+                        </td>
+                        <td th:text="${goal.weightedScore != null ? #numbers.formatDecimal(goal.weightedScore, 1, 2) : '—'}">—</td>
+                        <td th:if="${requiresAssignedAppraiser == true and canViewAssignedAppraiser == true}">
+                            <select th:if="${goalEditable}" name="assignedEmployeeId"
+                                    th:required="${requiresAssignedAppraiser}"
+                                    th:attr="form=|goal-form-${goal.id}|">
+                                <option value="">Unassigned</option>
+                                <option th:each="employee : ${appraiserCandidates}" th:value="${employee.id}"
+                                        th:selected="${goal.assignedEmployeeId != null and goal.assignedEmployeeId.equals(employee.id)}"
+                                        th:text="|${employee.employeeCode} - ${employee.employeeName}|"></option>
+                            </select>
+                            <span th:unless="${goalEditable}" th:text="${goal.assignedEmployeeName != null ? goal.assignedEmployeeName : 'Unassigned'}">Unassigned</span>
+                        </td>
+                        <td>
+                            <textarea th:if="${goalEditable}" name="rationale" th:attr="form=|goal-form-${goal.id}|"
+                                      maxlength="1000" rows="2" th:text="${goal.rationale}"></textarea>
+                            <span th:unless="${goalEditable}" th:text="${goal.rationale}">Rationale</span>
+                        </td>
+                        <td>
+                            <textarea th:if="${goalEditable}" name="remarks" th:attr="form=|goal-form-${goal.id}|"
+                                      maxlength="1000" rows="2" th:text="${goal.remarks}"></textarea>
+                            <span th:unless="${goalEditable}" th:text="${goal.remarks}">Remarks</span>
+                        </td>
+                        <td>
+                            <span class="goal-review-status goal-review-awaiting"
+                                  th:if="${goal.employeeReviewStatus == null or goal.employeeReviewStatus.toString() == 'PENDING'}">Awaiting employee review</span>
+                            <span class="goal-review-status goal-review-accepted"
+                                  th:if="${goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and !canEditGoalIds.contains(goal.id)}">Accepted - locked</span>
+                            <span class="goal-review-status goal-review-accepted"
+                                  th:if="${goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).ACCEPTED and canEditGoalIds.contains(goal.id)}">Accepted - editable in Mid-Year Review</span>
+                            <span class="goal-review-status goal-review-returned"
+                                  th:if="${goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).REVISION_REQUESTED}">Returned for revision</span>
+                            <div class="goal-review-comment" th:if="${goal.employeeReviewComments != null}" th:text="${goal.employeeReviewComments}"></div>
+                        </td>
+                        <td th:if="${canEditGoals or canReviewObjectives or !canEditGoalIds.isEmpty()}">
+                            <button th:if="${goalEditable}" type="submit" class="goal-save-button"
+                                    th:attr="form=|goal-form-${goal.id}|">Save</button>
+                            <form th:if="${goalEditable}" th:id="|delete-goal-form-${goal.id}|"
+                                  th:action="@{/goal-sheets/view/{id}/goals/{goalId}/delete(id=${goalSheet.id},goalId=${goal.id})}"
+                                  method="post"></form>
+                            <button th:if="${goalEditable}" type="submit" class="goal-delete-button"
+                                    th:attr="form=|delete-goal-form-${goal.id}|"
+                                    onclick="return confirm('Delete this objective?')">Delete</button>
+                            <div th:if="${canReviewObjectives == true and (goal.employeeReviewStatus == null or goal.employeeReviewStatus == T(com.pms.system.enums.GoalReviewStatus).PENDING)}">
+                                <form th:id="|accept-goal-${goal.id}|"
+                                      th:action="@{/goal-sheets/view/{id}/goals/{goalId}/accept(id=${goalSheet.id},goalId=${goal.id})}"
+                                      method="post"></form>
+                                <button type="submit" class="goal-save-button"
+                                        th:attr="form=|accept-goal-${goal.id}|">Accept</button>
+                                <form th:id="|return-goal-${goal.id}|"
+                                      th:action="@{/goal-sheets/view/{id}/goals/{goalId}/request-revision(id=${goalSheet.id},goalId=${goal.id})}"
+                                      method="post">
+                                    <textarea name="comments" maxlength="1000" rows="2" required
+                                              placeholder="Reason for returning this objective"></textarea>
+                                    <button type="submit" class="goal-save-button goal-revision-button">Return for revision</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${canEditGoals}">
+                        <td th:text="${goalCodePreview}">GOAL-2026001</td>
+                        <td>
+                            <form id="new-goal-form" th:action="@{/goal-sheets/view/{id}/goals/add(id=${goalSheet.id})}" method="post"></form>
+                            <input type="text" name="goalTitle" form="new-goal-form" maxlength="200"
+                                   placeholder="Objective" required>
+                        </td>
+                        <td><textarea name="measures" form="new-goal-form" maxlength="500" rows="3"
+                                      placeholder="One measure per line" required></textarea></td>
+                        <td><textarea name="target" form="new-goal-form" maxlength="500" rows="3"
+                                      placeholder="Matching target per line" required></textarea></td>
+                        <td>
+                            <label class="form-label small" for="new-bsc-perspective">Primary BSC perspective</label>
+                            <select id="new-bsc-perspective" name="bscPerspectiveId" form="new-goal-form" required>
+                                <option value="">Select perspective</option>
+                                <option th:each="perspective : ${bscPerspectives}" th:value="${perspective.id}" th:text="${perspective.perspectiveName}"></option>
+                            </select>
+                            <label class="form-label small" for="new-start-date">Start date</label>
+                            <input id="new-start-date" type="datetime-local" name="startDate" form="new-goal-form">
+                            <label class="form-label small" for="new-due-date">Due date</label>
+                            <input id="new-due-date" type="datetime-local" name="deadline" form="new-goal-form" required>
+                            <label class="form-label small" for="new-unit">Unit</label>
+                            <input id="new-unit" type="text" name="unit" form="new-goal-form" maxlength="100">
+                            <label class="form-label small" for="new-sub-milestones">Sub-milestones</label>
+                            <textarea id="new-sub-milestones" name="subMilestones" form="new-goal-form" maxlength="2000" rows="2"></textarea>
+                            <label class="form-label small" for="new-baseline">Baseline</label>
+                            <textarea id="new-baseline" name="baseline" form="new-goal-form" maxlength="500" rows="2"></textarea>
+                            <label class="form-label small" for="new-calculation-method">Calculation method</label>
+                            <select id="new-calculation-method" name="calculationMethod" form="new-goal-form">
+                                <option value="">Select</option><option value="MANUAL">Manual</option>
+                                <option value="HIGHER_IS_BETTER">Higher is better</option>
+                                <option value="LOWER_IS_BETTER">Lower is better</option>
+                                <option value="THRESHOLD">Threshold</option><option value="DEADLINE">Deadline-based</option>
+                                <option value="MILESTONE">Milestone</option>
+                            </select>
+                            <label class="form-label small" for="new-evidence-source">Evidence source</label>
+                            <textarea id="new-evidence-source" name="evidenceSource" form="new-goal-form" maxlength="500" rows="2"></textarea>
+                            <label class="form-label small" for="new-blockers">Blockers</label>
+                            <textarea id="new-blockers" name="blockers" form="new-goal-form" maxlength="1000" rows="2"></textarea>
+                        </td>
+                        <td><textarea name="weightageBreakdown" form="new-goal-form" rows="3"
+                                      placeholder="One % per line"></textarea></td>
+                        <td>
+                            <table class="goals-table rating-reference-table">
+                                <thead><tr><th>Rating</th><th>Description</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1</td><td><input type="text" name="rating1Description" form="new-goal-form" maxlength="500" placeholder="Description for 1"></td></tr>
+                                    <tr><td>2</td><td><input type="text" name="rating2Description" form="new-goal-form" maxlength="500" placeholder="Description for 2"></td></tr>
+                                    <tr><td>3</td><td><input type="text" name="rating3Description" form="new-goal-form" maxlength="500" placeholder="Description for 3"></td></tr>
+                                    <tr><td>4</td><td><input type="text" name="rating4Description" form="new-goal-form" maxlength="500" placeholder="Description for 4"></td></tr>
+                                    <tr><td>5</td><td><input type="text" name="rating5Description" form="new-goal-form" maxlength="500" placeholder="Description for 5"></td></tr>
+                                </tbody>
+                            </table>
+                        </td>
+                        <td><input type="number" name="progressPercentage" form="new-goal-form" min="0" max="100"
+                                   step="0.01" value="0" required></td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td>—</td>
+                        <td th:if="${requiresAssignedAppraiser == true and canViewAssignedAppraiser == true}">
+                            <select name="assignedEmployeeId" form="new-goal-form"
+                                    th:required="${requiresAssignedAppraiser}">
+                                <option value="">Select appraiser</option>
+                                <option th:each="employee : ${appraiserCandidates}" th:value="${employee.id}"
+                                        th:text="|${employee.employeeCode} - ${employee.employeeName}|"></option>
+                            </select>
+                        </td>
+                        <td><textarea name="rationale" form="new-goal-form" maxlength="1000" rows="2"
+                                      placeholder="Rationale"></textarea></td>
+                        <td><textarea name="remarks" form="new-goal-form" maxlength="1000" rows="2"
+                                      placeholder="Remarks"></textarea></td>
+                        <td>—</td>
+                        <td><button type="submit" form="new-goal-form" class="goal-add-button">Add objective</button></td>
+                    </tr>
+            </tbody>
+            </table>
+        </div>
+        <div th:if="${canSubmitForAppraisal}" class="goal-alert">
+            <p>Completion and self-rating are complete for every objective. Submit this sheet to notify the assigned appraiser.</p>
+            <form th:action="@{/goal-sheets/view/{id}/submit-for-appraisal(id=${goalSheet.id})}" method="post">
+                <button type="submit" class="goal-save-button">Submit goal sheet for appraisal</button>
+            </form>
+        </div>
+        <div th:if="${showAppraisalSubmissionPrompt}" class="goal-alert">
+            Complete and save the completion percentage and self-rating for every accepted objective. Add evidence or an employee comment for goals at 100%, and assign any required appraisers before submitting this sheet for appraisal.
+        </div>
+        <div th:if="${goalSheetSubmittedForAppraisal}" class="goal-alert goal-alert-success">
+            This sheet has been submitted for appraisal. Completion and self-ratings are now locked.
+        </div>
+        <div th:if="${goalSheetSubmittedForAppraisal}" class="goal-alert">
+            <p th:if="${ceoGoalSheet}">
+                Assigned appraisers must complete the goal ratings before the Board gives final approval.
+            </p>
+            <p th:unless="${ceoGoalSheet}">
+                Current appraisal authority:
+                <strong th:text="${goalSheet.supervisorName != null ? goalSheet.supervisorName : 'Board'}">Authority</strong>
+                <span th:if="${goalSheet.supervisorDesignation != null}"
+                      th:text="|(${goalSheet.supervisorDesignation})|"></span>.
+                Rate every goal, then approve to
+                <span th:text="${appraisalFinalApprovalStep ? 'complete the appraisal' : 'forward it to the next reporting authority'}">forward the appraisal</span>.
+            </p>
+        </div>
+        <div th:if="${isCurrentAppraisalApprover}" class="goal-alert">
+            <p th:if="${!canApproveAppraisalStep and goalSheet.status.name() == 'ACCEPTED' and !appraisalSubmissionReady}">
+                Complete and save all required employee completion, self-rating, evidence, and appraiser assignment details before this appraisal can be submitted for approval.
+            </p>
+            <p th:if="${!canApproveAppraisalStep and (goalSheet.status.name() != 'ACCEPTED' or appraisalSubmissionReady)}"
+               th:text="${ceoGoalSheet
+                    ? 'Assigned appraisers must rate every goal before Board approval is enabled.'
+                    : 'Rate every goal above before approval is enabled.'}">
+                Complete the required ratings before approval.
+            </p>
+            <p th:if="${canApproveAppraisalStep}" th:text="${appraisalFinalApprovalStep
+                    ? 'All required ratings are complete. Approve this step to finalize the appraisal.'
+                    : 'Your ratings are complete. Approve this step to forward the appraisal to the next reporting authority.'}">
+                Approve this appraisal step.
+            </p>
+            <form th:action="@{/goal-sheets/view/{id}/appraisal/approve(id=${goalSheet.id})}" method="post">
+                <label class="form-label small" for="appraisal-approval-comments">Approval comments</label>
+                <textarea id="appraisal-approval-comments" name="comments" maxlength="500" rows="2"></textarea>
+                <button type="submit" class="goal-save-button"
+                        th:disabled="${!canApproveAppraisalStep}"
+                        th:text="${appraisalFinalApprovalStep ? 'Approve and finalize appraisal' : 'Approve and forward'}">
+                    Approve and forward
+                </button>
+            </form>
+        </div>
+        <div th:if="${appraisalFinalized}" class="goal-alert goal-alert-success">
+            The reporting hierarchy completed approval. This appraisal is finalized.
+        </div>
+        <div th:if="${!#strings.isEmpty(goalSheet.supervisorComments)}"
+             class="goal-alert">
+            <strong>Review justification:</strong>
+            <span th:text="${goalSheet.supervisorComments}"></span>
+        </div>
+
+			<div class="approval-section">
+				<div class="approval-box"
+                     th:unless="${goalSheet.templateCode == 'CorporateScorecard_Assessment'}">
+					<div class="approval-title">Scorecard owned by:</div>
+					<div class="approval-content">
+						<div>
+							<strong>Name:</strong> <span th:text="${goalSheet.employeeName}">Employee
+								Name</span>
+						</div>
+						<div>
+							<strong>Designation:</strong> <span
+								th:text="${goalSheet.employeeDesignation}">Designation</span>
+						</div>
+						<div>
+							<strong>Department:</strong> <span
+								th:text="${goalSheet.departmentName}">Department</span>
+						</div>
+					</div>
+					<div class="signature-line">Signature: ___________________</div>
+				</div>
+
+				<div class="approval-box">
+					<div class="approval-title">Approved by:</div>
+					<div class="approval-content">
+						<div>
+							<strong>Name:</strong> <span
+								th:text="${goalSheet.approvedBy != null ? (goalSheet.approverName != null ? goalSheet.approverName : goalSheet.approvedBy) : (requiresAssignedAppraiser ? (goalSheet.supervisorName != null ? goalSheet.supervisorName : 'Not assigned') : (goalSheet.creatorName != null ? goalSheet.creatorName : 'Not available'))}">Goal sheet approver</span>
+						</div>
+						<div>
+							<strong>Designation:</strong> <span
+								th:text="${goalSheet.approvedBy != null ? (goalSheet.approverDesignation != null ? goalSheet.approverDesignation : '—') : (requiresAssignedAppraiser ? (goalSheet.supervisorDesignation != null ? goalSheet.supervisorDesignation : '—') : (goalSheet.creatorDesignation != null ? goalSheet.creatorDesignation : '—'))}">Designation</span>
+						</div>
+						<div>
+							<strong>Department:</strong> <span
+								th:text="${goalSheet.approvedBy != null ? (goalSheet.approverDepartmentName != null ? goalSheet.approverDepartmentName : '—') : (requiresAssignedAppraiser ? (goalSheet.supervisorDepartmentName != null ? goalSheet.supervisorDepartmentName : '—') : (goalSheet.creatorDepartmentName != null ? goalSheet.creatorDepartmentName : '—'))}">Department</span>
+						</div>
+					</div>
+					<div class="signature-line">Signature: ___________________</div>
+				</div>
+
+				<div class="approval-box"
+					th:if="${requiresAssignedAppraiser == true and canViewAssignedAppraiser == true}">
+					<div class="approval-title">Assessment assigned to:</div>
+					<div class="approval-content assigned-appraisers">
+						<div th:each="appraiser, appraiserStat : ${assignedAppraisers}"
+							class="assigned-appraiser">
+							<div class="assigned-appraiser-name">
+								<span class="assigned-appraiser-number" th:text="${appraiserStat.count}">1</span>
+								<strong th:text="${appraiser}">Assigned appraiser</strong>
+							</div>
+							<div class="assigned-appraiser-signoff">
+								<span>Signature: <span class="assigned-appraiser-line"></span></span>
+							</div>
+						</div>
+						<div th:if="${assignedAppraisers.isEmpty()}">Not assigned</div>
+					</div>
+				</div>
+			</div>
+            <section th:if="${canApproveStandardGoalSheet}" class="corporate-board-review"
+                     aria-labelledby="reporting-approval-title">
+                <header class="corporate-board-review-header">
+                    <h2 id="reporting-approval-title">Reporting authority approval</h2>
+                    <span class="corporate-board-review-status">Awaiting your review</span>
+                </header>
+                <p th:text="${finalReportingApproval
+                        ? 'Your approval completes the reporting hierarchy.'
+                        : 'After approval, this Goal Sheet will move to the next reporting authority.'}">
+                    After approval, this Goal Sheet will move to the next reporting authority.
+                </p>
+                <form th:action="@{/goal-sheets/{id}/approve(id=${goalSheet.id})}" method="post">
+                    <label for="standard-reporting-approval-comments">Approval comments</label>
+                    <textarea id="standard-reporting-approval-comments" name="comments"
+                              maxlength="1000" rows="2"></textarea>
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button"
+                                th:text="${finalReportingApproval ? 'Approve Goal Sheet' : 'Approve and forward'}">
+                            Approve and forward
+                        </button>
+                    </div>
+                </form>
+            </section>
+            <section th:if="${goalSheet.templateCode == 'CorporateScorecard_Assessment'
+                    and (canSubmitCorporateScorecardForApproval or canApproveCorporateScorecard
+                    or canSubmitCorporateResults or canApproveCorporateResults or canReopenCorporateScorecard)}"
+                     class="corporate-board-review" aria-labelledby="corporate-board-review-title">
+                <header class="corporate-board-review-header">
+                    <h2 id="corporate-board-review-title">Board review</h2>
+                    <span th:if="${canApproveCorporateScorecard}"
+                          class="corporate-board-review-status">Awaiting acceptance</span>
+                </header>
+                <form th:if="${canSubmitCorporateScorecardForApproval}"
+                      th:action="@{/goal-sheets/{id}/submit(id=${goalSheet.id})}" method="post">
+                    <p>Submit this Corporate Scorecard to the Board for acceptance.</p>
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button">Submit for Board acceptance</button>
+                    </div>
+                </form>
+                <form th:if="${canApproveCorporateScorecard}"
+                      th:action="@{/goal-sheets/{id}/approve(id=${goalSheet.id})}" method="post">
+                    <label for="corporate-scorecard-approval-comments">Board approval comments</label>
+                    <textarea id="corporate-scorecard-approval-comments" name="comments"
+                              maxlength="1000" rows="2"></textarea>
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button">Accept Corporate Scorecard goals</button>
+                    </div>
+                </form>
+                <form th:if="${canSubmitCorporateResults}"
+                      th:action="@{/goal-sheets/{id}/results/submit(id=${goalSheet.id})}" method="post">
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button">Submit results for Board review</button>
+                    </div>
+                </form>
+                <form th:if="${canApproveCorporateResults}"
+                      th:action="@{/goal-sheets/{id}/results/approve(id=${goalSheet.id})}" method="post">
+                    <label for="corporate-results-comments">Board approval comments</label>
+                    <textarea id="corporate-results-comments" name="comments" maxlength="1000" rows="2"></textarea>
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button">Approve final results</button>
+                    </div>
+                </form>
+                <form th:if="${canReopenCorporateScorecard}"
+                      th:action="@{/goal-sheets/{id}/reopen(id=${goalSheet.id})}" method="post">
+                    <label for="corporate-reopen-reason">Reason for reopening</label>
+                    <textarea id="corporate-reopen-reason" name="reason" maxlength="1000" rows="2" required></textarea>
+                    <div class="corporate-board-review-actions">
+                        <button type="submit" class="goal-save-button">Reopen for revision</button>
+                    </div>
+                </form>
+            </section>
+		</div>
+	</div>
+</body>
+</html>

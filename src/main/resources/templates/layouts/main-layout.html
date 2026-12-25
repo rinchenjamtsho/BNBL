@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+<title layout:title-pattern="$LAYOUT_TITLE - $CONTENT_TITLE">SPRMS</title>
+<!-- Add your common CSS/JS here -->
+<link
+	th:href="@{/vendor/bootstrap@5.3.0/dist/css/bootstrap.min.css}"
+	rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+	<!-- Your existing sidebar/header fragments go here -->
+	<div class="container-fluid">
+		<div class="row">
+			<div class="col-12">
+				<!-- This is where the content from manage-reports.html will be injected -->
+				<section layout:fragment="content">
+					<!-- Default content if no fragment is provided -->
+					<div class="bg-light border rounded p-4 mb-3">
+
+						<h3 class="fw-bold text-success mb-3">Scholarship Profile and
+							Resource Management System (SPRMS)</h3>
+
+						<div class="row">
+							<div class="col-md-3 fw-semibold">System Name</div>
+							<div class="col-md-9">: Scholarship Profile and Resource
+								Management System (SPRMS)</div>
+
+							<div class="col-md-3 fw-semibold mt-2">Ministry/Agency</div>
+							<div class="col-md-9 mt-2">: Royal Civil Service Commission
+								(RCSC)</div>
+
+							<div class="col-md-3 fw-semibold mt-2">Department</div>
+							<div class="col-md-9 mt-2">: Human Resource Division</div>
+						</div>
+
+					</div>
+				</section>
+			</div>
+		</div>
+	</div>
+
+	<script
+		th:src="@{/vendor/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

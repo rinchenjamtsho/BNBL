@@ -1,0 +1,122 @@
+.rating-scale-list-page .rating-scale-header-actions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.rating-scale-list-page .rating-scale-table-card {
+    margin-bottom: 0;
+}
+
+.rating-scale-list-page .rating-scale-table-card > .table-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.rating-scale-list-page .rating-scale-table-card .total-pill {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+.rating-scale-list-page .rating-scale-table {
+    min-width: 1120px;
+}
+
+.rating-scale-list-page .rating-scale-code {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border: 1px solid var(--bsc-line);
+    border-radius: 5px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: .66rem;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.rating-scale-list-page .rating-scale-name {
+    min-width: 130px;
+    font-weight: 700;
+}
+
+.rating-scale-list-page .rating-scale-value {
+    color: var(--bsc-navy);
+    font-weight: 700;
+}
+
+.rating-scale-list-page .rating-scale-description {
+    min-width: 190px;
+}
+
+.rating-scale-list-page .rating-scale-table th:last-child,
+.rating-scale-list-page .rating-scale-table td:last-child {
+    width: 250px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.rating-scale-list-page .rating-scale-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.rating-scale-list-page .rating-scale-locked-note {
+    max-width: 150px;
+    color: var(--bsc-muted);
+    font-size: 10px !important;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+.rating-scale-list-page .rating-scale-empty {
+    padding: 40px 24px !important;
+    color: var(--bsc-muted) !important;
+    text-align: center;
+}
+
+.rating-scale-list-page .rating-scale-empty > i {
+    display: inline-flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-size: 1.2rem;
+}
+
+.rating-scale-list-page .rating-scale-empty p {
+    margin: 0;
+}
+
+.rating-scale-list-page .rating-scale-empty a {
+    color: var(--bsc-navy);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.rating-scale-list-page .rating-scale-empty a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 767.98px) {
+    .rating-scale-list-page .rating-scale-header-actions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .rating-scale-list-page .rating-scale-header-actions .btn {
+        flex: 1 1 auto;
+    }
+}

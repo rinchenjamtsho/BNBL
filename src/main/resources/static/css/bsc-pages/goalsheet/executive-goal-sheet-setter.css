@@ -1,0 +1,336 @@
+/* Executive Goal-Sheet Setters
+   Builds on admin-management.css (users-page / users-table-card) and
+   goal-sheet-list.css so fonts and sizing match the Goal Sheets list. */
+
+.executive-setter-page .executive-setter-intro {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 13px 16px;
+    border: 1px solid var(--bsc-line);
+    border-left: 3px solid var(--bsc-red);
+    border-radius: 6px;
+    background: #e9ebf5;
+    color: var(--bsc-navy);
+    font-family: var(--font-body);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.executive-setter-intro i {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: var(--bsc-red);
+}
+
+.executive-setter-page .executive-setter-alert {
+    margin-bottom: 16px;
+    font-family: var(--font-body);
+    font-size: 12px;
+}
+
+.executive-setter-page .executive-setter-card {
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.executive-setter-page .executive-setter-card:last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- Form ---------- */
+
+.executive-setter-page .admin-card-body.executive-setter-form-body {
+    display: grid;
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    align-items: start;
+    gap: 28px;
+    padding: 20px 20px 22px;
+}
+
+.executive-setter-label {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--bsc-navy);
+    font-family: var(--font-heading);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.required-mark {
+    color: var(--bsc-red);
+}
+
+.executive-setter-field .form-select {
+    min-height: 38px;
+    padding: 7px 10px;
+    border-color: var(--bsc-field);
+    border-radius: 6px;
+    color: var(--bsc-text);
+    font-family: var(--font-body);
+    font-size: 12px;
+}
+
+.executive-setter-field .form-select:focus,
+.executive-role-search:focus-within {
+    border-color: var(--bsc-navy);
+    box-shadow: 0 0 0 3px rgb(37 45 96 / 12%);
+    outline: 0;
+}
+
+.executive-setter-hint {
+    display: block;
+    margin-top: 6px;
+    color: var(--bsc-muted);
+    font-family: var(--font-body);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.executive-role-picker {
+    min-width: 0;
+}
+
+.executive-role-picker-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.executive-role-picker-heading .executive-setter-hint {
+    margin-top: 0;
+}
+
+.executive-role-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.executive-role-search {
+    display: flex;
+    width: 200px;
+    height: 32px;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid var(--bsc-field);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--bsc-muted);
+}
+
+.executive-role-search i {
+    font-size: 12px;
+}
+
+.executive-role-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--bsc-text);
+    font-family: var(--font-body);
+    font-size: 11px;
+}
+
+.executive-role-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+    min-width: 0;
+    max-height: 320px;
+    margin: 0;
+    padding: 2px;
+    overflow-y: auto;
+    border: 0;
+}
+
+.executive-role-tile {
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 11px;
+    border: 1px solid var(--bsc-line);
+    border-left: 3px solid var(--bsc-line);
+    border-radius: 7px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+
+.executive-role-tile[hidden] {
+    display: none;
+}
+
+.executive-role-tile:hover {
+    border-color: #aeb6d2;
+    background: #fafbfe;
+}
+
+.executive-role-tile.is-selected {
+    border-color: var(--bsc-navy);
+    border-left-color: var(--bsc-red);
+    background: #f3f5fc;
+    box-shadow: 0 2px 6px rgb(37 45 96 / 8%);
+}
+
+.executive-role-tile input {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    margin: 0;
+    accent-color: var(--bsc-navy);
+    cursor: pointer;
+}
+
+.executive-role-tile input:focus-visible {
+    outline: 2px solid var(--bsc-red);
+    outline-offset: 2px;
+}
+
+.executive-role-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.executive-role-text strong,
+.executive-role-name {
+    overflow: hidden;
+    color: #30364d;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.executive-setter-page .users-table .executive-role-code {
+    overflow: hidden;
+    color: var(--bsc-muted);
+    font-family: var(--font-body);
+    font-size: 10px !important;
+    line-height: 1.3;
+    letter-spacing: .02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.executive-role-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 0;
+    color: var(--bsc-red);
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.executive-role-error[hidden] {
+    display: none;
+}
+
+.executive-setter-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--bsc-line);
+    background: #fafbfe;
+}
+
+.executive-setter-page .executive-setter-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border: 1px solid var(--bsc-field);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--bsc-navy);
+    font-size: .78rem;
+    font-weight: 700;
+}
+
+.executive-setter-page .executive-setter-reset:hover,
+.executive-setter-page .executive-setter-reset:focus-visible {
+    border-color: var(--bsc-navy);
+    background: #e9ebf5;
+    color: var(--bsc-navy-dark);
+}
+
+/* ---------- Table ---------- */
+
+.executive-setter-page .executive-setter-table {
+    min-width: 620px;
+}
+
+.executive-setter-page .executive-setter-table .executive-role-name,
+.executive-setter-page .executive-setter-table .executive-role-code {
+    display: block;
+}
+
+.executive-setter-page .executive-setter-table th:last-child,
+.executive-setter-page .executive-setter-table td:last-child {
+    width: 110px;
+    white-space: nowrap;
+}
+
+.executive-setter-delete-form {
+    margin: 0;
+}
+
+.executive-setter-page .users-delete-button {
+    cursor: pointer;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+    .executive-role-picker-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .executive-role-tools {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 860px) {
+    .executive-setter-page .admin-card-body.executive-setter-form-body {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 16px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .executive-role-search {
+        width: 100%;
+    }
+
+    .executive-role-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .executive-setter-form-actions {
+        padding: 10px 12px;
+    }
+}

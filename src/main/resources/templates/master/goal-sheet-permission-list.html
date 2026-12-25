@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Goal Sheet Creator Access</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/user/user-registration.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+    <style>
+        .goal-sheet-permission-page {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            padding: 30px 44px;
+        }
+
+        .goal-sheet-permission-page .uf-page-header {
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+        }
+
+        .goal-sheet-permission-page .uf-page-title {
+            font-family: var(--font-heading) !important;
+            font-size: 26px !important;
+            font-weight: 700 !important;
+            line-height: 1.2;
+        }
+
+        .goal-sheet-permission-page .uf-page-description {
+            font-size: .82rem;
+        }
+
+        .goal-sheet-permission-page .uf-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .goal-sheet-permission-page .uf-card-header h2 {
+            min-width: 0;
+            color: #fff !important;
+            font-family: var(--font-heading) !important;
+            font-size: 16px !important;
+            font-weight: 700 !important;
+            line-height: 1.3;
+        }
+
+        .goal-sheet-role-count {
+            flex: 0 0 auto;
+            color: #fff;
+            font-family: var(--font-body) !important;
+            font-size: 10px !important;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .goal-sheet-permission-page .uf-card-body {
+            padding: 0;
+        }
+
+        .goal-sheet-permission-description {
+            margin: 0;
+            padding: 12px 16px;
+            color: #5d6385;
+            font-family: var(--font-body) !important;
+            font-size: 12px !important;
+        }
+
+        .goal-sheet-role-table {
+            width: 100%;
+            margin: 0;
+            border-collapse: collapse;
+        }
+
+        .goal-sheet-role-table thead th {
+            padding: 8px 14px;
+            background: #f6f7fb;
+            color: #252d60;
+            font-family: var(--font-heading) !important;
+            font-size: 11px !important;
+            font-weight: 800;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .goal-sheet-role-table thead th:last-child,
+        .goal-sheet-role-table tbody td:last-child {
+            width: 112px;
+            text-align: center;
+        }
+
+        .goal-sheet-role-table tbody td {
+            padding: 8px 14px;
+            border-bottom: 1px solid #eceef5;
+            font-family: var(--font-body) !important;
+            font-size: 12px !important;
+            vertical-align: middle;
+        }
+
+        .goal-sheet-role-table tbody :where(*:not([class*="bi-"]):not([class*="fa-"])) {
+            font-family: var(--font-body) !important;
+            font-size: 12px !important;
+        }
+
+        .goal-sheet-role-name {
+            display: block;
+        }
+
+        .goal-sheet-role-name {
+            color: #1f2433;
+            font-weight: 650;
+            line-height: 1.25;
+        }
+
+        .goal-sheet-role-switch {
+            position: relative;
+            display: inline-block;
+            width: 28px;
+            height: 16px;
+            margin: 0;
+            appearance: none;
+            border: 0;
+            border-radius: 999px;
+            background: #c9cddd;
+            cursor: pointer;
+            vertical-align: middle;
+            transition: background-color .15s ease;
+        }
+
+        .goal-sheet-role-switch::before {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #fff;
+            content: "";
+            transition: transform .15s ease;
+        }
+
+        .goal-sheet-role-switch:checked {
+            background: #252d60;
+        }
+
+        .goal-sheet-role-switch:checked::before {
+            transform: translateX(12px);
+        }
+
+        .goal-sheet-role-switch:focus-visible {
+            outline: 2px solid #F40000;
+            outline-offset: 2px;
+        }
+
+        .goal-sheet-permission-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding: 10px 14px;
+            border-top: 1px solid #e1e4f0;
+            background: #fafbfe;
+        }
+
+        .goal-sheet-permission-actions .btn {
+            min-height: 34px;
+            padding: 7px 14px;
+            border-radius: 5px;
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .goal-sheet-reset {
+            border: 1px solid #c9cde0;
+            background: #fff;
+            color: #252d60;
+        }
+
+        .goal-sheet-save {
+            border: 1px solid #252d60;
+            border-bottom: 3px solid #F40000;
+            background: #252d60;
+            color: #fff;
+        }
+
+        .goal-sheet-save:hover,
+        .goal-sheet-save:focus {
+            border-color: #252D60;
+            border-bottom-color: #F40000;
+            background: #252D60;
+            color: #fff;
+        }
+
+        @media (max-width: 576px) {
+            .goal-sheet-permission-page {
+                padding-right: 16px;
+                padding-left: 16px;
+            }
+
+            .goal-sheet-permission-page .uf-page-title {
+                font-size: 22px !important;
+            }
+
+            .goal-sheet-permission-page .uf-card-header {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .goal-sheet-role-table thead th:last-child,
+            .goal-sheet-role-table tbody td:last-child {
+                width: 86px;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="uf-content uf-role-menu-page goal-sheet-permission-page users-page dashboard-layout">
+    <section class="uf-card users-table-card" aria-labelledby="goal-sheet-permission-title">
+        <header class="uf-card-header">
+            <h2 id="goal-sheet-permission-title">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                Assign Goal Sheet Creation Permission
+            </h2>
+            <span class="goal-sheet-role-count">
+                <span id="allowed-role-count">0</span> of
+                <span th:text="${#lists.size(roles)}">0</span> roles allowed
+            </span>
+        </header>
+        <div class="uf-card-body">
+            <p class="goal-sheet-permission-description">
+                Select the roles that can create and assign goal sheets. Administrators retain their existing access.
+            </p>
+            <form id="goal-sheet-permission-form" method="post" th:action="@{/goal-sheet-permissions}">
+                <div class="table-responsive">
+                    <table id="goalSheetRoleTable" class="table users-table goal-sheet-role-table align-middle">
+                        <thead>
+                        <tr>
+                            <th scope="col">Role</th>
+                            <th scope="col">Can create</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="role : ${roles}">
+                            <td>
+                                <span class="goal-sheet-role-name"
+                                      th:text="${roleDisplayNames[role.roleId]}">Role</span>
+                            </td>
+                            <td>
+                                <input class="goal-sheet-role-switch" type="checkbox" name="roleIds"
+                                       th:id="|role-${role.roleId}|" th:value="${role.roleId}"
+                                       th:checked="${authorizedRoleIds.contains(role.roleId)}"
+                                       th:aria-label="|Allow ${role.roleName} to create goal sheets|">
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(roles)}">
+                            <td colspan="2" class="text-center text-muted py-4">No roles are available.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="goal-sheet-permission-actions">
+                    <button class="btn goal-sheet-reset" type="reset">Reset</button>
+                    <button class="btn goal-sheet-save" type="submit">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script>
+    var roleDataTable = null;
+
+    $(document).ready(function() {
+        if ($('#goalSheetRoleTable tbody input[name="roleIds"]').length) {
+            roleDataTable = $('#goalSheetRoleTable').DataTable({
+                pageLength: 10,
+                lengthMenu: [5, 10, 25, 50],
+                ordering: true,
+                searching: true,
+                order: []
+            });
+        }
+    });
+
+    (() => {
+        const form = document.getElementById('goal-sheet-permission-form');
+        const count = document.getElementById('allowed-role-count');
+        const switches = Array.from(form.querySelectorAll('input[name="roleIds"]'));
+
+        function updateAllowedRoleCount() {
+            count.textContent = String(switches.filter(roleSwitch => roleSwitch.checked).length);
+        }
+
+        form.addEventListener('change', updateAllowedRoleCount);
+        form.addEventListener('reset', () => window.requestAnimationFrame(updateAllowedRoleCount));
+        form.addEventListener('submit', () => {
+            form.querySelectorAll('input[data-role-submit-copy="true"]').forEach(input => input.remove());
+
+            if (!roleDataTable) {
+                return;
+            }
+
+            roleDataTable.rows({ page: 'all', search: 'none' }).nodes().toArray().forEach(row => {
+                row.querySelectorAll('input[name="roleIds"]:checked').forEach(roleSwitch => {
+                    if (form.contains(roleSwitch)) {
+                        return;
+                    }
+
+                    const hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'roleIds';
+                    hiddenInput.value = roleSwitch.value;
+                    hiddenInput.dataset.roleSubmitCopy = 'true';
+                    form.appendChild(hiddenInput);
+                });
+            });
+        });
+        updateAllowedRoleCount();
+    })();
+</script>
+</body>
+</html>

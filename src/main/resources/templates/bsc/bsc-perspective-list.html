@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BSC Perspectives</title>
+    <th:block th:replace="~{fragments/commonresource_css :: common_resource_css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/bsc-design.css}">
+    <link rel="stylesheet" th:href="@{/css/bsc-pages/admin-management.css}">
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+</head>
+<body>
+<section layout:fragment="content">
+    <main class="content-area admin-content users-page bsc-perspective-page dashboard-layout">
+        <header class="users-page-header">
+            <a th:href="@{/bsc-perspectives/form}" class="btn users-add-button ms-auto"
+               data-processing-link>
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Add New Perspective
+            </a>
+        </header>
+
+        <section class="card table-card admin-data-card users-table-card" aria-labelledby="perspectives-title">
+            <div class="table-card-header d-flex justify-content-between align-items-center">
+                <h2 id="perspectives-title" class="table-card-title">All Perspectives</h2>
+                <span class="total-pill" th:text="${#lists.size(perspectives)} + ' records'">0 records</span>
+            </div>
+            <div class="admin-card-body">
+                <div th:if="${error}" class="alert alert-danger" role="alert"
+                     th:text="${error}"></div>
+                <div class="table-responsive">
+                    <table id="perspectiveTable" class="table users-table perspective-table align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Perspective</th>
+                                <th scope="col">Code</th>
+                                <th scope="col">Description</th>
+                                <th scope="col">Display Order</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="perspective : ${perspectives}">
+                                <td>
+                                    <div class="users-name-cell">
+                                        <span class="users-avatar"
+                                              th:text="${#strings.isEmpty(perspective.perspectiveName) ? '?' : #strings.substring(perspective.perspectiveName, 0, 1).toUpperCase()}"></span>
+                                        <span class="users-full-name"
+                                              th:text="${perspective.perspectiveName == null ? 'Unnamed perspective' : perspective.perspectiveName}"></span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="perspective-code-chip"
+                                          th:text="${#strings.isEmpty(perspective.perspectiveCode) ? '—' : perspective.perspectiveCode}"></span>
+                                </td>
+                                <td th:text="${#strings.isEmpty(perspective.description) ? '—' : perspective.description}"></td>
+                                <td>
+                                    <span class="perspective-order-chip"
+                                          th:text="${perspective.displayOrder == null ? '—' : perspective.displayOrder}"></span>
+                                </td>
+                                <td>
+                                    <span th:if="${perspective.active == true}"
+                                          class="users-status users-status-active">Active</span>
+                                    <span th:if="${perspective.active == false}"
+                                          class="users-status users-status-inactive">Inactive</span>
+                                    <span th:if="${perspective.active == null}"
+                                          class="users-status users-status-other">Unknown</span>
+                                </td>
+                                <td>
+                                    <a th:href="@{/bsc-perspectives/edit/{id}(id=${perspective.id})}"
+                                       class="users-edit-button" data-processing-link>
+                                        <i class="bi bi-pencil" aria-hidden="true"></i> Edit
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</section>
+<th:block th:replace="~{fragments/commonresource_js :: common_resource_js}"></th:block>
+<th:block th:replace="~{fragments/pms-flash-popup :: pms_flash_popup}"></th:block>
+<script th:src="@{/js/NavigationLinkProcessing.js}"></script>
+<script>
+    $(document).ready(function() {
+        $('#perspectiveTable').DataTable({
+            responsive: true,
+            autoWidth: false,
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            searching: true,
+            paging: true,
+            ordering: true,
+            info: true,
+            order: [],
+            language: {
+                emptyTable: 'No perspectives found.'
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Check-Ins List</title>
+    <!-- Bootstrap 5 CSS -->
+    <link th:href="@{/vendor/bootstrap@5.3.0/dist/css/bootstrap.min.css}" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons@1.10.5/font/bootstrap-icons.css}">
+    
+    <style>
+        :root {
+            --goal-navy: #252d60;
+            --goal-navy-dark: #252D60;
+            --goal-red: #f40000;
+            --goal-page: #f6f7fb;
+            --goal-text: #252D60;
+            --goal-muted: #5d6385;
+            --goal-line: #d9dcea;
+            --goal-table-head: #e9ebf5;
+        }
+
+        body {
+            background-color: var(--goal-page);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: var(--goal-text);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin-top: 24px;
+            margin-bottom: 24px;
+        }
+
+        .page-title {
+            color: var(--goal-navy);
+            font-weight: 700;
+        }
+
+        .btn-add {
+            background: var(--goal-navy);
+            color: #fff;
+            border: 0;
+            border-bottom: 4px solid var(--goal-red);
+            border-radius: 6px;
+            padding: 11px 20px;
+            font-weight: 600;
+        }
+
+        .btn-add:hover,
+        .btn-add:focus-visible {
+            background: var(--goal-navy-dark);
+            color: #fff;
+        }
+
+        .table-card {
+            border: none;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, 0.12);
+            border-radius: 8px;
+            background-color: #fff;
+            overflow: hidden;
+        }
+
+        .table-card table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table-card th {
+            font-weight: 700;
+            color: var(--goal-navy);
+            background-color: var(--goal-table-head);
+            border-bottom: 2px solid var(--goal-navy);
+            padding: 14px 20px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .table-card td {
+            vertical-align: middle;
+            color: var(--goal-text);
+            border-bottom: 1px solid var(--goal-line);
+            padding: 14px 20px;
+        }
+
+        .table-card tbody tr:hover td {
+            background-color: var(--goal-page);
+        }
+
+        .text-truncate-custom {
+            max-width: 250px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: inline-block;
+            color: var(--goal-muted);
+        }
+
+        .badge-minimal {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            background-color: var(--goal-table-head);
+            color: var(--goal-navy);
+        }
+
+        .code-text {
+            font-family: 'SF Mono', 'Roboto Mono', monospace;
+            font-weight: 600;
+            color: var(--goal-navy);
+            background-color: var(--goal-page);
+            padding: 4px 8px;
+            border-radius: 4px;
+            border: 1px solid var(--goal-line);
+        }
+
+        .id-tag {
+            font-family: 'SF Mono', 'Roboto Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--goal-muted);
+        }
+
+        .btn-action {
+            padding: 6px 16px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .btn-edit {
+            background: #fff;
+            color: var(--goal-navy);
+            border: 1.5px solid var(--goal-navy);
+            border-radius: 5px;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus-visible {
+            background: var(--goal-navy);
+            color: #fff;
+        }
+
+        .empty-state {
+            padding: 40px 20px;
+            color: var(--goal-muted);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+            color: var(--goal-line);
+        }
+
+        .alert-custom {
+            margin: 16px 20px 0;
+        }
+
+        @media (max-width: 700px) {
+            .main-container {
+                margin-top: 12px;
+                margin-bottom: 12px;
+            }
+
+            .page-heading {
+                align-items: flex-start !important;
+                flex-direction: column;
+                gap: 12px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+
+    <div class="container main-container">
+        <div class="d-flex justify-content-between align-items-center mb-4 page-heading">
+            <h2 class="page-title mb-0">Performance Check-Ins</h2>
+            <a th:href="@{/performance-check-ins/form}" class="btn btn-add">
+                <i class="bi bi-plus-lg me-1"></i> Add Check-In
+            </a>
+        </div>
+
+        <div class="card table-card">
+            <div class="card-body p-0">
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show alert-custom" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Employee ID</th>
+                            <th>Supervisor ID</th>
+                            <th>Goal Sheet</th>
+                            <th>Type</th>
+                            <th>Overall Progress</th>
+                            <th>Next Check-In</th>
+                            <th>Created At</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="checkIn : ${checkIns}">
+                            <td>
+                                <span class="code-text" th:text="${checkIn.checkInCode}">CI-001</span>
+                            </td>
+                            <td>
+                                <span class="id-tag" th:text="${checkIn.employeeId}">123</span>
+                            </td>
+                            <td>
+                                <span class="id-tag" th:text="${checkIn.supervisorId}">456</span>
+                            </td>
+                            <td class="fw-medium" th:text="${checkIn.goalSheetTitle != null ? checkIn.goalSheetTitle : checkIn.goalSheetId}">Goal Sheet Title</td>
+                            <td>
+                                <span class="badge-minimal" th:text="${checkIn.checkInType != null ? checkIn.checkInType.label : '—'}">Type</span>
+                            </td>
+                            <td>
+                                <span class="text-truncate-custom" th:title="${checkIn.overallProgress}" th:text="${checkIn.overallProgress}">Progress summary...</span>
+                            </td>
+                            <td class="text-secondary" th:text="${checkIn.nextCheckInDate}">2026-10-15</td>
+                            <td class="text-secondary" th:text="${checkIn.createdAt}">2026-09-30</td>
+                            <td class="text-end">
+                                <a th:href="@{/performance-check-ins/edit/{id}(id=${checkIn.id})}" class="btn btn-sm btn-action btn-edit" title="Edit Check-In">
+                                    <i class="bi bi-pencil-square me-1"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                        
+                        <!-- Empty State if no check-ins -->
+                        <tr th:if="${#lists.isEmpty(checkIns)}">
+                            <td colspan="9">
+                                <div class="empty-state">
+                                    <i class="bi bi-inbox"></i>
+                                    <h5 class="mt-2 mb-1">No performance check-ins found</h5>
+                                    <p class="mb-3">Get started by creating your first check-in.</p>
+                                    <a th:href="@{/performance-check-ins/form}" class="btn btn-sm btn-add">
+                                        <i class="bi bi-plus-lg me-1"></i> Create Check-In
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script th:src="@{/vendor/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

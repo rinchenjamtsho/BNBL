@@ -1,0 +1,40 @@
+<html xmlns:th="http://www.thymeleaf.org">
+<header th:fragment="header" class="app-header">
+	<div class="app-header-leading">
+		<button type="button" id="sidebarToggle" class="sidebar-toggle"
+			aria-label="Toggle navigation" aria-controls="sidebarWrapper"
+			aria-expanded="false">
+			<i class="bi bi-list" aria-hidden="true"></i>
+		</button>
+		<div class="app-header-page">
+			<h1 id="pageTitle" class="app-page-title">Dashboard</h1>
+			<p id="pageSubtitle" class="app-page-subtitle">Dashboard / Performance overview</p>
+		</div>
+	</div>
+
+	<div class="app-header-actions">
+		<time id="headerDate" class="app-header-date"></time>
+		<a class="app-notification-link" th:href="@{/notifications/my}"
+			target="contentFrame" data-page-title="Notifications"
+			data-page-group="Insights" aria-label="Notifications">
+			<i class="bi bi-bell" aria-hidden="true"></i>
+			<span class="app-notification-dot notification-unread-indicator"
+				th:if="${unreadNotificationCount != null and unreadNotificationCount > 0}"></span>
+		</a>
+
+		<span class="app-user-avatar" aria-hidden="true"
+			th:text="${currentUserInitials} ?: 'U'">U</span>
+		<div class="app-user-details">
+			<span class="app-user-name"
+				th:text="${currentUserDisplayName} ?: 'User'">User</span>
+			<span class="app-user-role" th:text="${currentUserRole} ?: 'User'">User</span>
+		</div>
+
+		<form th:action="@{/logout}" method="post" class="app-logout-form">
+			<input type="hidden" th:name="${_csrf.parameterName}"
+				th:value="${_csrf.token}" />
+			<button type="submit" class="app-header-logout">Log out</button>
+		</form>
+	</div>
+</header>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Calibration</title>
+    <!-- Bootstrap 5 CSS -->
+    <link th:href="@{/vendor/bootstrap@5.3.0/dist/css/bootstrap.min.css}" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons@1.10.0/font/bootstrap-icons.css}">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #333;
+        }
+        .main-container {
+            max-width: 1200px;
+            margin-top: 40px;
+            margin-bottom: 40px;
+        }
+        .card {
+            border: none;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            background-color: #fff;
+            margin-bottom: 24px;
+        }
+        .card-header {
+            background-color: #fff;
+            border-bottom: 1px solid #eee;
+            padding: 20px 25px;
+        }
+        .card-header h5 {
+            margin: 0;
+            font-weight: 600;
+            color: #333;
+        }
+        .card-body {
+            padding: 25px;
+        }
+        .table th {
+            font-weight: 600;
+            color: #555;
+            background-color: #fafafa;
+            border-bottom: 2px solid #eee;
+            white-space: nowrap;
+            font-size: 0.9rem;
+        }
+        .table td {
+            vertical-align: middle;
+            color: #444;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+        .table-hover tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* Refined Badge Styling - Keeps original bg-* classes but softens them */
+        .badge {
+            font-size: 0.75rem;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+        /* Soften the standard Bootstrap colors for a minimal look */
+        .badge.bg-warning { background-color: #fff3cd !important; color: #856404 !important; }
+        .badge.bg-success { background-color: #d1e7dd !important; color: #0f5132 !important; }
+        .badge.bg-danger  { background-color: #f8d7da !important; color: #F40000 !important; }
+
+        .btn-action {
+            padding: 4px 10px;
+            font-size: 0.8rem;
+        }
+        .summary-text {
+            color: #6c757d;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        :root {
+            --calibration-navy: #252d60;
+            --calibration-red: #f40000;
+            --calibration-page: #f6f7fb;
+            --calibration-muted: #5d6385;
+            --calibration-border: #d9dcea;
+            --calibration-hover: #e9ebf5;
+        }
+
+        body {
+            background-color: var(--calibration-page);
+            color: #252D60;
+        }
+
+        .page-title {
+            color: var(--calibration-navy);
+            font-weight: 700;
+        }
+
+        .page-title i {
+            color: var(--calibration-navy);
+        }
+
+        .btn-back {
+            color: var(--calibration-navy);
+            background: #fff;
+            border: 1.5px solid #c9cde0;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .btn-back:hover,
+        .btn-back:focus-visible {
+            color: var(--calibration-navy);
+            background: var(--calibration-hover);
+            border-color: #c9cde0;
+        }
+
+        .info-card {
+            border: 0;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 1px 4px rgba(37, 45, 96, .12);
+            overflow: hidden;
+        }
+
+        .info-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 26px;
+            background: #fff;
+            border-bottom: 1px solid var(--calibration-border);
+        }
+
+        .info-card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: var(--calibration-navy);
+            font-weight: 700;
+        }
+
+        .info-card-title::before {
+            content: "";
+            width: 4px;
+            height: 20px;
+            flex: 0 0 4px;
+            border-radius: 2px;
+            background: var(--calibration-red);
+        }
+
+        .info-card-body {
+            color: var(--calibration-muted);
+            line-height: 1.7;
+        }
+
+        .summary-text {
+            color: var(--calibration-muted);
+        }
+
+        .total-pill {
+            flex: 0 0 auto;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--calibration-hover);
+            color: var(--calibration-navy);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            padding: 44px 26px 48px;
+            color: var(--calibration-muted);
+            text-align: center;
+        }
+
+        .empty-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: var(--calibration-hover);
+            color: var(--calibration-navy);
+            font-size: 1.5rem;
+        }
+    </style>
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+
+    <div class="container main-container">
+        
+        <!-- Page Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="page-title mb-0"><i class="bi bi-sliders me-2"></i> Performance Calibration</h4>
+            <a href="/dashboard" class="btn btn-back">Back to Dashboard</a>
+        </div>
+
+        <!-- Alerts -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show mb-4" role="alert">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <!-- Summary Card -->
+        <div class="card info-card">
+            <div class="card-header info-card-header">
+                <h5 class="info-card-title">Calibration Summary</h5>
+            </div>
+            <div class="card-body info-card-body">
+                <p class="summary-text">
+                    Performance calibration ensures fair and consistent ratings across the organization 
+                    by reviewing and adjusting ratings when necessary. Use the records below to track 
+                    score adjustments, approval status, and calibration history.
+                </p>
+            </div>
+        </div>
+
+        <!-- Calibration Records Table -->
+        <div class="card info-card">
+            <div class="card-header info-card-header">
+                <h5 class="info-card-title">Calibration Records</h5>
+                <span class="total-pill" th:if="${calibrations != null}" 
+                      th:text="'Total: ' + ${#lists.size(calibrations)} + ' records'"></span>
+            </div>
+            <div class="card-body p-0">
+                
+                <!-- Empty State -->
+                <div th:if="${calibrations == null or calibrations.isEmpty()}" class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                    <p class="mb-0">No calibration records found.</p>
+                </div>
+
+                <!-- Table -->
+                <div th:unless="${calibrations == null or calibrations.isEmpty()}" class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th class="text-center">Original Score</th>
+                                <th class="text-center">Calibrated Score</th>
+                                <th>Original Rating</th>
+                                <th>Calibrated Rating</th>
+                                <th class="text-center">Status</th>
+                                <th>Calibrated By</th>
+                                <th>Calibrated At</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="calibration : ${calibrations}">
+                                <td class="fw-bold" th:text="${calibration.id}"></td>
+                                <td class="text-center text-muted" th:text="${calibration.originalScore}"></td>
+                                <td class="text-center fw-semibold" th:text="${calibration.calibratedScore}"></td>
+                                <td class="text-muted" th:text="${calibration.originalRating}"></td>
+                                <td class="fw-medium" th:text="${calibration.calibratedRating}"></td>
+                                <td class="text-center">
+                                    <span class="badge" 
+                                          th:class="${calibration.status == T(com.pms.system.enums.CalibrationStatus).PENDING ? 'bg-warning' : 
+                                                     calibration.status == T(com.pms.system.enums.CalibrationStatus).APPROVED ? 'bg-success' : 'bg-danger'}"
+                                          th:text="${calibration.status}"></span>
+                                </td>
+                                <td th:text="${calibration.calibratedBy}"></td>
+                                <td class="text-muted small" th:text="${calibration.calibratedAt}"></td>
+                                <td class="text-end">
+                                    <a th:href="@{/calibration/edit/{id}(id=${calibration.id})}" 
+                                       class="btn btn-sm btn-outline-primary btn-action me-1">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                    <a th:href="@{/calibration/delete/{id}(id=${calibration.id})}" 
+                                       class="btn btn-sm btn-outline-danger btn-action" 
+                                       onclick="return confirm('Are you sure you want to delete this calibration?')">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script th:src="@{/vendor/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

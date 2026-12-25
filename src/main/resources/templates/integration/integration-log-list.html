@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Integration Logs</title>
+    <link rel="stylesheet" th:href="@{/css/responsive-layout.css}">
+<link rel="stylesheet" th:href="@{/css/typography.css}">
+</head>
+<body>
+    <div class="container">
+        <h2>Integration Logs</h2>
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Log Code</th>
+                    <th>Integration Type</th>
+                    <th>Operation</th>
+                    <th>Entity Type</th>
+                    <th>Status</th>
+                    <th>Processing Time (ms)</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="log : ${logs}">
+                    <td th:text="${log.logCode}"></td>
+                    <td th:text="${log.integrationType}"></td>
+                    <td th:text="${log.operation}"></td>
+                    <td th:text="${log.entityType}"></td>
+                    <td th:text="${log.status}"></td>
+                    <td th:text="${log.processingTimeMs}"></td>
+                    <td th:text="${log.createdAt}"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
