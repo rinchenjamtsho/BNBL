@@ -193,11 +193,18 @@ public class UserService implements UserDetailsService {
 	// =========================================================
 
 	@Transactional(readOnly = true)
-	public List<User> listUsers() {
+	public List<UserFormBean> listUsers() {
 
 		logger.info("@@@Calling list users");
 
-		return userRepository.findAll();
+		return userRepository.findAll().stream()
+				.map(user -> {
+					UserFormBean dto = userFrmBeanMapper.toFrmBean(user);
+					dto.setPassword(null);
+					dto.setConfirmpwd(null);
+					return dto;
+				})
+				.toList();
 	}
 
 	// =========================================================

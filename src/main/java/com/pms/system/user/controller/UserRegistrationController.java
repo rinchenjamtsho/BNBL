@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.server.ResponseStatusException;
@@ -24,15 +23,11 @@ import com.pms.system.user.dto.AdminActionDTO;
 import com.pms.system.user.dto.RoleFrmBean;
 import com.pms.system.user.dto.UserFormBean;
 import com.pms.system.user.dto.UserRolesFrmBean;
-import com.pms.system.user.entity.User;
-import com.pms.system.user.mapper.RolesBeanMapper;
-import com.pms.system.user.mapper.UserFrmBeanMapper;
 import com.pms.system.user.service.RoleServices;
 import com.pms.system.user.service.UserRolesServices;
 import com.pms.system.user.service.UserService;
 
 @Controller
-@RequestMapping("/user")
 public class UserRegistrationController {
 
 	// this is used for the logging the error
@@ -49,20 +44,16 @@ public class UserRegistrationController {
 	private final UserService _userService;
 	private final UserRolesServices _userRolesServices;
 	private final RoleServices _roleServices;
-	private final UserFrmBeanMapper _userFrmBeanMapper;
-	private final RolesBeanMapper _rolesBeanMapper;
 
 	public UserRegistrationController(UserService userService, UserRolesServices userRolesServices,
-			RoleServices roleServices, UserFrmBeanMapper userFrmBeanMapper, RolesBeanMapper rolesBeanMapper) {
+			RoleServices roleServices) {
 		this._userService = userService;
 		this._userRolesServices = userRolesServices;
 		this._roleServices = roleServices;
-		this._userFrmBeanMapper = userFrmBeanMapper;
-		this._rolesBeanMapper = rolesBeanMapper;
 	}
 
 	// This is for the Administrator User Registration form
-	@GetMapping("/registration-form")
+	@GetMapping("/user/registration-form")
 	public String getUserRegistrationForm(Model model) {
 
 		logger.info("@@@Calling the User Registration Form--------");
@@ -72,7 +63,7 @@ public class UserRegistrationController {
 		return DISPLAY_ADMIN_USER_REGISTRATION_FRM;
 	}
 
-	@PostMapping("/save")
+	@PostMapping("/user/save")
 	public String addUser(@ModelAttribute("user") UserFormBean dto, RedirectAttributes redirectAttributes) {
 
 		logger.info("@@@Calling the new User save method---------------------");
@@ -105,12 +96,12 @@ public class UserRegistrationController {
 	}
 
 //		list the users
-	@GetMapping("/listusers")
+	@GetMapping("/user/listusers")
 	public String listUsers(Model model) {
 
 		logger.info("@@@Calling the user list procedure..............");
 
-		List<User> users = _userService.listUsers();
+		List<UserFormBean> users = _userService.listUsers();
 		model.addAttribute("users", users);
 		model.addAttribute("totalUsers", users.size());
 		model.addAttribute("activeUsers",
@@ -122,7 +113,7 @@ public class UserRegistrationController {
 	}
 
 //		for the testing
-	@RequestMapping("/others")
+	@GetMapping("/user/others")
 	public String getOtherPage() {
 		return "OtherFrm";
 	}
@@ -132,7 +123,7 @@ public class UserRegistrationController {
 	// Author : TTobgay
 	// Home
 	// Display the role assigned to the selected user
-	@GetMapping({ "/userrolemap-form", "/userrolemapfrm" })
+	@GetMapping({ "/user/userrolemap-form", "/user/userrolemapfrm" })
 	public String getUserRoleMappingFrm(Model model, Authentication authentication) {
 		requireHrAdministrator(authentication);
 
@@ -147,8 +138,7 @@ public class UserRegistrationController {
 		model.addAttribute("roles", roletofrmbean);
 
 //		list the users and map to from bean with mapper
-		List<User> lstUser = _userService.listUsers();
-		List<UserFormBean> usertofrmbean = _userFrmBeanMapper.toFrmBean(lstUser);
+		List<UserFormBean> usertofrmbean = _userService.listUsers();
 
 		model.addAttribute("users", usertofrmbean);
 
@@ -156,7 +146,7 @@ public class UserRegistrationController {
 	}
 
 	// new code
-	@PostMapping("/userrolemap")
+	@PostMapping("/user/userrolemap")
 	public String assignMultipleRoles(@RequestParam(value = "id", required = false) Long userId,
 			@RequestParam(value = "roleIds", required = false) List<Long> roleIds,
 			RedirectAttributes redirectAttributes, Authentication authentication) {
@@ -207,7 +197,7 @@ public class UserRegistrationController {
 	// USER PREVILAGES MANAGEMENT
 	// CREATED ON DT 03/05/2026
 	// PALCE : HOME
-	@GetMapping("/edit/{id}")
+	@GetMapping("/user/edit/{id}")
 	public String editUser(@PathVariable Long id, Model model) {
 
 		UserFormBean userBeans = _userService.getUserById(id);
@@ -230,7 +220,7 @@ public class UserRegistrationController {
 
 	// SAVE THE USER ALTERED INFORMATION
 
-	@PostMapping("/status-update")
+	@PostMapping("/user/status-update")
 	public String saveUserStatus(@ModelAttribute AdminActionDTO dto, RedirectAttributes redirectAttributes) {
 
 		logger.info("@@@Calling the saveUserStatus proc ............");

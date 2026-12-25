@@ -346,10 +346,13 @@ public class PerformanceCycleServiceImpl implements PerformanceCycleService {
 		if ((parsedStartDate == null) != (parsedEndDate == null)) {
 			throw new IllegalArgumentException(periodName + " requires both start and end dates.");
 		}
-		if (parsedStartDate != null && parsedStartDate.isAfter(parsedEndDate)) {
+		if (parsedStartDate == null) {
+			return null;
+		}
+		if (parsedEndDate != null && parsedStartDate.isAfter(parsedEndDate)) {
 			throw new IllegalArgumentException(periodName + " start date cannot be after end date.");
 		}
-		if (parsedStartDate != null
+		if (parsedEndDate != null
 				&& (parsedStartDate.isBefore(cycleStart) || parsedEndDate.isAfter(cycleEnd))) {
 			throw new IllegalArgumentException(periodName + " dates must fall within the performance cycle.");
 		}

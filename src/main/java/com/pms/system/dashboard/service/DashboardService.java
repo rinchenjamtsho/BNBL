@@ -3,6 +3,7 @@ package com.pms.system.dashboard.service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
+import java.time.ZoneOffset;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -697,7 +698,7 @@ public class DashboardService {
 			log.warn("Ignoring negative {} stage duration for record {}.", recordType, recordId);
 			return null;
 		}
-		return Duration.between(start, end).toSeconds() / 86_400.0;
+		return Duration.between(start.atOffset(ZoneOffset.UTC), end.atOffset(ZoneOffset.UTC)).toSeconds() / 86_400.0;
 	}
 
 	private static SelectedMeasure summarizeMeasure(AnalyticsMeasure measure, List<BigDecimal> ratings) {

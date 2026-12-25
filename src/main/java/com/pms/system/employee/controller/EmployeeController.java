@@ -441,9 +441,12 @@ public class EmployeeController {
 	}
 
 	private String normalizeProfileTab(String tab) {
+		if (tab == null) {
+			return "work";
+		}
+		String normalizedTab = tab.toLowerCase(java.util.Locale.ROOT);
 		return List.of("work", "resume", "certifications", "personal", "settings")
-				.contains(tab == null ? "" : tab.toLowerCase(java.util.Locale.ROOT))
-						? tab.toLowerCase(java.util.Locale.ROOT) : "work";
+				.contains(normalizedTab) ? normalizedTab : "work";
 	}
 
 	private record EmployeeFilters(String query, String department, String branch, String category, String status) {

@@ -32,7 +32,13 @@ public final class ExecutiveAppraisalWeightKeys {
 		}
 		String normalized = designation.trim().toLowerCase(Locale.ROOT)
 				.replaceAll("[^a-z0-9]+", "-")
-				.replaceAll("(^-+|-+$)", "");
+				.strip();
+		while (normalized.startsWith("-")) {
+			normalized = normalized.substring(1);
+		}
+		while (normalized.endsWith("-")) {
+			normalized = normalized.substring(0, normalized.length() - 1);
+		}
 		if (normalized.isEmpty()) {
 			throw new IllegalArgumentException("Designation must contain letters or numbers.");
 		}
@@ -61,6 +67,21 @@ public final class ExecutiveAppraisalWeightKeys {
 		if (suffix.endsWith(".pending")) {
 			suffix = suffix.substring(0, suffix.length() - ".pending".length());
 		}
-		return suffix.matches("\\d{4}\\.[a-z0-9]+(?:-[a-z0-9]+)*");
+		int separatorIndex = suffix.indexOf('.');
+		if (separatorIndex != 4 || suffix.length() == separatorIndex + 1) {
+			return false;
+		}
+		String year = suffix.substring(0, separatorIndex);
+		String designation = suffix.substring(separatorIndex + 1);
+		if (!year.chars().allMatch(Character::isDigit)) {
+			return false;
+		}
+		if (designation.startsWith("-") || designation.endsWith("-") || designation.contains("--")) {
+			return false;
+		}
+		return designation.chars().allMatch(character ->
+				(character >= 'a' && character <= 'z')
+						|| (character >= '0' && character <= '9')
+						|| character == '-');
 	}
 }
