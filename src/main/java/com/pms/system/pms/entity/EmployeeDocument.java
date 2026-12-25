@@ -56,6 +56,6 @@ public class EmployeeDocument {
 
 	@PrePersist
 	protected void onCreate() {
-		uploadedAt = LocalDateTime.now();
+		uploadedAt = LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE);
 	}
 }

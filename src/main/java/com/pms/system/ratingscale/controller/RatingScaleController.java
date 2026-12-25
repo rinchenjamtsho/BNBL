@@ -90,7 +90,7 @@ public class RatingScaleController {
 		entity.setMaximumScore(ratingScale.getMaximumScore());
 		entity.setDescription(ratingScale.getDescription());
 		entity.setDisplayOrder(ratingScale.getDisplayOrder());
-		entity.setActive(ratingScale.getActive() != null ? ratingScale.getActive() : true);
+		entity.setActive(ratingScale.getActive() == null || ratingScale.getActive());
 		ratingScaleRepository.save(entity);
 		redirectAttributes.addFlashAttribute("successMessage", "Rating scale saved successfully!");
 		return "redirect:/rating-scales/all";

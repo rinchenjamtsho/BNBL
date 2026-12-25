@@ -3,6 +3,7 @@ package com.pms.system.util;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.TimeZone;
@@ -13,6 +14,7 @@ import org.slf4j.LoggerFactory;
 public class DateUtil {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(DateUtil.class);
+	public static final ZoneId APPLICATION_ZONE = ZoneId.of("Asia/Thimphu");
 
 	private static String format = "dd-MMM-yyyy";
 	private static String formatWithTime = "dd-MMM-yyyy HH:mm:ss";
@@ -23,7 +25,7 @@ public class DateUtil {
 
 //	get the current date with time
 	public static LocalDateTime getCurrentDateTime() {
-		return LocalDateTime.now();
+		return LocalDateTime.now(APPLICATION_ZONE);
 	}
 
 	public static String toString(Date date) {

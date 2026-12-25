@@ -8,6 +8,6 @@ public final class GoalSheetFinancialYear {
 	}
 
 	public static int nextFinancialYear() {
-		return Year.now().plusYears(1).getValue();
+		return Year.now(com.pms.system.util.DateUtil.APPLICATION_ZONE).plusYears(1).getValue();
 	}
 }

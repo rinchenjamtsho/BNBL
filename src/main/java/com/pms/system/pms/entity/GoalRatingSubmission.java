@@ -42,7 +42,7 @@ public class GoalRatingSubmission {
 	@PrePersist
 	protected void onCreate() {
 		if (submittedAt == null) {
-			submittedAt = LocalDateTime.now();
+			submittedAt = LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE);
 		}
 	}
 }

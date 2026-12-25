@@ -671,7 +671,7 @@ public class Feedback360ReportService {
 			Feedback360FinalReportDTO.CompetencyResult competency = competencies.get(index);
 			BigDecimal score = self ? competency.selfAverageScore() : competency.othersAverageScore();
 			double scaledRadius = score == null ? 0 : score.doubleValue() / maximumScore.doubleValue() * radius;
-			double angle = Math.toRadians(-90 + index * 90);
+			double angle = Math.toRadians(-90.0 + index * 90.0);
 			double x = centerX + Math.cos(angle) * scaledRadius;
 			double y = centerY + Math.sin(angle) * scaledRadius;
 			if (index > 0) {
@@ -766,7 +766,7 @@ public class Feedback360ReportService {
 		BigDecimal averageRank = BigDecimal.valueOf(lowerCount)
 				.add(BigDecimal.valueOf(equalCount - 1).divide(BigDecimal.valueOf(2), 8, RoundingMode.HALF_UP));
 		return averageRank.multiply(PERCENT)
-				.divide(BigDecimal.valueOf(sortedScores.size() - 1), 8, RoundingMode.HALF_UP);
+				.divide(BigDecimal.valueOf((long) sortedScores.size() - 1L), 8, RoundingMode.HALF_UP);
 	}
 
 	private BigDecimal scoreAtPercentile(List<BigDecimal> sortedScores, BigDecimal percentile) {

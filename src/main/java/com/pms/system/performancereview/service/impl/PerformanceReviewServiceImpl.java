@@ -259,7 +259,7 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 		}
 		review.setStatus(ReviewStatus.MANAGER_ASSESSMENT_COMPLETED);
 		if (review.getEmployeeSignedOffAt() == null) {
-			review.setEmployeeSignedOffAt(LocalDateTime.now());
+			review.setEmployeeSignedOffAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 			review.setEmployeeSignedOffBy(username);
 			performanceReviewRepository.save(review);
 			recordReviewTransition(review, username, "AWAITING_EMPLOYEE_SIGN_OFF", "EMPLOYEE_SIGNED_OFF");
@@ -283,9 +283,9 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 		}
 		review.setStatus(ReviewStatus.MANAGER_ASSESSMENT_COMPLETED);
 		if (review.getSupervisorSignedOffAt() == null) {
-			review.setSupervisorSignedOffAt(LocalDateTime.now());
+			review.setSupervisorSignedOffAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 			review.setSupervisorSignedOffBy(username);
-			review.setReviewedAt(LocalDateTime.now());
+			review.setReviewedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 			review.setReviewedBy(username);
 			performanceReviewRepository.save(review);
 			recordReviewTransition(review, username, "AWAITING_SUPERVISOR_SIGN_OFF", "SUPERVISOR_SIGNED_OFF");
@@ -332,7 +332,7 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 				: submittedRating;
 		review.setConvergedRating(appliedRating);
 		if (finalReviewer) {
-			review.setConvergenceFinalizedAt(LocalDateTime.now());
+			review.setConvergenceFinalizedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 			review.setConvergenceFinalizedBy(username);
 		}
 		performanceReviewRepository.save(review);
@@ -418,7 +418,7 @@ public class PerformanceReviewServiceImpl implements PerformanceReviewService {
 			throw new IllegalStateException("The converged rating must be a whole number from 1 to 5 before release.");
 		}
 		if (review.getFinalRatingReleasedAt() == null) {
-			review.setFinalRatingReleasedAt(LocalDateTime.now());
+			review.setFinalRatingReleasedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 			review.setFinalRatingReleasedBy(username);
 			review.setStatus(ReviewStatus.COMPLETED);
 			performanceReviewRepository.save(review);

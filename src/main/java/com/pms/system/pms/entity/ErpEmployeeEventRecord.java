@@ -62,6 +62,6 @@ public class ErpEmployeeEventRecord {
 
 	@PrePersist
 	protected void onCreate() {
-		receivedAt = LocalDateTime.now();
+		receivedAt = LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE);
 	}
 }

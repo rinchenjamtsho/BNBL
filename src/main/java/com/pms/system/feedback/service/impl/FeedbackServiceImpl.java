@@ -75,7 +75,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 			if (!"PENDING".equalsIgnoreCase(request.getStatus())) {
 				throw new IllegalStateException("This feedback request is no longer accepting responses.");
 			}
-			if (request.getDeadline() != null && request.getDeadline().isBefore(LocalDateTime.now())) {
+			if (request.getDeadline() != null && request.getDeadline().isBefore(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE))) {
 				throw new IllegalStateException("The deadline for this feedback request has passed.");
 			}
 			if (dto.getReviewerId() == null || !feedbackRequestReviewerRepository
@@ -262,7 +262,7 @@ public class FeedbackServiceImpl implements FeedbackService {
 				.orElseThrow(() -> new RuntimeException("Feedback not found with ID: " + id));
 
 		feedback.setAcknowledged(true);
-		feedback.setAcknowledgedAt(LocalDateTime.now());
+		feedback.setAcknowledgedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		feedbackRepository.save(feedback);
 
 		log.info("Feedback acknowledged successfully. ID: {}", id);

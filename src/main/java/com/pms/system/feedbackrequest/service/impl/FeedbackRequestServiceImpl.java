@@ -354,7 +354,7 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 				request = new FeedbackRequest();
 				String requestCode;
 				do {
-					requestCode = "FB" + LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE)
+					requestCode = "FB" + LocalDate.now(com.pms.system.util.DateUtil.APPLICATION_ZONE).format(DateTimeFormatter.BASIC_ISO_DATE)
 							+ String.format(java.util.Locale.ROOT, "%03d", serial++);
 				} while (feedbackRequestRepository.existsByRequestCode(requestCode));
 				request.setRequestCode(requestCode);
@@ -589,8 +589,8 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 	}
 
 	private void validateCycleDates(Annual360CycleContext cycle) {
-		if (cycle.getStartDate().isAfter(java.time.LocalDate.now())
-				|| cycle.getSubmissionDeadline().isBefore(java.time.LocalDate.now())) {
+		if (cycle.getStartDate().isAfter(java.time.LocalDate.now(com.pms.system.util.DateUtil.APPLICATION_ZONE))
+				|| cycle.getSubmissionDeadline().isBefore(java.time.LocalDate.now(com.pms.system.util.DateUtil.APPLICATION_ZONE))) {
 			throw new IllegalStateException("The cycle can only be opened on or after its start date and before its deadline.");
 		}
 		if (feedbackQuestionRepository.findByActiveTrueOrderByDisplayOrderAscIdAsc().isEmpty()) {
@@ -937,7 +937,7 @@ public class FeedbackRequestServiceImpl implements FeedbackRequestService {
 		dto.setSelfAssessmentSubmitted(selfSubmitted);
 		boolean hasSubmittedResponses = dto.getResponsesReceived() > 0 || selfSubmitted;
 		dto.setCompletionStatus("COMPLETED".equalsIgnoreCase(request.getStatus()) ? "COMPLETED"
-				: request.getDeadline() != null && request.getDeadline().isBefore(LocalDateTime.now()) ? "OVERDUE"
+				: request.getDeadline() != null && request.getDeadline().isBefore(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE)) ? "OVERDUE"
 						: hasSubmittedResponses ? "IN_PROGRESS"
 								: "PENDING".equalsIgnoreCase(request.getStatus()) ? "PENDING" : "NOT_STARTED");
 		dto.setReviewerMixSummary(assignments.stream().map(FeedbackRequestReviewer::getReviewerType)

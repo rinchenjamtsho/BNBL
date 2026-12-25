@@ -49,11 +49,11 @@ public class FeedbackQuestion {
 
 	@PrePersist
 	protected void onCreate() {
-		createdAt = java.time.LocalDateTime.now();
+		createdAt = java.time.LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE);
 	}
 
 	@PreUpdate
 	protected void onUpdate() {
-		updatedAt = java.time.LocalDateTime.now();
+		updatedAt = java.time.LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE);
 	}
 }

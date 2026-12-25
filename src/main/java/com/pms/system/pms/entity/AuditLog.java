@@ -78,6 +78,6 @@ public class AuditLog {
 
 	@PrePersist
 	protected void onCreate() {
-		createdAt = LocalDateTime.now();
+		createdAt = LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE);
 	}
 }

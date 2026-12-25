@@ -45,7 +45,7 @@ public class PasswordResetServices {
 		PasswordResetToken resetToken = _passwordResetTokenRepository.findByToken(request.getToken())
 				.orElseThrow(() -> new RuntimeException("Invalid reset token"));
 
-		if (resetToken.getExpiryDate().isBefore(LocalDateTime.now())) {
+		if (resetToken.getExpiryDate().isBefore(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE))) {
 			throw new RuntimeException("Reset token has expired");
 		}
 
@@ -69,7 +69,7 @@ public class PasswordResetServices {
 		PasswordResetToken resetToken = new PasswordResetToken();
 		resetToken.setToken(token);
 		resetToken.setUser(user);
-		resetToken.setExpiryDate(LocalDateTime.now().plusHours(1));
+		resetToken.setExpiryDate(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE).plusHours(1));
 
 		_passwordResetTokenRepository.save(resetToken);
 
