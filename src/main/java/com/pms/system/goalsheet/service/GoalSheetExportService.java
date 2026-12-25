@@ -129,7 +129,7 @@ public class GoalSheetExportService {
 			dateRow.setHeightInPoints(21);
 			mergeAndSet(sheet, dateRow, 0, Math.max(0, lastColumn - 6), "", metaValueStyle);
 			mergeAndSet(sheet, dateRow, Math.max(1, lastColumn - 5), Math.max(2, lastColumn - 4),
-					"Date: " + LocalDate.now(), metaLabelStyle);
+					"Date: " + LocalDate.now(com.pms.system.util.DateUtil.APPLICATION_ZONE), metaLabelStyle);
 			mergeAndSet(sheet, dateRow, Math.max(3, lastColumn - 3), Math.max(4, lastColumn - 2),
 					"Assessment Date:", metaLabelStyle);
 			mergeAndSet(sheet, dateRow, lastColumn - 1, lastColumn, goalSheet.getApprovedAtDate(), metaValueStyle);
@@ -237,7 +237,7 @@ public class GoalSheetExportService {
 			titleCell.setRowspan(2);
 			header.addCell(titleCell);
 			header.addCell(pdfCell("Version No: 1.0", true, NAVY, WHITE));
-			header.addCell(pdfCell("Date: " + LocalDate.now() + "\nAssessment Date: "
+			header.addCell(pdfCell("Date: " + LocalDate.now(com.pms.system.util.DateUtil.APPLICATION_ZONE) + "\nAssessment Date: "
 					+ goalSheet.getApprovedAtDate(), true, NAVY, WHITE));
 			document.add(header);
 
@@ -331,7 +331,7 @@ public class GoalSheetExportService {
 			XWPFParagraph metadata = document.createParagraph();
 			metadata.setAlignment(ParagraphAlignment.CENTER);
 			XWPFRun metadataRun = metadata.createRun();
-			metadataRun.setText("Version No: 1.0    Date: " + LocalDate.now()
+			metadataRun.setText("Version No: 1.0    Date: " + LocalDate.now(com.pms.system.util.DateUtil.APPLICATION_ZONE)
 					+ "    Assessment Date: " + blank(goalSheet.getApprovedAt()));
 			metadataRun.setFontSize(9);
 

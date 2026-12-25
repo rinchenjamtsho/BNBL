@@ -89,7 +89,7 @@ public class GoalServiceImpl implements GoalService {
 	@Override
 	@Transactional(readOnly = true)
 	public String getNextGoalCode() {
-		int year = LocalDate.now().getYear();
+		int year = LocalDate.now(com.pms.system.util.DateUtil.APPLICATION_ZONE).getYear();
 		String prefix = "GOAL-" + year;
 		long highestSequence = goalRepository.findByGoalCodeStartingWith(prefix).stream()
 				.map(Goal::getGoalCode)
@@ -505,7 +505,7 @@ public class GoalServiceImpl implements GoalService {
 		String username = GetCurrentUserUtil.getCurrentUsername();
 		StringBuilder snapshot = new StringBuilder()
 				.append("Version ").append(currentVersion)
-				.append(" | ").append(LocalDateTime.now())
+				.append(" | ").append(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE))
 				.append(" | revised by ").append(username == null ? "unknown user" : username)
 				.append("\nRevision reason: ").append(blank(goal.getEmployeeReviewComments()))
 				.append("\nObjective: ").append(blank(goal.getGoalTitle()))
@@ -591,13 +591,13 @@ public class GoalServiceImpl implements GoalService {
 		}
 		goal.setEmployeeReviewStatus(GoalReviewStatus.ACCEPTED);
 		goal.setEmployeeReviewComments(null);
-		goal.setEmployeeReviewedAt(LocalDateTime.now());
+		goal.setEmployeeReviewedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		goalRepository.save(goal);
 
 		if (!activeGoals.isEmpty() && activeGoals.stream()
 				.allMatch(item -> item.getEmployeeReviewStatus() == GoalReviewStatus.ACCEPTED)) {
 			sheet.setStatus(ApplicationStatus.ACCEPTED);
-			sheet.setApprovedAt(LocalDateTime.now());
+			sheet.setApprovedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 			goals.forEach(item -> {
 				if (item.getStatus() != com.pms.system.enums.KpiStatus.COMPLETED) {
 					item.setStatus(com.pms.system.enums.KpiStatus.IN_PROGRESS);
@@ -626,7 +626,7 @@ public class GoalServiceImpl implements GoalService {
 		}
 		goal.setEmployeeReviewStatus(GoalReviewStatus.REVISION_REQUESTED);
 		goal.setEmployeeReviewComments(comments.trim());
-		goal.setEmployeeReviewedAt(LocalDateTime.now());
+		goal.setEmployeeReviewedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		goalRepository.save(goal);
 		sheet.setStatus(sheet.isExecutiveSetterManaged()
 				? ApplicationStatus.REVISION_REQUESTED : ApplicationStatus.APPROVED);
@@ -1005,7 +1005,7 @@ public class GoalServiceImpl implements GoalService {
 		if (completionEvidence != null) {
 			goal.setCompletionEvidence(completionEvidence.trim());
 		}
-		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		goalRepository.save(goal);
 	}
 
@@ -1210,7 +1210,7 @@ public class GoalServiceImpl implements GoalService {
 		String previousComment = goal.getEmployeeComments();
 		goal.setProgressPercentage(progressPercentage);
 		goal.setEmployeeComments(progressComment);
-		goal.setEmployeeCompletionSavedAt(LocalDateTime.now());
+		goal.setEmployeeCompletionSavedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		goalRepository.save(goal);
 		recordProgressChange(goal, previousProgress, previousComment, progressPercentage, progressComment);
 

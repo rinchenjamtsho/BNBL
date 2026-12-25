@@ -207,7 +207,7 @@ public class KeyResultServiceImpl implements KeyResultService {
 				.orElseThrow(() -> new RuntimeException("Key result not found with ID: " + id));
 
 		keyResult.setAchieved(true);
-		keyResult.setAchievedAt(LocalDateTime.now());
+		keyResult.setAchievedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		keyResult.setProgressPercentage(100.0);
 		keyResultRepository.save(keyResult);
 

@@ -48,11 +48,11 @@ public class DesignationGrouping {
 
 	@PrePersist
 	protected void onCreate() {
-		createdAt = LocalDateTime.now();
+		createdAt = LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE);
 	}
 
 	@PreUpdate
 	protected void onUpdate() {
-		updatedAt = LocalDateTime.now();
+		updatedAt = LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE);
 	}
 }

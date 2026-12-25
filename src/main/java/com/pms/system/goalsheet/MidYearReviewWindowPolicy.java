@@ -10,7 +10,7 @@ public final class MidYearReviewWindowPolicy {
 	}
 
 	public static boolean isOpen(PerformanceCycle cycle) {
-		return isOpen(cycle, LocalDate.now());
+		return isOpen(cycle, LocalDate.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 	}
 
 	public static boolean isOpen(PerformanceCycle cycle, LocalDate currentDate) {

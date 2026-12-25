@@ -44,13 +44,13 @@ public class LoginAttemptService {
 		attempts++;
 
 		user.setFailedLoginAttempts(attempts);
-		user.setLastFailedLogin(LocalDateTime.now());
+		user.setLastFailedLogin(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 
 		boolean locked = false;
 
 		if (attempts >= 5) {
 
-			user.setLoginLockedUntil(LocalDateTime.now().plusMinutes(15));
+			user.setLoginLockedUntil(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE).plusMinutes(15));
 
 			locked = true;
 
@@ -85,7 +85,7 @@ public class LoginAttemptService {
 			}
 
 			// Lock expired
-			if (LocalDateTime.now().isAfter(lockedUntil)) {
+			if (LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE).isAfter(lockedUntil)) {
 
 				user.setFailedLoginAttempts(0);
 				user.setLoginLockedUntil(null);

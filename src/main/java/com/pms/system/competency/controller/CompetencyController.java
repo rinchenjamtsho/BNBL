@@ -23,6 +23,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class CompetencyController {
 
+	private static final String COMPETENCY_MODEL_NAME = "competency";
+
 	private final CompetencyRepository competencyRepository;
 
 	@GetMapping("/competencies")
@@ -37,14 +39,14 @@ public class CompetencyController {
 				.map(this::toDTO)
 				.toList();
 		model.addAttribute("competencies", competencies);
-		model.addAttribute("competency", new CompetencyDTO());
+		model.addAttribute(COMPETENCY_MODEL_NAME, new CompetencyDTO());
 		model.addAttribute("competencyTypes", CompetencyType.values());
 		return "competency/competency-list";
 	}
 
 	@GetMapping("/competencies/form")
 	public String showForm(Model model) {
-		model.addAttribute("competency", new CompetencyDTO());
+		model.addAttribute(COMPETENCY_MODEL_NAME, new CompetencyDTO());
 		model.addAttribute("competencyTypes", CompetencyType.values());
 		return "competency/competency-form";
 	}
@@ -60,7 +62,7 @@ public class CompetencyController {
 		entity.setDescription(competency.getDescription());
 		entity.setCompetencyType(competency.getCompetencyType());
 		entity.setDefaultWeightage(competency.getDefaultWeightage());
-		entity.setActive(competency.getActive() != null ? competency.getActive() : true);
+		entity.setActive(competency.getActive() == null || competency.getActive());
 		competencyRepository.save(entity);
 		redirectAttributes.addFlashAttribute("successMessage", "Competency saved successfully!");
 		return "redirect:/competencies/all";
@@ -71,7 +73,7 @@ public class CompetencyController {
 		CompetencyDTO competency = competencyRepository.findById(id)
 				.map(this::toDTO)
 				.orElse(new CompetencyDTO());
-		model.addAttribute("competency", competency);
+		model.addAttribute(COMPETENCY_MODEL_NAME, competency);
 		model.addAttribute("competencyTypes", CompetencyType.values());
 		return "competency/competency-form";
 	}

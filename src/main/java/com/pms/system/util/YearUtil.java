@@ -9,7 +9,7 @@ import java.util.stream.IntStream;
 public class YearUtil {
 	public static List<Integer> getExamYears() {
 
-		int currentYear = Year.now().getValue();
+		int currentYear = Year.now(com.pms.system.util.DateUtil.APPLICATION_ZONE).getValue();
 
 		return IntStream.rangeClosed(currentYear - 1, currentYear + 1).boxed().toList();
 	}

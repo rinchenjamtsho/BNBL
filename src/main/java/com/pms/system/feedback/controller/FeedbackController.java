@@ -116,7 +116,7 @@ public class FeedbackController {
 								&& "360".equalsIgnoreCase(request.getFeedbackType())))
 				.filter(request -> !"PENDING".equalsIgnoreCase(request.getStatus())
 						|| request.getDeadline() == null
-						|| !java.time.LocalDateTime.parse(request.getDeadline()).isBefore(java.time.LocalDateTime.now()))
+						|| !java.time.LocalDateTime.parse(request.getDeadline()).isBefore(java.time.LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE)))
 				.filter(request -> !feedbackRepository.existsByFeedbackRequestIdAndReviewerId(request.getId(), employeeId))
 				.toList();
 		model.addAttribute("assignedRequests", assignedRequests);
@@ -146,7 +146,7 @@ public class FeedbackController {
 				.orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
 						org.springframework.http.HttpStatus.NOT_FOUND, "Feedback request not found."));
 		if (!"PENDING".equalsIgnoreCase(request.getStatus())
-				|| (request.getDeadline() != null && request.getDeadline().isBefore(java.time.LocalDateTime.now()))
+				|| (request.getDeadline() != null && request.getDeadline().isBefore(java.time.LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE)))
 				|| feedbackRepository.existsByFeedbackRequestIdAndReviewerId(requestId, employee.getId())) {
 			throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
 					"This feedback request is closed or already completed.");

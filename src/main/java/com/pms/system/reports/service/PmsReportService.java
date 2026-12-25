@@ -722,7 +722,7 @@ public class PmsReportService {
 	private static boolean isOverdue(Goal goal) {
 		return goal.getStatus() != null && goal.getStatus() != KpiStatus.COMPLETED
 				&& goal.getStatus() != KpiStatus.CANCELLED && goal.getDeadline() != null
-				&& goal.getDeadline().toLocalDate().isBefore(LocalDate.now());
+				&& goal.getDeadline().toLocalDate().isBefore(LocalDate.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 	}
 
 	private static boolean isCorporate(GoalSheet sheet) {

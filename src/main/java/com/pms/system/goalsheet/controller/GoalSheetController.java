@@ -450,7 +450,7 @@ public class GoalSheetController {
 
 		model.addAttribute("goalSheet", goalSheet);
 		model.addAttribute("financialYear", GoalSheetFinancialYear.nextFinancialYear());
-		model.addAttribute("exportDate", LocalDate.now());
+		model.addAttribute("exportDate", LocalDate.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		model.addAttribute("goals", goals);
 		model.addAttribute("goalCodePreview", goalService.getNextGoalCode());
 		model.addAttribute("ratingScales", ratingScaleRepository.findByActiveTrueOrderByDisplayOrderAsc());
@@ -1241,6 +1241,9 @@ public class GoalSheetController {
 	}
 
 	private boolean canSubmitCorporateScorecard(GoalSheetDTO sheet, Principal principal) {
+		if (principal == null) {
+			return false;
+		}
 		return isAdmin(principal)
 				|| isGoalSheetCreator(sheet, principal)
 						&& canCreateCorporateScorecard(principal,

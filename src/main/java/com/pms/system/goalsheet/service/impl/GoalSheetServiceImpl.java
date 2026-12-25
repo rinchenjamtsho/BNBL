@@ -483,7 +483,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setTotalWeightage(totalWeightage.doubleValue());
 		goalSheet.setStatus(ApplicationStatus.SUBMITTED);
-		goalSheet.setSubmittedAt(LocalDateTime.now());
+		goalSheet.setSubmittedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		goalSheetRepository.save(goalSheet);
 		recordGoalSheetChange(goalSheet, AuditActionType.SUBMITTED, previousStatus.name(),
 				goalSheet.getStatus().name(), goalSheet.isExecutiveSetterManaged()
@@ -524,7 +524,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 		requireAcceptedCorporateScorecard(goalSheet);
 		List<Goal> goals = getValidatedCorporateResults(goalSheet);
-		goalSheet.setCorporateResultsSubmittedAt(LocalDateTime.now());
+		goalSheet.setCorporateResultsSubmittedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		goalSheetRepository.save(goalSheet);
 		recordGoalSheetChange(goalSheet, AuditActionType.SUBMITTED, "RESULTS_DRAFT", "RESULTS_SUBMITTED",
 				"Corporate Scorecard results submitted for Board review (" + goals.size() + " active KPIs).");
@@ -545,7 +545,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		}
 		List<Goal> goals = getValidatedCorporateResults(goalSheet);
 		BigDecimal score = calculateCorporateResultsScore(goals);
-		goalSheet.setCorporateResultsApprovedAt(LocalDateTime.now());
+		goalSheet.setCorporateResultsApprovedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		String approvedBy = GetCurrentUserUtil.getCurrentUsername();
 		goalSheet.setCorporateResultsApprovedBy(approvedBy);
 		goalSheet.setApprovedBy(approvedBy);
@@ -605,7 +605,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		goalSheet.setSubmittedAt(null);
 		goalSheet.setApprovedAt(null);
 		goalSheet.setApprovedBy(null);
-		goalSheet.setRevisionRequestedAt(LocalDateTime.now());
+		goalSheet.setRevisionRequestedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		goalSheet.setCorporateResultsSubmittedAt(null);
 		goalSheet.setCorporateResultsApprovedAt(null);
 		goalSheet.setCorporateResultsApprovedBy(null);
@@ -728,7 +728,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 			}
 		}
 		goalSheet.setStatus(corporateScorecard ? ApplicationStatus.ACCEPTED : ApplicationStatus.APPROVED);
-		goalSheet.setApprovedAt(LocalDateTime.now());
+		goalSheet.setApprovedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		goalSheet.setApprovedBy(GetCurrentUserUtil.getCurrentUsername());
 		if (corporateScorecard) {
 			List<Goal> goals = goalRepository.findByGoalSheetIdOrderByGoalTitleAsc(id);
@@ -824,7 +824,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 		goalSheet.setSupervisorComments(comments);
 		goalSheet.setApprovedBy(approverUsername == null || approverUsername.isBlank()
 				? GetCurrentUserUtil.getCurrentUsername() : approverUsername.trim());
-		goalSheet.setApprovedAt(LocalDateTime.now());
+		goalSheet.setApprovedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		goalSheetRepository.save(goalSheet);
 		recordGoalSheetChange(goalSheet, AuditActionType.APPROVED, previousStatus.name(),
 				goalSheet.getStatus().name(), auditMessage);
@@ -857,7 +857,7 @@ public class GoalSheetServiceImpl implements GoalSheetService {
 
 		ApplicationStatus previousStatus = goalSheet.getStatus();
 		goalSheet.setStatus(ApplicationStatus.REVISION_REQUESTED);
-		goalSheet.setRevisionRequestedAt(LocalDateTime.now());
+		goalSheet.setRevisionRequestedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		if (requestedByEmployee) {
 			goalSheet.setEmployeeComments(comments.trim());
 		} else {

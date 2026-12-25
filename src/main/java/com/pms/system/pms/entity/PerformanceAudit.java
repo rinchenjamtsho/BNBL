@@ -68,7 +68,7 @@ public class PerformanceAudit {
     protected void onCreate() {
 
         if (performedAt == null) {
-            performedAt = LocalDateTime.now();
+            performedAt = LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE);
         }
     }
 

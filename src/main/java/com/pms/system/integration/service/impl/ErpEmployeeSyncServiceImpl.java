@@ -116,7 +116,7 @@ public class ErpEmployeeSyncServiceImpl implements ErpEmployeeSyncService {
 		record.setAcknowledgmentStatus(acknowledgmentStatus);
 		record.setProcessingStatus("FAILED");
 		record.setResultMessage(message);
-		record.setProcessedAt(LocalDateTime.now());
+		record.setProcessedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		eventRepository.save(record);
 		return firstFailure;
 	}
@@ -228,7 +228,7 @@ public class ErpEmployeeSyncServiceImpl implements ErpEmployeeSyncService {
 				event.employmentType(), event.employeeStatus(), event.departmentCode(), event.department(),
 				event.verticalCode(), event.vertical(), event.branchCode(), event.branch(), event.email(),
 				event.mobileNumber(), event.dateOfJoining(), manager == null ? null : manager.getId(),
-				event.sourceChangedAt(), LocalDateTime.now(), LocalDateTime.now(), employeeId);
+				event.sourceChangedAt(), LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE), LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE), employeeId);
 		if (updated != 1) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT,
 					"Employee record changed during ERP event processing; retry the event.");
@@ -250,7 +250,7 @@ public class ErpEmployeeSyncServiceImpl implements ErpEmployeeSyncService {
 				event.employeeTypeCode(), event.employmentType(), event.employeeStatus(), event.departmentCode(),
 				event.department(), event.verticalCode(), event.vertical(), event.branchCode(), event.branch(),
 				event.email(), event.mobileNumber(), event.dateOfJoining(), manager == null ? null : manager.getId(),
-				event.sourceChangedAt(), LocalDateTime.now(), LocalDateTime.now(), LocalDateTime.now());
+				event.sourceChangedAt(), LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE), LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE), LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		return employeeId;
 	}
 
@@ -311,7 +311,7 @@ public class ErpEmployeeSyncServiceImpl implements ErpEmployeeSyncService {
 		record.setAcknowledgmentStatus(acknowledgmentStatus);
 		record.setProcessingStatus(status);
 		record.setResultMessage(message);
-		record.setProcessedAt(LocalDateTime.now());
+		record.setProcessedAt(LocalDateTime.now(com.pms.system.util.DateUtil.APPLICATION_ZONE));
 		eventRepository.save(record);
 	}
 
