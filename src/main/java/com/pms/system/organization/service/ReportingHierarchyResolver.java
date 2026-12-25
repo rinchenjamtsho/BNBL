@@ -313,7 +313,8 @@ public class ReportingHierarchyResolver {
 		String lowerCaseValue = value.toLowerCase(Locale.ROOT);
 		StringBuilder normalized = new StringBuilder(lowerCaseValue.length());
 		boolean pendingSeparator = false;
-		for (int offset = 0; offset < lowerCaseValue.length();) {
+		int offset = 0;
+		while (offset < lowerCaseValue.length()) {
 			int codePoint = lowerCaseValue.codePointAt(offset);
 			offset += Character.charCount(codePoint);
 			int type = Character.getType(codePoint);
@@ -327,7 +328,7 @@ public class ReportingHierarchyResolver {
 					pendingSeparator = false;
 				}
 				normalized.appendCodePoint(codePoint);
-			} else if (normalized.length() > 0) {
+			} else if (!normalized.isEmpty()) {
 				pendingSeparator = true;
 			}
 		}
