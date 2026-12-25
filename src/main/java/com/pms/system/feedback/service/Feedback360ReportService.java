@@ -766,7 +766,7 @@ public class Feedback360ReportService {
 		BigDecimal averageRank = BigDecimal.valueOf(lowerCount)
 				.add(BigDecimal.valueOf(equalCount - 1).divide(BigDecimal.valueOf(2), 8, RoundingMode.HALF_UP));
 		return averageRank.multiply(PERCENT)
-				.divide(BigDecimal.valueOf((long) sortedScores.size() - 1L), 8, RoundingMode.HALF_UP);
+				.divide(BigDecimal.valueOf(sortedScores.size() - 1L), 8, RoundingMode.HALF_UP);
 	}
 
 	private BigDecimal scoreAtPercentile(List<BigDecimal> sortedScores, BigDecimal percentile) {
