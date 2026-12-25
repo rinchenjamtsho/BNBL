@@ -8,10 +8,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.pms.system.enums.CompetencyType;
+import com.pms.system.pms.dto.CompetencyDTO;
 import com.pms.system.pms.entity.Competency;
 import com.pms.system.pms.repository.CompetencyRepository;
 
@@ -19,56 +19,80 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
-@RequestMapping("/competencies")
 @RequiredArgsConstructor
 @Slf4j
 public class CompetencyController {
 
 	private final CompetencyRepository competencyRepository;
 
-	@GetMapping
+	@GetMapping("/competencies")
 	public String index() {
 		return "redirect:/competencies/all";
 	}
 
-	@GetMapping("/all")
+	@GetMapping("/competencies/all")
 	public String competencies(Model model) {
 		log.info("Show all competencies");
-		List<Competency> competencies = competencyRepository.findAll();
+		List<CompetencyDTO> competencies = competencyRepository.findAll().stream()
+				.map(this::toDTO)
+				.toList();
 		model.addAttribute("competencies", competencies);
-		model.addAttribute("competency", new Competency());
+		model.addAttribute("competency", new CompetencyDTO());
 		model.addAttribute("competencyTypes", CompetencyType.values());
 		return "competency/competency-list";
 	}
 
-	@GetMapping("/form")
+	@GetMapping("/competencies/form")
 	public String showForm(Model model) {
-		model.addAttribute("competency", new Competency());
+		model.addAttribute("competency", new CompetencyDTO());
 		model.addAttribute("competencyTypes", CompetencyType.values());
 		return "competency/competency-form";
 	}
 
-	@PostMapping("/save")
-	public String save(@ModelAttribute Competency competency, RedirectAttributes redirectAttributes) {
+	@PostMapping("/competencies/save")
+	public String save(@ModelAttribute CompetencyDTO competency, RedirectAttributes redirectAttributes) {
 		log.info("Save competency: {}", competency.getCompetencyName());
-		competencyRepository.save(competency);
+		Competency entity = competency.getId() == null
+				? new Competency()
+				: competencyRepository.findById(competency.getId()).orElse(new Competency());
+		entity.setCompetencyCode(competency.getCompetencyCode());
+		entity.setCompetencyName(competency.getCompetencyName());
+		entity.setDescription(competency.getDescription());
+		entity.setCompetencyType(competency.getCompetencyType());
+		entity.setDefaultWeightage(competency.getDefaultWeightage());
+		entity.setActive(competency.getActive() != null ? competency.getActive() : true);
+		competencyRepository.save(entity);
 		redirectAttributes.addFlashAttribute("successMessage", "Competency saved successfully!");
 		return "redirect:/competencies/all";
 	}
 
-	@GetMapping("/edit/{id}")
+	@GetMapping("/competencies/edit/{id}")
 	public String edit(@PathVariable Long id, Model model) {
-		Competency competency = competencyRepository.findById(id).orElse(new Competency());
+		CompetencyDTO competency = competencyRepository.findById(id)
+				.map(this::toDTO)
+				.orElse(new CompetencyDTO());
 		model.addAttribute("competency", competency);
 		model.addAttribute("competencyTypes", CompetencyType.values());
 		return "competency/competency-form";
 	}
 
-	@GetMapping("/delete/{id}")
+	@GetMapping("/competencies/delete/{id}")
 	public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
 		log.info("Delete competency: {}", id);
 		competencyRepository.deleteById(id);
 		redirectAttributes.addFlashAttribute("successMessage", "Competency deleted successfully!");
 		return "redirect:/competencies/all";
+	}
+
+	private CompetencyDTO toDTO(Competency entity) {
+		return CompetencyDTO.builder()
+				.id(entity.getId())
+				.competencyCode(entity.getCompetencyCode())
+				.competencyName(entity.getCompetencyName())
+				.description(entity.getDescription())
+				.competencyType(entity.getCompetencyType())
+				.defaultWeightage(entity.getDefaultWeightage())
+				.active(entity.getActive())
+				.build();
 	}
 }

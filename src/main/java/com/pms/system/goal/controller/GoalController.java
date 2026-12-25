@@ -24,7 +24,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
@@ -36,23 +35,19 @@ import com.pms.system.goalsheet.service.GoalSheetService;
 import com.pms.system.goalsheet.GoalSheetApprovalPolicy;
 import com.pms.system.employee.EmployeeIdentityResolver;
 import com.pms.system.pms.dto.GoalDTO;
+import com.pms.system.pms.dto.GoalSheetDTO;
 import com.pms.system.pms.dto.TaskDTO;
 import com.pms.system.pms.entity.GoalSheet;
 import com.pms.system.enums.ApplicationStatus;
-import com.pms.system.enums.KpiStatus;
-import com.pms.system.pms.entity.StrategicObjective;
-import com.pms.system.pms.entity.Okr;
-import com.pms.system.pms.entity.BscPerspective;
 import com.pms.system.pms.entity.Employee;
 import com.pms.system.pms.entity.Goal;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.GoalSheetRepository;
-import com.pms.system.pms.repository.StrategicObjectiveRepository;
-import com.pms.system.pms.repository.OkrRepository;
-import com.pms.system.pms.repository.BscPerspectiveRepository;
 import com.pms.system.employee.repository.EmployeeRepository;
 import com.pms.system.user.entity.User;
 import com.pms.system.user.repository.UserRepository;
+import com.pms.system.strategicobjective.service.StrategicObjectiveService;
+import com.pms.system.okr.service.OkrService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -60,7 +55,6 @@ import lombok.extern.slf4j.Slf4j;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping("/goals")
 @Slf4j
 public class GoalController {
 
@@ -71,19 +65,18 @@ public class GoalController {
 	private final UserRepository userRepository;
 	private final GoalSheetRepository goalSheetRepository;
 	private final GoalRepository goalRepository;
-	private final StrategicObjectiveRepository strategicObjectiveRepository;
-	private final OkrRepository okrRepository;
-	private final BscPerspectiveRepository bscPerspectiveRepository;
+	private final StrategicObjectiveService strategicObjectiveService;
+	private final OkrService okrService;
 
 	private static String DISPLAY_GOAL_FORM = "goal/goal-form";
 	private static String DISPLAY_GOAL_LIST = "goal/goal-list";
 
-	@GetMapping
+	@GetMapping("/goals")
 	public String index() {
 		return "redirect:/goals/all";
 	}
 
-	@GetMapping("/form")
+	@GetMapping("/goals/form")
 	public String showGoalForm(Model model) {
 		log.info("Get the goal form");
 		GoalDTO goal = new GoalDTO();
@@ -93,7 +86,7 @@ public class GoalController {
 		return DISPLAY_GOAL_FORM;
 	}
 
-	@PostMapping("/save")
+	@PostMapping("/goals/save")
 	public String saveGoal(@Valid @ModelAttribute("goal") GoalDTO goalDTO, BindingResult result,
 			Model model, RedirectAttributes redirectAttributes, Principal principal) {
 
@@ -147,7 +140,7 @@ public class GoalController {
 		return "redirect:/goals/all";
 	}
 
-	@GetMapping("/all")
+	@GetMapping("/goals/all")
 	public String showAllGoals(Model model, Principal principal) {
 		log.info("Show all goals");
 		List<GoalDTO> goals;
@@ -185,51 +178,52 @@ public class GoalController {
 		return DISPLAY_GOAL_LIST;
 	}
 
-	@GetMapping("/active")
+	@GetMapping("/goals/active")
 	public ResponseEntity<List<GoalDTO>> getActiveGoals() {
 		return ResponseEntity.ok(goalService.getActiveGoals());
 	}
 
-	@GetMapping("/edit/{id}")
+	@GetMapping("/goals/edit/{id}")
 	public String editGoal(@PathVariable Long id, Model model, Principal principal) {
 		GoalDTO goal = goalService.getGoalById(id);
 		requireGoalEditor(goal.getGoalSheetId(), principal);
 		GoalSheet goalSheet = goalSheetRepository.findById(goal.getGoalSheetId())
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Goal sheet not found."));
+		GoalSheetDTO goalSheetDTO = goalSheetService.getGoalSheetById(goalSheet.getId());
 		model.addAttribute("goal", goal);
-		model.addAttribute("goalSheet", goalSheet);
+		model.addAttribute("goalSheet", goalSheetDTO);
 		model.addAttribute("goalSheetDeadline",
-				goalSheet.getExtendedDeadline() != null ? goalSheet.getExtendedDeadline() : goalSheet.getFinalDeadline());
-		model.addAttribute("canEditGoalHeader", goalSheet.getStatus() == ApplicationStatus.DRAFT
-				|| goalSheet.getStatus() == ApplicationStatus.REVISION_REQUESTED);
+						goalSheetDTO.getExtendedDeadline() != null ? goalSheetDTO.getExtendedDeadline() : goalSheetDTO.getFinalDeadline());
+		model.addAttribute("canEditGoalHeader", goalSheetDTO.getStatus() == ApplicationStatus.DRAFT
+						|| goalSheetDTO.getStatus() == ApplicationStatus.REVISION_REQUESTED);
 		model.addAttribute("canTrackGoal",
-				(goalSheet.getStatus() == ApplicationStatus.ACCEPTED
-						|| goalSheet.getStatus() == ApplicationStatus.IN_PROGRESS)
+						(goalSheetDTO.getStatus() == ApplicationStatus.ACCEPTED
+								|| goalSheetDTO.getStatus() == ApplicationStatus.IN_PROGRESS)
 						&& canAcceptGoalSheet(goalSheet, principal)
 						&& goal.getStatus() != com.pms.system.enums.KpiStatus.COMPLETION_SUBMITTED
 						&& goal.getStatus() != com.pms.system.enums.KpiStatus.COMPLETED);
 		model.addAttribute("canSubmitGoalCompletion",
-				(goalSheet.getStatus() == ApplicationStatus.ACCEPTED
-						|| goalSheet.getStatus() == ApplicationStatus.IN_PROGRESS)
+						(goalSheetDTO.getStatus() == ApplicationStatus.ACCEPTED
+								|| goalSheetDTO.getStatus() == ApplicationStatus.IN_PROGRESS)
 						&& canAcceptGoalSheet(goalSheet, principal)
 						&& goal.getStatus() != com.pms.system.enums.KpiStatus.COMPLETION_SUBMITTED
 						&& goal.getStatus() != com.pms.system.enums.KpiStatus.COMPLETED);
 		model.addAttribute("canReviewGoalCompletion",
 				goal.getStatus() == com.pms.system.enums.KpiStatus.COMPLETION_SUBMITTED
 						&& canReviewGoalSheet(goalSheet, principal));
-		model.addAttribute("canReviewGoalSheet", goalSheet.getStatus() == ApplicationStatus.SUBMITTED
+		model.addAttribute("canReviewGoalSheet", goalSheetDTO.getStatus() == ApplicationStatus.SUBMITTED
 				&& canReviewGoalSheet(goalSheet, principal));
 		model.addAttribute("canAcceptGoalSheet",
-				(goalSheet.getStatus() == ApplicationStatus.DRAFT
-						|| goalSheet.getStatus() == ApplicationStatus.SUBMITTED
-						|| goalSheet.getStatus() == ApplicationStatus.APPROVED)
+						(goalSheetDTO.getStatus() == ApplicationStatus.DRAFT
+								|| goalSheetDTO.getStatus() == ApplicationStatus.SUBMITTED
+								|| goalSheetDTO.getStatus() == ApplicationStatus.APPROVED)
 				&& canAcceptGoalSheet(goalSheet, principal));
 		populateGoalFormOptions(model);
 		model.addAttribute("tasks", taskService.getTasksByGoalId(id));
 		return DISPLAY_GOAL_FORM;
 	}
 
-	@PostMapping("/{id}/review/approve")
+	@PostMapping("/goals/{id}/review/approve")
 	public String approveGoalSheetFromGoal(@PathVariable Long id,
 			@RequestParam(name = "comments", required = false) String comments,
 			Principal principal, RedirectAttributes redirectAttributes) {
@@ -245,7 +239,7 @@ public class GoalController {
 		return "redirect:/goals/edit/" + id;
 	}
 
-	@PostMapping("/{id}/review/return")
+	@PostMapping("/goals/{id}/review/return")
 	public String returnGoalSheetForRevision(@PathVariable Long id, @RequestParam String comments,
 			Principal principal, RedirectAttributes redirectAttributes) {
 		GoalDTO goal = goalService.getGoalById(id);
@@ -260,7 +254,7 @@ public class GoalController {
 		return "redirect:/goal-sheets/edit/" + goal.getGoalSheetId() + "?tab=goals";
 	}
 
-	@PostMapping("/{id}/accept-goal-sheet")
+	@PostMapping("/goals/{id}/accept-goal-sheet")
 	public String acceptGoalSheetFromGoal(@PathVariable Long id, Principal principal,
 			RedirectAttributes redirectAttributes) {
 		GoalDTO goal = goalService.getGoalById(id);
@@ -275,7 +269,7 @@ public class GoalController {
 		return "redirect:/goal-sheets/view/" + goal.getGoalSheetId();
 	}
 
-	@PostMapping("/{id}/request-goal-sheet-revision")
+	@PostMapping("/goals/{id}/request-goal-sheet-revision")
 	public String requestGoalSheetRevisionFromGoal(@PathVariable Long id, @RequestParam String comments,
 			Principal principal, RedirectAttributes redirectAttributes) {
 		GoalDTO goal = goalService.getGoalById(id);
@@ -290,7 +284,7 @@ public class GoalController {
 		return "redirect:/goal-sheets/view/" + goal.getGoalSheetId();
 	}
 
-	@PostMapping("/{id}/completion/submit")
+	@PostMapping("/goals/{id}/completion/submit")
 	public String submitGoalCompletion(@PathVariable Long id,
 			Principal principal, RedirectAttributes redirectAttributes) {
 		try {
@@ -304,7 +298,7 @@ public class GoalController {
 		return "redirect:/goals/edit/" + id + "?tab=tasks";
 	}
 
-	@PostMapping("/{id}/completion/approve")
+	@PostMapping("/goals/{id}/completion/approve")
 	public String approveGoalCompletion(@PathVariable Long id,
 			@RequestParam(name = "comments", required = false) String comments,
 			Principal principal, RedirectAttributes redirectAttributes) {
@@ -319,7 +313,7 @@ public class GoalController {
 		return "redirect:/goals/edit/" + id + "?tab=tasks";
 	}
 
-	@PostMapping("/{id}/completion/return")
+	@PostMapping("/goals/{id}/completion/return")
 	public String returnGoalCompletion(@PathVariable Long id, @RequestParam String comments,
 			Principal principal, RedirectAttributes redirectAttributes) {
 		GoalDTO goal = goalService.getGoalById(id);
@@ -333,32 +327,32 @@ public class GoalController {
 		return "redirect:/goals/edit/" + id + "?tab=tasks";
 	}
 
-	@GetMapping("/code/{goalCode}")
+	@GetMapping("/goals/code/{goalCode}")
 	public ResponseEntity<GoalDTO> getGoalByCode(@PathVariable String goalCode) {
 		return ResponseEntity.ok(goalService.getGoalByCode(goalCode));
 	}
 
-	@GetMapping("/goal-sheet/{goalSheetId}")
+	@GetMapping("/goals/goal-sheet/{goalSheetId}")
 	public ResponseEntity<List<GoalDTO>> getByGoalSheetId(@PathVariable Long goalSheetId) {
 		return ResponseEntity.ok(goalService.getByGoalSheetId(goalSheetId));
 	}
 
-	@GetMapping("/strategic-objective/{strategicObjectiveId}")
+	@GetMapping("/goals/strategic-objective/{strategicObjectiveId}")
 	public ResponseEntity<List<GoalDTO>> getByStrategicObjectiveId(@PathVariable Long strategicObjectiveId) {
 		return ResponseEntity.ok(goalService.getByStrategicObjectiveId(strategicObjectiveId));
 	}
 
-	@GetMapping("/okr/{okrId}")
+	@GetMapping("/goals/okr/{okrId}")
 	public ResponseEntity<List<GoalDTO>> getByOkrId(@PathVariable Long okrId) {
 		return ResponseEntity.ok(goalService.getByOkrId(okrId));
 	}
 
-	@GetMapping("/bsc-perspective/{bscPerspectiveId}")
+	@GetMapping("/goals/bsc-perspective/{bscPerspectiveId}")
 	public ResponseEntity<List<GoalDTO>> getByBscPerspectiveId(@PathVariable Long bscPerspectiveId) {
 		return ResponseEntity.ok(goalService.getByBscPerspectiveId(bscPerspectiveId));
 	}
 
-	@PutMapping("/{id}")
+	@PutMapping("/goals/{id}")
 	public ResponseEntity<GoalDTO> updateGoal(@PathVariable Long id, @Valid @RequestBody GoalDTO dto,
 			Principal principal) {
 		log.info("Request to update goal ID: {}", id);
@@ -366,7 +360,7 @@ public class GoalController {
 		return ResponseEntity.ok(goalService.updateGoal(id, dto));
 	}
 
-	@PatchMapping("/{id}/progress")
+	@PatchMapping("/goals/{id}/progress")
 	public ResponseEntity<Void> updateProgress(@PathVariable Long id, @RequestParam Double progressPercentage,
 			@RequestParam String progressComment, Principal principal) {
 		log.info("Request to update goal progress ID: {}", id);
@@ -375,7 +369,7 @@ public class GoalController {
 		return ResponseEntity.noContent().build();
 	}
 
-	@PostMapping("/{id}/progress")
+	@PostMapping("/goals/{id}/progress")
 	public String updateProgressFromForm(@PathVariable Long id, @RequestParam Double progressPercentage,
 			@RequestParam String progressComment, Principal principal, RedirectAttributes redirectAttributes) {
 		requireGoalOwner(id, principal);
@@ -384,7 +378,7 @@ public class GoalController {
 		return "redirect:/goals/all";
 	}
 
-	@PatchMapping("/{id}/deactivate")
+	@PatchMapping("/goals/{id}/deactivate")
 	public ResponseEntity<Void> deactivateGoal(@PathVariable Long id, Principal principal) {
 		log.info("Request to deactivate goal ID: {}", id);
 		GoalDTO goal = goalService.getGoalById(id);
@@ -398,12 +392,12 @@ public class GoalController {
 	}
 
 	private void populateGoalFormOptions(Model model) {
-		model.addAttribute("goalSheets", goalSheetRepository.findAll());
-		model.addAttribute("strategicObjectives", strategicObjectiveRepository.findByActiveTrueOrderByObjectiveNameAsc());
-		model.addAttribute("okrs", okrRepository.findByActiveTrueOrderByObjectiveAsc());
-		model.addAttribute("bscPerspectives", bscPerspectiveRepository.findByActiveTrueOrderByDisplayOrderAsc());
+		model.addAttribute("goalSheets", goalSheetService.getAllGoalSheets());
+		model.addAttribute("strategicObjectives", strategicObjectiveService.getActiveStrategicObjectives());
+		model.addAttribute("okrs", okrService.getActiveOkrs());
+		model.addAttribute("bscPerspectives", goalService.getActiveBscPerspectives());
 	}
-	@PatchMapping("/{id}/activate")
+	@PatchMapping("/goals/{id}/activate")
 	public ResponseEntity<Void> activateGoal(@PathVariable Long id) {
 		log.info("Request to activate goal ID: {}", id);
 		goalService.activateGoal(id);
@@ -520,7 +514,7 @@ public class GoalController {
 		return sheetIds;
 	}
 
-	@PostMapping("/{goalId}/tasks/add")
+	@PostMapping("/goals/{goalId}/tasks/add")
 	public String addTask(@PathVariable Long goalId, @ModelAttribute TaskDTO task,
 			@RequestParam(name = "supportingDocumentFile", required = false) MultipartFile supportingDocument,
 			Principal principal, RedirectAttributes redirectAttributes) {
@@ -535,7 +529,7 @@ public class GoalController {
 		return "redirect:/goals/edit/" + goalId + "?tab=tasks";
 	}
 
-	@PostMapping("/{goalId}/tasks/{taskId}")
+	@PostMapping("/goals/{goalId}/tasks/{taskId}")
 	public String updateTask(@PathVariable Long goalId, @PathVariable Long taskId,
 			@ModelAttribute TaskDTO task,
 			@RequestParam(name = "supportingDocumentFile", required = false) MultipartFile supportingDocument,
@@ -552,7 +546,7 @@ public class GoalController {
 		return "redirect:/goals/edit/" + goalId + "?tab=tasks";
 	}
 
-	@GetMapping("/{goalId}/tasks/{taskId}/document")
+	@GetMapping("/goals/{goalId}/tasks/{taskId}/document")
 	public ResponseEntity<Resource> getTaskDocument(@PathVariable Long goalId, @PathVariable Long taskId,
 			@RequestParam(defaultValue = "false") boolean download, Principal principal) {
 		requireGoalEditor(goalService.getGoalById(goalId).getGoalSheetId(), principal);
@@ -573,7 +567,7 @@ public class GoalController {
 		return ResponseEntity.ok().headers(headers).body(document);
 	}
 
-	@PostMapping("/{goalId}/tasks/{taskId}/delete")
+	@PostMapping("/goals/{goalId}/tasks/{taskId}/delete")
 	public String deleteTask(@PathVariable Long goalId, @PathVariable Long taskId,
 			Principal principal, RedirectAttributes redirectAttributes) {
 		requireGoalTrackingAvailable(goalId, principal);

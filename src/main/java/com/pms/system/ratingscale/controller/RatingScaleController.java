@@ -10,10 +10,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.pms.system.pms.dto.RatingScaleDTO;
 import com.pms.system.pms.entity.RatingScale;
 import com.pms.system.pms.repository.GoalRepository;
 import com.pms.system.pms.repository.RatingScaleRepository;
@@ -22,7 +22,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Controller
-@RequestMapping("/rating-scales")
 @RequiredArgsConstructor
 @Slf4j
 public class RatingScaleController {
@@ -30,37 +29,38 @@ public class RatingScaleController {
 	private final RatingScaleRepository ratingScaleRepository;
 	private final GoalRepository goalRepository;
 
-	@GetMapping
+	@GetMapping("/rating-scales")
 	public String index() {
 		return "redirect:/rating-scales/all";
 	}
 
-	@GetMapping("/all")
+	@GetMapping("/rating-scales/all")
 	public String ratingScales(Model model) {
 		log.info("Show all rating scales");
-		List<RatingScale> ratingScales = ratingScaleRepository.findAll().stream()
+		List<RatingScaleDTO> ratingScales = ratingScaleRepository.findAll().stream()
 				.sorted(java.util.Comparator.comparing(RatingScale::getDisplayOrder,
 						java.util.Comparator.nullsLast(Integer::compareTo))
 						.thenComparing(RatingScale::getRatingValue,
 								java.util.Comparator.nullsLast(Double::compareTo)))
+				.map(this::toDTO)
 				.toList();
 		model.addAttribute("ratingScales", ratingScales);
 		model.addAttribute("usedRatingScaleIds", ratingScales.stream()
 				.filter(scale -> isInUse(scale.getId()))
-				.map(RatingScale::getId)
+				.map(RatingScaleDTO::getId)
 				.collect(java.util.stream.Collectors.toSet()));
-		model.addAttribute("ratingScale", new RatingScale());
+		model.addAttribute("ratingScale", new RatingScaleDTO());
 		return "ratingscale/rating-scale-list";
 	}
 
-	@GetMapping("/form")
+	@GetMapping("/rating-scales/form")
 	public String showForm(Model model) {
-		model.addAttribute("ratingScale", new RatingScale());
+		model.addAttribute("ratingScale", new RatingScaleDTO());
 		return "ratingscale/rating-scale-form";
 	}
 
-	@PostMapping("/save")
-	public String save(@ModelAttribute RatingScale ratingScale, RedirectAttributes redirectAttributes) {
+	@PostMapping("/rating-scales/save")
+	public String save(@ModelAttribute RatingScaleDTO ratingScale, RedirectAttributes redirectAttributes) {
 		log.info("Save rating scale: {}", ratingScale.getRatingName());
 		if (ratingScale.getRatingValue() == null || ratingScale.getRatingValue() < 1
 				|| ratingScale.getRatingValue() > 5
@@ -80,14 +80,26 @@ public class RatingScaleController {
 				return "redirect:/rating-scales/all";
 			}
 		}
-		ratingScaleRepository.save(ratingScale);
+		RatingScale entity = ratingScale.getId() == null
+				? new RatingScale()
+				: ratingScaleRepository.findById(ratingScale.getId()).orElse(new RatingScale());
+		entity.setRatingCode(ratingScale.getRatingCode());
+		entity.setRatingName(ratingScale.getRatingName());
+		entity.setRatingValue(ratingScale.getRatingValue());
+		entity.setMinimumScore(ratingScale.getMinimumScore());
+		entity.setMaximumScore(ratingScale.getMaximumScore());
+		entity.setDescription(ratingScale.getDescription());
+		entity.setDisplayOrder(ratingScale.getDisplayOrder());
+		entity.setActive(ratingScale.getActive() != null ? ratingScale.getActive() : true);
+		ratingScaleRepository.save(entity);
 		redirectAttributes.addFlashAttribute("successMessage", "Rating scale saved successfully!");
 		return "redirect:/rating-scales/all";
 	}
 
-	@GetMapping("/edit/{id}")
+	@GetMapping("/rating-scales/edit/{id}")
 	public String edit(@PathVariable Long id, Model model) {
-		RatingScale ratingScale = ratingScaleRepository.findById(id)
+		RatingScaleDTO ratingScale = ratingScaleRepository.findById(id)
+				.map(this::toDTO)
 				.orElseThrow(() -> new ResponseStatusException(
 						HttpStatus.NOT_FOUND, "Rating scale not found."));
 		model.addAttribute("ratingScale", ratingScale);
@@ -95,7 +107,7 @@ public class RatingScaleController {
 		return "ratingscale/rating-scale-form";
 	}
 
-	@GetMapping("/delete/{id}")
+	@GetMapping("/rating-scales/delete/{id}")
 	public String delete(@PathVariable Long id, RedirectAttributes redirectAttributes) {
 		log.info("Delete rating scale: {}", id);
 		if (isInUse(id)) {
@@ -111,5 +123,19 @@ public class RatingScaleController {
 	private boolean isInUse(Long ratingScaleId) {
 		return goalRepository.existsByRatingScaleId(ratingScaleId)
 				|| goalRepository.existsBySelfRatingScaleId(ratingScaleId);
+	}
+
+	private RatingScaleDTO toDTO(RatingScale entity) {
+		return RatingScaleDTO.builder()
+				.id(entity.getId())
+				.ratingCode(entity.getRatingCode())
+				.ratingName(entity.getRatingName())
+				.ratingValue(entity.getRatingValue())
+				.minimumScore(entity.getMinimumScore())
+				.maximumScore(entity.getMaximumScore())
+				.description(entity.getDescription())
+				.displayOrder(entity.getDisplayOrder())
+				.active(entity.getActive())
+				.build();
 	}
 }
