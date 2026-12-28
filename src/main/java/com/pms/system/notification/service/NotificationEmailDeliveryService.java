@@ -251,6 +251,7 @@ public class NotificationEmailDeliveryService {
 		return subject ? rendered.replace('\r', ' ').replace('\n', ' ').trim() : rendered;
 	}
 
+
 	private static String stripTrailingSlashes(String value) {
 		int end = value.length();
 		while (end > 0 && value.charAt(end - 1) == '/') {
