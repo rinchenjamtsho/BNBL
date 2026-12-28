@@ -8,6 +8,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.Month;
 import java.util.List;
 import java.util.Optional;
 
@@ -55,7 +57,8 @@ class AppraisalDeadlineReminderJobTest {
 	@InjectMocks
 	private AppraisalDeadlineReminderJob job;
 
-	private static final LocalDate TODAY = LocalDate.of(2026, 1, 15);
+	private static final LocalDate TODAY = LocalDate.of(2026, Month.JANUARY, 15);
+	private static final LocalDateTime SIGNED_OFF_AT = LocalDateTime.of(2026, Month.JANUARY, 15, 9, 0);
 
 	@BeforeEach
 	void setUp() {
@@ -154,10 +157,10 @@ class AppraisalDeadlineReminderJobTest {
 		PerformanceReview completedSelf = review(104L, 10L, ReviewStatus.SELF_ASSESSMENT_COMPLETED);
 		PerformanceReview employeeSignoff = review(105L, 10L, ReviewStatus.MANAGER_ASSESSMENT_COMPLETED);
 		PerformanceReview supervisorSignoff = review(106L, 10L, ReviewStatus.MANAGER_ASSESSMENT_COMPLETED);
-		supervisorSignoff.setEmployeeSignedOffAt(java.time.LocalDateTime.now());
+		supervisorSignoff.setEmployeeSignedOffAt(SIGNED_OFF_AT);
 		PerformanceReview noSignoffAction = review(107L, 10L, ReviewStatus.MANAGER_ASSESSMENT_COMPLETED);
-		noSignoffAction.setEmployeeSignedOffAt(java.time.LocalDateTime.now());
-		noSignoffAction.setSupervisorSignedOffAt(java.time.LocalDateTime.now());
+		noSignoffAction.setEmployeeSignedOffAt(SIGNED_OFF_AT);
+		noSignoffAction.setSupervisorSignedOffAt(SIGNED_OFF_AT);
 		PerformanceReview feedback = review(108L, 10L, ReviewStatus.FEEDBACK_360_PENDING);
 		PerformanceReview submitted = review(109L, 10L, ReviewStatus.SUBMITTED);
 		PerformanceReview completed = review(110L, 10L, ReviewStatus.COMPLETED);
